@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>robo-panda · Materials studio</title>
+<style>body{margin:0;background:#14202a;color:#f3faf9;font:16px system-ui}main{height:98vh;display:grid;place-content:center;text-align:center}a{color:#82e1c0}</style>
+</head>
+<body>
+<main><h2>robo-panda</h2><p id="status">Loading MuJoCo…　正在加载仿真…</p><a href="../bench.html">Back to lobby · 返回大厅</a></main>
+<script type="module">
+import {appHash} from '../agent/standard.mjs';
+
+// Reuse the verified standalone app. Only the practice renderer is extended.
+async function launch(){
+ const query=new URLSearchParams(location.search||location.hash.slice(1));
+ if(query.has('blind')||query.has('resume')){
+  location.replace('../sim.html?'+query);return;
+ }
+ query.set('practice','1');
+ if(!query.has('task'))query.set('task','breakfast');
+ history.replaceState(null,'','?'+query);
+ const response=await fetch('../sim.html');
+ if(!response.ok)throw Error('HTTP '+response.status);
+ const bytes=await response.arrayBuffer();
+ const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+ if(Array.from(hash,x=>x.toString(16).padStart(2,'0')).join('')!==appHash)throw Error('Simulator version mismatch');
+ const page=new DOMParser().parseFromString(new TextDecoder().decode(bytes),'text/html');
+ const script=document.createElement('script');
+ script.type='module';
+ const entry=page.querySelector('script[type=module]');
+ script.textContent=entry.textContent
+   .replace('robo-panda-local-v1','robo-panda-studio-v1')
+   .replace('panda-dojo-local-v1','robo-panda-studio-v1')
+   .replace('main().catch(failed)',`
+    import {studio} from './materials.js';
+    const originalRebuild=rebuild, originalResize=resizeScene;
+    let finish;
+    const originalRender=render;
+    render=()=>{finish?.shade(d);originalRender()};
+    rebuild=()=>{
+     originalRebuild();
+     finish??=studio(T,scene,table,pantry);
+     finish(items,m,parts);
+    };
+    const closeup=document.createElement('button');
+    closeup.textContent=bi('近景','Detail');
+    closeup.onclick=()=>changeView(3);
+    $('views').append(closeup);
+    view=3;
+    resizeScene=()=>{
+     originalResize();
+     if(view!==3)return;
+     yaw=-.11;angle=.69;
+     const [,,w,h]=area;
+     scale=Math.min((w-68)/.765,(h-98)/.466);
+     scale=Math.max(1,scale);
+     const focus=vec(.11,0,.067);
+     cam.position.copy(focus).addScaledVector(vec(Math.cos(yaw),Math.sin(yaw),Math.tan(angle)).normalize(),3);
+     cam.lookAt(focus);
+     cam.left=(-w*.5+18)/scale;cam.right=(w*.5+18)/scale;
+     cam.top=h*.5/scale;cam.bottom=-cam.top;
+     cam.updateProjectionMatrix();cam.updateMatrixWorld();
+    };
+    document.querySelector('.simtag').textContent=bi('MuJoCo · 材质练习','MuJoCo · Studio');
+    main().catch(failed);
+   `);
+ entry.remove();
+ const brand=page.querySelector('.brand'),home=page.createElement('a');
+ home.href='../bench.html';home.style.cssText='color:inherit;text-decoration:none';
+ brand.before(home);home.append(brand);
+ document.documentElement.replaceWith(document.adoptNode(page.documentElement));
+ document.body.append(script);
+}
+launch().catch(error=>{document.getElementById('status').textContent=error.message});
+</script>
+</body></html>
