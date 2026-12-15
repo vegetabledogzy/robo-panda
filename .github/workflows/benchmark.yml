@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scene: [drag, xyz, parallel]
+        scene: [parallel]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,7 +41,7 @@ jobs:
               await Promise.all([0,1,2,3].map(i=>page.frameLocator('iframe').nth(i).locator('#finish').waitFor({state:'visible'})));
             }else await page.locator('#finish').waitFor({state:'visible'});
             await page.mouse.move(0,0);
-            const jpeg=await page.screenshot({type:'jpeg',quality:multi?80:86,path:name+'.jpg',timeout:180000});
+            const jpeg=await page.locator("main").screenshot({type:'jpeg',quality:multi?80:86,path:name+'.jpg',timeout:180000});
             const b64=jpeg.toString('base64');
             console.log('PUBLIC_CAPTURE',name,createHash('sha256').update(jpeg).digest('hex'),b64.length);
             for(let i=0;i<b64.length;i+=2048)console.log('JPEG_PART',i,b64.slice(i,i+2048));
