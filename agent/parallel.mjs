@@ -64,14 +64,17 @@ const browser=await chromium.launch({channel:'chrome',headless:true});
 async function episode(ctx,id){
   const session=randomUUID(), url='https://robo-panda.invalid/';
   const page=await ctx.newPage();
-  page.setDefaultTimeout(10000);
+  // Software WebGL can stall screenshot capture under load. This is an I/O
+  // watchdog only. The simulator's 300-second clock keeps running.
+  page.setDefaultTimeout(60000);
   // Serve only the checked in-memory app. The isolated page never contacts the model.
   await ctx.route('**/*',route=>route.request().url()===url?
     route.fulfill({contentType:'text/html; charset=utf-8',body:app(id,panel,lang)}):route.abort());
   const report=Promise.withResolvers();
   await page.exposeFunction('receiveReport',report.resolve);
-  await page.goto(url,{timeout:45000});
-  await page.locator('#loading').waitFor({state:'hidden',timeout:45000});
+  await page.goto(url);
+  await page.locator('#loading').waitFor({state:'hidden'});
+  const verdict=report.promise.then(batch=>outcome(batch,id,panel));
   const trace=[],abort=new AbortController(),halt=AbortSignal.timeout((limit+10)*1000);
   const signal=AbortSignal.any([abort.signal,halt]);
   const deadline=new Promise((_,reject)=>halt.addEventListener('abort',()=>reject(Error('Watchdog expired')),{once:true}));
@@ -89,14 +92,14 @@ async function episode(ctx,id){
       trace.push({image:sha(png),action});
       if(action.type==='done'){
         await page.locator('#finish').click();
-        return report.promise.then(batch=>outcome(batch,id,panel));
+        return verdict;
       }
       await perform(page.mouse,action);
     }
     return {status:'action-limit',score:0};
   }
   try{
-    const row=await Promise.race([report.promise.then(batch=>outcome(batch,id,panel)),drive(),deadline]);
+    const row=await Promise.race([verdict,drive(),deadline]);
     if(opt.smoke&&(row.status!=='graded'||row.score!==0||trace.length!==2))throw Error('Smoke check failed');
     return {...row,session,trace};
   }finally{abort.abort()}
