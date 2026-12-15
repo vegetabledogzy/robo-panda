@@ -95,6 +95,16 @@ code,.task .meta{font:12px/1.5 var(--mono);color:var(--sub)}.empty{padding:40px 
 .guide{display:flex;gap:14px;padding:0 5px;margin-bottom:46px;font-size:14px}.guide strong{white-space:nowrap}.guide p{flex:1}
 dialog{max-width:min(92vw,620px);padding:25px;color:var(--ink)}dialog::backdrop{background:#182d3777}dialog p{margin:14px 0}
 #close{font-size:22px}#prompt:is(textarea){width:100%;height:200px;resize:vertical;border:1px solid var(--edge);border-radius:10px;font:inherit;line-height:1.7;padding:14px;background:#f7f9f7;color:var(--ink);margin-bottom:10px}
+@media(min-width:1101px) and (max-height:810px){
+ nav{min-height:65px}
+ .intro{padding:clamp(20px,3.4vh,28px) 0 21px}
+ .intro h1{font-size:min(4.45vw,7vh);margin:13px 0 14px}
+ .intro p{max-width:520px;line-height:1.6}
+ .art{max-height:45vh;object-fit:contain}
+ .quick{margin-top:16px}
+ .panel{padding-block:21px 16px}.controls{margin:16px 0}.actions{padding-top:14px}
+ .panel details{margin-top:10px}
+}
 @media(max-width:1100px){
  .controls{grid-template-columns:1fr 1fr;gap:14px 20px}.line{gap:20px}.config{flex-wrap:wrap}.go{margin-left:auto}
  .intro h1{font-size:4.5vw}.tiles{grid-template-columns:repeat(3,1fr)}.sources article,.steps article{padding:0 16px}
