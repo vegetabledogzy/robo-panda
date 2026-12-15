@@ -1,65 +1,69 @@
-name: Prepare scans for Extra
+name: Check Extra desk
 on:
   push:
     branches: ['codex/parallel-benchmark']
 permissions:
   contents: read
 jobs:
-  models:
+  render:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 7
     steps:
-      - run: |
-          which convert || (sudo apt-get update -qq && sudo apt-get install -y imagemagick)
-          python3 - <<'PY'
-          import urllib.request as url, io, struct, json, gzip, hashlib, tarfile, base64, subprocess
-          from array import array
-          for key,name in [('classic','Crayola_Crayons_24_count'),('wash','Crayola_Crayons_Washable_24_crayons'),('bus','SCHOOL_BUS')]:
-            src='https://storage.googleapis.com/kubric-public/assets/GSO/'+name+'.tar.gz'
-            data=url.urlopen(src,timeout=35).read()
-            tar=tarfile.open(fileobj=io.BytesIO(data))
-            read=lambda p:tar.extractfile(p).read()
-            assert b'Attribution 4.0' in read('visual_geometry.mtl')
-            print('CREDIT',name,hashlib.sha256(data).hexdigest(),str(read('visual_geometry.mtl'))[:400],json.loads(read('data.json'))['license'])
-            verts=[]; uv=[]; idx=[]; remap={}
-            for row in read('visual_geometry.obj').decode().splitlines():
-              if row.startswith('v '):verts.append([float(x) for x in row.split()[1:4]])
-              if row.startswith('vt '):uv.append([float(x) for x in row.split()[1:3]])
-              if row.startswith('f '):
-                assert len(row.split())==4
-                for token in row.split()[1:]:
-                  pair=tuple(int(x)-1 for x in token.split('/')[:2])
-                  idx.append(remap.setdefault(pair,len(remap)))
-            low=[min(v) for v in zip(*verts)]; high=[max(v) for v in zip(*verts)]
-            print('STATS',key,len(verts),len(uv),len(remap),len(idx),[round(1000*(b-a),2) for a,b in zip(low,high)])
-            center=[(a+b)/2 for a,b in zip(low,high)]
-            # Emit a small, standalone glTF 2.0 file with one textured primitive.
-            pos=[[round(v-c,5) for v,c in zip(verts[i],center)] for i,j in remap]
-            tex=[[uv[j][0],1-uv[j][1]] for i,j in remap]
-            jpeg=subprocess.run(['convert','png:-','-resize','768x768>','-quality','83','jpeg:-'],input=read('texture.png'),capture_output=True,check=True).stdout
-            binary=bytearray()
-            views=[]
-            def append(b):
-              views.append(dict(buffer=0,byteLength=len(b),byteOffset=len(binary)))
-              binary.extend(b)
-              binary.extend(bytes(-len(b)%4))
-            append(array('f',[x for p in pos for x in p]).tobytes())
-            append(array('f',[x for p in tex for x in p]).tobytes())
-            append(array('H',idx).tobytes())
-            append(jpeg)
-            gltf=dict(asset=dict(version='2.0',copyright='Google LLC 2020, CC BY 4.0. Kubric source and robo-panda adaptation under CC BY-SA 4.0.',extras=dict(source=src,sha256=hashlib.sha256(data).hexdigest())),
-              buffers=[dict(byteLength=len(binary))],bufferViews=views,accessors=[
-              dict(bufferView=0,componentType=5126,type='VEC3',count=len(pos),min=list(map(min,zip(*pos))),max=list(map(max,zip(*pos)))),
-              dict(bufferView=1,componentType=5126,type='VEC2',count=len(tex)),dict(bufferView=2,componentType=5123,type='SCALAR',count=len(idx))],
-              images=[dict(bufferView=3,mimeType='image/jpeg')],textures=[dict(source=0)],
-              materials=[dict(pbrMetallicRoughness=dict(baseColorTexture=dict(index=0),metallicFactor=0,roughnessFactor=0.65))],
-              meshes=[dict(primitives=[dict(attributes=dict(POSITION=0,TEXCOORD_0=1),indices=2,material=0)])],
-              nodes=[dict(mesh=0,name=name,rotation=[-0.7071067811865475,0,0,0.7071067811865476])],scenes=[dict(nodes=[0])],scene=0)
-            chunk=json.dumps(gltf,separators=(',',':')).encode()
-            chunk+=b' '*(-len(chunk)%4)
-            glb=struct.pack('<4sIII4s',b'glTF',2,len(chunk)+len(binary)+28,len(chunk),b'JSON')+chunk+struct.pack('<I4s',len(binary),b'BIN\x00')+binary
-            packet=gzip.compress(glb,mtime=0)
-            s=base64.b64encode(packet).decode()
-            print('BLOB',key,len(packet),hashlib.sha1(('blob '+str(len(packet))+'\0').encode()+packet).hexdigest())
-            for i in range(0,len(s),2048):print('ASSET_PART',key,i,s[i:i+2048])
-          PY
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Check the Extra evaluation
+        run: |
+          python3 -m http.server 8991 --bind 127.0.0.1 >http.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright-core';
+          const issues=[];
+          const browser=await chromium.launch({channel:'chrome'});
+          try{
+            const page=await browser.newPage({viewport:{width:1420,height:880}});
+            page.setDefaultTimeout(120000);
+            page.on('response',r=>{if(!r.ok())console.log('HTTP FAILURE',r.url(),r.status())});
+            page.setDefaultNavigationTimeout(80000);
+            page.on('console',m=>{if(['error','warning'].includes(m.type())) console.log(m.location().url,m.text().slice(0,300))});
+            page.on('pageerror',e=>{issues.push(e);console.log(e.stack?.slice(0,700))});
+
+            const base='http://127.0.0.1:8991/extra/run.html?lang=en&by=agent&task=lift&limit=60&n=1';
+            await page.goto(base);
+            await page.locator('#finish').waitFor({state:'visible',timeout:45000});
+            await page.locator('#loading').waitFor({state:'hidden'});
+            async function snap(id,full=false){
+              const jpeg=await page.locator(full?'main':'#field').screenshot({type:'jpeg',quality:86,timeout:85000});
+              let s=jpeg.toString('base64');console.log('SNAP',id,s.length);
+              for(let i=0;i<s.length;i+=2048)console.log('JPEG_PART',id,i,s.slice(i,i+2048));
+            }
+            if(await page.locator('#views button').count()!==3)throw Error('Unexpected view count');
+            await page.locator('#views button').nth(2).click();
+            await snap('side',true);
+            await snap('prop');
+            await page.locator('#views button').nth(1).click();
+            await snap('top');
+            await page.locator('#resetRound').click();
+            await page.locator('#applyHold').click();
+            for(let i=1;i<=4;i++){
+              await page.locator('#progress').filter({hasText:i+' / 4'}).waitFor();
+              console.log('RULE',await page.locator('#rule').innerText());
+              await page.locator('#finish').click();
+            }
+            await page.locator('#report[open]').waitFor();
+            const [file]=await Promise.all([page.waitForEvent('download'),page.locator('#json').click()]);
+            const {readFileSync}=await import('node:fs');
+            const b=JSON.parse(readFileSync(await file.path(),'utf8'));
+            console.log('RESULT',b.protocol,b.version,b.panel,b.count,b.limit,b.summary,b.results.map(r=>r.id));
+            if(b.protocol!=='robo-panda-extra-1'||b.version!=='extra-1.0'||b.summary.pass!==0||b.limit!==300||new Set(b.results.map(r=>r.id)).size!==4||b.results[0].resets!==1||b.results[0].retryScore!==0)throw Error('Bad report');
+            await page.goto(base.replace('lang=en','lang=zh&panel=xyz'));
+            await page.locator('#xPlus').click({timeout:45000});
+            await page.locator('#leave').click();
+            await page.locator('#resume').click();
+            if(issues.length)throw issues[0];
+            console.log('CONTROL_OK');
+          }finally{await browser.close()}
+          JS
