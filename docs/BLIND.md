@@ -1,6 +1,6 @@
-# Panda Dojo · 网页盲测协议 v2 · panda-blind-2
+# robo-panda · 网页盲测协议 v2 · panda-blind-2
 
-[打开盲测大厅](https://vegetabledogzy.github.io/panda-dojo/bench.html) · [立即抽一题](https://vegetabledogzy.github.io/panda-dojo/index.html?blind=1&n=1) · [三题快测](https://vegetabledogzy.github.io/panda-dojo/index.html?blind=1&n=3)
+[打开盲测大厅](https://vegetabledogzy.github.io/robo-panda/bench.html) · [立即抽一题](https://vegetabledogzy.github.io/robo-panda/sim.html?blind=1&n=1) · [三题快测](https://vegetabledogzy.github.io/robo-panda/sim.html?blind=1&n=3)
 
 ## 发起测评
 
@@ -53,7 +53,7 @@ node agent/bridge.mjs blind 3 --base64 --show
 
 - `count` 是计划题数，`summary.count` 是实际统计题数。完整无暂停、复位或读档的轮次满足 `complete && uninterrupted`。受控对比应预先约定处理例外的方法，另报中断和提前结束的数量。
 - `seconds` 记录活动墙钟秒数，`simSeconds` 为累计物理步数乘 0.002。低帧率设备可能模拟得更慢。`moves` 统计生效的拖动和手腕复正，不包含切换视角。lifts 和 losses 来自夹持接触历史，属于诊断指标。
-- 可按以下格式报告结果。Panda Dojo 2.0.0 / Git 提交号 / panda-blind-2 / MuJoCo 3.3.8 / 操作者与模型 / 混合 42 题 × 组数 / 单题限时 / 通过数与分母 / 分组通过数 / 平均用时和动作数 / 暂停、复位、读档与提前退出数。
+- 可按以下格式报告结果。robo-panda 2.1.0 / Git 提交号 / panda-blind-2 / MuJoCo 3.3.8 / 操作者与模型 / 混合 42 题 × 组数 / 单题限时 / 通过数与分母 / 分组通过数 / 平均用时和动作数 / 暂停、复位、读档与提前退出数。
 
 本项目采用本地裁判、无账号、无分数上传。盲测约束正常界面可见信息，具备代码或浏览器存储访问能力的操作者可自行修改结果。公开比较请使用独立宿主、隔离浏览器和外部操作日志，不应把本地 JSON 当作防篡改证明。
 

@@ -29,7 +29,7 @@ class Renderer {
 class Env {fromScene(){return {texture:null};} dispose(){}}
 let pending;
 const raf=f=>{pending=f;};
-const body=read('index.html').split('<script type="module">')[1].split('</script>')[0]
+const body=read('sim.html').split('<script type="module">')[1].split('</script>')[0]
   .replace('const pack=await unpack();','const pack=files;')
   .replace('await Promise.all([load(pack.engine),load(pack.three)])','deps')
   .replace('T=graphics;', 'T={...graphics,WebGLRenderer:Renderer,PMREMGenerator:Env};')

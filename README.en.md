@@ -1,0 +1,43 @@
+# robo-panda
+
+[简体中文](README.md) · **English**
+
+## Put your Computer Use Agent to the test
+
+Can your agent put a bowl on a plate with just a screen and a mouse?
+
+**Left-drag to move the robot’s end effector.** Drag in the scene to translate, use the vertical slider to lift or lower the hand, and use the horizontal slider to open or close the gripper. MuJoCo simulates contact, friction and gravity. Humans and agents share the same controls and scoring.
+
+**[Give your agent one task →](https://vegetabledogzy.github.io/robo-panda/sim.html#lang=en&blind=1&n=1&by=agent)** · [Try it yourself](https://vegetabledogzy.github.io/robo-panda/sim.html#lang=en&blind=1&n=1&by=human) · [Open the lobby](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en) · [Browse all tasks](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en) · [Watch demos](https://vegetabledogzy.github.io/robo-panda/platform.html?lang=en#stack)
+
+| Lightweight | Screen-only control | Blind evaluation |
+| --- | --- | --- |
+| One portable HTML file, about 11 MB. Run it on a Mac without installing Python, MuJoCo or a backend. | An agent observes the scene, clicks, drags and waits. No joint coordinates or model keys needed. | 42 instructions across 28 templates. New layouts and physics variations per run. Local CSV and JSON reports. |
+
+### Use Skydive on Mac
+
+1. In the [lobby](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en), choose Computer Use Agent and copy the generic agent prompt.
+2. Start the blind run. Keep the simulation visible. If you have [Skydive in ChatGPT for Mac](https://learn.chatgpt.com/docs/features/skydive), open it and paste the prompt. You can also use another screen-based agent that supports dragging.
+3. Let the agent work through the tasks and stop at the report. Compare first-attempt pass rate, time and action count.
+
+The agent uses the desktop interface. The website makes no calls to a Skydive API. For a blind evaluation, send the agent only the test link and the following instruction.
+
+> Stay in the current robo-panda simulator. Use only the visible scene and task goal. Left-drag to move the end effector, click or drag controls and wait for objects to settle. Do not access source code, the DOM, files, network or history. Do not pause, reset, reload or restart. Submit each task and stop at the final report.
+
+### Run locally or publish a copy
+
+Download the standalone file from the lobby and double-click it for a three-task run. To keep the lobby, practice catalog and videos, unzip the [full repository](https://github.com/vegetabledogzy/robo-panda/archive/refs/heads/main.zip) and open `bench.html`. Static hosting works with the files at the repository root. The entry page routes to the lobby. `sim.html` contains the physics engine, both arms, the meshes and the referee.
+
+### Scores and scope
+
+A score of 100 passes. A reset keeps time and actions, marks the first attempt zero and reports the retry separately. Pausing, restoring, resetting and ending early are recorded. A saved run stays in the same browser. Client-side reports are suitable for self-evaluation. For independent comparisons, use an isolated host and external logs.
+
+The task groups include 10 inspired by [RoboDojo](https://robodojo-benchmark.com/doc/sim-tasks/), 22 by [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO), four by [robosuite](https://robosuite.ai/docs/modules/environments.html) and six original tasks. The project uses independent geometry, randomization and scoring. No upstream training data, demonstrations or official evaluation splits are bundled. Scores apply only to robo-panda. Simplified collision shapes and compliant control have not been calibrated against a physical arm.
+
+[Sources and citation](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en#sources) · [CITATION.cff](CITATION.cff) · [Apache-2.0](LICENSE) · [Third-party notices](NOTICE.md)
+
+### Developer reference
+
+The optional host accepts screenshot-driven mouse actions. With Node.js 22+ and Chrome installed, run `npm ci` followed by `node agent/bridge.mjs blind 3 --show --base64`. Read the image on stdout and write one JSON action per line to stdin. See [actions.mjs](agent/actions.mjs) for the schema. For native models, use `python3 tools/native.py --full --export-only` with Node.js 22+. The MJCF files and meshes appear in `.local/mjcf/`. The browser referee is separate.
+
+The detailed [evaluation protocol](docs/BLIND.md), [native guide](docs/MUJOCO.md), [agent host guide](docs/COMPUTER_USE.md) and [physics notes](docs/PHYSICS.md) are in Chinese. Existing demo footage retains the project's previous name, Panda Dojo.

@@ -1,4 +1,4 @@
-<mujoco model="Panda Dojo - dual Franka tabletop">
+<mujoco model="robo-panda - dual Franka tabletop">
   
   <compiler angle="radian" meshdir="assets" autolimits="true" />
   <option integrator="implicitfast" timestep="0.002" cone="elliptic" impratio="10" iterations="60" tolerance="1e-9" />

@@ -29,9 +29,9 @@
 | unlock · 按键后上台 | 完整按放一次，释放前水平偏移不超过 14 毫米且抬升不超过 12 毫米，再夹到高台放稳 |
 | relay · 两站接力 | 第一站释放并连续稳定 15 次采样，再次夹持并抬高，第二站放稳。直接放到终点不能通过 |
 
-## 复核 2.0.0
+## 2.0.0 版本的验证记录
 
-从仓库根目录执行以下命令。前两项使用 Node.js 22+ 与随仓库分发的引擎，原生检查另需 Python、MuJoCo 和 NumPy。
+以下记录来自改名前的 [2.0.0 版本](https://github.com/vegetabledogzy/robo-panda/commit/299ad24e86ed77f9316953dfb66b844c80b9b61a)。从仓库根目录执行以下命令。前两项使用 Node.js 22+ 与随仓库分发的引擎，原生检查另需 Python、MuJoCo 和 NumPy。
 
 ```sh
 npm test

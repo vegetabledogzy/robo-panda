@@ -6,7 +6,7 @@
 
 | 目标 | 入口 | 可用功能 |
 | --- | --- | --- |
-| 用人或 Agent 拖动双臂 | 桌面浏览器打开 `index.html` | 浏览器内 MuJoCo 3.3.8、实时渲染、布局、盲测、计分 |
+| 用人或 Agent 拖动双臂 | 桌面浏览器打开 `sim.html` | 浏览器内 MuJoCo 3.3.8、实时渲染、布局、盲测、计分 |
 | 用 Python 编写控制器 | 导出 XML 和网格后用 MuJoCo 加载 | 读取关节、接触、末端位姿，写入控制信号 |
 | 在原生窗口看模型运动 | 运行下面的 viewer 命令 | 标准布局和左臂往复演示 |
 
@@ -22,17 +22,17 @@ python3 tools/native.py --full
 mjpython tools/native.py --full bridge --viewer
 ```
 
-带 `--full` 时通过 [models.mjs](../tools/models.mjs) 从网页同源定义生成 42 份标准 MJCF 和 home 关键帧到 `.local/mjcf/`，提取 67 个已校验的网格。第三条在 macOS 打开双墩架桥，Linux 或 Windows 可用 python 代替 mjpython。用[任务库](https://vegetabledogzy.github.io/panda-dojo/tasks.html)里的 ID 替换 bridge 来切换场景。控制脚本只检查左末端运动，原生 XML 没有网页随机抽样或裁判。请在网页完成盲测。
+带 `--full` 时通过 [models.mjs](../tools/models.mjs) 从网页同源定义生成 42 份标准 MJCF 和 home 关键帧到 `.local/mjcf/`，提取 67 个已校验的网格。第三条在 macOS 打开双墩架桥，Linux 或 Windows 可用 python 代替 mjpython。用[任务库](https://vegetabledogzy.github.io/robo-panda/tasks.html)里的 ID 替换 bridge 来切换场景。控制脚本只检查左末端运动，原生 XML 没有网页随机抽样或裁判。请在网页完成盲测。
 
 下方默认命令保留四个预生成模型的简便用法，无需 Node.js。
 
 ## 1　取得文件
 
-下载并解压 [ZIP](https://github.com/vegetabledogzy/panda-dojo/archive/refs/heads/main.zip)，在有 index.html 的目录打开终端。如果使用 Git，执行以下命令。
+下载并解压 [ZIP](https://github.com/vegetabledogzy/robo-panda/archive/refs/heads/main.zip)，在有 sim.html 的目录打开终端。如果使用 Git，执行以下命令。
 
 ```sh
-git clone https://github.com/vegetabledogzy/panda-dojo.git
-cd panda-dojo
+git clone https://github.com/vegetabledogzy/robo-panda.git
+cd robo-panda
 ```
 
 ## 2　只需要模型文件时
@@ -64,7 +64,7 @@ Windows PowerShell 可用 `py -3.11 -m venv .venv`，之后将上面的 `python`
 mjpython tools/native.py tubes --viewer
 ```
 
-Linux 和 Windows 图形桌面使用 `python tools/native.py tubes --viewer`。把 tubes 换成 stack、swap 或 cover 即可切换。窗口中左臂周期性抬升，网页左键操作请回到 index.html。
+Linux 和 Windows 图形桌面使用 `python tools/native.py tubes --viewer`。把 tubes 换成 stack、swap 或 cover 即可切换。窗口中左臂周期性抬升，网页左键操作请回到 sim.html。
 
 ## 4　在自己的控制器里移动夹爪
 
@@ -105,6 +105,6 @@ print("after", d.site("LTCP").xpos.copy())
 | 找不到 obj 或 stl | 执行导出命令，检查载入路径是否以 .local/mjcf 开头 |
 | Mac 提示需要 mjpython | 激活上面的虚拟环境，用 mjpython 运行带 --viewer 的命令 |
 | Python 看不到浏览器分数 | 评分逻辑在 [judge.js](../src/judge.js)，需要正式验收时使用网页 |
-| 编辑源文件后页面没变 | 保留已签入的 index.html，在 Node.js 22+ 下运行 npm run build，再刷新页面。请勿直接改生成的 XML |
+| 编辑源文件后页面没变 | 保留已签入的 sim.html，在 Node.js 22+ 下运行 npm run build，再刷新页面。请勿直接改生成的 XML |
 
 参考 [MuJoCo Python 绑定与 viewer](https://mujoco.readthedocs.io/en/stable/python.html) · [Menagerie Panda 原始模型](https://github.com/google-deepmind/mujoco_menagerie/tree/main/franka_emika_panda)

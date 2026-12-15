@@ -1,7 +1,7 @@
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v)),random=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296,rand=(a,b)=>a+(b-a)*random();
 const shuffled=a=>{a=a.slice();for(let i=a.length-1;i;i--){let j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const colors=['#f14943','#27bd88','#398afa'],labels=['红','绿','蓝'],sign=i=>i===0?-1:1;
-const tasks=catalog.map(c=>[c.title,suites[c.suite]+' / '+c.group,c.rule,c.type==='classic'?'拖动物件并留出抓取空间。':'保留任务的空间关系，使用随机布置切换场景。']);
+const colors=['#f14943','#27bd88','#398afa'],labels=[bi('红',"Red"),bi('绿',"Green"),bi('蓝',"Blue")],sign=i=>i===0?-1:1;
+const tasks=catalog.map(c=>[c.title,suites[c.suite]+' / '+c.group,c.rule,c.type==='classic'?bi('拖动物件并留出抓取空间。',"Drag the objects apart to leave room for grasping."):bi('保留任务的空间关系，使用随机布置切换场景。',"Shuffle to vary the layout while preserving spatial relations.")]);
 let mode='boot',trial,drag=null,side=0,view=0,fine=false,clock=0,stats,arms,items,modelSource='',modelText='',tick=0;
 const low=.022,high=.255,dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]),same=(a,b)=>a.every((v,i)=>v===b[i]);
 const home=i=>[.066,sign(i)*.306,.206,0,0,0];
@@ -34,9 +34,9 @@ function issue(t){
  const p=t.p;
  for(let i=0;i<p.length;i++)for(let j=0;j<i;j++){
   const dx=Math.abs(p[i][0]-p[j][0]),dy=Math.abs(p[i][1]-p[j][1]);
-  if(t.k===2&&i<3&&dy<.108)return '请拉开色块的左右距离，给杯子留出空间。';
+  if(t.k===2&&i<3&&dy<.108)return bi('请拉开色块的左右距离，给杯子留出空间。',"Leave more space between the blocks for the cups.");
   const [a,b]=t.k===3&&i===3?[.086,.181]:t.k===2?[.116,.134]:t.k===1?[.108,.118]:[.079,.102];
-  if(dx<a&&dy<b)return '物件太近，请稍微分开后再开始。'
+  if(dx<a&&dy<b)return bi('物件太近，请稍微分开后再开始。',"Move the objects further apart before starting.")
  }
  return ''
 }

@@ -11,7 +11,7 @@ assert.equal(example.seed,undefined);
 assert.equal(example.task,undefined);
 assert.equal(example.count,42);
 assert.equal(example.pool,-1);
-const names=['RoboDojo','LIBERO','robosuite','Panda Dojo'];
+const names=['RoboDojo','LIBERO','robosuite','robo-panda'];
 for(let n=0;n<50;n++){
  const session=parseRun('?blind=1&n=42');
  while(session.results.length<42){

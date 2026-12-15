@@ -2,7 +2,7 @@
 
 [返回首页](../README.md) · [给 Agent 的提示词](COMPUTER_USE.md#prompt) · [MuJoCo 原生版](MUJOCO.md)
 
-> 本页仅供练习，含操作策略和评分细节。要直接盲测，请使用 [盲测大厅](https://vegetabledogzy.github.io/panda-dojo/bench.html) 和 [盲测协议](BLIND.md)。
+> 本页仅供练习，含操作策略和评分细节。要直接盲测，请使用 [盲测大厅](https://vegetabledogzy.github.io/robo-panda/bench.html) 和 [盲测协议](BLIND.md)。
 
 ## 出题与交接
 

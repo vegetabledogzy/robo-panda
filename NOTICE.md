@@ -1,6 +1,6 @@
-# Panda Dojo
+# robo-panda
 
-Copyright 2026 Panda Dojo contributors. Original code and documentation are licensed under the [Apache License, Version 2.0](LICENSE). Retain applicable notices and mark modified files when redistributing changes. Third-party components remain under their own licenses.
+Copyright 2026 Panda Dojo contributors. The project is now named robo-panda. Original code and documentation are licensed under the [Apache License, Version 2.0](LICENSE). Retain applicable notices and mark modified files when redistributing changes. Third-party components remain under their own licenses.
 
 ## Third-party components
 
@@ -8,4 +8,4 @@ Copyright 2026 Panda Dojo contributors. Original code and documentation are lice
 - Meshes and original Panda MJCF from [Google DeepMind MuJoCo Menagerie, franka_emika_panda](https://github.com/google-deepmind/mujoco_menagerie/tree/main/franka_emika_panda), [Apache 2.0](licenses/Apache-2.0.txt). Mesh files are unchanged. The derived MJCF duplicates and repositions the arms, changes reference poses and contact settings, adds finger actuation, compliant welds, mocap targets, tool sites, task geometry and an initial keyframe for native use.
 - [Three.js 0.151.3](https://www.npmjs.com/package/three/v/0.151.3), Copyright 2010–2023 Three.js authors, [MIT](licenses/three-MIT.txt).
 
-Panda Dojo independently implements a set of manipulation objectives inspired by RoboDojo, LIBERO and robosuite, and includes six local extensions. No official benchmark code, training data, recorded demonstrations or evaluation splits are bundled. See [source map](docs/SOURCES.md) for scope and references. Scores are specific to this implementation.
+robo-panda independently implements a set of manipulation objectives inspired by RoboDojo, LIBERO and robosuite, and includes six local extensions. No official benchmark code, training data, recorded demonstrations or evaluation splits are bundled. See [source map](docs/SOURCES.md) for scope and references. Scores are specific to this implementation.

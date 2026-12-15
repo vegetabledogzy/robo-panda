@@ -1,13 +1,13 @@
 $('instructions').onclick=()=>$('manual').showModal();
 $('gotIt').onclick=()=>$('manual').close();
-const levels=['标准','物理扰动','未知手感'],descs=['固定镜头、质量、摩擦和拖动灵敏度。适合先熟悉双臂操作。','随机改变镜头、质量和指尖摩擦。积木或试管尺寸也会变化。','加入物理扰动，并随机改变平移与升降灵敏度。先短拖试探手感。'];
+const levels=[bi('标准',"Standard"),bi('物理扰动',"Physics"),bi('未知手感',"Unknown gains")],descs=[bi('固定镜头、质量、摩擦和拖动灵敏度。适合先熟悉双臂操作。',"Fixed camera, mass, friction and drag sensitivity. Use this mode to learn the controls."),bi('随机改变镜头、质量和指尖摩擦。积木或试管尺寸也会变化。',"Camera, mass and finger friction vary. Some blocks and tubes also change size."),bi('加入物理扰动，并随机改变平移与升降灵敏度。先短拖试探手感。',"Drag sensitivity varies as well. Try a short movement first.")];
 const angles=[Math.PI*.5,Math.PI/5,Math.PI/5];
 const buttons=(id,action)=>Array.from($(id).children).forEach((el,i)=>el.onclick=()=>action(i));
 const chosen=(id,n)=>Array.from($(id).children).forEach((el,i)=>el.classList.toggle('active',n===i));
 const shades=o=>o.map(i=>'<span><i style="background:'+colors[i]+'"></i>'+labels[i]+'</span>').join('<em>→</em>');
-if(!batch)$('taskPicker').innerHTML=suites.map((name,j)=>'<optgroup label="'+name+' Lite">'+catalog.map((c,i)=>c.suite===j?'<option value="'+i+'">'+c.title+' · '+c.group+'</option>':'').join('')+'</optgroup>').join('');
+if(!batch)$('taskPicker').innerHTML=suites.map((name,j)=>'<optgroup label="'+name+(j===3?'':' Lite')+'">'+catalog.map((c,i)=>c.suite===j?'<option value="'+i+'">'+c.title+' · '+c.group+'</option>':'').join('')+'</optgroup>').join('');
 $('orderSelect').innerHTML=['012','021','102','120','201','210'].map(v=>'<option value="'+v+'">'+[...v].map(j=>labels[j]).join(' → ')+'</option>').join('');
-$('rotations').innerHTML=['偏航','俯仰','滚转'].map((s,i)=>'<span>'+s+'</span><div class="track" id="angle'+i+'"><div class="rail"><div class="handle" id="knob'+i+'">↔</div></div></div>').join('');
+$('rotations').innerHTML=[bi('偏航',"Yaw"),bi('俯仰',"Pitch"),bi('滚转',"Roll")].map((s,i)=>'<span>'+s+'</span><div class="track" id="angle'+i+'"><div class="rail"><div class="handle" id="knob'+i+'">↔</div></div></div>').join('');
 function message(){
  const error=issue(trial);
  $('message').textContent=error;$('start').disabled=!!error
@@ -16,10 +16,10 @@ function changeView(i){
  view=i;chosen('views',i);resizeScene();render()
 }
 function config(){
- mode='setup';drag=null;side=0;fine=false;
+ mode='setup';$('uiLang').hidden=false;drag=null;side=0;fine=false;
  for(const n of ['edit','history'])$(n).hidden=false;
  for(const n of ['panel','rise','finish'])$(n).hidden=true;
- $('mode').textContent='布置场景';$('hint').textContent=trial.k<4?'左键拖动物件布置场景，切到俯视更容易对齐':'随机布置可更换场景，点击开始后控制机械臂';
+ $('mode').textContent=bi('布置场景',"Setup");$('hint').textContent=trial.k<4?bi('左键拖动物件布置场景，切到俯视更容易对齐',"Drag objects to place them. Use the top view to align."):bi('随机布置可更换场景，点击开始后控制机械臂',"Shuffle the layout, then start to control the arms.");
  const t=trial,[title,en,rule,help]=tasks[t.k];
  $('taskPicker').value=String(t.k);chosen('levels',t.level-1);
  for(const b of $('nav').children)b.disabled=false;
@@ -31,7 +31,7 @@ function config(){
 async function layout(t,resetView=false){
  if(!['setup','done'].includes(mode))return;
  drag=null;mode='loading';if(resetView)view=0;
- $('loading').hidden=false;$('info').textContent='布置工作台…';
+ $('loading').hidden=false;$('info').textContent=bi('布置工作台…',"Setting up the table…");
  try{await new Promise(r=>setTimeout(r,25));prepare(t);config()}catch(e){failed(e)}
 }
 $('taskPicker').onchange=e=>{const k=Number(e.target.value);if(!batch&&mode==='setup'&&trial.k!==k)layout(makeTrial(k,trial.level),true)};
@@ -54,8 +54,8 @@ function bars(){
 function selectArm(i){
  side=i;chosen('arms',side);
  for(let j of [0,1])$('eye'+j).classList.toggle('active',side===j);
- $('mode').textContent=(batch?'盲测中  /  ':'练习中  /  ')+(i===0?'左臂':'右臂');
- $('hint').textContent=(side?'右臂':'左臂')+'　·　拖动画面平移　·　竖条升降　·　横条开合';
+ $('mode').textContent=(batch?bi('盲测中  /  ',"Blind  /  "):bi('练习中  /  ',"Practice  /  "))+(i===0?bi('左臂',"Left arm"):bi('右臂',"Right arm"));
+ $('hint').textContent=(side?bi('右臂',"Right arm"):bi('左臂',"Left arm"))+bi('　·　拖动画面平移　·　竖条升降　·　横条开合'," · Drag to move · Vertical for height · Horizontal for grip");
  $('fine').classList.toggle('active',fine);bars()
 }
 buttons('arms',selectArm);
@@ -115,12 +115,12 @@ function run(prepared=false,continuing=false){
  if(issue(trial))return;
  try{
   drag=null;mode='live';if(!continuing){side=0;fine=false}if(!prepared)prepare(trial);
-  for(let b of $('nav').children)b.disabled=true;
+  $('uiLang').hidden=true;for(let b of $('nav').children)b.disabled=true;
   $('edit').hidden=$('history').hidden=true;
   $('panel').hidden=$('rise').hidden=$('finish').hidden=false;
-  $('brief').textContent=batch?'任务目标':tasks[trial.k][0];$('rule').textContent=objective(trial);
-  if(!batch)$('helpText').textContent=trial.k<4?'完成后双爪张开，抬高并回到各自圆环上方。':'按本题目标验收。放置后应脱离物件并等待稳定。';
-  $('target').hidden=trial.k!==0;$('target').innerHTML=trial.k?'':'底 → 顶　'+shades(trial.order);
+  $('brief').textContent=batch?bi('任务目标',"Task goal"):tasks[trial.k][0];$('rule').textContent=objective(trial);
+  if(!batch)$('helpText').textContent=trial.k<4?bi('完成后双爪张开，抬高并回到各自圆环上方。',"Finish with both hands open, raised above their home rings."):bi('按本题目标验收。放置后应脱离物件并等待稳定。',"Follow the goal. Release placed objects and let them settle.");
+  $('target').hidden=trial.k!==0;$('target').innerHTML=trial.k?'':bi('底 → 顶　',"Base → top  ")+shades(trial.order);
   selectArm(side);changeView(view);
   clock=stats.begin=performance.now();const id=++runId;
   if(batch){startClock();if(!sameScreen())return}
@@ -139,8 +139,8 @@ function run(prepared=false,continuing=false){
  }catch(e){failed(e)}
 }
 $('start').onclick=()=>{if(mode==='setup')run()};
-const key='panda-dojo-local-v1';let history=[],persist=true;
-if(!batch)try{history=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(history))history=[]}catch{persist=false}
+const key='robo-panda-local-v1';let history=[],persist=true;
+if(!batch)try{history=JSON.parse(localStorage.getItem(key)||localStorage.getItem('panda-dojo-local-v1')||'[]');if(!Array.isArray(history))history=[]}catch{persist=false}
 function save(r){
  const st=stats,rec={layout:JSON.stringify(trial),date:new Date().toISOString(),task:trial.k,level:trial.level,score:r.score,seconds:Math.round((performance.now()-st.begin)/1000),moves:st.moves,lifts:st.lifts,losses:st.losses,recovered:st.recovered,reason:r.reason};
  history.push(rec);
@@ -150,19 +150,19 @@ function save(r){
 $('finish').onclick=()=>{
  if(batch){finishBlind();return}
  if(mode!=='live'||drag)return;
- $('heading').textContent='由布置者验收';$('detail').textContent='请确认物件已经停稳，双爪完全张开并抬高，分别回到左右圆环上方。确认后本轮结束并记录结果。';
- if(trial.k>=4)$('detail').textContent='将依据本题目标验收。确认后结束本轮并记录结果。';
- $('back').textContent='继续操作';$('accept').textContent='确认结束';$('judge').showModal()
+ $('heading').textContent=bi('由布置者验收',"Review this attempt");$('detail').textContent=bi('请确认物件已经停稳，双爪完全张开并抬高，分别回到左右圆环上方。确认后本轮结束并记录结果。',"Check that all objects have settled and both hands are open and raised above their home rings. Confirm to finish and log this attempt.");
+ if(trial.k>=4)$('detail').textContent=bi('将依据本题目标验收。确认后结束本轮并记录结果。',"Check the current state against the goal and record this attempt.");
+ $('back').textContent=bi('继续操作',"Continue");$('accept').textContent=bi('确认结束',"Finish");$('judge').showModal()
 };
 $('judge').oncancel=e=>{if(mode==='done')e.preventDefault()};
 $('back').onclick=()=>{$('judge').close();if(mode==='done')layout(trial)};
 $('accept').onclick=()=>{
  if(mode==='done'){$('judge').close();run();return}
  if(mode!=='live')return;
- const r=verdict(),rec=save(r);mode='done';$('mode').textContent='本轮结束';
- $('heading').textContent=(r.score===100?'完成任务':'本轮未通过')+'　'+r.score+' / 100';
- $('detail').textContent=(r.reason||'物件已停稳，双爪已张开并回到起点。')+'\n\n用时 '+rec.seconds+' 秒　操作 '+rec.moves+' 次　抓起 '+rec.lifts+' 次\n滑落 '+rec.losses+' 次　重新夹起 '+rec.recovered+' 次'+(persist?'':'\n当前浏览器仅支持本页记录，请及时导出。');
- $('back').textContent='返回布置';$('accept').textContent='同场重试'
+ const r=verdict(),rec=save(r);mode='done';$('mode').textContent=bi('本轮结束',"Finished");
+ $('heading').textContent=(r.score===100?bi('完成任务',"Task complete"):bi('本轮未通过',"Not passed"))+'　'+r.score+' / 100';
+ $('detail').textContent=(r.reason||bi('物件已停稳，双爪已张开并回到起点。',"Objects settled and both hands returned open to their home position."))+bi('\n\n用时 ',"\n\nTime ")+rec.seconds+bi(' 秒　操作 '," s · Moves ")+rec.moves+bi(' 次　抓起 '," · Lifts ")+rec.lifts+bi(' 次\n滑落 ',"\nSlips ")+rec.losses+bi(' 次　重新夹起 '," · Recoveries ")+rec.recovered+bi(' 次',"")+(persist?'':bi('\n当前浏览器仅支持本页记录，请及时导出。',"\nStorage is unavailable. Export your results now."));
+ $('back').textContent=bi('返回布置',"Back to setup");$('accept').textContent=bi('同场重试',"Retry layout")
 };
 const ratio=(a,b)=>b?Math.round(100*a/b)+'%':'—';
 $('history').onclick=()=>{
@@ -171,26 +171,26 @@ $('history').onclick=()=>{
  for(let i=0;i<tasks.length;i++){
   if(i>=4&&!history.some(r=>r.task===i))continue;
   let rows=history.filter(r=>r.task===i),success=rows.filter(r=>r.score===100).length,card=document.createElement('div');
-  card.innerHTML=tasks[i][0]+'<b>'+ratio(success,rows.length)+'</b>'+success+' / '+rows.length+' 次通过';totals.appendChild(card)
+  card.innerHTML=tasks[i][0]+'<b>'+ratio(success,rows.length)+'</b>'+success+' / '+rows.length+bi(' 次通过'," passed");totals.appendChild(card)
  }
  const table=document.createElement('table');log.appendChild(table);
- for(let row of [['任务','难度','得分','用时','操作','滑落恢复'],...history.slice().reverse().map(r=>[tasks[r.task][0],levels[r.level-1],r.score,r.seconds+' 秒',r.moves,r.recovered+' / '+r.losses])]){
+ for(let row of [[bi('任务',"Task"),bi('难度',"Difficulty"),bi('得分',"Score"),bi('用时',"Time"),bi('操作',"Moves"),bi('滑落恢复',"Recoveries")],...history.slice().reverse().map(r=>[tasks[r.task][0],levels[r.level-1],r.score,r.seconds+bi(' 秒'," s"),r.moves,r.recovered+' / '+r.losses])]){
   const tr=table.insertRow();
-  for(let name of row){let cell=document.createElement(row[0]==='任务'?'th':'td');cell.textContent=name;tr.appendChild(cell)}
+  for(let name of row){let cell=document.createElement(row[0]===bi('任务',"Task")?'th':'td');cell.textContent=name;tr.appendChild(cell)}
  }
  const loss=history.reduce((s,r)=>s+r.losses,0),recovery=history.reduce((s,r)=>s+r.recovered,0);
- $('about').textContent=(history.length?'共 '+history.length+' 轮，滑落恢复率 '+ratio(recovery,loss)+'。保持夹紧时物件在空中脱离，随后重新夹起算一次恢复。':'还没有验收记录。建议每关随机布置 20 轮，每次验收都会单独记录。')+'\n'+(persist?'记录保存在当前浏览器中，导出含本轮初始布局和扰动参数。':'记录仅在本次打开期间保留，请及时导出。');
+ $('about').textContent=(history.length?bi('共 ',"Total ")+history.length+bi(' 轮，滑落恢复率 '," trials · Recovery rate ")+ratio(recovery,loss)+bi('。保持夹紧时物件在空中脱离，随后重新夹起算一次恢复。',". A recovery means regrasping an object in the air after a slip with the gripper closed."):bi('还没有验收记录。建议每关随机布置 20 轮，每次验收都会单独记录。',"No results yet. Try 20 random layouts per task. Each attempt is logged separately."))+'\n'+(persist?bi('记录保存在当前浏览器中，导出含本轮初始布局和扰动参数。',"Records stay in this browser. Practice exports include the initial layout and physics parameters."):bi('记录仅在本次打开期间保留，请及时导出。',"Session only. Export before leaving."));
  $('export').disabled=!history.length;$('records').showModal()
 };
 $('dismiss').onclick=()=>$('records').close();
 $('export').onclick=()=>{
- const rows=[['验收时间 UTC','关卡','难度','得分','用时秒','操作次数','提起次数','夹紧时滑落','再次夹起','结果','本轮布局与参数 JSON'],...history.map(r=>[r.date,tasks[r.task][0],levels[r.level-1],r.score,r.seconds,r.moves,r.lifts,r.losses,r.recovered,r.reason||'成功',r.layout||''])];
+ const rows=[[bi('验收时间 UTC',"Reviewed UTC"),bi('关卡',"Task"),bi('难度',"Difficulty"),bi('得分',"Score"),bi('用时秒',"Time (s)"),bi('操作次数',"Move count"),bi('提起次数',"Lifts"),bi('夹紧时滑落',"Slips"),bi('再次夹起',"Recoveries"),bi('结果',"Result"),bi('本轮布局与参数 JSON',"Layout and parameters (JSON)")],...history.map(r=>[r.date,tasks[r.task][0],levels[r.level-1],r.score,r.seconds,r.moves,r.lifts,r.losses,r.recovered,r.reason||bi('成功',"Success"),r.layout||''])];
  const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
- let a=document.createElement('a');a.href=url;a.download='PandaDojo-'+Date.now()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+ let a=document.createElement('a');a.href=url;a.download='robo-panda-'+Date.now()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
 };
 window.addEventListener('resize',()=>{if(['setup','live','paused','done'].includes(mode)){resizeScene();render()}});
 async function unpack(){
- if(typeof DecompressionStream==='undefined')throw Error('请使用新版 Safari 或 Chrome 打开此文件');
+ if(typeof DecompressionStream==='undefined')throw Error(bi('请使用新版 Safari 或 Chrome 打开此文件',"Open this file in a recent version of Safari or Chrome."));
  let s=$('pack').textContent.trim(),b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));$('pack').remove();
  let raw=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  let files={},n=new DataView(raw).getUint32(0,true),pos=4+n;
@@ -204,28 +204,28 @@ async function load(bytes){
 }
 function failed(e){
  clearInterval(alarm);
- console.error(e);mode='error';$('loading').hidden=false;$('mode').textContent='已停止';$('info').textContent='未能运行，请在新版 Chrome 中打开并启用 WebGL。'+String(e?.message||e).slice(0,145)
+ console.error(e);mode='error';$('loading').hidden=false;$('mode').textContent=bi('已停止',"Stopped");$('info').textContent=bi('未能运行，请在新版 Chrome 中打开并启用 WebGL。',"Could not start. Try a recent Chrome browser with WebGL enabled. ")+String(e?.message||e).slice(0,145)
 }
 async function main(){
  const pack=await unpack();
- $('info').textContent='加载双臂模型与材质…';
+ $('info').textContent=bi('加载双臂模型与材质…',"Loading arms and materials…");
  const [engine,graphics]=await Promise.all([load(pack.engine),load(pack.three)]);T=graphics;
  mj=await engine.default();const fs=mj.FS;
  fs.mkdir('/working');fs.mount(mj.MEMFS,{root:'.'},'/working');fs.mkdir('/working/assets');
  for(const [path,data] of Object.entries(pack))if(path.startsWith('assets/'))fs.writeFile('/working/'+path,data);
  modelSource=new TextDecoder().decode(pack['model.xml']);
- $('info').textContent='初始化关节、碰撞与工作台…';
+ $('info').textContent=bi('初始化关节、碰撞与工作台…',"Initializing joints, collisions and table…");
  await new Promise(r=>setTimeout(r,25));
  // Optional launch settings select the initial scene. They never set the pose or the score.
- const params = new URLSearchParams(location.search);
+ const params = new URLSearchParams(runQuery);
  if(batch){
-  document.body.classList.add('blind');$('meter').hidden=false;
+  document.body.classList.add('blind');$('uiLang').hidden=true;$('meter').hidden=false;
   $('nav').hidden=$('edit').hidden=$('history').hidden=$('instructions').hidden=true;
   startSession(params);
   if(mode==='live')$('loading').hidden=true;
   return;
  }
- $('start').firstChild && ($('start').firstChild.textContent='开始练习');
+ $('start').firstChild && ($('start').firstChild.textContent=bi('开始练习',"Start practice"));
  const task = taskIds.indexOf(params.get('task'));
  const level = Number(params.get('level'));
  prepare(makeTrial(Math.max(0, task), [1,2,3].includes(level) ? level : 1, params.get('shuffle')==='1'));

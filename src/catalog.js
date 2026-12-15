@@ -1,6 +1,6 @@
 // Shared by the offline simulator and the lightweight benchmark launcher.
 // Stable array indices 0..3 preserve the previous browser's saved scores.
-const suites=['RoboDojo','LIBERO','robosuite','Panda Dojo'];
+const suites=['RoboDojo','LIBERO','robosuite','robo-panda'];
 const catalog=[];
 function addTask(suite,id,title,group,rule,type,extra={}){
  catalog.push({suite,id,title,group,rule,type,...extra});
@@ -40,7 +40,7 @@ addTask(2,'lift','单块提起','Lift','夹起红块，抬升至少 8 厘米并�
 addTask(2,'stack-two','双块堆叠','Stack','将红块叠到绿色底块正中，松手后保持稳定。绿块留在原位。','stackTwo');
 addTask(2,'dual-lift','双臂端盘','Two Arm Lift','双臂同时夹持托盘两端，平稳抬起 6 厘米并保持半秒。','dual',{holding:true});
 addTask(2,'bins','双格分拣','Pick Place','蓝色牛奶盒放进左侧蓝格，红色番茄罐放进右侧红格。','bins');
-// Panda Dojo extensions. The names describe local objectives, not upstream IDs.
+// robo-panda extensions. The names describe local objectives, not upstream IDs.
 addTask(3,'gate','窄门推送','路径约束','沿桌面将橙块从两根立柱之间推到绿框内。不能提起或绕过门。','gate');
 addTask(3,'detour','绕障推送','路径规划','沿桌面绕过灰色隔板，把橙块推至绿框内。不能提起。','detour');
 addTask(3,'turn','横竖转位','旋转对齐','夹起橙色长条，将它转向放在绿框正中，长边与框平行。','turn');
@@ -77,6 +77,11 @@ function drawTrial(batch){
 // The participant receives only a statement of the outcome and any mandatory sequence.
 function objective(t){
  const c=catalog[t.k];
+ if(en){
+  if(c.type==='press')return 'Press and release each button in order. '+t.sequence.map(i=>i?'Blue':'Yellow').join(' → ')+'.';
+  if(c.id==='tubes')return 'Place all three tubes in separate holes, fully seated and standing upright without support.';
+  return c.rule;
+ }
  if(c.type==='press')return '按顺序完成三次按下与释放，顺序为 '+t.sequence.map(i=>i?'蓝':'黄').join(' → ')+'。';
  if(c.type==='pushT')return '沿桌面移动紫色 T，使位置和朝向与青色 T 一致，不能提起。';
  if(c.type==='sweep')return '三块积木全部进入青色区域，不能提起。';

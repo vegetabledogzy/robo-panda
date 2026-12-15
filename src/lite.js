@@ -232,22 +232,22 @@ function liteSpecs(t,body,box,cyl){
 function observeLite(hits,x){
  const t=catalog[trial.k].type,a=stats.props[0];
  if(t==='gate'||t==='detour'){
-  if(a.z>.012)stats.bad='必须沿桌面移动。';
+  if(a.z>.012)stats.bad=bi('必须沿桌面移动。',"Keep the object on the table.");
   const [x0,y0]=a.pos,center=trial.p[2];
   if(t==='gate'&&Math.abs(x0-center[0])<.013){
    if(Math.abs(y0-(center[1]+trial.p[3][1])/2)<.041)stats.crossed=true;
-   else stats.bad='没有从门内穿过。';
+   else stats.bad=bi('没有从门内穿过。',"The block missed the gate.");
   }
   if(t==='detour'&&Math.abs(y0-center[1])<.014&&x0>center[0]+.090)stats.crossed=true;
  }
  if(t==='unlock'){
   const travel=x[items[2].q];
-  if(!stats.presses&&(dist(a.pos,trial.p[0])>.014||a.z>.012))stats.bad='按钮释放前物件已移动。';
+  if(!stats.presses&&(dist(a.pos,trial.p[0])>.014||a.z>.012))stats.bad=bi('按钮释放前物件已移动。',"The object moved before the button was released.");
   if(!stats.down&&travel>.011){stats.down=true;stats.confirmed=false}
   if(stats.down&&hits[2])stats.confirmed=true;
   if(stats.down&&travel<.0035){
     stats.down=false;stats.presses++;
-    if(!stats.confirmed||stats.presses>1)stats.bad='按键次数或接触不符。';
+    if(!stats.confirmed||stats.presses>1)stats.bad=bi('按键次数或接触不符。',"Invalid press count or contact.");
   }
  }
  if(t==='relay'){
@@ -261,7 +261,7 @@ function observeLite(hits,x){
    if(h.down&&hits[i])h.valid=true;
    if(down<.0035&&h.down){
     h.down=false;
-    if(!h.valid||i!==trial.sequence[stats.presses]||stats.props[1-i].down)stats.bad='按键顺序或次数有误。';
+    if(!h.valid||i!==trial.sequence[stats.presses]||stats.props[1-i].down)stats.bad=bi('按键顺序或次数有误。',"Incorrect button order or count.");
     stats.presses++;
    }
   }
@@ -275,9 +275,9 @@ function observeLite(hits,x){
  for(const [i,b] of items.entries()){
   if(!b.dynamic)continue;
   const s=stats.props[i];
-  if((t==='pushT'||t==='pushPlate'||t==='sweep')&&s.z>.012)stats.bad='物件被抬离了桌面。';
+  if((t==='pushT'||t==='pushPlate'||t==='sweep')&&s.z>.012)stats.bad=bi('物件被抬离了桌面。',"The object left the table.");
   if(((t==='spatial'&&i===1)||(t==='object'&&i>0)||(t==='pair'&&i===2)||(t==='stackTwo'&&i===1))&&
-   (dist(s.pos,trial.p[i])>.023||s.z>.015||s.upright<.94))stats.bad='需要留在原位的物件发生了移动。';
+   (dist(s.pos,trial.p[i])>.023||s.z>.015||s.upright<.94))stats.bad=bi('需要留在原位的物件发生了移动。',"An object that should stay in place moved.");
  }
 }
 function judgeLite(){
@@ -286,13 +286,13 @@ function judgeLite(){
  if(t==='press'){
   const n=trial.sequence.length;
   const pass=stats.presses===n&&!s.some(h=>h.down||h.robot);
-  return {score:pass?100:Math.min(75,Math.floor(75*stats.presses/n)),reason:pass?'':'按键序列未完成。'};
+  return {score:pass?100:Math.min(75,Math.floor(75*stats.presses/n)),reason:pass?'':bi('按键序列未完成。',"Button sequence incomplete.")};
  }
  if(c.holding){
   const pass=stats.hold>=25&&s[0].rest.length===0;
-  return {score:pass?100:0,reason:pass?'':'提交时未保持稳定夹持或高度不足。'};
+  return {score:pass?100:0,reason:pass?'':bi('提交时未保持稳定夹持或高度不足。',"The grip was unstable or the object was too low at submission.")};
  }
- if(!s[0].pos)return {score:0,reason:'尚未初始化。'};
+ if(!s[0].pos)return {score:0,reason:bi('尚未初始化。',"Not initialized.")};
  const ready=(i,z=0,lift=true)=>s[i].upright>.975&&Math.abs(s[i].z-z)<.004&&s[i].still>=12&&(!lift||s[i].up);
  const at=(i,j,z=.008,r=.033,lift=true)=>ready(i,z,lift)&&s[i].rest.includes(z>0?j:-1)&&dist(s[i].pos,p[j])<r;
  const inside=(i,j,w=.122)=>ready(i,.006)&&s[i].rest.includes(j)&&Math.abs(s[i].pos[0]-p[j][0])<.04&&Math.abs(s[i].pos[1]-p[j][1])<w-.027;
@@ -328,7 +328,7 @@ function judgeLite(){
  }
  const n=goals.filter(Boolean).length;
  let score=goals.length?Math.floor(100*n/goals.length):0;
- let reason=score===100?'':'就位 '+n+' / '+goals.length+'，检查目标、位置、朝向和稳定性。';
- if(score===100&&stats.stable<23){score=75;reason='松手后物件尚未停稳。'}
+ let reason=score===100?'':bi('就位 ',"In place ")+n+' / '+goals.length+bi('，检查目标、位置、朝向和稳定性。',". Check the target, position, orientation and stability.");
+ if(score===100&&stats.stable<23){score=75;reason=bi('松手后物件尚未停稳。',"Objects have not settled after release.")}
  return {score,reason};
 }

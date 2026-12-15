@@ -2,15 +2,19 @@
 
 [返回首页](../README.md) · [四关任务卡](TASKS.md) · [MuJoCo 原生版](MUJOCO.md)
 
+## 在 macOS 上使用 Skydive
+
+打开[网页大厅](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh#mac)并复制通用指令。在浏览器开始盲测，切到已开通 Skydive 的 Mac 版 ChatGPT，按[官方说明](https://learn.chatgpt.com/docs/features/skydive)打开 Skydive 并粘贴指令。通过屏幕和鼠标交互，网页不接收密钥。请仅授权当前仿真任务。也可以使用下文的独立截图与鼠标桥接器。两种方式分开使用。
+
 ## 默认盲测
 
-[盲测大厅](https://vegetabledogzy.github.io/panda-dojo/bench.html) · [评测协议](BLIND.md)
+[盲测大厅](https://vegetabledogzy.github.io/robo-panda/bench.html) · [评测协议](BLIND.md)
 
 正式测评只给新会话看当前网页画面和通用指令。以下练习策略和示例坐标请与参赛 Agent 隔离。开发者可用 `node agent/bridge.mjs blind 3 --show --base64` 启动三题，第二个参数选 1、3、4、6、12、42，兼容旧题量 36。看到最终报告后发送 done，宿主保存内置 JSON 到 `.local/reports/` 再退出。下文的四个旧任务参数会打开练习模式。
 
 ## 用现成的桌面 Agent 练习
 
-1. 出题人先打开 [任务大厅](https://vegetabledogzy.github.io/panda-dojo/platform.html#stack)，选关后点「Agent 指令」复制提示词，再点「进入仿真」。也可以用 Chrome 打开解压目录里的 index.html。建议让仿真占满独立窗口，浏览器缩放设为 100%。
+1. 出题人先打开 [任务大厅](https://vegetabledogzy.github.io/robo-panda/platform.html#stack)，选关后点「Agent 指令」复制提示词，再点「进入仿真」。也可以用 Chrome 打开解压目录里的 sim.html。建议让仿真占满独立窗口，浏览器缩放设为 100%。
 2. 选任务、难度和布局。先拿「三色堆叠」熟悉操作，再尝试「试管入架」。按「开始练习」，看到「盲测中」后交接。
 3. 在支持 Computer Use 的工具里，授权它观察这个窗口、点击和按住左键拖动。只有截图或只能点击的工具无法连续控制夹爪。若它在隔离电脑中运行，需在那台电脑里打开同一份网页。另一台电脑的 localhost 无法访问你的本机页面。
 4. 复制下面的指令。观察 Agent 是否会在每次动作后重新看图。完成时收回控制，自己点「结束并验收」→「确认结束」。
@@ -19,7 +23,7 @@
 ## 可直接复制的提示词
 
 ```text
-请用 Computer Use 操作当前 Panda Dojo 仿真窗口，完成右侧显示的本轮任务。
+请用 Computer Use 操作当前 robo-panda 仿真窗口，完成右侧显示的本轮任务。
 信息只来自截图和本轮任务说明。只使用鼠标左键单击、按住拖动、松开和等待。
 不要看 DOM、开发者工具、源码、文件、网络、仿真状态、历史记录或物体坐标。
 不要切到其他窗口、重新布置、复位、刷新或自行验收。看不到仿真时停下告诉我。
@@ -47,7 +51,7 @@
 <a id="bridge"></a>
 ## 给开发者的截图与鼠标接口
 
-已有桌面 Agent 可跳过本节。接入自有视觉模型时，宿主程序可以用 [bridge.mjs](../agent/bridge.mjs) 单独启动临时 Chrome。它只打开仓库内 index.html，不附加到已有浏览器，不传递 DOM、关节、位姿或分数。视觉模型和推理服务由你选择，仓库没有绑定服务或内置密钥。
+已有桌面 Agent 可跳过本节。接入自有视觉模型时，宿主程序可以用 [bridge.mjs](../agent/bridge.mjs) 单独启动临时 Chrome。它只打开仓库内 sim.html，不附加到已有浏览器，不传递 DOM、关节、位姿或分数。视觉模型和推理服务由你选择，仓库没有绑定服务或内置密钥。
 
 准备 Node.js 22+ 和桌面 Chrome，在仓库根目录运行以下命令。
 

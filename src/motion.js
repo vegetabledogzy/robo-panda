@@ -6,7 +6,7 @@ function compile(t){
  if(xml!==modelText){
   const fs=mj.FS;fs.writeFile('/working/model.xml',xml);
   const next=mj.MjModel.loadFromXML('/working/model.xml');
-  if(!next||next.nmesh!==67||next.nu!==8)throw Error('双臂模型加载失败');
+  if(!next||next.nmesh!==67||next.nu!==8)throw Error(bi('双臂模型加载失败',"Could not load the two-arm model."));
   if(d)d.delete();if(m)m.delete();m=next;d=new mj.MjData(m);modelText=xml;
   parked=null
  }

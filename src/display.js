@@ -72,7 +72,7 @@ function bench(){
   g.fillStyle=i%5?'#566d7d':'#97a7b5';g.fillRect(i*.01,.346*s+.053,.00095,s*(i%5?.006:.012));
  }
  g.fillStyle='#859aa6';g.font='bold 28px monospace';g.textAlign='center';g.scale(.000625,.000625);
- g.fillText('P A N D A     /     D O J O',0,682);
+ g.fillText('r o b o   –   p a n d a',0,682);
  const tex=new T.CanvasTexture(pl);tex.encoding=T.sRGBEncoding;tex.anisotropy=4;
  // The top of the image faces the robot pedestals.
  const surface=new T.Mesh(new T.PlaneGeometry(1.54,1.2),new T.MeshStandardMaterial({map:tex,roughness:.81,metalness:.12,envMapIntensity:.27}));

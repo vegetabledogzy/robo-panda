@@ -1,14 +1,14 @@
 cff-version: 1.2.0
 message: "Please cite this software and identify the evaluated Git commit and protocol. For upstream benchmarks, cite the original publications separately."
 type: software
-title: "Panda Dojo: Browser-based MuJoCo manipulation for blind visual evaluation"
+title: "robo-panda: Browser-based MuJoCo manipulation for blind visual evaluation"
 authors:
-  - name: "Panda Dojo contributors"
-version: "2.0.0"
+  - name: "robo-panda contributors"
+version: "2.1.0"
 date-released: 2026-12-15
 license: Apache-2.0
-repository-code: "https://github.com/vegetabledogzy/panda-dojo"
-url: "https://vegetabledogzy.github.io/panda-dojo/bench.html"
+repository-code: "https://github.com/vegetabledogzy/robo-panda"
+url: "https://vegetabledogzy.github.io/robo-panda/bench.html"
 keywords:
   - robotics
   - manipulation

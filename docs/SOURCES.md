@@ -1,8 +1,8 @@
 # 任务来源、实际使用的资产与引用
 
-[测评大厅](https://vegetabledogzy.github.io/panda-dojo/bench.html) · [可搜索的任务目录](https://vegetabledogzy.github.io/panda-dojo/tasks.html) · [引用本项目](../CITATION.cff)
+[测评大厅](https://vegetabledogzy.github.io/robo-panda/bench.html) · [可搜索的任务目录](https://vegetabledogzy.github.io/robo-panda/tasks.html) · [引用本项目](../CITATION.cff)
 
-Panda Dojo 2.0.0 采用自主编写的网页交互、任务几何、随机化与裁判。下表记录设计参考关系。Lite 和 Long 是本站的分组名。42 条指令按 [catalog.js](../src/catalog.js) 的 type 去重，并将四个 classic 场景分别计数，得到 28 种模板。模板数量也不代表独立的技能数量。
+robo-panda 2.1.0 采用自主编写的网页交互、任务几何、随机化与裁判。下表记录设计参考关系。Lite 和 Long 是本站的分组名。42 条指令按 [catalog.js](../src/catalog.js) 的 type 去重，并将四个 classic 场景分别计数，得到 28 种模板。模板数量也不代表独立的技能数量。
 
 **上游基准样本使用量为 0。** 项目没有读入 RoboDojo、LIBERO 或 robosuite 的训练集、示范轨迹、图像数据、策略权重、官方测试划分、场景资产或裁判代码。每轮状态由本地程序生成。四段演示来自本站的参考控制器。报告不可作为这些上游基准的官方分数。
 
@@ -50,7 +50,7 @@ Panda Dojo 2.0.0 采用自主编写的网页交互、任务几何、随机化与
 | dual-lift | Two Arm Lift | 两端刚性把手的托盘，检查四指接触、水平程度和速度 |
 | bins | Pick Place | 两种物品放到两个带色容器 |
 
-### Panda Dojo 扩展组 · 6 条
+### robo-panda 扩展组 · 6 条
 
 gate、detour、turn、bridge、unlock、relay 是本项目新增的路径、旋转、双点支撑和事件序列测试。它们没有上游任务编号。[物理与判定细节](PHYSICS.md)
 
@@ -67,4 +67,4 @@ gate、detour、turn、bridge、unlock、relay 是本项目新增的路径、旋
 
 ## 怎样引用
 
-用 [CITATION.cff](../CITATION.cff) 或 [主页的 BibTeX](https://vegetabledogzy.github.io/panda-dojo/bench.html#citation) 引用 Panda Dojo。在方法章节补上实际 Git 提交号和协议 panda-blind-2。讨论某个参考基准时请另引本页对应论文。
+用 [CITATION.cff](../CITATION.cff) 或 [主页的 BibTeX](https://vegetabledogzy.github.io/robo-panda/bench.html#citation) 引用 robo-panda。在方法章节补上实际 Git 提交号和协议 panda-blind-2。讨论某个参考基准时请另引本页对应论文。

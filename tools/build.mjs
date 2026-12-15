@@ -18,9 +18,9 @@ const escape = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll(
 const notices = ['NOTICE.md','licenses/three-MIT.txt','licenses/Apache-2.0.txt'].map(read).join('\n');
 html=html.replace('__PACK__',()=>pack).replace(/<\/body>(?=\s*<\/html>\s*$)/,()=>'<template id="licenses">'+escape(notices)+'</template></body>');
 if (process.argv.includes('--check')) {
-  if (read('index.html')!==html) throw Error('index.html is stale. Run node tools/build.mjs');
+  if (read('sim.html')!==html) throw Error('sim.html is stale. Run node tools/build.mjs');
 } else {
-  writeFileSync(new URL('index.html.tmp',root),html);
-  renameSync(new URL('index.html.tmp',root),new URL('index.html',root));
+  writeFileSync(new URL('sim.html.tmp',root),html);
+  renameSync(new URL('sim.html.tmp',root),new URL('sim.html',root));
 }
 console.log('Standalone MuJoCo app verified',Buffer.byteLength(html),'bytes');

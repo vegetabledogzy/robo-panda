@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Panda Dojo · 双臂操控实验室</title>
+<title>robo-panda · 双臂操控实验室</title>
 <style>
 *{box-sizing:border-box} [hidden]{display:none!important}
 :root{--ink:#162535;--soft:#637587;--line:#dbe2e8;--mint:#63f2c7;--teal:#007858;--right:#87b9ff;--base:#101a24;--paper:#f7f9fb}
@@ -101,13 +101,25 @@ body.blind .guide,body.blind #helpText,body.blind #instructions,body.blind #hist
 #hold small{display:block;color:#526475;margin-bottom:12px}
 @media(max-width:970px){.blind .brand{display:none}#roundTools button{padding-inline:8px}.blind .row{gap:4px}}
 @media(max-width:610px){.blind header{height:98px;flex-direction:column;justify-content:center;gap:8px}.blind main{height:calc(100dvh - 98px)}}
+html[lang=en] header{gap:9px;padding:0 16px}
+html[lang=en] header button{font-size:13px;padding:9px 10px}
+html[lang=en] #taskPicker{width:min(29vw,280px)}
+html[lang=en] #panel h3{font-size:14px}
+html[lang=en] #levels button{font-size:12px;padding-inline:4px}
+html[lang=en] #rise b{font-size:11px}
+html[lang=en] #zero,html[lang=en] #fine{font-size:12px;padding:7px 9px}
+html[lang=en] #helpText{font-size:12px}
+html[lang=en] #infoBox p{line-height:1.45;font-size:13px}
+html[lang=en] #report{width:min(1120px,96vw)}
+@media(max-width:1000px){html[lang=en] header .brand{display:none}html[lang=en] header button{padding:8px 6px}}
+@media(max-width:740px){html[lang=en] .blind header{height:98px;flex-direction:column;justify-content:center;gap:8px}html[lang=en] .blind main{height:calc(100dvh - 98px)}}
 </style></head>
 <body>
 <header>
-<div class="brand"><svg viewBox="0 0 36 36" stroke-width="2.6"><path d="M4 29h21M8 25l-2-9L18 5a4 4 0 0 1 6 1l5 8-6 4-5-5-5 6 2 6z"/><path d="m28 18 3 4-2 5m-5-7 1 5-4 2"/><circle cx="20" cy="9" r="1.4" fill="currentColor" stroke="none"/></svg><span>Panda Dojo<small class="simtag">MuJoCo · 仿真</small></span></div>
+<div class="brand"><svg viewBox="0 0 36 36" stroke-width="2.6"><path d="M4 29h21M8 25l-2-9L18 5a4 4 0 0 1 6 1l5 8-6 4-5-5-5 6 2 6z"/><path d="m28 18 3 4-2 5m-5-7 1 5-4 2"/><circle cx="20" cy="9" r="1.4" fill="currentColor" stroke="none"/></svg><span>robo-panda<small class="simtag">MuJoCo · 仿真</small></span></div>
 <nav id="nav" aria-label="任务"><select id="taskPicker" aria-label="选择练习任务"></select></nav>
 <div hidden id="meter"><span id="progress"></span><b id="watch"></b></div>
-<div class="row"><button id="instructions" title="操作说明" aria-label="操作说明"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.7 2.7 0 1 1 4.4 2.1Q12 12.2 12 13.3M12 16.5h.01"/></svg><span>操作说明</span></button><button id="history"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 15v-4m6 4V4m6 11V8"/></svg>试验记录</button>
+<div class="row"><button data-language id="uiLang">English</button><button id="instructions" title="操作说明" aria-label="操作说明"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.7 2.7 0 1 1 4.4 2.1Q12 12.2 12 13.3M12 16.5h.01"/></svg><span>操作说明</span></button><button id="history"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 15v-4m6 4V4m6 11V8"/></svg>试验记录</button>
 <div hidden id="roundTools"><button id="pause">暂停</button><button id="resetRound">复位本题</button><button id="leave">退出</button></div>
 <button id="finish"  hidden>结束并验收</button></div>
 </header>
@@ -151,7 +163,7 @@ body.blind .guide,body.blind #helpText,body.blind #instructions,body.blind #hist
 <h2 id="holdTitle"></h2><p id="holdText"></p><small id="storageWarning" hidden>浏览器未能保存现场，请继续本次测评或提前交卷。</small>
 <div class="row"><button id="abort" class="warn">提前交卷</button><button id="applyHold"></button><button id="resume" autofocus class="primary">继续操作</button></div>
 </dialog>
-<dialog id="report"><div class="row"><h2 id="score"></h2><span class="mono">PANDA · BLIND 02</span></div>
+<dialog id="report"><div class="row"><h2 id="score"></h2><span class="mono">robo-panda · BLIND 02</span></div>
 <p id="overview"></p><div class="scroll"><table id="scores"></table></div>
 <p>本站轻量版 · 满分计为通过。仅在此页保留结果，刷新前请导出。</p>
 <div class="row" style="flex-wrap:wrap"><a href="bench.html">返回盲测大厅</a><div class="row"><button id="csv">导出 CSV</button><button id="json">导出 JSON</button><button id="again" class="primary">重新抽题</button></div></div></dialog>
@@ -164,12 +176,15 @@ body.blind .guide,body.blind #helpText,body.blind #instructions,body.blind #hist
 </dialog>
 <dialog id="judge"><h2 id="heading"></h2><p id="detail"></p><div class="row"><button id="back">继续操作</button><button class="primary" id="accept">确认结束</button></div></dialog>
 <dialog id="records"><div class="row"><h2>试验记录</h2><button id="dismiss">关闭</button></div>
-<div id="totals"></div><div id="log"></div><p id="about"></p><div class="row"><span class="small">Panda Dojo · 本地规则评分</span><button id="export">导出 CSV</button></div></dialog>
-<div id="loading"><div class="spin"></div><h2>Panda Dojo</h2><p id="info">正在读取离线仿真引擎…</p></div>
+<div id="totals"></div><div id="log"></div><p id="about"></p><div class="row"><span class="small">robo-panda · 本地规则评分</span><button id="export">导出 CSV</button></div></dialog>
+<div id="loading"><div class="spin"></div><h2>robo-panda</h2><p id="info">正在读取仿真引擎… / Loading MuJoCo…</p></div>
 <script id="pack" type="application/octet-stream">__PACK__</script>
 <script type="module">
 const $=id=>document.getElementById(id);let mj,m,d,T;
+__LANG__
+__SIM-UI__
 __CATALOG__
+__TASK-EN__
 __SCENE__
 __LITE__
 __MOTION__

@@ -6,11 +6,11 @@ import { gunzipSync } from 'node:zlib';
 
 export const root = new URL('../', import.meta.url);
 export const read = name => readFileSync(new URL(name, root), 'utf8');
-export const modules = ['catalog','scene','lite','motion','judge','display','session','input'];
+export const modules = ['lang','sim-ui','catalog','task-en','scene','lite','motion','judge','display','session','input'];
 export const digest = data => createHash('sha256').update(data).digest('hex');
 export function archive() {
-  const match = read('index.html').match(/id="pack" type="application\/octet-stream">([a-z0-9+/=]+)</i);
-  if (!match) throw Error('Missing dependency pack. Restore index.html from Git.');
+  const match = read('sim.html').match(/id="pack" type="application\/octet-stream">([a-z0-9+/=]+)</i);
+  if (!match) throw Error('Missing dependency pack. Restore sim.html from Git.');
   const raw = gunzipSync(Buffer.from(match[1], 'base64'), {maxOutputLength: 64*1024*1024});
   const offset = 4 + raw.readUInt32LE(0);
   const directory = JSON.parse(raw.subarray(4, offset).toString());
@@ -45,7 +45,7 @@ export async function simulator() {
     if (name.startsWith('assets/')) fs.writeFile('/working/'+name,data);
   }
   // Only project sources are evaluated. The module is shared with the browser.
-  const code = ['catalog','scene','lite','motion','judge'].map(k=>read('src/'+k+'.js')).join('\n');
+  const code = ['lang','catalog','task-en','scene','lite','motion','judge'].map(k=>read('src/'+k+'.js')).join('\n');
   const api = new Function('mj','source', `"use strict"; let m,d;
     ${code}
     modelSource = source;

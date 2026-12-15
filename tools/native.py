@@ -16,10 +16,10 @@ OUTPUT = ROOT / ".local" / "mjcf"
 
 
 def export(full=False):
-    html = (ROOT / "index.html").read_bytes()
+    html = (ROOT / "sim.html").read_bytes()
     m = re.search(rb'id="pack" type="application/octet-stream">([A-Za-z0-9+/=]+)<', html)
     if not m:
-        raise ValueError("Missing dependency pack in index.html")
+        raise ValueError("Missing dependency pack in sim.html")
     lock = json.loads((ROOT / "tools/assets.lock.json").read_text("utf-8"))
     raw = gzip.decompress(base64.b64decode(m[1], validate=True))
     pos = int.from_bytes(raw[:4], "little") + 4
