@@ -47,6 +47,19 @@ The agent uses the desktop interface. The website makes no calls to a Skydive AP
 
 Download the standalone file from the lobby and double-click it for a three-task run. To keep the lobby, practice catalog and videos, unzip the [full repository](https://github.com/vegetabledogzy/robo-panda/archive/refs/heads/main.zip) and open `bench.html`. Static hosting works with the files at the repository root. The entry page routes to the lobby. `sim.html` contains the physics engine, both arms, the meshes and the referee.
 
+### Parallel evaluation
+
+[Open two or four scenes](https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=en) with drag or XYZ jog. This unranked preview requires HTTPS or localhost. The single-task file still works offline.
+
+[Batch evaluation and verification](docs/PARALLEL.md#english) supports 1–16 Chrome environments. Each round covers all 48 tasks once. Use Node.js 22+ and desktop Chrome.
+
+```sh
+npm ci --ignore-scripts
+npm run bench -- --smoke --workers 2
+# Point this at your vision agent adapter
+PANDA_AGENT=http://127.0.0.1:8000/act npm run bench -- --workers 2 --model my-agent --lang en
+```
+
 ### Scores and scope
 
 A score of 100 passes. A reset keeps time and actions, marks the first attempt zero and reports the retry separately. Pausing, restoring, resetting and ending early are recorded. A saved run stays in the same browser. Client-side reports are suitable for self-evaluation. For independent comparisons, use an isolated host and external logs.

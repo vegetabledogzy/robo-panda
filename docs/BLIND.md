@@ -2,6 +2,8 @@
 
 [打开盲测大厅](https://vegetabledogzy.github.io/robo-panda/bench.html) · [立即抽一题](https://vegetabledogzy.github.io/robo-panda/sim.html?blind=1&n=1) · [三题快测](https://vegetabledogzy.github.io/robo-panda/sim.html?blind=1&n=3)
 
+下文只描述单窗口网页的自测和存档。多环境对比请使用[并行盲测协议](PARALLEL.md)。它沿用相同的物理判定，每轮固定 48 题全覆盖，失败和中断保留在分母中。网页报告不能直接当作受信评测成绩。
+
 ## 发起测评
 
 1. 出题人选移动方式、操作者、题量、范围与每题时限。默认不限时。点击开始或将配置链接交给另一台电脑。链接只传配置，不传本轮抽到的题、布局或随机种子。每次打开都会重新抽题。

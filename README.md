@@ -45,6 +45,19 @@ robo-panda 是基于 MuJoCo 的网页机械臂操作评测平台。点击动图�
 
 > 仅操作当前 robo-panda 仿真窗口。只看画面和任务目标，用鼠标左键拖动机械臂末端，点击或拖动控件，等待物件稳定。禁止访问源码、DOM、网络、终端、调试工具和历史记录，不暂停、不复位、不刷新、不重开。完成后提交本题，直到看到最终报告。
 
+### 并行盲测
+
+[网页并行体验](https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=zh)可同时打开 2 或 4 个不同任务。每路独立操作，支持拖动和 XYZ 点动。使用 HTTPS 或 localhost 打开并行页，普通单题仍可离线双击。
+
+[批量评测与成绩验证](docs/PARALLEL.md)支持 1–16 路 Chrome。每轮 48 题各一次，按计划题数算首试成功率。需要 Node.js 22+ 和桌面 Chrome。
+
+```sh
+npm ci --ignore-scripts
+npm run bench -- --smoke --workers 2
+# 将地址替换为自己的视觉 Agent 适配器
+PANDA_AGENT=http://127.0.0.1:8000/act npm run bench -- --workers 2 --model my-agent
+```
+
 ### 评测与复现
 
 [跨套件 4 题](https://vegetabledogzy.github.io/robo-panda/sim.html#lang=zh&blind=1&n=4) · [完整 48 题](https://vegetabledogzy.github.io/robo-panda/sim.html#lang=zh&blind=1&n=48) · [协议与统计口径](docs/BLIND.md)

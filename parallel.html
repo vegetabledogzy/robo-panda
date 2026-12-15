@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>robo-panda · 并行体验</title>
+<link rel="icon" href="media/mark.svg"><link rel="stylesheet" href="src/web.css">
+<style>
+[hidden]{display:none!important}
+.wrap{width:min(96%,1760px)}nav{min-height:64px}nav .tools{gap:18px}
+#tools,.slot,.bar,#tools>div{display:flex;align-items:center}
+#tools{justify-content:space-between;margin:20px 0;gap:14px;flex-wrap:wrap}
+#tools>div{gap:10px;flex-wrap:wrap}select{width:auto;height:42px;padding-right:32px}
+#grid{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.slot{background:white;border:1px solid var(--edge);border-radius:16px;flex-direction:column;overflow:hidden}
+.bar{width:100%;padding:10px 15px;gap:12px;font-size:14px}
+.bar span{color:var(--teal);font-size:13px}.bar button{margin-left:auto;font-weight:600;color:var(--teal)}
+.frame{width:100%;aspect-ratio:1.6;overflow:hidden;background:#1c2c38;position:relative}
+iframe{display:block;border:0;width:1440px;height:900px;transform-origin:0 0}
+.slot.zoom{position:fixed;inset:0;background:#172930;color:white;z-index:5;border:0;border-radius:0;justify-content:center}
+.zoom .bar{background:#102130}.zoom span,.zoom button{color:#9ee8d9}
+.zoom .frame{width:min(100vw,calc((100dvh - 46px)*1.6))}
+#status{padding:12px 16px;background:#e4efe9;border-radius:12px;color:#215848;font-size:14px}
+#about{max-width:980px;margin:18px auto;text-align:center;font-size:14px}
+#about a{color:var(--teal);font-weight:650}
+@media(min-width:1050px){body.four #grid{max-width:calc((100dvh - 335px)*1.6);min-width:870px;margin:auto}}
+@media(max-width:850px){#grid{grid-template-columns:1fr}nav .tools{gap:8px}.brand{font-size:19px}nav{gap:8px}}
+</style></head>
+<body>
+<header><nav class="wrap"><a class="brand" href="bench.html"><img width="34" height="32" src="media/mark.svg" alt="">robo-panda</a>
+<div class="tools"><a href="bench.html">盲测大厅</a><button data-language>English</button></div></nav></header>
+<main class="wrap">
+<div id="tools"><h1 style="font-size:26px">并行体验</h1>
+<div><select id="lanes" aria-label="并行数"><option value="2">2 路</option><option value="4">4 路</option></select>
+<select id="panel" aria-label="移动方式"><option value="drag">拖动</option><option value="xyz">XYZ 点动</option></select>
+<button class="btn primary" id="start">启动并行</button><button class="btn" id="stop" hidden>结束本组</button></div></div>
+<p id="status" role="status">每路独立抽取一道不同的任务。点击启动后，在各自的画面里操作。</p>
+<div id="grid" style="margin-top:15px"></div>
+<p id="about">本地体验不计入正式成绩。每路限时 300 秒，放大时其他场景仍在运行。<br>
+<a href="https://github.com/vegetabledogzy/robo-panda/blob/main/docs/PARALLEL.md">接入 Agent 并批量测评 ↗</a></p>
+<noscript>JavaScript required</noscript>
+</main>
+<script src="src/lang.js"></script>
+<script type="module">
+import {simulator,deck,outcome} from './agent/standard.mjs';
+applyLocale({
+ 'robo-panda · 并行体验':'robo-panda · Parallel preview','盲测大厅':'Blind lobby','并行体验':'Parallel preview',
+ '并行数':'Environments','2 路':'2 environments','4 路':'4 environments','移动方式':'Movement','拖动':'Drag','XYZ 点动':'XYZ jog',
+ '启动并行':'Start','结束本组':'Stop','每路独立抽取一道不同的任务。点击启动后，在各自的画面里操作。':'Each environment gets a different task. Start and control each scene independently.',
+ '本地体验不计入正式成绩。每路限时 300 秒，放大时其他场景仍在运行。':'Unranked local preview. Each task has 300 seconds. Other scenes keep running while you expand one.',
+ '接入 Agent 并批量测评 ↗':'Connect an agent for batch evaluation ↗'
+});
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(runQuery);
+if(params.get('panel')==='xyz')$('panel').value='xyz';
+if(params.get('workers')==='4')$('lanes').value='4';
+const slots=new Map();
+let build;
+function message(){
+ const list=[...slots.values()],done=list.filter(v=>v.row);
+ $('status').textContent=bi('已交卷 ','Submitted ')+done.length+' / '+list.length+
+  (done.length===list.length?bi('　·　通过 ',' · Passed ')+done.filter(v=>v.row.score===100).length+' / '+list.length:bi('　·　可放大单路操作',' · Expand a view for control'));
+}
+function running(on){
+ $('lanes').disabled=$('panel').disabled=$('start').hidden=on;
+ $('stop').hidden=!on;
+}
+function mount(id,index,panel){
+ const slot=document.createElement('section');slot.className='slot';
+ slot.innerHTML='<div class="bar"><b>0'+(index+1)+'</b><span></span><button></button></div><div class="frame"><iframe sandbox="allow-scripts"></iframe></div>';
+ const [tag,zoom,frame]=slot.querySelectorAll('span,button,iframe');
+ const scale=()=>{frame.style.transform='scale('+frame.parentElement.clientWidth/1440+')'};
+ const observer=new ResizeObserver(scale);
+ observer.observe(frame.parentElement);
+ frame.title=bi('仿真 ','Simulation ')+(index+1);
+ tag.textContent=bi('加载中','Loading');
+ zoom.textContent=bi('放大 ↗','Expand ↗');
+ zoom.onclick=()=>{zoom.textContent=slot.classList.toggle('zoom')?bi('返回多路','Back to grid'):bi('放大 ↗','Expand ↗')};
+ frame.onload=()=>{tag.textContent=bi('独立场景','Independent scene')};
+ frame.srcdoc=build(id,panel,locale).replace('</head>','<style>#report>.row:last-child{display:none}</style></head>');
+ $('grid').append(slot);scale();
+ slots.set(frame.contentWindow,{id,panel,tag,observer});
+}
+window.addEventListener('message',event=>{
+ const slot=slots.get(event.source);
+ if(!slot||slot.row||event.data?.type!=='robo-panda-result')return;
+ try{slot.row=outcome(event.data.batch,slot.id,slot.panel)}
+ catch{slot.row={status:'host-error',score:0}}
+ slot.tag.textContent=slot.row.status==='graded'?(slot.row.score===100?bi('通过','Passed'):bi('未通过','Failed')):bi('已中断','Interrupted');
+ message();
+});
+$('start').onclick=async()=>{
+ running(true);$('stop').disabled=true;
+ $('status').textContent=bi('正在校验仿真与判分版本…','Checking simulation and judge…');
+ try{
+  if(!build)build=await simulator(await (await fetch('sim.html?parallel=1')).arrayBuffer());
+  const count=Number($('lanes').value);
+  document.body.classList.toggle('four',count===4);
+  deck().slice(0,count).forEach((id,i)=>mount(id,i,$('panel').value));
+  message();
+ }catch{
+  stopGroup();
+  $('status').textContent=bi('仿真加载或版本校验失败，请联网刷新后重试。','Could not load or verify the simulator. Reload and try again.');
+ }finally{$('stop').disabled=false}
+};
+function stopGroup(){
+ for(const {observer} of slots.values())observer.disconnect();
+ slots.clear();$('grid').replaceChildren();running(false);
+ $('status').textContent=bi('本组已结束。重新启动会抽取新任务。','Stopped. Start again to draw fresh tasks.');
+}
+$('stop').onclick=stopGroup;
+</script></body></html>

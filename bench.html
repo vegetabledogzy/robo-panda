@@ -9,6 +9,7 @@
 <link rel="icon" href="media/mark.svg"><link rel="stylesheet" href="src/web.css?v=220a">
 <link rel="stylesheet" href="src/reels.css?v=2">
 <style>
+#start-panel .handoff{flex-wrap:wrap;gap:8px 18px}#parallel{font-weight:600;color:var(--teal)}
 #start-panel .panelHeading{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap}
 #start-panel .method{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #start-panel .method b{font-size:13px;font-weight:550;color:var(--sub)}
@@ -60,7 +61,7 @@
 <div><label for="pool">任务范围</label><select id="pool"><option value="-1">混合抽题</option><option value="0">RoboDojo Lite</option><option value="1">LIBERO Lite</option><option value="2">robosuite Lite</option><option value="3">robo-panda 原创</option></select></div>
 <div><label for="limit">每题限时</label><select id="limit"><option value="0">不限时</option><option value="60">60 秒</option><option value="120">120 秒</option><option value="300">300 秒</option></select></div></div>
 <div class="actions">
-<div><div class="handoff"><button id="copyPrompt">复制盲测指令</button><a href="#mac">在 Mac 上用 Skydive ↗</a></div>
+<div><div class="handoff"><button id="copyPrompt">复制盲测指令</button><a href="#mac">在 Mac 上用 Skydive ↗</a><a id="parallel" href="parallel.html">并行体验 ↗</a></div>
 <small class="foot" id="hint" aria-live="polite"></small></div>
 <div class="line"><button id="copy">复制链接</button><a class="btn primary" id="launch"  href="sim.html#blind=1&amp;n=3&amp;by=agent"><span id="start">开始盲测</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
 </div>
@@ -110,7 +111,7 @@
 <div class="row"><a href="https://github.com/vegetabledogzy/robo-panda/blob/main/CITATION.cff">CITATION.cff ↗</a><a href="https://github.com/vegetabledogzy/robo-panda">GitHub 仓库 ↗</a><a href="https://github.com/vegetabledogzy/robo-panda/blob/main/LICENSE">原创代码 Apache-2.0 ↗</a><a href="https://github.com/vegetabledogzy/robo-panda/blob/main/NOTICE.md">第三方署名 ↗</a></div>
 </section>
 <footer class="wrap"><small>本地计分，成绩不上传</small><div class="row"><a href="platform.html#stack">非盲测练习区 ↗</a><a href="https://github.com/vegetabledogzy/robo-panda/archive/refs/heads/main.zip">离线下载 ↓</a></div></footer>
-<script src="src/lang.js"></script><script src="src/site.js?v=xyz1"></script>
+<script src="src/lang.js"></script><script src="src/site.js?v=parallel1"></script>
 <script src="src/reels.js"></script>
 <script src="src/mini.js"></script>
 <script>
@@ -130,6 +131,7 @@ function update(){
  const p=new URLSearchParams({lang:locale,blind:1,n:chosen('howmany'),by:chosen('who')});
  const xyz=chosen('controller')==='xyz';
  if(xyz)p.set('panel','xyz');
+ $('parallel').href='parallel.html?lang='+locale+(xyz?'&panel=xyz':'');
  $('prompt').textContent=xyz?xyzPrompt:dragPrompt;
  if($('pool').value!=='-1')p.set('pool',$('pool').value);
  if($('limit').value!=='0')p.set('limit',$('limit').value);

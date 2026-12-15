@@ -1,4 +1,5 @@
 applyLocale({
+ "并行体验 ↗": "Parallel preview ↗",
  "移动方式": "Movement",
  "拖动": "Drag",
  "XYZ 点动": "XYZ jog",

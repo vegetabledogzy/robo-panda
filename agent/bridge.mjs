@@ -13,7 +13,8 @@ if ((blind ? !['1','3','4','6','12','36','42','48'].includes(level) : (!['stack'
 const url = new URL('../sim.html',import.meta.url);
 url.search = new URLSearchParams(blind?{blind:1,n:level,by:"agent"}:{task,level,shuffle:flags.includes('--shuffle')?'1':'0',start:'1'});
 if(flags.includes('--xyz'))url.searchParams.set('panel','xyz');
-const imagePath = new URL('../.local/frame.png',import.meta.url);
+const path = '.local/frame-'+process.pid+'.png';
+const imagePath = new URL('../'+path,import.meta.url);
 const inline = flags.includes('--base64');
 const send = data => process.stdout.write(JSON.stringify(data)+'\n');
 const browser = await chromium.launch({channel:'chrome',headless:!flags.includes('--show')});
@@ -31,7 +32,7 @@ try {
     if (page.url()!==url.href) throw Error('Left simulation');
     const png=await page.screenshot({type:'png',timeout:15000});
     if (!inline) await writeFile(imagePath,png);
-    send({frame:seq++,...viewport,...(inline ? {png:png.toString('base64')} : {path:'.local/frame.png'})});
+    send({frame:seq++,...viewport,...(inline ? {png:png.toString('base64')} : {path})});
   }
   // Only the host, after the agent sends done, can save the built-in report.
   async function saveReport(){
@@ -41,7 +42,7 @@ try {
     const pending=page.waitForEvent('download',{timeout:8000});
     await page.locator('#json').click();
     const result=await pending;
-    const name='blind-'+Date.now()+'.json';
+    const name='blind-'+Date.now()+'-'+process.pid+'.json';
     await result.saveAs(fileURLToPath(new URL(name,dir)));
     console.error('Saved .local/reports/'+name);
   }
