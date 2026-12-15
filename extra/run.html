@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../media/mark.svg">
+<title>robo-panda · Extra · Desk</title>
+<style>body{margin:0;background:#14202a;color:#f3faf9;font:16px system-ui}main{height:98vh;display:grid;place-content:center;text-align:center}a{color:#82e1c0;text-underline-offset:4px}h2{margin:0}p{font-size:14px;color:#c5d8de}
+progress{accent-color:#82e1c0;width:100%;height:9px}nav{font-size:13px;display:flex;justify-content:center;gap:20px;margin-top:22px}</style>
+</head>
+<body>
+<main>
+<h2>robo-panda · Extra</h2>
+<p id="status">Loading MuJoCo…　正在加载仿真…</p>
+<progress id="download" aria-label="MuJoCo download"></progress>
+<nav><a href="" id="retry">Retry · 重试</a><a href="./">Back to lobby · 返回大厅</a></nav>
+</main>
+<script type="module">
+const status=document.getElementById('status'),bar=document.getElementById('download');
+const params=new URLSearchParams(location.search||location.hash.slice(1));
+const zh=(params.get('lang')||navigator.language).startsWith('zh');
+async function download(){
+ const response=await fetch('../sim.html');
+ if(!response.ok)throw Error('HTTP '+response.status);
+ // Progress counts decoded bytes, even if the CDN compresses the response.
+ const expected=11157517, data=new Uint8Array(expected);
+ const reader=response.body.getReader();
+ let offset=0;
+ bar.max=expected;
+ for(;;){
+  const {done,value}=await reader.read();
+  if(done)break;
+  if(offset+value.length>expected)throw Error('Simulator version mismatch');
+  data.set(value,offset);offset+=value.length;bar.value=offset;
+  status.textContent=(zh?'加载仿真文件':'Loading MuJoCo')+'　'+(offset/1e6).toFixed(1)+' / 11.2 MB';
+ }
+ if(offset!==expected)throw Error('Incomplete download');
+ status.textContent=zh?'正在校验文件并加载材质…':'Checking files and loading materials…';
+ return data;
+}
+
+
+async function launch(){
+ const query=new URLSearchParams({blind:1,n:4,limit:300,lang:zh?'zh':'en',
+   by:params.get('by')==='agent'?'agent':'human',panel:params.get('panel')==='xyz'?'xyz':'drag'});
+ const resume=params.get('resume');
+ if(/^[a-f0-9]{32}$/.test(resume||''))query.set('resume',resume);
+ document.getElementById('retry').href=location.href;
+ const [bytes,{appHash},{desk},{studio},{loadScans}]=await Promise.all([
+   download(),import('../agent/standard.mjs'),import('./desk.mjs'),import('../practice/materials.js'),import('./scans.mjs')
+ ]);
+ const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+ if(Array.from(hash,x=>x.toString(16).padStart(2,'0')).join('')!==appHash)throw Error('Simulator version mismatch');
+ const attach=await loadScans();
+ const page=new DOMParser().parseFromString(new TextDecoder().decode(bytes),'text/html');
+ const script=document.createElement('script');
+ script.type='module';
+ const entry=page.querySelector('script[type=module]');
+ // Adapt only this verified in-memory instance. No extras in the standard host.
+ script.textContent=entry.textContent
+   .replace(/const runQuery=.*?;/,'const runQuery='+JSON.stringify(query.toString())+';')
+   .replace("'panda-blind-2'","'robo-panda-extra-1'")
+   .replace("'pd:blind:2:'","'pd:extra:1:'")
+   .replace("judgeVersion='2.2.1'","judgeVersion='extra-1.0'")
+   .replace("link.download='robo-panda-'","link.download='robo-panda-extra-'")
+   .replace('main().catch(failed)',`
+    const {desk,studio,attach}=document.getElementById('extra-runtime').hooks;
+    document.getElementById('extra-runtime').remove();
+    const kit=desk(bi,rand,shuffled);
+    const suite=suites.push('Extra · Art desk')-1;
+    kit.cases.forEach((c,i)=>{catalog[i+4]={...c,suite}});
+    drawTrial=b=>{
+      const available=kit.cases.map((c,i)=>i+4).filter(k=>!b.results.some(r=>r.id===catalog[k].id));
+      return makeTrial(shuffled(available)[0],3,true);
+    };
+    objective=kit.objective;
+    liteLayout=kit.layout;
+    liteSpecs=kit.specs;
+    observeLite=()=>kit.observe(trial,stats,items,d);
+    judgeLite=()=>kit.judge(trial,stats);
+    lobbyURL=()=>'./?lang='+locale;
+    const baseReport=report;
+    report=()=>{
+      baseReport();
+      $('again').onclick=()=>location.replace('run.html?lang='+locale+'&panel='+batch.panel+'&by='+batch.operator);
+    };
+    const baseRebuild=rebuild,baseRender=render;
+    let finish;
+    render=()=>{finish?.shade(d);baseRender()};
+    rebuild=()=>{
+      baseRebuild();
+      finish??=studio(T,scene,table,pantry);
+      finish(items,m,parts);
+      attach(T,items,m,parts);
+    };
+    document.title='robo-panda · Extra';
+    document.querySelector('.simtag').textContent='MuJoCo · EXTRA';
+    document.querySelector('#report .mono').textContent='robo-panda · EXTRA 01';
+    main().catch(failed);
+   `);
+ script.id='extra-runtime';
+ script.hooks={desk,studio,attach};
+ entry.remove();
+ const icon=page.createElement('link');icon.rel='icon';icon.href='../media/mark.svg';page.head.append(icon);
+ document.documentElement.replaceWith(document.adoptNode(page.documentElement));
+ document.body.append(script);
+}
+launch().catch(error=>{
+ bar.hidden=true;
+ status.textContent=(zh?'加载失败，请重试。':'Could not load. Please retry. ')+error.message;
+});
+</script>
+</body></html>

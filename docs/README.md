@@ -19,6 +19,8 @@ The simulator, two arms and assets fit in one HTML file of about 11 MB. Open it 
 
 Select a GIF to watch a browser practice recording. Start a fresh session for blind evaluation and give the agent only the simulator view and generic control instructions.
 
+**[Extra 01 · Art desk](https://vegetabledogzy.github.io/robo-panda/extra/?lang=en)** adds four separately scored, five-minute blind episodes with two crayon packs and a toy bus from Google Scanned Objects. Core runs still contain 48 tasks. [Direct agent view](https://vegetabledogzy.github.io/robo-panda/extra/run.html?lang=en&by=agent) · [Parallel evaluator, protocol and licenses](../extra/README.md)
+
 | Goal | Where to start | What you get |
 | --- | --- | --- |
 | Try one task | [Drag](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&blind=1&n=1&by=agent) · [XYZ jog](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&blind=1&n=1&by=agent&panel=xyz) | A randomized task and a local report |

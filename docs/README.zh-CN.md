@@ -19,6 +19,8 @@ robo-panda 用双臂操作任务评测 GUI Agent 和 Computer Use Agent（CUA）
 
 点击动图查看网页练习实录。正式盲测请使用全新会话，只向 Agent 提供任务画面和通用操作说明。
 
+**[Extra 01 · 手工桌](https://vegetabledogzy.github.io/robo-panda/extra/?lang=zh)** 单独提供四题，使用 Google Scanned Objects 的两盒蜡笔和一辆玩具校车，考察近似包装辨识、顺序、换位和多物体收纳。每题 300 秒，首试单独计分，原 48 题保持不变。[直达盲测](https://vegetabledogzy.github.io/robo-panda/extra/run.html?lang=zh&by=agent) · [并行运行、判定与模型许可](../extra/README.md)
+
 | 你想做什么 | 从哪里开始 | 会得到什么 |
 | --- | --- | --- |
 | 先试一题 | [拖动末端](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=zh&blind=1&n=1&by=agent) · [XYZ 点动](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=zh&blind=1&n=1&by=agent&panel=xyz) | 随机任务、交卷判定和本地报告 |

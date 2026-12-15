@@ -129,6 +129,14 @@ The materials change the practice view only. Blind and parallel evaluation use t
 
 [Browse all tasks](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en) · [Task mapping and assets](docs/SOURCES.md) · [Practice videos](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en#watch)
 
+## Extra 01 · Art desk
+
+[![Three scanned desk objects in the MuJoCo browser simulator](extra/desk.jpg)](https://vegetabledogzy.github.io/robo-panda/extra/?lang=en)
+
+Can a GUI agent distinguish two nearly identical crayon boxes and put both away without disturbing a toy bus? This pilot adds **four independently scored tasks** using three textured [Google Scanned Objects](https://research.google/blog/scanned-objects-by-google-research-a-dataset-of-3d-scanned-common-household-items/). Run them in a browser or use the separate parallel evaluator. Core scores still cover exactly 48 tasks.
+
+[Open Extra](https://vegetabledogzy.github.io/robo-panda/extra/?lang=en) · [Direct agent view](https://vegetabledogzy.github.io/robo-panda/extra/run.html?lang=en&by=agent) · [Scoring, parallel runs and credits](extra/README.md)
+
 ## Run locally and cite
 
 A **single HTML file** (about 11 MB) contains MuJoCo WebAssembly, Three.js and the arm models. Download it from the [lobby](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en) and open it in a desktop browser, including on Mac. The parallel preview requires HTTPS or localhost.
