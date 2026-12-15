@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c1419">
+<meta name="description" content="观看双臂操作演示，在浏览器里操控 Franka Panda 完成四个 MuJoCo 任务，或让 Computer Use Agent 参加纯视觉盲测。">
+<title>Panda Dojo · 具身操作平台</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1419;--card:#141f25;--line:#2b3a41;--muted:#a0b1bb;--txt:#f3f8fb;--mint:#71efc7;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}button,a,select,textarea,input{font:inherit;color:inherit}a{text-decoration:none}button,select{border:0;cursor:pointer;background:none;padding:0}button,a{transition:background .16s,color .16s,border-color .16s}a:hover,.textBtn:hover{color:var(--mint)}button:focus-visible,a:focus-visible,input:focus-visible,video:focus-visible,select:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.wrap{width:min(1264px,92%);margin:auto}.row,nav,.brand,.link,.go,.line,footer{display:flex;align-items:center}.row,nav,footer{justify-content:space-between}.brand{font-size:22px;font-weight:730;letter-spacing:-.7px;gap:11px}.brand svg{width:29px;height:30px;fill:var(--mint)}.brand small{margin-left:8px;padding-left:20px;border-left:1px solid #44525a;font-size:14px;color:var(--muted);letter-spacing:.07em;font-weight:500}header{border-bottom:1px solid var(--line)}nav{height:76px}.line{gap:26px;font-size:14px;color:#c5d2d8}.link{gap:7px}.line svg,.btn svg,.link svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+main{padding:clamp(24px,4vw,52px) 0 30px}.top{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:25px}h1,h2,p{margin:0}h1{font-size:clamp(28px,3.4vw,46px);line-height:1.3;letter-spacing:-.035em;font-weight:680}.lead p{color:#bac9d0;margin-top:7px;font-size:16px}.label{font:600 12px var(--mono);letter-spacing:.13em;color:var(--mint);text-transform:uppercase}.layout{display:grid;grid-template-columns:minmax(0,2.28fr) minmax(316px,1fr);align-items:start;gap:clamp(20px,2.8vw,42px)}
+.viewer{background:#18252e;aspect-ratio:16/9;border-radius:17px;overflow:hidden;position:relative;isolation:isolate}video{display:block;width:100%;height:100%;object-fit:contain;background:#17262d}.meta{margin:13px 0 0;gap:12px;color:var(--muted);font-size:13px;flex-wrap:wrap}.meta a{color:#d2e2eb}.meta a:hover{color:var(--mint)}
+.picker{display:flex;flex-flow:column;gap:10px}.picker h2{font-size:16px;font-weight:600}.picker .row{margin:0 0 5px}.counter{font:13px var(--mono);color:#a3b2ba}
+.choice{display:grid;grid-template-columns:minmax(86px,35%) 1fr auto;text-align:left;gap:15px;align-items:center;width:100%;padding:11px;border-radius:13px;background:var(--card);border:1px solid var(--line);min-height:80px}.choice img{display:block;width:100%;aspect-ratio:1.55;object-fit:cover;border-radius:7px;background:#2c3c48}.choice:hover{background:#1d2d34;border-color:#537079}.choice[aria-pressed=true]{border-color:var(--mint);background:#172f2e}.choice b,.choice small{display:block}.choice b{font-size:17px;font-weight:630;letter-spacing:.01em}.choice small{font-size:13px;color:var(--muted);margin-top:4px}.choice .idx{color:#85979f;align-self:start;font:13px var(--mono);margin:4px 3px 0 0}.choice[aria-pressed=true] .idx,.choice[aria-pressed=true] b{color:var(--mint)}
+.actions{margin-top:25px;display:flex;align-items:end;justify-content:space-between;gap:16px;padding:22px 24px 24px;border-radius:16px;background:var(--card);border:1px solid var(--line)}.group{display:flex;flex-direction:column;gap:10px}.group>label,.group>span{color:var(--muted);font-size:13px}.seg,.go{display:flex;align-items:center;gap:4px}.seg{padding:4px;border-radius:10px;background:#0a1318}.seg button{font-size:14px;padding:0 17px;height:39px;border-radius:7px;color:#abbdc5}.seg button[aria-pressed=true]{background:#2d4049;color:white;font-weight:600}.seg button:hover{color:white}.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:47px;padding:0 20px;font-weight:600;border-radius:10px;border:1px solid #43545c;white-space:nowrap}.btn:hover{background:#263842;color:white}.primary{background:var(--mint);border-color:var(--mint);color:#0c2722}.primary:hover{background:#a1ffdf;color:#091e1a}.go{gap:12px}.guide{display:flex;gap:14px;align-items:flex-start;margin-top:21px;font-size:14px;color:var(--muted)}.guide strong{color:#d8e4e9;white-space:nowrap}.guide a{color:var(--mint)}
+footer{color:#849aa5;font-size:13px;padding:22px 0 35px;border-top:1px solid var(--line);gap:14px;flex-wrap:wrap}footer a{color:#bdcdd5}dialog{max-width:min(570px,94vw);border:1px solid #40535b;border-radius:18px;background:var(--card);color:var(--txt);padding:25px}dialog::backdrop{background:#040b10c9;backdrop-filter:blur(6px)}dialog h2{font-size:21px}dialog p{font-size:14px;color:var(--muted);margin:13px 0}dialog textarea{width:100%;font-size:14px;background:#0e191f;border:1px solid #364b55;border-radius:9px;min-height:220px;padding:13px;resize:vertical;line-height:1.7}dialog .row:last-child{margin-top:13px;color:var(--mint);font-size:14px}#close{font-size:26px;line-height:1;padding:3px 6px}#note{font-size:13px;color:var(--muted)}
+@media(min-width:1120px){.choice{min-height:clamp(88px,7.68vw,111px)}}
+@media(max-width:1090px){.layout{grid-template-columns:minmax(0,1fr) 282px;gap:20px}.choice{gap:11px;padding:9px;min-height:73px}.choice b{font-size:16px}.choice small{font-size:12px}.seg button{padding:0 12px}.btn{padding:0 14px}.actions{padding:18px}.picker{gap:8px}.picker .row{margin:0}.brand small{display:none}}
+@media(max-width:900px){.layout{display:flex;flex-direction:column}.viewer,.layout>section,.picker{width:100%}.picker{display:grid;grid-template-columns:1fr 1fr}.picker .row{grid-column:1/-1}.choice{min-height:71px;grid-template-columns:82px 1fr auto}.actions{flex-wrap:wrap}.go{flex:1;justify-content:end}.line{gap:15px}.top .label{display:none}.actions .go{flex-basis:100%}.actions .go>*{flex:1}.group{flex:auto}.seg button{flex:1}.lead p{font-size:14px}.top{margin-bottom:18px}}
+@media(max-width:610px){nav{height:62px}.line{font-size:13px}.brand{font-size:18px;gap:7px}.brand svg{width:23px}.line a:nth-child(2){display:none}.choice{display:flex;flex-direction:column;position:relative;align-items:start;gap:8px}.choice .idx{position:absolute;bottom:32px;right:9px;font-size:12px}.choice b{font-size:15px}.choice small{margin-top:2px}.choice img{aspect-ratio:2.25}.actions{margin-top:20px;padding:14px}.actions .go{flex-wrap:wrap}.actions .go>*{padding:0 10px;flex-basis:100%}.seg button{padding:0 8px}.guide{display:block}.guide strong{display:block;margin-bottom:5px}.meta{font-size:12px}.viewer{border-radius:12px}.go .primary{order:-1}.line svg{display:none}.picker .row{margin:0 0 4px}footer{padding-bottom:25px}}
+</style>
+</head>
+<body>
+<header><nav class="wrap"><a href="platform.html" class="brand" aria-label="Panda Dojo 首页"><svg viewBox="0 0 30 32" aria-hidden="true"><rect x="1" y="15" width="7" height="15" rx="3"/><rect x="11" y="2" width="7" height="28" rx="3"/><rect x="21" y="9" width="7" height="21" rx="3"/></svg>Panda Dojo <small>具身操作平台</small></a>
+<div class="line"><a href="https://github.com/vegetabledogzy/panda-dojo/blob/main/docs/TASKS.md" target="_blank" rel="noopener">操作手册</a><a href="https://github.com/vegetabledogzy/panda-dojo/blob/main/docs/COMPUTER_USE.md" target="_blank" rel="noopener">Agent 接入</a><a class="link" href="https://github.com/vegetabledogzy/panda-dojo" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div></nav></header>
+<main class="wrap">
+<div class="top"><div class="lead" aria-live="polite"><h1 id="name">三色堆叠</h1><p id="desc">保留底块的位置，按指定颜色顺序叠好三层。</p></div><span class="label">MuJoCo &nbsp; / &nbsp; Dual Panda</span></div>
+<div class="layout">
+<section aria-label="示范视频">
+<div class="viewer"><video id="film" controls muted playsinline autoplay loop preload="metadata" aria-label="三色堆叠脚本演示"></video></div>
+<div class="row meta"><span id="duration">标准场景 · 脚本演示 · 已加速</span><a class="link" id="file" href="media/stack.mp4" download>下载视频 <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a></div>
+</section>
+<section class="picker" id="picker" aria-label="切换任务"><div class="row"><h2>任务列表</h2><span class="counter" id="count">01 / 04</span></div></section>
+</div>
+<section class="actions" aria-label="设置并进入任务">
+<div class="group"><span id="difficulty">难度</span><div id="levels" class="seg" role="group" aria-labelledby="difficulty"><button aria-pressed="true">标准</button><button aria-pressed="false">物理扰动</button><button aria-pressed="false">未知手感</button></div></div>
+<div class="group"><span id="layout">初始布局</span><div class="seg" id="placements" role="group" aria-labelledby="layout"><button aria-pressed="true">默认</button><button aria-pressed="false">随机</button></div></div>
+<div class="go"><button id="agent" class="btn"><svg viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-1-2V7a2 2 0 0 1 2-2Z"/><path d="M8 10h8m-8 4h5"/></svg>Agent 指令</button>
+<a id="launch" class="btn primary" href="index.html?task=stack&amp;level=1">进入仿真 <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+</section>
+<div class="guide"><strong id="how">操作提示</strong><p id="tip"></p></div>
+</main>
+<footer class="wrap"><span>Franka Panda 双臂仿真　·　只在浏览器本地计分</span><a href="https://github.com/vegetabledogzy/panda-dojo/blob/main/docs/MUJOCO.md" target="_blank" rel="noopener">接入原生 MuJoCo ↗</a></footer>
+<dialog id="instructions"><div class="row"><h2>交给 Computer Use Agent</h2><button id="close" aria-label="关闭">×</button></div>
+<p>先复制下方指令，再进入仿真。布置好场景并点击「开始盲测」后，把指令发给能截图、按住并拖动鼠标的 Agent。只授权仿真窗口。</p>
+<textarea id="prompt" aria-label="本关纯视觉操作指令" readonly spellcheck="false"></textarea>
+<div class="row"><span id="note" aria-live="polite">验收由布置者完成</span><button id="copy" class="btn primary">复制指令</button></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const tasks=[
+ ['stack','三色堆叠','层间对齐','保留底块的位置，按指定颜色顺序叠好三层。','先读底到顶的顺序。每叠一层，用侧视重新判断放置高度。'],
+ ['swap','交换方块','动作时序','借助一个空垫交换红蓝方块，每次搬运后按放一次黄钮。','每次提起超过 3 厘米，放稳后合拢空爪按下黄钮再松开，共三次。'],
+ ['cover','遮挡记忆','空间记忆','从左到右依次盖杯，再按红、绿、蓝的顺序揭杯。','用俯视记住颜色和位置，抓杯顶方柄。保持色块原位，揭开后将杯口向下放远。'],
+ ['tubes','试管入架','精密插入','夹住彩色管帽，将三支试管分别插入不同孔位。','先提过架面，再垂直插到底。遇阻时先上提重新对准，松手后确认能独立站稳。']
+];
+let current=0,level=1,random=false;
+function settings(){
+  const [key]=tasks[current];
+  $('launch').href='index.html?task='+key+'&level='+level+(random?'&shuffle=1':'');
+  $('tip').textContent=['进入后可左键调整物件，点「开始盲测」再拖动夹爪。','镜头、质量和指尖摩擦会变化。抓取后先轻提，确认物件跟随。','拖动灵敏度也会变化。先抬高夹爪，小幅拖动校准。'][level-1]+tasks[current][4];
+}
+function select(index){
+  current=index;
+  const [key,title,skill,desc]=tasks[index];
+  $('name').textContent=title;
+  $('desc').textContent=desc;
+  $('count').textContent='0'+(index+1)+' / 04';
+  document.title=title+' · Panda Dojo 具身操作平台';
+  const v=$('film');
+  v.setAttribute('aria-label',title+' · 加速脚本演示');
+  v.autoplay=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  v.src='media/'+key+'.mp4';v.load();
+  $('file').href='media/'+key+'.mp4';
+  $('duration').textContent='标准场景 · 脚本演示 · 已加速';
+  document.querySelectorAll('.choice').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+  settings();
+}
+$('film').addEventListener('loadedmetadata',()=>{
+  $('duration').textContent='标准场景 · 脚本演示 · 已加速　'+$('film').duration.toFixed(1)+' 秒';
+});
+$('film').addEventListener('error',()=>{
+  $('duration').textContent='视频暂不可用，请确认已下载 media 文件夹。';
+});
+for(const [i,[key,title,skill]] of tasks.entries()){
+  const b=document.createElement('button');b.className='choice';
+  b.innerHTML='<img alt="" src="media/'+key+'.jpg"><span><b>'+title+'</b><small>'+skill+'</small></span><span class="idx">0'+(i+1)+'</span>';
+  b.onclick=()=>{if(i!==current) location.hash=key;else $('film').play().catch(()=>{})};
+  $('picker').append(b);
+}
+for(const id of ['levels','placements']){
+ const options=Array.from($(id).children);
+ options.forEach((b,i)=>b.onclick=()=>{
+   options.forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)));
+   if(id==='levels')level=i+1;else random=i>0;
+   settings();
+ });
+}
+function fromLink(){select(Math.max(0,tasks.findIndex(t=>t[0]===location.hash.slice(1))))}
+window.addEventListener('hashchange',fromLink);fromLink();
+$('agent').onclick=()=>{
+ const [,name,,goal,advice]=tasks[current];
+ $('note').textContent='验收由布置者完成';
+ $('prompt').value=[
+  '请通过 Computer Use 操作当前 Panda Dojo 仿真窗口，完成「'+name+'」。'+goal+advice,
+  '仅使用截图、左键单击、拖动和等待。不要查看 DOM、源码、文件、历史记录或仿真状态。不要刷新、复位、切出窗口或自行验收。',
+  '选靠近物件的机械臂。在高位短拖一次校准手感。主画面拖动控制相对平移，竖条控制高度，横条向右夹紧、向左张开。用俯视和指尖窗口对准，用侧视定高。每次只做一个动作，等夹爪跟上后看新截图。夹紧后先试提，搬到目标处，放稳再张开。连续三次失败就停下并汇报。',
+  '完成后双爪完全张开，抬到竖条上方三分之一，左爪回绿环，右爪回蓝环。等待物件停稳，报告画面中可确认的结果，交给我验收。'
+ ].join('\n');
+ $('instructions').showModal();
+};
+$('close').onclick=()=>$('instructions').close();
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('prompt').value);$('note').textContent='已复制，可发给 Agent'}
+  catch{$('prompt').focus();$('prompt').select();$('note').textContent='已选中，请按 ⌘C 或 Ctrl+C'}
+};
+</script>
+</body>
+</html>
