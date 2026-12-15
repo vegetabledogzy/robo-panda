@@ -1,4 +1,4 @@
-name: Inspect scanned household models for Extra
+name: Prepare scans for Extra
 on:
   push:
     branches: ['codex/parallel-benchmark']
@@ -7,28 +7,16 @@ permissions:
 jobs:
   models:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 5
     steps:
       - run: |
           python3 - <<'PY'
           import urllib.request as u,json,re,tarfile,io
-          for url in ['https://storage.googleapis.com/kubric-public/assets/GSO/GSO.json','https://storage.googleapis.com/kubric-public/assets/GSO/manifest.json','https://api.polyhaven.com/assets?t=models']:
-           try:
-            data=json.load(u.urlopen(u.Request(url,headers={'User-Agent':'robo-panda asset research (github.com/vegetabledogzy/robo-panda)'}),timeout=12))
-            print('SOURCE',url,len(data),str(data)[:900])
-            items=data.get('assets',data)
-            if isinstance(items,list):items={m.get('id',''):m for m in items}
-            names=list(items)
-            for k in range(0,len(names),30): print('NAMES',' '.join(names[k:k+30]))
-            if 'kubric' in url:
-             for name in names:
-              if re.search('can|salt|spice|soup|shampoo|fruit|milk|lemon|apple|mug|soap',name,re.I):
-               print('ITEM',name,str(items[name])[:480])
-             name=names[0]
-             f=u.urlopen(url.rsplit('/',1)[0]+'/'+name+'.tar.gz',timeout=15).read()
-             contents=tarfile.open(fileobj=io.BytesIO(f))
-             print('MODEL',[(s.name,s.size) for s in contents])
-             for m in contents:
-              if 'json' in m.name or 'visual' in m.name:print('FILE',contents.extractfile(m).read(820))
-           except Exception as e: print('ERROR',url,e)
+          base="https://storage.googleapis.com/kubric-public/assets/GSO/"
+          items=json.load(u.urlopen(base+'GSO.json'))['assets']
+          for name,item in items.items():
+           a,b=item['kwargs']['bounds']
+           x,y,z=[round(1000*(hi-lo)) for lo,hi in zip(a,b)]
+           if (min(x,y)<80 and max(x,y)<160 and z<180) or re.search('Nips_|Nestle_|Coff|Raisin|Nescafe|Candy|Peanut|Sprink|orbit',name,re.I):
+            print('DIM',x,y,z,name,item['metadata']['nr_faces'])
           PY
