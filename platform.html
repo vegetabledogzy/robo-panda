@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0c1419">
 <meta name="description" content="观看双臂操作演示，在浏览器里操控 Franka Panda 完成四个 MuJoCo 任务，或让 Computer Use Agent 参加纯视觉盲测。">
 <title>Panda Dojo · 具身操作平台</title>
+<script>if(!['#stack','#swap','#cover','#tubes'].includes(location.hash))location.replace('bench.html')</script>
 <style>
 :root{color-scheme:dark;--bg:#0c1419;--card:#141f25;--line:#2b3a41;--muted:#a0b1bb;--txt:#f3f8fb;--mint:#71efc7;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}button,a,select,textarea,input{font:inherit;color:inherit}a{text-decoration:none}button,select{border:0;cursor:pointer;background:none;padding:0}button,a{transition:background .16s,color .16s,border-color .16s}a:hover,.textBtn:hover{color:var(--mint)}button:focus-visible,a:focus-visible,input:focus-visible,video:focus-visible,select:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
@@ -48,8 +49,8 @@ footer{color:#849aa5;font-size:13px;padding:22px 0 35px;border-top:1px solid var
 </style>
 </head>
 <body>
-<header><nav class="wrap"><a href="platform.html" class="brand" aria-label="Panda Dojo 首页"><svg viewBox="0 0 30 32" aria-hidden="true"><rect x="1" y="15" width="7" height="15" rx="3"/><rect x="11" y="2" width="7" height="28" rx="3"/><rect x="21" y="9" width="7" height="21" rx="3"/></svg>Panda Dojo <small>具身操作平台</small></a>
-<div class="line"><a href="https://github.com/vegetabledogzy/panda-dojo/blob/main/docs/TASKS.md" target="_blank" rel="noopener">操作手册</a><a href="https://github.com/vegetabledogzy/panda-dojo/blob/main/docs/COMPUTER_USE.md" target="_blank" rel="noopener">Agent 接入</a><a class="link" href="https://github.com/vegetabledogzy/panda-dojo" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div></nav></header>
+<header><nav class="wrap"><a href="bench.html" class="brand" aria-label="Panda Dojo 首页"><svg viewBox="0 0 30 32" aria-hidden="true"><rect x="1" y="15" width="7" height="15" rx="3"/><rect x="11" y="2" width="7" height="28" rx="3"/><rect x="21" y="9" width="7" height="21" rx="3"/></svg>Panda Dojo <small>练习区</small></a>
+<div class="line"><a href="bench.html" style="color:var(--mint)">盲测大厅</a><a href="https://github.com/vegetabledogzy/panda-dojo/blob/main/docs/TASKS.md" target="_blank" rel="noopener">操作手册</a><a href="https://github.com/vegetabledogzy/panda-dojo/blob/main/docs/COMPUTER_USE.md" target="_blank" rel="noopener">Agent 接入</a><a class="link" href="https://github.com/vegetabledogzy/panda-dojo" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div></nav></header>
 <main class="wrap">
 <div class="top"><div class="lead" aria-live="polite"><h1 id="name">三色堆叠</h1><p id="desc">保留底块的位置，按指定颜色顺序叠好三层。</p></div><span class="label">MuJoCo &nbsp; / &nbsp; Dual Panda</span></div>
 <div class="layout">
@@ -69,7 +70,7 @@ footer{color:#849aa5;font-size:13px;padding:22px 0 35px;border-top:1px solid var
 </main>
 <footer class="wrap"><span>Franka Panda 双臂仿真　·　只在浏览器本地计分</span><a href="https://github.com/vegetabledogzy/panda-dojo/blob/main/docs/MUJOCO.md" target="_blank" rel="noopener">接入原生 MuJoCo ↗</a></footer>
 <dialog id="instructions"><div class="row"><h2>交给 Computer Use Agent</h2><button id="close" aria-label="关闭">×</button></div>
-<p>先复制下方指令，再进入仿真。布置好场景并点击「开始盲测」后，把指令发给能截图、按住并拖动鼠标的 Agent。只授权仿真窗口。</p>
+<p>先复制下方指令，再进入仿真。布置好场景并点击「开始练习」后，把指令发给能截图、按住并拖动鼠标的 Agent。只授权仿真窗口。</p>
 <textarea id="prompt" aria-label="本关纯视觉操作指令" readonly spellcheck="false"></textarea>
 <div class="row"><span id="note" aria-live="polite">验收由布置者完成</span><button id="copy" class="btn primary">复制指令</button></div></dialog>
 <script>
@@ -93,7 +94,7 @@ function destination(id,href){
 function settings(){
   const [key]=tasks[current];
   destination('launch','index.html?task='+key+'&level='+level+(random?'&shuffle=1':''));
-  $('tip').textContent=['进入后可左键调整物件，点「开始盲测」再拖动夹爪。','镜头、质量和指尖摩擦会变化。抓取后先轻提，确认物件跟随。','拖动灵敏度也会变化。先抬高夹爪，小幅拖动校准。'][level-1]+tasks[current][4];
+  $('tip').textContent=['进入后可左键调整物件，点「开始练习」再拖动夹爪。','镜头、质量和指尖摩擦会变化。抓取后先轻提，确认物件跟随。','拖动灵敏度也会变化。先抬高夹爪，小幅拖动校准。'][level-1]+tasks[current][4];
 }
 function select(index){
   current=index;
@@ -132,7 +133,7 @@ for(const id of ['levels','placements']){
  });
 }
 function fromLink(){select(Math.max(0,tasks.findIndex(t=>t[0]===location.hash.slice(1))))}
-window.addEventListener('hashchange',fromLink);fromLink();
+window.addEventListener('hashchange',fromLink);if(location.hash)fromLink();
 $('agent').onclick=()=>{
  const [,name,,goal,advice]=tasks[current];
  $('note').textContent='验收由布置者完成';

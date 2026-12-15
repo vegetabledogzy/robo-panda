@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a1319"><title>Panda Dojo · 具身盲测</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1319;--panel:#131f27;--line:#2b3b45;--muted:#a3b6c1;--mint:#71efc7;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.55 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;color:#f1f7fa}
+a{color:inherit;text-decoration:none}a:hover{color:var(--mint)}button,select{font:inherit;color:inherit;background:none;border:0;cursor:pointer}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--mint);outline-offset:4px}
+.wrap{width:min(1140px,90%);margin:auto}.row,nav,footer,.brand,.switch,.hero,.actions,summary{display:flex;align-items:center}nav,footer,.row,.hero,summary{justify-content:space-between}header{border-bottom:1px solid var(--line)}nav{height:74px}.brand{font-size:22px;font-weight:700;letter-spacing:-.65px;gap:10px}.brand svg{width:27px;fill:var(--mint)}nav .row,footer .row{gap:25px;color:var(--muted);font-size:14px}
+main{display:grid;grid-template-columns:1.08fr 1fr;gap:clamp(45px,6.4vw,104px);align-items:center;padding:clamp(40px,7vh,94px) 0}
+h1,h2,p{margin:0}h1{font-size:clamp(40px,4.7vw,66px);font-weight:700;line-height:1.24;letter-spacing:-.045em;margin:14px 0}h2{font-size:21px}.eyebrow,.number{font:600 12px var(--mono);color:var(--mint);letter-spacing:.14em}
+.desc{color:#afc1cb;font-size:16px;line-height:1.85;max-width:470px}.art{display:block;width:100%;margin:24px 0 19px}small{font-size:13px;color:var(--muted)}
+.numbers{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding-top:18px}.numbers div{padding-left:24px;border-left:1px solid var(--line)}.numbers div:first-child{padding-left:0;border:0}.numbers b{display:block;font:500 27px var(--mono);letter-spacing:-1px}.numbers span{font-size:13px;color:var(--muted)}
+.panel{background:linear-gradient(135deg,#16252e,#111c23);border:1px solid #2d404a;border-radius:20px;padding:clamp(20px,2.6vw,34px);box-shadow:0 18px 45px #0002}.panel .number{font-size:11px;color:#9ab1bc}
+fieldset{border:0;margin:22px 0 0;padding:0;min-width:0}legend,label{display:block;font-size:14px;color:#c9d7dd;margin-bottom:8px;padding:0}
+.switch{background:#0c171e;padding:4px;gap:3px;border-radius:11px}.switch button{flex:1;min-height:40px;border-radius:8px;font-size:14px;white-space:nowrap;color:var(--muted)}.switch button[aria-pressed=true]{background:#294640;color:var(--mint);box-shadow:inset 0 0 0 1px #39675c;font-weight:600}.switch button:hover{color:white}.settings{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:14px;margin:21px 0 0}select{width:100%;background:#0e1920;border:1px solid #31434e;border-radius:9px;height:45px;padding:0 10px;font-size:14px}
+.actions{gap:12px;margin:24px 0 12px}#launch{border-radius:11px;flex:1;display:flex;align-items:center;justify-content:center;background:var(--mint);height:52px;font-size:16px;font-weight:650;color:#0b2922;gap:14px}#launch:hover{background:#91ffdb}#copy{height:52px;border:1px solid #415660;border-radius:11px;padding:0 15px;font-size:14px}#copy:hover{background:#28383e}.foot{display:block;text-align:center;font-size:12px;line-height:1.8;min-height:22px}
+details{margin-top:18px;border-top:1px solid #31434d;padding-top:16px}summary{cursor:pointer;list-style:none;color:#c0d5de;font-size:14px}summary::-webkit-details-marker{display:none}summary:after{content:'＋';color:var(--mint)}details[open] summary:after{content:'−'}details p{font-size:13px;color:var(--muted);margin-top:10px}#copyPrompt{margin-top:10px;color:var(--mint);font-size:13px;padding:0}
+footer{border-top:1px solid var(--line);padding:22px 0 32px;gap:12px;flex-wrap:wrap}footer .row{font-size:13px}
+@media(max-width:900px){main{grid-template-columns:1fr;gap:25px;padding:28px 0}.wrap{max-width:590px}.art,.numbers{display:none}nav{height:60px}.brand{font-size:19px}nav .row{gap:16px;font-size:13px}h1{font-size:38px;margin:6px 0}.desc{font-size:14px}fieldset{margin-top:16px}.panel{padding:20px}.hero{gap:10px}.settings{margin-top:16px}.actions{margin-top:18px}}
+@media(max-width:470px){.wrap{width:92%}.settings{grid-template-columns:1.3fr 1fr;gap:8px}select{font-size:13px;padding-left:6px}.brand svg{width:22px}.switch button{font-size:13px;padding:1px 4px}nav .row a:last-child{display:none}h1{font-size:34px}.panel{padding:17px}.number{display:none}.actions{gap:9px}#copy{padding:0 10px}}
+</style></head>
+<body>
+<header><nav class="wrap"><a href="bench.html" class="brand"><svg viewBox="0 0 30 32" aria-hidden="true"><rect x="1" y="15" width="7" height="15" rx="3"/><rect x="11" y="2" width="7" height="28" rx="3"/><rect x="21" y="9" width="7" height="21" rx="3"/></svg>Panda Dojo</a><div class="row"><a href="https://github.com/vegetabledogzy/panda-dojo/blob/main/docs/BLIND.md" target="_blank" rel="noopener">测评规则 ↗</a><a href="https://github.com/vegetabledogzy/panda-dojo" target="_blank" rel="noopener">GitHub ↗</a></div></nav></header>
+<main class="wrap"><section>
+<div class="eyebrow">MUJOCO　/　BLIND TEST　01</div><h1>双臂具身盲测</h1>
+<p class="desc">只看画面，完成当场抽到的任务。每题重新布置场景，整组交卷后查看通过率、耗时与动作次数。</p>
+<svg class="art" viewBox="0 0 560 245" role="img" aria-label="双臂机械臂线稿">
+<defs>
+<pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="#34474e"/></pattern>
+<linearGradient id="metal" x2=".5" y2="1"><stop stop-color="#29404b"/><stop offset="1" stop-color="#101e28"/></linearGradient>
+<g id="hub" fill="#101e27" stroke="currentColor"><circle r="18"/><circle r="11" opacity=".6"/><circle r="4" fill="currentColor"/><path d="M-14 0h3M11 0h3M0-14v3M0 11v3"/></g>
+<g id="arm" stroke="currentColor" fill="url(#metal)" stroke-width="1.8" stroke-linejoin="round">
+<path d="M40 213h102v9H40zM55 213v-19q0-8 8-8h58q8 0 8 8v19z"/>
+<path d="M72 186l-6-45q-1-15 15-25l55-29 11 24-40 35-2 40z"/>
+<path d="M75 120l45-76a23 23 0 0 1 34-5l18 16-62 84z"/>
+<g transform="translate(94 137)"><use href="#hub"/></g>
+<path d="M131 68q-15-21 3-33 12-7 26 3l64 41q17 11 5 32l-14 11-84-54z"/>
+<path d="M161 49l54 35M70 203h42M81 166h12M74 174h19" opacity=".55"/>
+<g transform="translate(143 54)"><use href="#hub"/></g>
+<path d="M202 100l6 33h36l-10-41zM212 133v9h29v-9M204 142h45v16h-45z"/>
+<path d="M211 158v19l6 4v-23m25 0v19l-6 4v-23"/>
+<g transform="translate(217 98)"><use href="#hub"/></g>
+</g></defs>
+<rect width="560" height="245" rx="15" fill="url(#dots)"/>
+<g stroke="#56707c" fill="none"><path d="M5 222h550M280 14v207" stroke-dasharray="5 6"/><path d="M14 40V15h25m482 0h25v25M14 201v21h25m482 0h25v-21"/></g>
+<use href="#arm" color="#75ebcb"/><use href="#arm" transform="translate(560 0) scale(-1 1)" color="#91b5e0"/>
+</svg>
+<div class="numbers"><div><b>10</b><span>RoboDojo Lite</span></div><div><b>22</b><span>LIBERO Lite</span></div><div><b>04</b><span>robosuite Lite</span></div></div>
+</section>
+<section class="panel"><div class="hero"><h2>开始一组盲测</h2><span class="number">36 TASKS</span></div>
+<fieldset><legend>操作者</legend><div id="who" class="switch"><button aria-pressed="true" data-v="human">人类</button><button aria-pressed="false" data-v="agent">Computer Use Agent</button></div></fieldset>
+<fieldset><legend>题量</legend><div id="howmany" class="switch"><button aria-pressed="false" data-v="1">1 题</button><button aria-pressed="true" data-v="3">3 题</button><button aria-pressed="false" data-v="6">6 题</button><button aria-pressed="false" data-v="12">12 题</button><button aria-pressed="false" data-v="36">36 题</button></div></fieldset>
+<div class="settings"><div><label for="pool">任务范围</label><select id="pool"><option value="-1">混合抽题</option><option value="0">RoboDojo Lite</option><option value="1">LIBERO Lite</option><option value="2">robosuite Lite</option></select></div>
+<div><label for="limit">每题限时</label><select id="limit"><option value="0">不限时</option><option value="60">60 秒</option><option value="120">120 秒</option><option value="300">300 秒</option></select></div></div>
+<div class="actions"><a id="launch" href="index.html?blind=1&amp;n=3"><span id="start">开始盲测</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><button id="copy">复制链接</button></div>
+<small class="foot" id="hint" aria-live="polite">打开链接时重新抽题，链接不包含场景或答案。</small>
+<details><summary>给纯视觉 Agent 的通用指令</summary><p id="prompt">仅操作当前仿真窗口。根据截图中的任务目标完成本题，使用鼠标左键点击、拖动与等待。禁止访问源码、DOM、网络、终端、调试工具和历史记录，不刷新、不重开。完成后提交本题，直到看到最终报告。</p><button id="copyPrompt">复制通用指令</button></details>
+</section></main>
+<footer class="wrap"><small>本站轻量改编版　·　独立计分　·　无成绩上传</small><div class="row"><a href="platform.html#stack">非盲测练习区 ↗</a><a href="https://github.com/vegetabledogzy/panda-dojo/archive/refs/heads/main.zip">离线下载 ↓</a></div></footer>
+<script>
+const $=id=>document.getElementById(id);
+const chosen=id=>$(id).querySelector('[aria-pressed=true]').dataset.v;
+function update(){
+ const p=new URLSearchParams({blind:1,n:chosen('howmany'),by:chosen('who')});
+ if($('pool').value!=='-1')p.set('pool',$('pool').value);
+ if($('limit').value!=='0')p.set('limit',$('limit').value);
+ const button=$('launch').cloneNode(true);
+ button.href='index.html?'+p.toString();
+ $('launch').replaceWith(button);
+ const n=+chosen('howmany'),size=[10,22,4][+$('pool').value]||36;
+ $('start').textContent='开始 '+n+' 题盲测';
+ $('hint').textContent=n>size?'每抽完一轮题库再重新洗牌，每次布局都不同。':'每次打开重新抽题，链接不含题目或布局。';
+}
+for(const id of ['howmany','who'])for(const b of $(id).children)b.onclick=()=>{
+ for(const opt of $(id).children)opt.setAttribute('aria-pressed',String(opt===b));update();
+};
+$('pool').onchange=$('limit').onchange=update;
+async function copy(text,b){
+ try{await navigator.clipboard.writeText(text);const old=b.textContent;b.textContent='已复制';setTimeout(()=>b.textContent=old,1600)}
+ catch{window.prompt('请复制以下内容',text)}
+}
+$('copy').onclick=()=>{if(location.protocol==='file:')$('hint').textContent='本地文件链接无法分享，请从在线大厅复制。';else copy($('launch').href,$('copy'))};
+$('copyPrompt').onclick=()=>copy($('prompt').textContent,$('copyPrompt'));update();
+</script></body></html>

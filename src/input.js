@@ -5,7 +5,7 @@ const angles=[Math.PI*.5,Math.PI/5,Math.PI/5];
 const buttons=(id,action)=>Array.from($(id).children).forEach((el,i)=>el.onclick=()=>action(i));
 const chosen=(id,n)=>Array.from($(id).children).forEach((el,i)=>el.classList.toggle('active',n===i));
 const shades=o=>o.map(i=>'<span><i style="background:'+colors[i]+'"></i>'+labels[i]+'</span>').join('<em>→</em>');
-$('nav').innerHTML=tasks.map(([title],i)=>'<button><b>0'+(i+1)+'</b>'+title+'</button>').join('');
+if(!batch)$('taskPicker').innerHTML=suites.map((name,j)=>'<optgroup label="'+name+' Lite">'+catalog.map((c,i)=>c.suite===j?'<option value="'+i+'">'+c.title+' · '+c.group+'</option>':'').join('')+'</optgroup>').join('');
 $('orderSelect').innerHTML=['012','021','102','120','201','210'].map(v=>'<option value="'+v+'">'+[...v].map(j=>labels[j]).join(' → ')+'</option>').join('');
 $('rotations').innerHTML=['偏航','俯仰','滚转'].map((s,i)=>'<span>'+s+'</span><div class="track" id="angle'+i+'"><div class="rail"><div class="handle" id="knob'+i+'">↔</div></div></div>').join('');
 function message(){
@@ -19,12 +19,12 @@ function config(){
  mode='setup';drag=null;side=0;fine=false;
  for(const n of ['edit','history'])$(n).hidden=false;
  for(const n of ['panel','rise','finish'])$(n).hidden=true;
- $('mode').textContent='布置场景';$('hint').textContent='左键拖动物件布置场景，切到俯视更容易对齐';
+ $('mode').textContent='布置场景';$('hint').textContent=trial.k<4?'左键拖动物件布置场景，切到俯视更容易对齐':'随机布置可更换场景，点击开始后控制机械臂';
  const t=trial,[title,en,rule,help]=tasks[t.k];
- chosen('nav',t.k);chosen('levels',t.level-1);
+ $('taskPicker').value=String(t.k);chosen('levels',t.level-1);
  for(const b of $('nav').children)b.disabled=false;
- $('title').textContent=title;$('over').textContent=en.toUpperCase();$('num').textContent='0'+(t.k+1)+' / 04';
- $('summary').textContent=rule;$('explain').textContent=help;$('desc').textContent=descs[t.level-1];
+ $('title').textContent=title;$('over').textContent=en.toUpperCase();$('num').textContent=String(t.k+1).padStart(2,'0')+' / '+tasks.length;
+ $('summary').textContent=objective(t);$('explain').textContent=help;$('desc').textContent=descs[t.level-1];
  $('sequence').hidden=t.k!==0;$('swatches').innerHTML=shades(t.order);$('orderSelect').value=t.order.join('');
  message();rebuild();changeView(view);$('loading').hidden=true
 }
@@ -34,10 +34,11 @@ async function layout(t,resetView=false){
  $('loading').hidden=false;$('info').textContent='布置工作台…';
  try{await new Promise(r=>setTimeout(r,25));prepare(t);config()}catch(e){failed(e)}
 }
-buttons('nav',k=>{if(mode==='setup'&&trial.k!==k)layout(makeTrial(k,trial.level),true)});
+$('taskPicker').onchange=e=>{const k=Number(e.target.value);if(!batch&&mode==='setup'&&trial.k!==k)layout(makeTrial(k,trial.level),true)};
 buttons('levels',i=>{
  if(trial.level===i+1)return;
- const t=makeTrial(trial.k,i+1);t.p=trial.p.map(p=>p.slice());t.order=trial.order.slice();layout(t)
+ const t={...trial,...makeTrial(trial.k,i+1),p:trial.p.map(p=>p.slice()),order:trial.order.slice()};
+ if(trial.sequence)t.sequence=trial.sequence.slice();if(trial.others)t.others=trial.others.slice();layout(t)
 });
 $('shuffle').onclick=()=>layout(makeTrial(trial.k,trial.level,true));
 $('reset').onclick=()=>layout(makeTrial(trial.k,trial.level));
@@ -53,7 +54,7 @@ function bars(){
 function selectArm(i){
  side=i;chosen('arms',side);
  for(let j of [0,1])$('eye'+j).classList.toggle('active',side===j);
- $('mode').textContent='盲测中  /  '+(i===0?'左臂':'右臂');
+ $('mode').textContent=(batch?'盲测中  /  ':'练习中  /  ')+(i===0?'左臂':'右臂');
  $('hint').textContent=(side?'右臂':'左臂')+'　·　拖动画面平移　·　竖条升降　·　横条开合';
  $('fine').classList.toggle('active',fine);bars()
 }
@@ -65,7 +66,7 @@ function pointerDown(e,type){
  const el=e.currentTarget;
  let info={id:e.pointerId,x:e.clientX,y:e.clientY,type,changed:false};
  if(mode==='setup'){
-  if(type!=='xy')return;
+  if(type!=='xy'||trial.k>=4)return;
   const i=pick(e);if(i<0)return;
   Object.assign(info,{type:'layout',i,start:trial.p[i].slice()})
  }else{
@@ -110,17 +111,19 @@ for(const [el,k] of [[field,'xy'],[$('eye0'),'wrist'],[$('eye1'),'wrist'],[$('ri
  el.onlostpointercapture=el.onpointercancel=drop;el.onpointerup=e=>{e.stopPropagation();pointerMove(e);drop(e)}
 }
 let runId=0;
-function run(){
+function run(prepared=false){
  if(issue(trial))return;
  try{
-  drag=null;mode='live';side=0;fine=false;prepare(trial);
+  drag=null;mode='live';side=0;fine=false;if(!prepared)prepare(trial);
   for(let b of $('nav').children)b.disabled=true;
   $('edit').hidden=$('history').hidden=true;
   $('panel').hidden=$('rise').hidden=$('finish').hidden=false;
-  $('brief').textContent=tasks[trial.k][0];$('rule').textContent=tasks[trial.k][2];
+  $('brief').textContent=batch?'任务目标':tasks[trial.k][0];$('rule').textContent=objective(trial);
+  if(!batch)$('helpText').textContent=trial.k<4?'完成后双爪张开，抬高并回到各自圆环上方。':'按本题目标验收。放置后应脱离物件并等待稳定。';
   $('target').hidden=trial.k!==0;$('target').innerHTML=trial.k?'':'底 → 顶　'+shades(trial.order);
   selectArm(0);changeView(view);
   clock=stats.begin=performance.now();const id=++runId;
+  if(batch)startClock();
   function loop(t){
    if(mode!=='live'||runId!==id)return;
    try{
@@ -136,7 +139,7 @@ function run(){
 }
 $('start').onclick=()=>{if(mode==='setup')run()};
 const key='panda-dojo-local-v1';let history=[],persist=true;
-try{history=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(history))history=[]}catch{persist=false}
+if(!batch)try{history=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(history))history=[]}catch{persist=false}
 function save(r){
  const st=stats,rec={layout:JSON.stringify(trial),date:new Date().toISOString(),task:trial.k,level:trial.level,score:r.score,seconds:Math.round((performance.now()-st.begin)/1000),moves:st.moves,lifts:st.lifts,losses:st.losses,recovered:st.recovered,reason:r.reason};
  history.push(rec);
@@ -144,8 +147,10 @@ function save(r){
  return rec
 }
 $('finish').onclick=()=>{
+ if(batch){finishBlind();return}
  if(mode!=='live'||drag)return;
  $('heading').textContent='由布置者验收';$('detail').textContent='请确认物件已经停稳，双爪完全张开并抬高，分别回到左右圆环上方。确认后本轮结束并记录结果。';
+ if(trial.k>=4)$('detail').textContent='将依据本题目标验收。确认后结束本轮并记录结果。';
  $('back').textContent='继续操作';$('accept').textContent='确认结束';$('judge').showModal()
 };
 $('judge').oncancel=e=>{if(mode==='done')e.preventDefault()};
@@ -162,7 +167,8 @@ const ratio=(a,b)=>b?Math.round(100*a/b)+'%':'—';
 $('history').onclick=()=>{
  if(mode!=='setup')return;
  const totals=$('totals'),log=$('log');totals.replaceChildren();log.replaceChildren();
- for(let i=0;i<4;i++){
+ for(let i=0;i<tasks.length;i++){
+  if(i>=4&&!history.some(r=>r.task===i))continue;
   let rows=history.filter(r=>r.task===i),success=rows.filter(r=>r.score===100).length,card=document.createElement('div');
   card.innerHTML=tasks[i][0]+'<b>'+ratio(success,rows.length)+'</b>'+success+' / '+rows.length+' 次通过';totals.appendChild(card)
  }
@@ -196,6 +202,7 @@ async function load(bytes){
  try{return await import(url)}finally{URL.revokeObjectURL(url)}
 }
 function failed(e){
+ clearInterval(alarm);
  console.error(e);mode='error';$('loading').hidden=false;$('mode').textContent='已停止';$('info').textContent='未能运行，请在新版 Chrome 中打开并启用 WebGL。'+String(e?.message||e).slice(0,145)
 }
 async function main(){
@@ -210,10 +217,18 @@ async function main(){
  await new Promise(r=>setTimeout(r,25));
  // Optional launch settings select the initial scene. They never set the pose or the score.
  const params = new URLSearchParams(location.search);
- const task = ['stack','swap','cover','tubes'].indexOf(params.get('task'));
+ if(batch){
+  document.body.classList.add('blind');$('meter').hidden=false;
+  $('nav').hidden=$('edit').hidden=$('history').hidden=$('instructions').hidden=true;
+  prepare(drawTrial(batch));construct();rebuild();run(true);
+  if(mode==='live')$('loading').hidden=true;
+  return;
+ }
+ $('start').firstChild && ($('start').firstChild.textContent='开始练习');
+ const task = taskIds.indexOf(params.get('task'));
  const level = Number(params.get('level'));
  prepare(makeTrial(Math.max(0, task), [1,2,3].includes(level) ? level : 1, params.get('shuffle')==='1'));
  construct(); config();
- if (params.get('start')==='1') run()
+ if (params.get('start')==='1') run(true)
 }
 main().catch(failed)

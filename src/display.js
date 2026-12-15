@@ -82,6 +82,7 @@ function bench(){
   disk(table,-.315,y,.0003,.115,.001,'#202d39','metal');ring(table,-.315,y,.001,.114,.002,'#677f91');
   for(let a of [0,1,2,3,4,5])disk(table,-.315+.101*Math.sin(a*Math.PI/3),y+.101*Math.cos(a*Math.PI/3),.0014,.006,.002,'#8596a1','metal');
   for(let t of [-1,1])disk(table,.345*t-.05,s*.48,.0005,.008,.001,'#889ba9','metal');
+  if(batch)continue;
   const color=s<0?'#5ee6c4':'#87b9ff',v=home(s<0?0:1);
   ring(table,v[0],v[1],.0006,.052,.0018,color);
   for(let a of [-1,1])for(let b of [0,1])plate(table,v[0]+(b?.052:0)*a,v[1]+(!b?.052:0)*a,.00062,b?.013:.002,b?.002:.013,.0003,color,'ink')
@@ -98,6 +99,7 @@ function rebuild(){
  for(let b of items){
   let j=m.body_geomadr[b.id];
   for(let g of b.g){
+   if(g.style==='collision'){j++;continue}
    let geo;
    if(g.type==='box')geo=g.style==='block'||g.style==='shell'?bevel(g.size):new T.BoxGeometry(...g.size.map(v=>2*v));
    else{geo=new T.CylinderGeometry(g.size[0],g.size[0],2*g.size[1],48);geo.rotateX(Math.PI/2)}

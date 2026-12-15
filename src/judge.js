@@ -1,12 +1,12 @@
 // The referee only observes physics. No pose, target or contact is sent back to either controller.
 function initialStats(){
  return {moves:0,begin:performance.now(),lifts:0,regrips:0,losses:0,recovered:0,down:false,presses:0,first:-1,stage:0,bad:'',stable:0,
-  left:[0,1,2].sort((a,b)=>trial.p[a][1]-trial.p[b][1]),under:[-1,-1,-1],
+  left:trial.p.slice(0,3).map((_,i)=>i).sort((a,b)=>trial.p[a][1]-trial.p[b][1]),under:[-1,-1,-1],
   props:items.map(()=>({held:false,free:0,still:0,up:false,transfer:false,raised:false,grabs:0}))}
 }
 function contacts(){
  const touched=items.map(()=>0);
- if(arms.every((a,i)=>a.grip<.05&&d.qpos[7+12*i]>.038))return touched;
+ if(trial.k<4&&arms.every((a,i)=>a.grip<.05&&d.qpos[7+12*i]>.038))return touched;
  const c=d.contact,ids=m.geom_bodyid;
  for(let j=0;j<d.ncon;j++){
   let hit=c.get(j),a=ids[hit.geom1],b=ids[hit.geom2];hit.delete();
@@ -45,6 +45,7 @@ function observe(){
   if(!s.still)settled=false
  }
  st.stable=settled?st.stable+1:0;
+ if(trial.k>=4){observeLite(hits,x);return}
  if(trial.k===1){
   const travel=x[items[2].q];
   if(!st.down&&travel>.011){
@@ -88,7 +89,8 @@ function atHome(i){
  const r=3*i,x=d.site_xpos;
  return Math.hypot(x[r]-home(i)[0],x[r+1]-home(i)[1])<.052&&x[r+2]>.16&&d.qpos[i*12+7]>.036&&arms[i].grip<.075
 }
-function verdict(){
+function verdict(blind=false){
+ if(trial.k>=4)return judgeLite();
  const s=stats,props=s.props,p=trial.p,k=trial.k;
  let reason=s.bad,score=0;
  if(!props[0].pos)return {score,reason:'场景尚未停稳。'};
@@ -115,7 +117,7 @@ function verdict(){
  }
  if(score===100){
   if(s.stable<23)reason='物件尚未停稳，或指尖仍在接触物件。';
-  else if(!atHome(0)||!atHome(1))reason='任务物件已就位。两只夹爪还需完全张开，抬高并回到各自圆环上方。';
+  else if(!blind&&(!atHome(0)||!atHome(1)))reason='任务物件已就位。两只夹爪还需完全张开，抬高并回到各自圆环上方。';
   if(reason)score=[20,0,30,40][k]
  }
  return {score,reason}

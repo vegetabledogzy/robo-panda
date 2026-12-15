@@ -6,7 +6,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "build": "node tools/build.mjs && node tools/models.mjs",
-    "test": "node tools/build.mjs --check && node tools/models.mjs --check && node tests/physics.mjs && node tests/controls.mjs && node --test tests/actions.test.mjs",
+    "test": "node tools/build.mjs --check && node tools/models.mjs --check && node tests/physics.mjs && node tests/blind.mjs && node tests/controls.mjs && node --test tests/actions.test.mjs",
     "agent": "node agent/bridge.mjs",
     "test:browser": "node tests/browser.mjs"
   },

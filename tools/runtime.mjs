@@ -6,7 +6,7 @@ import { gunzipSync } from 'node:zlib';
 
 export const root = new URL('../', import.meta.url);
 export const read = name => readFileSync(new URL(name, root), 'utf8');
-export const modules = ['scene','motion','judge','display','input'];
+export const modules = ['catalog','scene','lite','motion','judge','display','session','input'];
 export const digest = data => createHash('sha256').update(data).digest('hex');
 export function archive() {
   const match = read('index.html').match(/id="pack" type="application\/octet-stream">([a-z0-9+/=]+)</i);
@@ -45,11 +45,11 @@ export async function simulator() {
     if (name.startsWith('assets/')) fs.writeFile('/working/'+name,data);
   }
   // Only project sources are evaluated. The module is shared with the browser.
-  const code = ['scene','motion','judge'].map(k=>read('src/'+k+'.js')).join('\n');
+  const code = ['catalog','scene','lite','motion','judge'].map(k=>read('src/'+k+'.js')).join('\n');
   const api = new Function('mj','source', `"use strict"; let m,d;
     ${code}
     modelSource = source;
-    return {prepare, makeTrial, issue, home, advance, verdict, sceneXML, atHome,
+    return {catalog,taskIds,drawTrial,parseRun,objective,summary,prepare, makeTrial, issue, home, advance, verdict, sceneXML, atHome,
       state: () => ({m,d,trial,arms,items,stats,tick}),
       dispose: () => {d?.delete();m?.delete()}};
   `)(mj, read('src/panda.xml.in'));

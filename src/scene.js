@@ -1,12 +1,7 @@
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v)),random=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296,rand=(a,b)=>a+(b-a)*random();
 const shuffled=a=>{a=a.slice();for(let i=a.length-1;i;i--){let j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const colors=['#f14943','#27bd88','#398afa'],labels=['红','绿','蓝'],sign=i=>i===0?-1:1;
-const tasks=[
- ['三色堆叠','Stack by color','底块留在原位，把另外两块按指定顺序叠上去。','拖动三块积木，再选定从下到上的顺序。'],
- ['交换方块','Swap blocks','借助空垫交换红蓝两块。每次提起超过 3 厘米，放稳后按下并松开黄钮一次，共三次。','拖动垫子调整方块与空位，也可以移动黄色按钮。'],
- ['遮挡记忆','Cover blocks','从左到右依次盖住色块，再按红、绿、蓝的顺序揭开。将杯子放到一旁，保持色块原位。','自由摆放三只杯子和三个色块。左右顺序按桌面横向确定。'],
- ['试管入架','Insert tubes','抓住彩色管帽，把三支试管分别插到孔底。松手后要保持直立。','拖动试管或整排试管架，留出夹爪操作的空间。']
-];
+const tasks=catalog.map(c=>[c.title,suites[c.suite]+' / '+c.group,c.rule,c.type==='classic'?'拖动物件并留出抓取空间。':'保留任务的空间关系，使用随机布置切换场景。']);
 let mode='boot',trial,drag=null,side=0,view=0,fine=false,clock=0,stats,arms,items,modelSource='',modelText='',tick=0;
 const low=.022,high=.255,dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]),same=(a,b)=>a.every((v,i)=>v===b[i]);
 const home=i=>[.066,sign(i)*.306,.206,0,0,0];
@@ -15,6 +10,7 @@ function makeTrial(k,level,shuffle=false){
  const t={k,level,order:shuffle?shuffled([0,1,2]):[0,1,2],gain:level===3?[rand(.73,1.28),rand(.73,1.28),rand(.8,1.2)]:[1,1,1],
  yaw:varied?rand(-.24,.24):-.105,angle:varied?rand(.85,1.1):.948,zoom:varied?rand(.96,1.04):1,
  density:varied?rand(.84,1.24):1,mu:varied?rand(1.32,1.96):1.72,unit:varied?rand(.94,1.055):1};
+ if(k>=4){liteLayout(t,shuffle);return t}
  const positions=[
  [[.188,-.161],[.056,.026],[.198,.168]],
  [[.102,-.174],[.102,.174],[.042,0],[.233,0]],
@@ -34,6 +30,7 @@ function makeTrial(k,level,shuffle=false){
  return t
 }
 function issue(t){
+ if(t.k>=4)return "";
  const p=t.p;
  for(let i=0;i<p.length;i++)for(let j=0;j<i;j++){
   const dx=Math.abs(p[i][0]-p[j][0]),dy=Math.abs(p[i][1]-p[j][1]);
@@ -55,6 +52,7 @@ function specs(t){
  }
  const box=(b,s,p,m,c,style,col)=>shape(b,'box',s,p,m,c,style,col);
  const cyl=(b,r,h,z,m,c,style,col)=>shape(b,'cylinder',[r,h],[0,0,z],m,c,style,col);
+ if(t.k>=4){liteSpecs(t,body,box,cyl);return result}
  if(t.k<=2){
   const h=(t.k===2?.017:.025)*u;
   for(let i=0;i<(t.k===1?2:3);i++){
@@ -99,14 +97,15 @@ function sceneXML(t,props,bake=false){
   const slide=o.kind==='button';
   // The web app places props in setProps(). Native MJCF also needs the initial XY.
   const xy=bake ? str(t.p[o.p]) : '0 0';
-  if(slide)xml+='<body name="base" mocap="true" pos="'+xy+' .036">';
+  if(slide)xml+='<body name="base'+(t.k<4?'':i)+'" mocap="true" pos="'+xy+' .036">';
   xml+='<body name="p'+i+'" '+(!o.dynamic&&!slide?'mocap="true" ':'')+'pos="'+(slide?'0 0':xy)+' '+(slide?0:o.z+.00015)+'">';
   if(o.dynamic)xml+='<freejoint/>';
   if(slide)xml+='<joint type="slide" axis="0 0 -1" range="0 .016" stiffness="520" damping="7" solreflimit=".005 1"/>';
   for(const g of o.g){
    const rgb=g.color.slice(1).match(/../g).map(v=>parseInt(v,16)/255);
-   const paint=bake?' rgba="'+str(rgb)+' 1"':'';
-   xml+='<geom'+paint+' type="'+g.type+'" size="'+str(g.size)+'" pos="'+str(g.pos)+'" mass="'+g.mass+'" '+(g.collide?'condim="4" friction="1 .004 .0001" solref=".005 1"':'contype="0" conaffinity="0"')+'/>'
+   const rotation=g.angle?' quat="'+str([Math.cos(g.angle/2),0,0,Math.sin(g.angle/2)])+'"':'';
+   const paint=g.style==='collision'?' group="3" rgba="0 0 0 0"':bake?' rgba="'+str(rgb)+' 1"':'';
+   xml+='<geom'+paint+rotation+' type="'+g.type+'" size="'+str(g.size)+'" pos="'+str(g.pos)+'" mass="'+g.mass+'" '+(g.collide?'condim="4" friction="1 .004 .0001" solref=".005 1"':'contype="0" conaffinity="0"')+'/>'
   }
   xml+='</body>'+(slide?'</body>':'')
  }

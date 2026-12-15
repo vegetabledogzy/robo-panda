@@ -14,6 +14,7 @@ function compile(t){
  for(let i=0;i<items.length;i++){
   let b=items[i],id=bodyId('p'+i),j=m.body_jntadr[id];
   b.id=id;partIds[id]=i;
+  if(!b.dynamic)b.slot=3*m.body_mocapid[b.kind==='button'?m.body_parentid[id]:id];
   if(j>=0){b.q=m.jnt_qposadr[j];b.v=m.jnt_dofadr[j]}
  }
 }
@@ -21,7 +22,7 @@ function setProps(){
  for(let b of items){
   let p=trial.p[b.p];
   if(b.dynamic){d.qpos.set([...p,b.z+.00014,1,0,0,0],b.q);d.qvel.fill(0,b.v,b.v+6)}
-  else d.mocap_pos.set([...p,b.z],6)
+  else d.mocap_pos.set([...p,b.z],b.slot)
  }
  mj.mj_forward(m,d)
 }
@@ -32,7 +33,7 @@ function prepare(t){
  if(!parked){
   for(const b of items){
    if(b.dynamic)d.qpos.set([.6+b.p*.13,-.55,b.z+.00014,1,0,0,0],b.q);
-   else d.mocap_pos.set([.73,.43,b.z],6)
+   else d.mocap_pos.set([.73+.23*b.p,.43,b.z],b.slot)
   }
   mj.mj_forward(m,d);
   for(let i=0;i<790;i++)stepMotion();

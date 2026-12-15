@@ -2,10 +2,16 @@
 
 [返回首页](../README.md) · [四关任务卡](TASKS.md) · [MuJoCo 原生版](MUJOCO.md)
 
-## 用现成的桌面 Agent
+## 默认盲测
 
-1. 出题人先打开 [任务大厅](https://vegetabledogzy.github.io/panda-dojo/platform.html)，选关后点「Agent 指令」复制提示词，再点「进入仿真」。也可以用 Chrome 打开解压目录里的 index.html。建议让仿真占满独立窗口，浏览器缩放设为 100%。
-2. 选任务、难度和布局。先拿「三色堆叠」熟悉操作，再尝试「试管入架」。按「开始盲测」，看到「盲测中」后交接。
+[盲测大厅](https://vegetabledogzy.github.io/panda-dojo/bench.html) · [评测协议](BLIND.md)
+
+正式测评只给新会话看当前网页画面和通用指令。以下练习策略和示例坐标请与参赛 Agent 隔离。开发者可用 `node agent/bridge.mjs blind 3 --show --base64` 启动三题，第二个参数选 1、3、6、12、36。完成整组后由宿主先保存报告，再结束进程。下文的四个旧任务参数会打开练习模式。
+
+## 用现成的桌面 Agent 练习
+
+1. 出题人先打开 [任务大厅](https://vegetabledogzy.github.io/panda-dojo/platform.html#stack)，选关后点「Agent 指令」复制提示词，再点「进入仿真」。也可以用 Chrome 打开解压目录里的 index.html。建议让仿真占满独立窗口，浏览器缩放设为 100%。
+2. 选任务、难度和布局。先拿「三色堆叠」熟悉操作，再尝试「试管入架」。按「开始练习」，看到「盲测中」后交接。
 3. 在支持 Computer Use 的工具里，授权它观察这个窗口、点击和按住左键拖动。只有截图或只能点击的工具无法连续控制夹爪。若它在隔离电脑中运行，需在那台电脑里打开同一份网页。另一台电脑的 localhost 无法访问你的本机页面。
 4. 复制下面的指令。观察 Agent 是否会在每次动作后重新看图。完成时收回控制，自己点「结束并验收」→「确认结束」。
 

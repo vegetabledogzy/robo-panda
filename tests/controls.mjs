@@ -13,11 +13,11 @@ const noop=()=>{},ctx=new Proxy({},{get:()=>noop});
 const dom=new Map();
 function element(id){
   return {id,firstElementChild:{getBoundingClientRect:()=>({width:200})},children:[],
-    classList:{toggle:noop},hidden:false,remove:noop,setPointerCapture:noop,style:{},getContext:()=>ctx,
+    classList:{toggle:noop,add:noop},hidden:false,remove:noop,setPointerCapture:noop,style:{},getContext:()=>ctx,
     getBoundingClientRect:()=>({left:0,top:0,width:id==='horiz'?200:1000,height:id==='vert'?254:720,bottom:720}),
     clientWidth:1000,clientHeight:720,showModal:noop,close:noop};
 }
-const document={createElement:element,querySelectorAll:()=>[],getElementById(id){
+const document={body:element('body'),createElement:element,querySelectorAll:()=>[],getElementById(id){
   if(!dom.has(id)) dom.set(id,element(id));
   return dom.get(id);
 }};
@@ -34,12 +34,12 @@ const body=read('index.html').split('<script type="module">')[1].split('</script
   .replace('await Promise.all([load(pack.engine),load(pack.three)])','deps')
   .replace('T=graphics;', 'T={...graphics,WebGLRenderer:Renderer,PMREMGenerator:Env};')
   .replace('main().catch(failed)','');
-const runTests=new Function('files','deps','document','Renderer','Env','requestAnimationFrame',`
-  const devicePixelRatio=1,window={addEventListener(){}},location={search:'?task=tubes&level=1&start=1'};
+const runTests=new Function('files','deps','document','Renderer','Env','requestAnimationFrame','query',`
+  const devicePixelRatio=1,window={addEventListener(){}},location={search:query||'?task=tubes&level=1&start=1'};
   ${body}
   return {main,layout,makeTrial,changeView,run,advance,render,$,verdict,
     screen:p=>vec(...p,0).project(cam),
-    state:()=>({mode,trial,d,m,stats,side,arms,fine,history})};
+    state:()=>({batch,mode,trial,d,m,stats,side,arms,fine,history})};
 `);
 const app=runTests(files,deps,document,Renderer,Env,raf);
 const {$,state}=app;
@@ -92,3 +92,28 @@ for (let k=0;k<4;k++){
   console.log('PASS layout, drag, fine mode, height, grip, wrist, judge',k+1);
 }
 state().d.delete();state().m.delete();
+
+dom.clear();
+const blind=runTests(files,deps,document,Renderer,Env,raf,'?blind=1&n=3&seed=42&task=tubes');
+const lines=[];
+$('scores').replaceChildren=noop;
+$('scores').insertRow=()=>{const row=[];lines.push(row);return {insertCell(){const v={};row.push(v);return v}}};
+await blind.main();
+for(let i=0;i<3;i++){
+ const start=Date.now();
+ while(blind.state().mode==='loading'&&Date.now()-start<15000)await new Promise(r=>setTimeout(r,40));
+ assert.equal(blind.state().mode,'live');
+ assert.equal(blind.state().history.length,0);
+ for(const id of ['instructions','nav','history','edit'])assert.ok($(id).hidden);
+ assert.equal($('brief').textContent,'任务目标');
+ assert.equal(blind.state().batch.results.length,i);
+ assert.equal(lines.length,0);
+ pending(performance.now()+58);
+ $('finish').onclick();
+}
+assert.equal(lines.length,4);
+assert.equal(blind.state().mode,'done');
+assert.equal($('score').textContent,'0 / 3 通过');
+assert.ok(!/layout|gain|density|seed|positions/.test(JSON.stringify(blind.state().batch)));
+blind.state().d.delete();blind.state().m.delete();
+console.log('PASS blind handoff, only final report, scores and parameter redaction');
