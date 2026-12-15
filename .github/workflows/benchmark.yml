@@ -1,17 +1,14 @@
-name: Render English README screenshots
+name: Parallel benchmark
 on:
   push:
-    branches: ['codex/parallel-benchmark']
+    paths: ['agent/**', 'sim.html', 'src/**', 'package*.json', '.github/workflows/benchmark.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  render:
+  check:
     runs-on: ubuntu-latest
-    timeout-minutes: 7
-    strategy:
-      fail-fast: false
-      matrix:
-        scene: [parallel]
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,35 +17,5 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --ignore-scripts
-      - name: Render the public simulator
-        env:
-          VIEW: ${{ matrix.scene }}
-        run: |
-          python3 -m http.server 8991 --bind 127.0.0.1 >/dev/null 2>&1 &
-          node --input-type=module <<'JS'
-          import {chromium} from 'playwright-core';
-          import {createHash} from 'node:crypto';
-          const name=process.env.VIEW, multi=name==='parallel';
-          const browser=await chromium.launch({channel:'chrome'});
-          try{
-            const page=await browser.newPage({viewport:multi?{width:1536,height:1312}:{width:1376,height:822}});
-            page.setDefaultTimeout(180000);
-            const url=multi?'parallel.html?lang=en&workers=4':
-              'sim.html?lang=en&practice=1&task='+(name==='drag'?'breakfast':'tubes')+'&start=1&panel='+name;
-            await page.goto('http://127.0.0.1:8991/'+url);
-            if(multi){
-              await page.locator('#start').click();
-              await Promise.all([0,1,2,3].map(i=>page.frameLocator('iframe').nth(i).locator('#finish').waitFor({state:'visible'})));
-            }else await page.locator('#finish').waitFor({state:'visible'});
-            await page.mouse.move(0,0);
-            const jpeg=await page.locator("main").screenshot({type:'jpeg',quality:multi?80:86,path:name+'.jpg',timeout:180000});
-            const b64=jpeg.toString('base64');
-            console.log('PUBLIC_CAPTURE',name,createHash('sha256').update(jpeg).digest('hex'),b64.length);
-            for(let i=0;i<b64.length;i+=2048)console.log('JPEG_PART',i,b64.slice(i,i+2048));
-          }finally{await browser.close()}
-          JS
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.scene }}
-          path: ${{ matrix.scene }}.jpg
-          retention-days: 1
+      - run: node tests/blind.mjs
+      - run: npm run bench -- --smoke --workers 2
