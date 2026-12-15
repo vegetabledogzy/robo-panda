@@ -121,6 +121,21 @@ In **Drag**, left-drag to move the end effector, use the vertical slider for hei
 
 [Drag practice](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&practice=1&task=lift&start=1) · [XYZ practice](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&practice=1&task=lift&start=1&panel=xyz) · [Control guide](COMPUTER_USE.md#prompt) · [Full recording](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=breakfast&cut=full#watch)
 
+### Practice with everyday objects
+
+Practice grasping printed cartons, glazed tableware and screw-cap bottles. Choose a scene below and select **Side** for the view shown.
+
+<table>
+  <tr>
+    <td width="50%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/practice/?lang=en&amp;task=breakfast"><img src="../media/readme/breakfast.jpg" width="440" alt="Pack breakfast"><br><b>Pack breakfast</b></a></td>
+    <td width="50%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/practice/?lang=en&amp;task=place-setting"><img src="../media/readme/place-setting.jpg" width="440" alt="Set the table"><br><b>Set the table</b></a></td>
+  </tr>
+</table>
+
+[Sort sauces](https://vegetabledogzy.github.io/robo-panda/practice/?lang=en&task=condiments) · [Stock the shelf](https://vegetabledogzy.github.io/robo-panda/practice/?lang=en&task=shelf) · [Load the rack](https://vegetabledogzy.github.io/robo-panda/practice/?lang=en&task=tubes&panel=xyz)
+
+Open this practice page over HTTPS or localhost. The visible tabletop is about 6% wider. Arm reach, collision shapes, friction and masses stay fixed to the original simulation. Printed labels, cap grooves and liquid levels are visual details. These assets have no real-world calibration. Practice history is separate. Blind and parallel evaluation retain the pinned visuals.
+
 ### More practice scenes
 
 <table>

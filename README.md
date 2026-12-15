@@ -95,6 +95,21 @@ The [parallel protocol](docs/PARALLEL.md#english) (`robo-panda-parallel-1`) pins
 
 [Run on Mac](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en#start-panel) · [Use a desktop agent](docs/README.md#desktop) · [Export native MuJoCo models](docs/MUJOCO.md)
 
+### Practice with everyday objects
+
+Practice grasping printed cartons, glazed tableware and screw-cap bottles. Choose a scene below and select **Side** for the view shown.
+
+<table>
+  <tr>
+    <td width="50%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/practice/?lang=en&amp;task=breakfast"><img src="media/readme/breakfast.jpg" width="440" alt="Pack breakfast"><br><b>Pack breakfast</b></a></td>
+    <td width="50%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/practice/?lang=en&amp;task=place-setting"><img src="media/readme/place-setting.jpg" width="440" alt="Set the table"><br><b>Set the table</b></a></td>
+  </tr>
+</table>
+
+[Sort sauces](https://vegetabledogzy.github.io/robo-panda/practice/?lang=en&task=condiments) · [Stock the shelf](https://vegetabledogzy.github.io/robo-panda/practice/?lang=en&task=shelf) · [Load the rack](https://vegetabledogzy.github.io/robo-panda/practice/?lang=en&task=tubes&panel=xyz)
+
+The materials change the practice view only. Blind and parallel evaluation use the original simulator.
+
 ## Inside the task suite
 
 <table>

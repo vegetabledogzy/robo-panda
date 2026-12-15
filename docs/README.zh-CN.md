@@ -121,6 +121,21 @@ PANDA_AGENT=http://127.0.0.1:8000/act npm run bench -- \
 
 [拖动练习](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=zh&practice=1&task=lift&start=1) · [XYZ 练习](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=zh&practice=1&task=lift&start=1&panel=xyz) · [操作与提示词](COMPUTER_USE.md#prompt) · [完整录像](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&demo=breakfast&cut=full#watch)
 
+### 日用品材质练习
+
+在相同的三个视角下，练习抓取带印刷包装的食品、带釉的餐具和旋盖调料瓶。点击下图进入对应任务，选「侧视」可看到图中的角度。
+
+<table>
+  <tr>
+    <td width="50%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/practice/?lang=zh&amp;task=breakfast"><img src="../media/readme/breakfast.jpg" width="440" alt="早餐备餐"><br><b>早餐备餐</b></a></td>
+    <td width="50%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/practice/?lang=zh&amp;task=place-setting"><img src="../media/readme/place-setting.jpg" width="440" alt="摆好餐具"><br><b>摆好餐具</b></a></td>
+  </tr>
+</table>
+
+[调料归位](https://vegetabledogzy.github.io/robo-panda/practice/?lang=zh&task=condiments) · [罐头陈列](https://vegetabledogzy.github.io/robo-panda/practice/?lang=zh&task=shelf) · [试管入架](https://vegetabledogzy.github.io/robo-panda/practice/?lang=zh&task=tubes&panel=xyz)
+
+本练习页面复用原版仿真，通过 HTTPS 或 localhost 加载。木纹桌面外沿扩大约 6%，可达范围、碰撞体、摩擦和质量沿用原值。印刷、瓶盖纹路和液面是渲染细节，未用真机数据标定。练习记录单独保存。正式盲测和并行评测仍使用锁定的原版画面。
+
 ### 更多练习场景
 
 <table>
