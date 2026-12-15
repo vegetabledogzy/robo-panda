@@ -62,7 +62,7 @@ let build;
 function message(){
  const list=[...slots.values()],done=list.filter(v=>v.row);
  $('status').textContent=bi('已交卷 ','Submitted ')+done.length+' / '+list.length+
-  (done.length===list.length?bi('　·　通过 ',' · Passed ')+done.filter(v=>v.row.score===100).length+' / '+list.length:bi('　·　可放大单路操作',' · Expand a view for control'));
+  (done.length===list.length?bi('　·　通过 ',' · Passed ')+done.filter(v=>v.row.score===100).length+' / '+list.length:bi('　·　按坐标操作请先放大',' · Expand before using screen coordinates'));
 }
 function running(on){
  $('lanes').disabled=$('panel').disabled=$('start').hidden=on;
