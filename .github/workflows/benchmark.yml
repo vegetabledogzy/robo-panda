@@ -1,0 +1,21 @@
+name: Parallel benchmark
+on:
+  push:
+    paths: ['agent/**', 'sim.html', 'src/**', 'package*.json', '.github/workflows/benchmark.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: node tests/blind.mjs
+      - run: npm run bench -- --smoke --workers 2

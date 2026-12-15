@@ -1,9 +1,19 @@
 // Validation only. No trajectories, hints, or action generation.
 import assert from 'node:assert/strict';
-import {simulator} from '../tools/runtime.mjs';
+import {tasks,deck,summarize,simulator as lockedApp} from '../agent/standard.mjs';
+import {read,simulator} from '../tools/runtime.mjs';
 const sim=await simulator();
 const {catalog,taskIds,makeTrial,parseRun,drawTrial,objective,summary}=sim;
 assert.equal(new Set(taskIds).size,48);
+assert.deepEqual(tasks,taskIds);
+const host=await lockedApp(Buffer.from(read('sim.html')));
+assert.ok(host('lift','xyz','zh').includes("taskIds.indexOf('lift')"));
+await assert.rejects(lockedApp(Buffer.from('modified')),/does not match/);
+const rows=deck().map((id,i)=>({id,round:1,status:'graded',score:i===0?100:75}));
+rows[1]={...rows[1],status:'agent-error',score:0};
+assert.equal(summarize(rows,1).percent,2.08);
+assert.throws(()=>summarize(rows.slice(0,-1),1));
+assert.throws(()=>summarize([...rows.slice(1),rows[1]],1));
 assert.deepEqual([0,1,2,3].map(n=>catalog.filter(c=>c.suite===n).length),[10,22,4,12]);
 assert.equal(parseRun('?task=stack'),null);
 const example=parseRun('?blind=1&seed=7&layout=fixed&task=stack&level=1&n=48');
