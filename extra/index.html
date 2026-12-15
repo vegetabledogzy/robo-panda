@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Extra · Art desk | robo-panda</title>
+<meta name="description" content="Four blind GUI agent manipulation tasks with real 3D scans on a MuJoCo art desk. Scored separately from robo-panda 48.">
+<link rel="icon" href="../media/mark.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f8f4;color:#193634;font:16px/1.58 system-ui,sans-serif}
+main{width:min(1160px,92vw);margin:auto}header,nav,.brand,footer{display:flex;align-items:center;gap:18px}
+header,footer{justify-content:space-between;padding:24px 0}header{border-bottom:1px solid #dbe2db}
+a{color:#226758;text-underline-offset:4px}header a{text-decoration:none}.brand{gap:10px;font-weight:800;color:#193634;font-size:21px;letter-spacing:-.04em}
+section{display:grid;grid-template-columns:1fr 1.3fr;align-items:center;gap:5vw;padding:clamp(36px,7vw,96px) 0}
+small{font:600 13px ui-monospace,monospace;letter-spacing:.1em;color:#28745e}
+h1{font-size:clamp(40px,5vw,70px);letter-spacing:-.055em;line-height:1.1;margin:16px 0}
+p,footer{color:#52635f}p{max-width:45ch}figure{margin:0}figure img{width:100%;display:block;border-radius:23px;background:#e7ebe6;aspect-ratio:1.4;object-fit:cover}
+figcaption{font-size:13px;color:#52635f;margin:10px 5px}
+nav{flex-wrap:wrap;font-size:14px}form{margin-top:26px}select,button{font:inherit;padding:11px 13px;border-radius:12px;border:1px solid #ccd8d3;color:inherit;background:white;cursor:pointer;max-width:100%}
+button{font-weight:650;background:#145948;color:white;width:100%;border:none;margin:14px 0;padding:15px}button:hover{background:#0c493a}
+.fields{display:flex;gap:12px}label{flex:1;font-size:14px}select{display:block;margin-top:4px;width:100%}
+#saves a{display:block;font-size:14px;margin:4px 0}footer{border-top:1px solid #dbe2db;flex-wrap:wrap;font-size:14px}
+@media(max-width:790px){main{width:90vw}section{grid-template-columns:1fr;gap:24px}header{font-size:14px}nav{gap:10px}.brand{font-size:18px}.brand img{width:26px}p{max-width:none}}
+</style></head>
+<body><main>
+<header><a class="brand" href="../"><img width="34" src="../media/mark.svg" alt="">robo-panda</a>
+<nav><a id="core" href="../bench.html">Core 48</a><a id="lang" href="?lang=zh">中文</a></nav></header>
+<section><div>
+<small>EXTRA &nbsp; / &nbsp; 01 &nbsp; · &nbsp; MUJOCO</small>
+<h1 id="title">Art desk</h1>
+<p id="description">Handle three scanned objects with two Panda arms. Follow the goal on screen and let go before you submit.</p>
+<strong id="limits">4 blind tasks · 5 min each · Separate score</strong>
+<form action="run.html">
+<input type="hidden" name="lang" value="en">
+<div class="fields">
+<label><span id="who">Operator</span><select name="by"><option value="human" id="person">Human</option><option value="agent">GUI agent</option></select></label>
+<label><span id="controls">Controls</span><select name="panel"><option value="drag" id="drag">Drag</option><option value="xyz" id="xyz">XYZ jog</option></select></label>
+</div>
+<button id="go">Start blind run　→</button>
+</form>
+<div id="saves"></div>
+<a id="agent" href="run.html?lang=en&amp;by=agent">Direct link for a GUI agent</a>
+</div>
+<figure><img src="desk.jpg" alt="MuJoCo"><figcaption id="caption">In-browser simulation · Scans © 2020 Google LLC, adapted under CC BY-SA 4.0</figcaption></figure>
+</section>
+<footer><span id="detail">First attempts count. Resetting a task scores zero on its first attempt.</span>
+<a id="rules" href="https://github.com/vegetabledogzy/robo-panda/tree/main/extra">Protocol &amp; credits ↗</a></footer>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id);
+const zh=(new URLSearchParams(location.search).get('lang')||navigator.language).startsWith('zh');
+const lang=zh?'zh':'en';
+if(zh){
+  document.documentElement.lang='zh-CN';document.title='Extra · 手工桌 | robo-panda';
+  $('lang').href='?lang=en';
+  for(const [id,text] of Object.entries({title:'手工桌',lang:'English',core:'标准 48 题',
+    description:'用两台 Panda 机械臂整理三件实物扫描模型。只看当前任务，完成后松开夹爪，等物品放稳再提交。',
+    limits:'4 道盲测题 · 每题 5 分钟 · 单独计分',who:'操作者',person:'人类',controls:'操作方式',drag:'拖动末端',xyz:'XYZ 点动',
+    go:'开始盲测　→',agent:'给 GUI Agent 的直达链接',detail:'按首试计分。复位后本题首试记零分，重试成绩单列。',
+    caption:'浏览器仿真实拍 · 扫描件 © 2020 Google LLC，改编模型按 CC BY-SA 4.0 发布',rules:'评测协议与素材来源 ↗'}))$(id).textContent=text;
+}
+$('core').href='../bench.html?lang='+lang;
+const f=document.forms[0];
+f.elements.lang.value=lang;
+function agentLink(){$('agent').href='run.html?lang='+lang+'&by=agent&panel='+f.elements.panel.value}
+f.onchange=agentLink;agentLink();
+try{
+  for(const key of Object.keys(localStorage)){
+    if(!/^pd:extra:1:[0-9a-f]{32}$/.test(key))continue;
+    const b=JSON.parse(localStorage.getItem(key))?.batch;
+    if(b?.protocol!=='robo-panda-extra-1'||b.results.length>=b.count)continue;
+    const a=document.createElement('a');
+    a.href='run.html?lang='+lang+'&resume='+key.slice(-32);
+    a.textContent=(zh?'继续第 ':'Resume task ')+(b.results.length+1)+' / 4 · '+b.operator+' · '+b.panel;
+    $('saves').append(a);
+  }
+}catch{}
+</script></body></html>
