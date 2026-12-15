@@ -4,21 +4,29 @@ import { isDeepStrictEqual, parseArgs } from 'node:util';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash, createPrivateKey, createPublicKey, randomUUID, sign, verify } from 'node:crypto';
 import { perform, validate, viewport } from './actions.mjs';
-import { standard, simulator, deck, outcome, summarize, limit, budget } from './standard.mjs';
+import { standard, simulator, preview, deck, outcome, summarize, limit, budget } from './standard.mjs';
 
 const {values:opt}=parseArgs({options:{
   workers:{type:'string',default:'2'}, rounds:{type:'string',default:'1'},
   lang:{type:'string',default:'zh'}, panel:{type:'string',default:'drag'},
-  model:{type:'string'}, challenge:{type:'string'}, smoke:{type:'boolean'}, verify:{type:'string'}, public:{type:'string'}
+  model:{type:'string'}, challenge:{type:'string'}, smoke:{type:'boolean'}, verify:{type:'string'}, public:{type:'string'},
+  strict:{type:'boolean'}
 }});
-const workers=Number(opt.workers), rounds=Number(opt.rounds), {lang,panel,model,challenge}=opt;
+const workers=Number(opt.workers), rounds=Number(opt.rounds), {lang,panel,challenge}=opt;
+const strict=Boolean(opt.strict || opt.verify || challenge || (!opt.smoke && process.env.PANDA_SIGN_KEY));
+const model=opt.model ?? (strict ? undefined : 'local');
 const read=path=>readFileSync(new URL(path,import.meta.url));
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
-const lock=read('rules.lock.json'), revision=sha(lock);
-for(const [file,hash] of Object.entries(JSON.parse(lock))){
-  if(sha(read(file))!==hash)throw Error('Locked file changed: '+file);
+let revision=null;
+if(strict){
+  const lock=read('rules.lock.json');
+  for(const [file,hash] of Object.entries(JSON.parse(lock))){
+    if(sha(read(file))!==hash)throw Error('Locked file changed: '+file);
+  }
+  revision=sha(lock);
 }
-const app=await simulator(read('../sim.html'));
+const bytes=read('../sim.html');
+const app=strict ? await simulator(bytes) : preview(bytes.toString('utf8'));
 function key(file,load){
   const k=load(readFileSync(file));
   if(k.asymmetricKeyType!=='ed25519')throw Error('Expected an Ed25519 key');
@@ -37,7 +45,8 @@ if(opt.verify){
 if(!Number.isInteger(workers)||workers<1||workers>16||!Number.isInteger(rounds)||rounds<1||rounds>100||
    !['zh','en'].includes(lang)||!['drag','xyz'].includes(panel))throw Error('workers 1..16, rounds 1..100, lang zh|en, panel drag|xyz');
 const endpoint=process.env.PANDA_AGENT;
-if(!opt.smoke&&(!endpoint||!model))throw Error('Set PANDA_AGENT and pass --model NAME, or run --smoke');
+if(!opt.smoke&&!endpoint)throw Error('Set PANDA_AGENT to your agent URL, or run --smoke');
+if(!opt.smoke&&!model)throw Error('Pass --model NAME for a strict evaluation');
 if(!opt.smoke&&!/^https?:$/.test(new URL(endpoint).protocol))throw Error('Expected an HTTP(S) endpoint');
 const signingKey=!opt.smoke&&process.env.PANDA_SIGN_KEY?key(process.env.PANDA_SIGN_KEY,createPrivateKey):null;
 if(signingKey&&!challenge)throw Error('Signed evaluation needs an independent --challenge ID');
@@ -45,7 +54,7 @@ if(signingKey&&!challenge)throw Error('Signed evaluation needs an independent --
 const run=randomUUID(), dir=new URL('../.local/reports/'+run+'/',import.meta.url);
 const jobs=Array.from({length:opt.smoke?1:rounds},(_,i)=>deck().map(id=>({round:i+1,id}))).flat();
 if(opt.smoke)jobs.length=workers;
-const config={standard,revision,run,challenge,model,workers,rounds,panel,lang,limit,budget,viewport};
+const config={standard,strict,revision,run,challenge,model,workers,rounds,panel,lang,limit,budget,viewport};
 const save=(name,value)=>writeFileSync(new URL(name,dir),JSON.stringify(value,null,2)+'\n',{flag:'wx'});
 if(!opt.smoke){
   mkdirSync(dir,{recursive:true});
@@ -67,7 +76,7 @@ async function episode(ctx,id){
   // Software WebGL can stall screenshot capture under load. This is an I/O
   // watchdog only. The simulator's 300-second clock keeps running.
   page.setDefaultTimeout(60000);
-  // Serve only the checked in-memory app. The isolated page never contacts the model.
+  // Serve only the in-memory app. The isolated page never contacts the model.
   await ctx.route('**/*',route=>route.request().url()===url?
     route.fulfill({contentType:'text/html; charset=utf-8',body:app(id,panel,lang)}):route.abort());
   const report=Promise.withResolvers();

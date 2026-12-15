@@ -11,19 +11,21 @@ import {desk,props} from './desk.mjs';
 const {values:args}=parseArgs({options:{
   workers:{type:'string',default:'2'},rounds:{type:'string',default:'1'},
   lang:{type:'string',default:'en'},panel:{type:'string',default:'drag'},
-  smoke:{type:'boolean'},model:{type:'string'}
+  smoke:{type:'boolean'},model:{type:'string'},strict:{type:'boolean',default:false}
 }});
-const {lang,panel,model,smoke}=args,workers=Number(args.workers),rounds=Number(args.rounds);
+const {lang,panel,smoke,strict}=args,workers=Number(args.workers),rounds=Number(args.rounds);
+const model=args.model ?? (strict ? undefined : 'local');
 const endpoint=process.env.PANDA_AGENT;
 if(!Number.isInteger(workers)||workers<1||workers>16||!Number.isInteger(rounds)||rounds<1||rounds>100||
    !['en','zh'].includes(lang)||!['drag','xyz'].includes(panel))throw Error('Expected 1–16 workers, 1–100 rounds, en|zh, drag|xyz');
-if(!smoke&&(!model||!endpoint||!/^https?:$/.test(new URL(endpoint).protocol)))throw Error('Set PANDA_AGENT and pass --model NAME');
-const files=new Map(),revision=createHash('sha256');
-for(const file of ['sim.html','agent/standard.mjs','agent/actions.mjs','practice/materials.js','practice/prints.js',
+if(!smoke&&(!endpoint||!/^https?:$/.test(new URL(endpoint).protocol)))throw Error('Set PANDA_AGENT to your agent URL, or run --smoke');
+if(!smoke&&!model)throw Error('Pass --model NAME for a strict evaluation');
+const files=new Map(),revision=strict ? createHash('sha256') : null;
+for(const file of ['sim.html','agent/standard.mjs','agent/actions.mjs','src/loader.js','practice/materials.js','practice/prints.js',
   'extra/desk.mjs','extra/scans.mjs','extra/run.html','extra/evaluate.mjs',...props.map(p=>'extra/models/'+p.model+'.glb.gz')]){
   const data=readFileSync(new URL('../'+file,import.meta.url));
-  if(file==='sim.html'&&createHash('sha256').update(data).digest('hex')!==appHash)throw Error('Simulator mismatch');
-  revision.update(file).update(data);
+  if(strict&&file==='sim.html'&&createHash('sha256').update(data).digest('hex')!==appHash)throw Error('Simulator mismatch');
+  revision?.update(file).update(data);
   files.set('/'+file,data);
 }
 const tasks=desk((zh,en)=>en).cases.map(c=>c.id);
@@ -33,8 +35,8 @@ const jobs=Array.from({length:smoke?1:rounds},(_,i)=>{
   return list;
 }).flat();
 const origin='https://extra.invalid',url=origin+'/extra/run.html?by=agent&lang='+lang+'&panel='+panel;
-const config={protocol:'robo-panda-extra-1',version:'extra-1.0',revision:revision.digest('hex'),model,lang,panel,rounds,workers,budget,limit,viewport};
-if(config.revision!==readFileSync(new URL('revision.sha256',import.meta.url),'utf8').trim())
+const config={protocol:'robo-panda-extra-1',version:'extra-1.0',strict,revision:revision?.digest('hex')??null,model,lang,panel,rounds,workers,budget,limit,viewport};
+if(strict&&config.revision!==readFileSync(new URL('revision.sha256',import.meta.url),'utf8').trim())
   throw Error('Extra evaluator, rules or assets changed. Restore the published Extra revision.');
 const dir=new URL('../.local/extra-reports/'+randomUUID()+'/',import.meta.url);
 const save=(name,value)=>writeFileSync(new URL(name+'.json',dir),JSON.stringify(value,null,2)+'\n',{flag:'wx'});

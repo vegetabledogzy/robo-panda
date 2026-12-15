@@ -18,44 +18,21 @@ progress{accent-color:#82e1c0;width:100%;height:9px}nav{font-size:13px;display:f
 const status=document.getElementById('status'),bar=document.getElementById('download');
 const params=new URLSearchParams(location.search||location.hash.slice(1));
 const zh=(params.get('lang')||navigator.language).startsWith('zh');
-async function download(){
- const response=await fetch('../sim.html');
- if(!response.ok)throw Error('HTTP '+response.status);
- // Progress counts decoded bytes, even if the CDN compresses the response.
- const expected=11157517, data=new Uint8Array(expected);
- const reader=response.body.getReader();
- let offset=0;
- bar.max=expected;
- for(;;){
-  const {done,value}=await reader.read();
-  if(done)break;
-  if(offset+value.length>expected)throw Error('Simulator version mismatch');
-  data.set(value,offset);offset+=value.length;bar.value=offset;
-  status.textContent=(zh?'加载仿真文件':'Loading MuJoCo')+'　'+(offset/1e6).toFixed(1)+' / 11.2 MB';
- }
- if(offset!==expected)throw Error('Incomplete download');
- status.textContent=zh?'正在校验文件并加载材质…':'Checking files and loading materials…';
- return data;
-}
-
-
 async function launch(){
  const query=new URLSearchParams({blind:1,n:4,limit:300,lang:zh?'zh':'en',
    by:params.get('by')==='agent'?'agent':'human',panel:params.get('panel')==='xyz'?'xyz':'drag'});
  const resume=params.get('resume');
  if(/^[a-f0-9]{32}$/.test(resume||''))query.set('resume',resume);
  document.getElementById('retry').href=location.href;
- const [bytes,{appHash},{desk},{studio},{loadScans}]=await Promise.all([
-   download(),import('../agent/standard.mjs'),import('./desk.mjs'),import('../practice/materials.js'),import('./scans.mjs')
+ const [page,{desk},{studio},attach]=await Promise.all([
+   import('../src/loader.js').then(m=>m.scenePage(status,bar,zh)),
+   import('./desk.mjs'), import('../practice/materials.js'),
+   import('./scans.mjs').then(m=>m.loadScans())
  ]);
- const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
- if(Array.from(hash,x=>x.toString(16).padStart(2,'0')).join('')!==appHash)throw Error('Simulator version mismatch');
- const attach=await loadScans();
- const page=new DOMParser().parseFromString(new TextDecoder().decode(bytes),'text/html');
  const script=document.createElement('script');
  script.type='module';
  const entry=page.querySelector('script[type=module]');
- // Adapt only this verified in-memory instance. No extras in the standard host.
+ // Adapt only this in-memory instance. No extras in the standard host.
  script.textContent=entry.textContent
    .replace(/const runQuery=.*?;/,'const runQuery='+JSON.stringify(query.toString())+';')
    .replace("'panda-blind-2'","'robo-panda-extra-1'")

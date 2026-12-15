@@ -45,7 +45,8 @@ body:has(.zoom){overflow:hidden}
 </main>
 <script src="src/lang.js"></script>
 <script type="module">
-import {simulator,deck,outcome} from './agent/standard.mjs';
+import {loadSimulator} from './src/loader.js';
+import {preview,deck,outcome} from './agent/standard.mjs';
 applyLocale({
  'robo-panda · 并行体验':'robo-panda · Parallel preview','盲测大厅':'Blind lobby','并行体验':'Parallel preview',
  '并行数':'Environments','2 路':'2 environments','4 路':'4 environments','移动方式':'Movement','拖动':'Drag','XYZ 点动':'XYZ jog',
@@ -99,16 +100,16 @@ window.addEventListener('message',event=>{
 });
 $('start').onclick=async()=>{
  running(true);$('stop').disabled=true;
- $('status').textContent=bi('正在校验仿真与判分版本…','Checking simulation and judge…');
+ $('status').textContent=bi('正在加载仿真…','Loading simulation…');
  try{
-  if(!build)build=await simulator(await (await fetch('sim.html?parallel=1')).arrayBuffer());
+  if(!build)build=preview(await loadSimulator());
   const count=Number($('lanes').value);
   document.body.classList.toggle('four',count===4);
   deck().slice(0,count).forEach((id,i)=>mount(id,i,$('panel').value));
   message();
  }catch{
   stopGroup();
-  $('status').textContent=bi('仿真加载或版本校验失败，请联网刷新后重试。','Could not load or verify the simulator. Reload and try again.');
+  $('status').textContent=bi('仿真加载失败，请重试。','Could not load the simulator. Please try again.');
  }finally{$('stop').disabled=false}
 };
 function stopGroup(){

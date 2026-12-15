@@ -30,7 +30,7 @@ export function archive() {
   return {files, encoded:match[1]};
 }
 
-export async function simulator() {
+export async function simulator(extension) {
   const {files} = archive();
   mkdirSync(new URL('.local/',root),{recursive:true});
   const moduleURL = new URL('.local/mujoco.mjs',root);
@@ -46,12 +46,18 @@ export async function simulator() {
   }
   // Only project sources are evaluated. The module is shared with the browser.
   const code = ['lang','catalog','task-en','scene','lite','motion','judge'].map(k=>read('src/'+k+'.js')).join('\n');
-  const api = new Function('mj','source', `"use strict"; let m,d;
+  const api = new Function('mj','source','extension', `"use strict"; let m,d;
     ${code}
     modelSource = source;
+    if(extension){
+      liteLayout=extension.layout;
+      liteSpecs=extension.specs;
+      observeLite=()=>extension.observe(trial,stats,items,d);
+      judgeLite=()=>extension.judge(trial,stats);
+    }
     return {catalog,taskIds,drawTrial,parseRun,objective,summary,prepare, makeTrial, issue, home, advance, verdict, sceneXML, atHome,
       state: () => ({m,d,trial,arms,items,stats,tick}),
       dispose: () => {d?.delete();m?.delete()}};
-  `)(mj, read('src/panda.xml.in'));
+  `)(mj, read('src/panda.xml.in'), extension);
   return {mj,...api};
 }

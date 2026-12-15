@@ -26,7 +26,11 @@ export async function simulator(bytes){
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
   if(Array.from(hash,x=>x.toString(16).padStart(2,'0')).join('')!==appHash)
     throw Error('sim.html does not match '+standard);
-  const html = new TextDecoder().decode(bytes);
+  return preview(new TextDecoder().decode(bytes));
+}
+
+// Local trials and the unranked browser preview accept rebuilt simulators.
+export function preview(html){
   // Only bind one scheduled draw and a result channel in the host's in-memory copy.
   // The public URL cannot choose a task. No changes to physics, input or verdict().
   return (id,panel,lang)=>{

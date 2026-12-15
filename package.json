@@ -7,9 +7,10 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "build": "node tools/build.mjs && node tools/models.mjs",
-    "test": "node tools/build.mjs --check && node tools/models.mjs --check && node tests/physics.mjs && node tests/judging.mjs && node tests/blind.mjs && node tests/controls.mjs && node --test tests/actions.test.mjs",
+    "test": "node tools/build.mjs --check && node tools/models.mjs --check && node tests/physics.mjs && node tests/judging.mjs && node tests/blind.mjs && node tests/controls.mjs && node tests/extra.mjs && node --test tests/*.test.mjs",
     "test:extended": "node tests/extended.mjs",
     "bench": "node agent/parallel.mjs",
+    "bench:extra": "node extra/evaluate.mjs",
     "agent": "node agent/bridge.mjs",
     "test:browser": "node tests/browser.mjs"
   },

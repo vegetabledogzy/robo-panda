@@ -1,6 +1,6 @@
 {
-  "standard.mjs": "074c1b83519604b1bed9b500d1a7c5df6d0744b67ea1d6b31222ea665739e580",
-  "parallel.mjs": "ee78d5358e2c7725a7350c0acfe3e8bd17a48661c950b23f1e17874a410d7cf7",
+  "standard.mjs": "718637418b97888aeb06eaf57d8fe1f764baef9cb21a1e7b7c6dbc452ad3ec9d",
+  "parallel.mjs": "fdf68caaac80baf065a3fca658ccfe54477723bb60c402e9fd41e3116e1164df",
   "actions.mjs": "a9e75a3d08f603181567217232b15220560b9a26e3288ef693c336be3edc9457",
   "../package-lock.json": "81b40d50737dd5390f1bbdaf4dbe34af5674d5c9d82f45721a640f8af8eb3ea8"
 }

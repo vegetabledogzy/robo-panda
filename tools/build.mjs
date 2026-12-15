@@ -15,7 +15,11 @@ if (!model.equals(files['model.xml'])) {
 let html = read('src/shell.html');
 for (const k of modules) html=html.replace('__'+k.toUpperCase()+'__',()=>read('src/'+k+'.js'));
 const escape = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const notices = ['NOTICE.md','licenses/three-MIT.txt','licenses/Apache-2.0.txt'].map(read).join('\n');
+// The standalone app contains no Extra assets. Keep their attribution in the
+// repository without changing the bytes pinned by both benchmark runners.
+const coreNotice = read('NOTICE.md').split(/(?=^## )/m)
+  .filter(section => !section.startsWith('## Extra 01\n')).join('');
+const notices = [coreNotice,read('licenses/three-MIT.txt'),read('licenses/Apache-2.0.txt')].join('\n');
 html=html.replace('__PACK__',()=>pack).replace(/<\/body>(?=\s*<\/html>\s*$)/,()=>'<template id="licenses">'+escape(notices)+'</template></body>');
 if (process.argv.includes('--check')) {
   if (read('sim.html')!==html) throw Error('sim.html is stale. Run node tools/build.mjs');

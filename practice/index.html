@@ -18,27 +18,6 @@ progress{accent-color:#82e1c0;width:100%;height:9px}nav{font-size:13px;display:f
 const status=document.getElementById('status'),bar=document.getElementById('download');
 const params=new URLSearchParams(location.search||location.hash.slice(1));
 const zh=(params.get('lang')||navigator.language).startsWith('zh');
-async function download(){
- const response=await fetch('../sim.html');
- if(!response.ok)throw Error('HTTP '+response.status);
- // Progress counts decoded bytes, even if the CDN compresses the response.
- const expected=11157517, data=new Uint8Array(expected);
- const reader=response.body.getReader();
- let offset=0;
- bar.max=expected;
- for(;;){
-  const {done,value}=await reader.read();
-  if(done)break;
-  if(offset+value.length>expected)throw Error('Simulator version mismatch');
-  data.set(value,offset);offset+=value.length;bar.value=offset;
-  status.textContent=(zh?'加载仿真文件':'Loading MuJoCo')+'　'+(offset/1e6).toFixed(1)+' / 11.2 MB';
- }
- if(offset!==expected)throw Error('Incomplete download');
- status.textContent=zh?'正在校验文件并加载材质…':'Checking files and loading materials…';
- return data;
-}
-
-// Reuse the verified standalone app. Only the practice renderer is extended.
 async function launch(){
  const query=params;
  if(query.has('blind')||query.has('resume')){
@@ -48,10 +27,8 @@ async function launch(){
  if(!query.has('task'))query.set('task','breakfast');
  history.replaceState(null,'','?'+query);
  document.getElementById('retry').href=location.href;
- const [bytes,{appHash}]=await Promise.all([download(),import('../agent/standard.mjs')]);
- const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
- if(Array.from(hash,x=>x.toString(16).padStart(2,'0')).join('')!==appHash)throw Error('Simulator version mismatch');
- const page=new DOMParser().parseFromString(new TextDecoder().decode(bytes),'text/html');
+ const {scenePage}=await import('../src/loader.js');
+ const page=await scenePage(status,bar,zh);
  const script=document.createElement('script');
  script.type='module';
  const entry=page.querySelector('script[type=module]');

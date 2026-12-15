@@ -122,7 +122,16 @@ assert.equal(blind.state().mode,'done');
 assert.equal(blind.state().batch.version,'2.2.1');
 assert.ok(blind.state().batch.results.every(row=>row.judgeVersion===blind.state().batch.version));
 assert.equal($('score').textContent,'0 / 3 通过');
-assert.ok(!/layout|gain|density|seed|positions/.test(JSON.stringify(blind.state().batch)));
+// Check the public schema, not substrings in localized instructions such as "again".
+function checkReport(batch){
+ const keys=(item,names)=>assert.deepEqual(Object.keys(item).sort(),names.split(' ').sort());
+ keys(batch,'protocol count pool limit operator results panel complete language version engine uninterrupted');
+ for(const row of batch.results){
+  keys(row,'n judgeVersion suite id name goal score retryScore seconds simSeconds moves lifts losses pauses resets restores end result');
+  for(const v of Object.values(row))assert.ok(v===null||['string','number'].includes(typeof v));
+ }
+}
+checkReport(blind.state().batch);
 blind.state().d.delete();blind.state().m.delete();
 console.log('PASS blind handoff, only final report, scores and parameter redaction');
 
@@ -254,6 +263,6 @@ assert.equal($('mm5').ariaPressed,'true');
 click('finish');
 const report=savedJog.state().batch;
 assert.equal(report.results[0].moves,2);assert.equal(report.panel,'xyz');
-assert.ok(!/layout|gain|density|seed|positions/.test(JSON.stringify(report)));
+checkReport(report);
 for(const a of [locked,savedJog]){a.state().d.delete();a.state().m.delete()}
 console.log('PASS fixed blind panel, simulation-only movement, checkpoint, reset and reporting');

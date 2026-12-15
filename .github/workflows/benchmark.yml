@@ -1,14 +1,18 @@
 name: Parallel benchmark
 on:
   push:
-    paths: ['agent/**', 'sim.html', 'src/**', 'package*.json', '.github/workflows/benchmark.yml']
+    paths: ['agent/**', 'sim.html', 'src/**', 'extra/**', 'practice/**', 'parallel.html', 'tools/**', 'tests/**', 'NOTICE.md', 'package*.json', '.github/workflows/benchmark.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [physics, browser]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -17,5 +21,24 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --ignore-scripts
-      - run: node tests/blind.mjs
-      - run: npm run bench -- --smoke --workers 2
+      - name: Rebuild, test controls and check physical scoring
+        if: matrix.suite == 'physics'
+        run: npm test
+      - name: Open rebuilt files in user-facing views
+        if: matrix.suite == 'browser'
+        run: node tests/views.mjs
+      - name: Exercise both pinned runners
+        if: matrix.suite == 'browser'
+        run: |
+          npm run bench -- --smoke --workers 2 --strict --lang en
+          npm run bench:extra -- --smoke --workers 2 --strict
+      - name: Local changes work by default and fail under strict mode
+        if: matrix.suite == 'browser'
+        run: |
+          echo '<!-- local build -->' >> sim.html
+          npm run bench -- --smoke --workers 1 --lang en
+          npm run bench:extra -- --smoke --workers 2 --panel xyz
+          if node agent/parallel.mjs --strict --smoke >core.log 2>&1; then exit 1; fi
+          grep 'sim.html does not match' core.log
+          if node extra/evaluate.mjs --strict --smoke >extra.log 2>&1; then exit 1; fi
+          grep 'Simulator mismatch' extra.log
