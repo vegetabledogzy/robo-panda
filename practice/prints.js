@@ -146,9 +146,9 @@ export function prints(T){
   const g=c.createLinearGradient(0,0,0,512);
   for(const [u,v] of [[0,'#bcd8e0'],[.36,'#e0f1f4'],[.37,'#72cada'],[.38,'#e1ffff'],[.39,'#54bcca'],[1,'#207497']])g.addColorStop(u,v);
   c.fillStyle=g;c.fillRect(0,0,512,512);
-  c.globalCompositeOperation='destination-in';
-  c.fillStyle='rgba(0,0,0,.32)';c.fillRect(0,0,512,186);
-  c.globalCompositeOperation='source-over';
+  c.clearRect(0,0,512,186);
+  c.globalAlpha=.34;c.fillRect(0,0,512,186);c.globalAlpha=1;
+  c.fillStyle='#ffffff48';c.fillRect(198,1,7,505);c.fillRect(327,0,3,508);
   for(let x=-115;x<513;x+=256)for(let i=0;i<18;i++){
    c.fillStyle='#f9ffff';c.fillRect(x+83,440-i*21,i%4?29:54,4);
    if(!(i%4))type(c,String(1+i/4),x+155,440-i*21,23,'white');

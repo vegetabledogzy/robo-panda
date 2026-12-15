@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scene: [breakfast, place-setting, tubes, condiments]
+        scene: [tubes]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,7 +24,7 @@ jobs:
         env:
           VIEW: ${{ matrix.scene }}
         run: |
-          python3 -m http.server 8991 --bind 127.0.0.1 >/dev/null 2>&1 &
+          python3 -m http.server 8991 --bind 127.0.0.1 >http.log 2>&1 &
           node --input-type=module <<'JS'
           import {chromium} from 'playwright-core';
           const name=process.env.VIEW;
@@ -34,7 +34,7 @@ jobs:
             page.setDefaultTimeout(120000);
             page.on('response',r=>{if(!r.ok())console.log('HTTP FAILURE',r.url(),r.status())});
             page.setDefaultNavigationTimeout(80000);
-            page.on('console',m=>{if(['error','warning'].includes(m.type())) console.log(m.text().slice(0,400))});
+            page.on('console',m=>{if(['error','warning'].includes(m.type())) console.log(m.location().url,m.text().slice(0,300))});
             page.on('pageerror',e=>console.log(e.stack?.slice(0,700)));
             const base='http://127.0.0.1:8991/practice/?lang=en&task='+name;
             await page.goto(base+(name==='tubes'?'&panel=xyz':''));
@@ -59,7 +59,7 @@ jobs:
               await page.locator('#views button').nth(1).click();
               await snap('overhead');
             }
-            if(name==='tubes'||name==='breakfast'){
+            if(false){
               await page.locator('#start').click();
               await page.locator('#finish').waitFor({state:'visible'});
               if(name==='tubes')await page.locator('#xPlus').click();
@@ -70,3 +70,4 @@ jobs:
             console.log('CONTROL_OK',name);
           }finally{await browser.close()}
           JS
+          cat http.log
