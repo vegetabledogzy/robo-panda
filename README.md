@@ -131,7 +131,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 @software{robo_panda_2026,
   author  = {{robo-panda contributors}},
   title   = {{robo-panda}: Browser-based {MuJoCo} manipulation for blind visual evaluation},
-  version = {2.2.0},
+  version = {2.2.1},
   year    = {2026},
   url     = {https://github.com/vegetabledogzy/robo-panda}
 }

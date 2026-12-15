@@ -244,19 +244,33 @@ function liteSpecs(t,body,box,cyl){
 // The referee sees contacts and object state. No part of this feedback drives the hands.
 function observeLite(hits,x){
  const t=catalog[trial.k].type,a=stats.props[0];
+ if(t==='bridge'){
+  const both=supportedBy(a,1)&&supportedBy(a,2);
+  stats.bridgeStill=both&&a.still&&!a.rest.includes(-1)?(stats.bridgeStill||0)+1:0;
+  return;
+ }
  if(t==='gate'||t==='detour'){
   if(a.z>.012)stats.bad=bi('必须沿桌面移动。',"Keep the object on the table.");
-  const [x0,y0]=a.pos,center=trial.p[2];
-  if(t==='gate'&&Math.abs(x0-center[0])<.013){
-   if(Math.abs(y0-(center[1]+trial.p[3][1])/2)<.041)stats.crossed=true;
-   else stats.bad=bi('没有从门内穿过。',"The block missed the gate.");
+  // Interpolate the actual crossing, not a visit to a strip near the barrier.
+  const gate=t==='gate',axis=gate?0:1,across=1-axis;
+  const center=trial.p[2],from=stats.previousBlock||trial.p[0],to=a.pos;
+  const u=from[axis]-center[axis],v=to[axis]-center[axis];
+  if((u<0&&v>=0)||(u>0&&v<=0)){
+   const x=from[across]+(to[across]-from[across])*u/(u-v);
+   if(gate){
+    if(x>Math.min(center[1],trial.p[3][1])&&x<Math.max(center[1],trial.p[3][1]))stats.crossed=true;
+    else stats.bad=bi('没有从门内穿过。',"The block missed the gate.");
+   }else if(Math.abs(x-center[0])>items[2].g[0].size[0])stats.crossed=true;
   }
-  if(t==='detour'&&Math.abs(y0-center[1])<.014&&x0>center[0]+.090)stats.crossed=true;
+  stats.previousBlock=to.slice(0,2);
  }
  if(t==='unlock'){
   const travel=x[items[2].q];
   if(!stats.presses&&(dist(a.pos,trial.p[0])>.014||a.z>.012))stats.bad=bi('按钮释放前物件已移动。',"The object moved before the button was released.");
-  if(!stats.down&&travel>.011){stats.down=true;stats.confirmed=false}
+  if(!stats.down&&travel>.011){
+   if(stats.presses)stats.bad||=bi('重复按下了黄钮。',"The yellow button was pressed more than once.");
+   stats.down=true;stats.confirmed=false
+  }
   if(stats.down&&hits[2])stats.confirmed=true;
   if(stats.down&&travel<.0035){
     stats.down=false;stats.presses++;
@@ -264,8 +278,8 @@ function observeLite(hits,x){
   }
  }
  if(t==='relay'){
-  if(!stats.stage&&a.still>=15&&a.up&&a.rest.includes(1)&&dist(a.pos,trial.p[1])<.025&&Math.abs(a.z-.022)<.004)stats.stage=1;
-  if(stats.stage===1&&a.held&&a.z>.052)stats.stage=2;
+  if(!stats.stage&&a.still>=15&&pickedUp(a)&&supportedBy(a,1)&&dist(a.pos,trial.p[1])<.025&&Math.abs(a.z-.022)<.004)stats.stage=1;
+  if(stats.stage===1&&a.held&&!a.rest.length&&a.z>.023)stats.stage=2;
  }
  if(t==='press'){
   for(let i=0;i<2;i++){
@@ -281,7 +295,7 @@ function observeLite(hits,x){
   return;
  }
  if(t==='lift'||t==='dual'){
-  const ok=t==='dual'?hits[0]===15&&stats.handleMask===15&&a.upright>.988&&a.z>.060:a.held&&a.z>.080;
+  const ok=t==='dual'?hits[0]===15&&stats.handleMask===15&&a.upright>.988&&a.z>=.060:a.held&&a.z>=.080;
   const j=items[0].v,v=d.qvel;
   stats.hold=ok&&!a.rest.length&&Math.hypot(v[j],v[j+1],v[j+2])<.018&&Math.hypot(v[j+3],v[j+4],v[j+5])<.20?(stats.hold||0)+1:0;
  }
@@ -292,6 +306,20 @@ function observeLite(hits,x){
   if(((t==='spatial'&&i===1)||(t==='object'&&i>0)||(t==='pair'&&i===2)||(t==='stackTwo'&&i===1))&&
    (dist(s.pos,trial.p[i])>.023||s.z>.015||s.upright<.94))stats.bad=bi('需要留在原位的物件发生了移动。',"An object that should stay in place moved.");
  }
+}
+// Older saved attempts only recorded the 3 cm lift flag.
+function pickedUp(a){return a.picked??a.up}
+function judgeBridge(a){
+ const fail=(zh,english,score=0)=>({score,reason:bi(zh,english)});
+ if(a.robot||a.held)return fail('机械臂仍在接触横梁。','The arm is still touching the beam.');
+ if(a.rest.includes(-1))return fail('横梁仍接触桌面。','The beam is touching the table.');
+ const count=Number(!!supportedBy(a,1))+Number(!!supportedBy(a,2));
+ if(count===0)return fail('两个桥墩均未承重。','Neither pier is supporting the beam.');
+ if(count===1)return fail('仅一个桥墩承重。','Only one pier is supporting the beam.');
+ if(!a.still||!(stats.bridgeStill>=23&&stats.stable>=23)){
+  return fail('两墩已承重，但松手后尚未持续稳定。','Both piers bear weight, but the released beam has not stayed stable.',75);
+ }
+ return {score:100,reason:''};
 }
 function judgeLite(){
  const c=catalog[trial.k],t=c.type,p=trial.p,s=stats.props;
@@ -306,42 +334,69 @@ function judgeLite(){
   return {score:pass?100:0,reason:pass?'':bi('提交时未保持稳定夹持或高度不足。',"The grip was unstable or the object was too low at submission.")};
  }
  if(!s[0].pos)return {score:0,reason:bi('尚未初始化。',"Not initialized.")};
- const ready=(i,z=0,lift=true)=>s[i].upright>.975&&Math.abs(s[i].z-z)<.004&&s[i].still>=12&&(!lift||s[i].up);
- const at=(i,j,z=.008,r=.033,lift=true)=>ready(i,z,lift)&&s[i].rest.includes(z>0?j:-1)&&dist(s[i].pos,p[j])<r;
- const inside=(i,j,w=.122)=>ready(i,.006)&&s[i].rest.includes(j)&&Math.abs(s[i].pos[0]-p[j][0])<.04&&Math.abs(s[i].pos[1]-p[j][1])<w-.027;
+ if(t==='bridge')return judgeBridge(s[0]);
+ // An outcome-only goal must not require a particular lift trajectory.
+ const ready=(i,z=0)=>(items[i].kind==='cube'||s[i].upright>.975)&&Math.abs(s[i].z-z)<.004&&s[i].still>=12;
+ const at=(i,j,z=.008,r=.033)=>ready(i,z)&&supportedBy(s[i],z>0?j:-1)&&dist(s[i].pos,p[j])<r;
+ const inside=(i,j)=>{
+  const bin=items[j],floor=bin.g[0];
+  // Use the actual inside faces. A wall, another prop or the rim alone
+  // cannot satisfy the floor height and upward support tests.
+  const xWall=bin.g[1],yWall=bin.g[2];
+  const inBounds=(wall,axis)=>Math.abs(s[i].pos[axis]-p[j][axis])<Math.abs(wall.pos[axis])-wall.size[axis];
+  return ready(i,floor.pos[2]+floor.size[2])&&supportedBy(s[i],j)&&inBounds(xWall,0)&&inBounds(yWall,1);
+ };
+ // Zone lines are visual only. Compare the rotated box footprint to the marked edges.
+ const inZone=(i,j)=>{
+  if(!ready(i)||!supportedBy(s[i],-1))return false;
+  const dims=items[i].g[0].size,R=d.xmat,base=9*items[i].id;
+  return [0,1].every(axis=>{
+   const extent=dims.reduce((sum,r,k)=>sum+Math.abs(R[base+3*axis+k])*r,0);
+   const side=items[j].g[axis===0?1:0];
+   return Math.abs(s[i].pos[axis]-p[j][axis])+extent<=Math.abs(side.pos[axis])+side.size[axis];
+  });
+ };
+ const onPlate=(i,j)=>at(i,j,.008,items[j].g[0].size[0]);
  let goals=[];
  switch(t){
- case 'gate':case 'detour':goals=[!!stats.crossed&&at(0,1,0,.019,false)];break;
+ case 'gate':case 'detour':goals=[!!stats.crossed&&inZone(0,1)];break;
  case 'turn':{
   const j=items[0].q,q=d.qpos;
   const axisX=1-2*(q[j+5]**2+q[j+6]**2);
-  goals=[at(0,1,0,.013)&&Math.abs(axisX)<.14];break;
+  goals=[pickedUp(s[0])&&at(0,1,0,.013)&&Math.abs(axisX)<.14];break;
  }
- case 'bridge':{
-  const middle=[(p[1][0]+p[2][0])/2,p[1][1]];
-  goals=[ready(0,.062)&&dist(s[0].pos,middle)<.022&&s[0].rest.includes(1)&&s[0].rest.includes(2)];break;
- }
- case 'unlock':goals=[stats.presses===1&&!stats.down&&!s[2].robot,stats.presses===1&&at(0,1,.073,.024)];break;
+ case 'unlock':goals=[stats.presses===1&&!stats.down&&!s[2].robot,stats.presses===1&&pickedUp(s[0])&&at(0,1,.073,.024)];break;
  case 'relay':goals=[stats.stage>=1,stats.stage===2&&at(0,2,.045,.024)];break;
- case 'object':goals=[inside(0,3)];break;
+ case 'object':goals=[pickedUp(s[0])&&inside(0,3)];break;
  case 'pair':goals=[inside(0,3),inside(1,3)];break;
- case 'spatial':goals=[at(0,2)];break;
- case 'plate':goals=[at(0,1)];break;
- case 'cheese':goals=[at(0,1,.008,.031)];break;
+ case 'spatial':goals=[onPlate(0,2)];break;
+ case 'plate':goals=[pickedUp(s[0])&&at(0,1)];break;
+ case 'cheese':goals=[pickedUp(s[0])&&at(0,1,.008,items[1].g[0].size[0])];break;
  case 'stove':goals=[at(0,1,.036,.022)];break;
- case 'cups':goals=[at(0,2),at(1,3)];break;
- case 'bins':goals=[inside(0,2,.075),inside(1,3,.075)];break;
- case 'pack':goals=[inside(0,2),inside(1,2)];break;
- case 'align':goals=[0,1,2].map(i=>at(i,i+3,0,.017));break;
- case 'sort':goals=[0,1,2,3].map(i=>inside(i,4+(i>>1),.103));break;
- case 'stackTwo':goals=[ready(0,.048)&&s[0].rest.includes(1)&&s[1].rest.includes(-1)&&dist(s[0].pos,s[1].pos)<.016&&ready(1,0,false)];break;
- case 'sweep':goals=[0,1,2].map(i=>ready(i,0,false)&&s[i].rest.includes(-1)&&Math.abs(s[i].pos[0]-p[3][0])<.034&&Math.abs(s[i].pos[1]-p[3][1])<.14);break;
- case 'pushPlate':goals=[at(0,1,0,.017,false)];break;
- case 'pushT':goals=[at(0,1,0,.018,false)&&Math.abs(d.qpos[items[0].q+6])<.092];break;
+ case 'cups':goals=[onPlate(0,2),onPlate(1,3)];break;
+ case 'bins':goals=[inside(0,2),inside(1,3)];break;
+ case 'pack':goals=[0,1].map(i=>(c.variant||pickedUp(s[i]))&&inside(i,2));break;
+ case 'align':goals=[0,1,2].map(i=>c.id==='shelf'?at(i,i+3,0,.017):inZone(i,i+3));break;
+ case 'sort':goals=[0,1,2,3].map(i=>inside(i,4+(i>>1)));break;
+ case 'stackTwo':goals=[ready(0,.048)&&supportedBy(s[0],1)&&supportedBy(s[1],-1)&&dist(s[0].pos,s[1].pos)<.016&&ready(1)];break;
+ case 'sweep':goals=[0,1,2].map(i=>inZone(i,3));break;
+ case 'pushPlate':goals=[at(0,1,0,.017)];break;
+ case 'pushT':goals=[at(0,1,0,.018)&&Math.abs(d.qpos[items[0].q+6])<.092];break;
  }
  const n=goals.filter(Boolean).length;
  let score=goals.length?Math.floor(100*n/goals.length):0;
  let reason=score===100?'':bi('就位 ',"In place ")+n+' / '+goals.length+bi('，检查目标、位置、朝向和稳定性。',". Check the target, position, orientation and stability.");
+ if(score<100){
+  const props=s.filter((_,i)=>items[i].dynamic);
+  const gripRequired=['object','plate','cheese','turn','unlock'].includes(t)||c.id==='pack';
+  if((t==='gate'||t==='detour')&&!stats.crossed)reason=t==='gate'?bi('未穿过窄门。','The block did not cross the gate.'):bi('未绕过隔板。','The block did not pass the barrier.');
+  else if(t==='unlock'&&!stats.presses)reason=bi('尚未完整按放黄钮。','The yellow button was not pressed and released.');
+  else if(t==='relay'&&stats.stage<2)reason=stats.stage?bi('未检测到第二次夹起。','The second pickup was not detected.'):bi('未在第一站松开放稳。','The block did not settle at the first stop.');
+  else if(props.some(a=>a.robot))reason=bi('机械臂仍在接触物件。','The arm is still touching an object.');
+  else if(gripRequired&&(c.id==='pack'?props.some(a=>!pickedUp(a)):!pickedUp(s[0])))reason=bi('未检测到对目标物的有效夹起。','A required pickup was not detected.');
+  else if(props.some(a=>a.still<12))reason=bi('物件仍在移动或缺少支撑。','An object is moving or unsupported.');
+  else if(['object','bins','sort','pack','pair'].includes(t))reason=bi('在指定容器内放稳的物件数 ','Objects settled inside the correct container ')+n+' / '+goals.length;
+ }
  if(score===100&&stats.stable<23){score=75;reason=bi('松手后物件尚未停稳。',"Objects have not settled after release.")}
  return {score,reason};
 }

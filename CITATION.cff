@@ -4,7 +4,7 @@ type: software
 title: "robo-panda: Browser-based MuJoCo manipulation for blind visual evaluation"
 authors:
   - name: "robo-panda contributors"
-version: "2.2.0"
+version: "2.2.1"
 date-released: 2026-12-15
 license: Apache-2.0
 repository-code: "https://github.com/vegetabledogzy/robo-panda"

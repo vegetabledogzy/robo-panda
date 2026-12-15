@@ -2,7 +2,7 @@
 
 [测评大厅](https://vegetabledogzy.github.io/robo-panda/bench.html) · [可搜索的任务目录](https://vegetabledogzy.github.io/robo-panda/tasks.html) · [引用本项目](../CITATION.cff)
 
-robo-panda 2.2.0 采用自主编写的网页交互、任务几何、随机化与裁判。下表记录设计参考关系。Lite 和 Long 是本站的分组名。48 条指令按 [catalog.js](../src/catalog.js) 的 type 去重，并将四个 classic 场景分别计数，得到 28 种模板。模板数量也不代表独立的技能数量。
+robo-panda 2.2.1 采用自主编写的网页交互、任务几何、随机化与裁判。下表记录设计参考关系。Lite 和 Long 是本站的分组名。48 条指令按 [catalog.js](../src/catalog.js) 的 type 去重，并将四个 classic 场景分别计数，得到 28 种模板。模板数量也不代表独立的技能数量。
 
 **上游基准样本使用量为 0。** 项目没有读入 RoboDojo、LIBERO 或 robosuite 的训练集、示范轨迹、图像数据、策略权重、官方测试划分、场景资产或裁判代码。每轮状态由本地程序生成。四段演示来自本站的参考控制器。报告不可作为这些上游基准的官方分数。
 

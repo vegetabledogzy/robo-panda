@@ -59,10 +59,21 @@ for (let k of (process.argv.length>2?process.argv.slice(2).map(Number):Array.fro
  const id=s.taskIds[k],v=s.verdict(true);
  console.log(id,v.score,v.reason);
  assert.equal(v.score,100,id);
- // Keep the final geometry. Withhold a required event or supporting contact.
+ // Keep the geometry. Placements without a pickup instruction are outcome-based.
+ if(['align','pair','sort','spatial','bins','cups','stackTwo','stove','bridge'].includes(type)||id==='tea-clear'){
+  for(const item of stats.props)item.up=item.picked=false;
+  assert.equal(s.verdict(true).score,100,id+' outcome-only placement');
+ }
+ // Withhold a required event or supporting contact.
  const a=stats.props[0];
  if(type==='gate'||type==='detour')stats.crossed=false;
- else if(type==='turn')a.up=false;
+ else if(['turn','plate','object','cheese'].includes(type)||id==='pack'){
+  // A shorter genuine pickup is sufficient. A missing pickup is not.
+  assert.equal(a.picked,true,id);
+  a.up=false;
+  assert.equal(s.verdict(true).score,100,id+' no minimum lift');
+  a.picked=false;
+ }
  else if(type==='bridge')a.rest=[1];
  else if(type==='unlock')stats.presses=0;
  else if(type==='relay')stats.stage=1;

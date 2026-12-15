@@ -21,10 +21,10 @@ if(en){
   'space-beside':['Nearest to plate','Spatial','Put the black bowl nearest the white plate on it. Leave the other bowl in place.'],
   'space-between':['Bowl in between','Spatial','Put the black bowl between the white plate and the brown ramekin on the plate. Leave the other bowl in place.'],
   'space-cookie':['By the cookie box','Spatial','Put the black bowl nearest the orange cookie box on the white plate. Leave the other bowl in place.'],
-  'bowl-plate':['Bowl on plate','Goal','Place the black bowl upright in the center of the white plate and release it.'],
+  'bowl-plate':['Bowl on plate','Goal','Pick up the black bowl, center it on the white plate and release it upright.'],
   'bowl-stove':['Bowl on stove','Goal','Set the black bowl upright in the orange ring on the dark stove.'],
   'plate-push':['Slide the plate','Goal','Slide the white plate to the teal ring in front of the stove without lifting it.'],
-  'cheese-bowl':['Cheese in bowl','Goal','Place the pale yellow cheese box with the blue band upright in the dark bowl.'],
+  'cheese-bowl':['Cheese in bowl','Goal','Pick up the pale yellow cheese box with the blue band and place it upright in the dark bowl.'],
   cups:['Pair cups and plates','Long','Place the white cup upright on the left plate and the yellow cup upright on the right plate.'],
   lift:['Lift a block','Lift','Grip the red block, raise it at least 8 cm and hold it steady for half a second. Keep holding it as you submit.'],
   'stack-two':['Two-block stack','Stack','Stack the red block on the center of the green one. Release and let it settle. Keep the green block in place.'],
@@ -34,8 +34,8 @@ if(en){
   detour:['Around the barrier','Path planning','Push the orange block around the divider into the green outline. Do not lift it.'],
   turn:['Quarter turn','Rotation','Pick up the orange bar and rotate it to fit the center of the green outline with the long edges parallel.'],
   bridge:['Build a bridge','Balance','Rest the gold beam across both piers. Both ends must stay supported after release.'],
-  unlock:['Button then platform','Sequencing','Press and release the yellow button once before moving the blue block onto the center of the teal platform.'],
-  relay:['Two-stop transfer','Regrasp','Set the blue block on the yellow platform. Let go and let it settle. Pick it up again and place it at the center of the teal platform.']
+  unlock:['Button then platform','Sequencing','Press and release the yellow button once before picking up the blue block and placing it at the center of the teal platform.'],
+  relay:['Two-stop transfer','Regrasp','Pick up the blue block and set it on the yellow platform. Let go and let it settle. Pick it up again and place it at the center of the teal platform.']
  };
  const grocery=[
   ['Soup can','orange soup can with a white band'],['Cheese box','pale yellow cheese box with a blue band'],
@@ -46,7 +46,7 @@ if(en){
  ];
  for(const c of catalog){
   if(c.type==='object'){
-   const [name,feature]=grocery[c.pick];c.title=name+' into basket';c.rule='Put the '+feature+' into the gray basket. Leave the other two items in place.';
+   const [name,feature]=grocery[c.pick];c.title=name+' into basket';c.rule='Pick up the '+feature+' and put it in the gray basket. Leave the other two items in place.';
   }else if(c.type==='pair'&&!c.variant){
    const [a,b]=c.pair.map(k=>grocery[k]);c.title=a[0]+' + '+b[0];
    c.rule='Put the '+a[1]+' and the '+b[1]+' in the basket. Leave the purple pudding cup in place.';

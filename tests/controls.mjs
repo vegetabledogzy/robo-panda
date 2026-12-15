@@ -115,6 +115,8 @@ for(let i=0;i<3;i++){
 }
 assert.equal(lines.length,4);
 assert.equal(blind.state().mode,'done');
+assert.equal(blind.state().batch.version,'2.2.1');
+assert.ok(blind.state().batch.results.every(row=>row.judgeVersion===blind.state().batch.version));
 assert.equal($('score').textContent,'0 / 3 通过');
 assert.ok(!/layout|gain|density|seed|positions/.test(JSON.stringify(blind.state().batch)));
 blind.state().d.delete();blind.state().m.delete();
@@ -152,6 +154,8 @@ assert.deepEqual(y.state().trial,original);
 assert.deepEqual(pos(y),start);
 $('finish').onclick();
 const row=y.state().batch.results[0];
+assert.equal(row.judgeVersion,'2.2.1');
+assert.match(row.result,/复位后首试记 0 分，重试/);
 assert.equal(row.resets,1);assert.equal(row.pauses,3);assert.equal(row.restores,1);
 assert.equal(row.moves,1);assert.equal(row.score,0);assert.equal(row.retryScore,0);
 assert.equal(y.state().batch.uninterrupted,false);

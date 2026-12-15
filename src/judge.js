@@ -1,37 +1,46 @@
 // The referee only observes physics. No pose, target or contact is sent back to either controller.
+const judgeVersion='2.2.1';
 function initialStats(){
- return {moves:0,begin:performance.now(),lifts:0,regrips:0,losses:0,recovered:0,down:false,presses:0,first:-1,stage:0,bad:'',stable:0,
+ return {moves:0,begin:performance.now(),lifts:0,regrips:0,losses:0,recovered:0,down:false,presses:0,first:-1,stage:0,bad:'',stable:0,bridgeStill:0,
   left:trial.p.slice(0,3).map((_,i)=>i).sort((a,b)=>trial.p[a][1]-trial.p[b][1]),under:[-1,-1,-1],
-  props:items.map(()=>({held:false,free:0,still:0,up:false,transfer:false,raised:false,grabs:0}))}
+  props:items.map(()=>({held:false,free:0,still:0,up:false,picked:false,transfer:false,raised:false,grabs:0}))}
 }
 function contacts(){
  const touched=items.map(()=>0);
  // Keep detecting contact even while the gripper is commanded open.
  stats.handleMask=0;
- for(const s of stats.props){s.rest=[];s.robot=false}
- const c=d.contact,ids=m.geom_bodyid;
+ for(const s of stats.props){s.rest=[];s.support=[];s.robot=false}
+ const c=d.contact,ids=m.geom_bodyid,forces=d.efc_force;
  for(let j=0;j<d.ncon;j++){
   let hit=c.get(j),g1=hit.geom1,g2=hit.geom2,a=ids[g1],b=ids[g2];
-  const active=hit.efc_address>=0||hit.efc_address==null;
+  // The model uses elliptic cones. The first constraint is normal force,
+  // and frame[0..2] points from geom1 to geom2. Reject unloaded/side contacts.
+  const row=hit.efc_address,normalZ=hit.frame[2];
   hit.delete();
-  if(!active)continue;
-  function note(other,item,geom){
+  if(!(row>=0))continue;
+  const loaded=forces[row]>1e-6;
+  function note(other,item,geom,up){
    const k=partIds[item];if(k==null)return;
    const prop=stats.props[k],idx=partIds[other];
-   if(other===0)prop.rest.push(-1);
-   else if(idx!=null)prop.rest.push(idx);
-   else prop.robot=true;
+   if(other===0||idx!=null){
+    const id=other===0?-1:idx;
+    prop.rest.push(id);
+    if(loaded&&up>.5&&!prop.support.includes(id))prop.support.push(id);
+   }else prop.robot=true;
    if(items[k].kind==='tray'){
     const f=fingerIds.indexOf(other),offset=geom-m.body_geomadr[item];
     if(f>=0&&offset===(f<2?2:4))stats.handleMask|=1<<f;
    }
   }
-  note(a,b,g2);note(b,a,g1);
+  note(a,b,g2,normalZ);note(b,a,g1,-normalZ);
   let f=fingerIds.indexOf(a),g=fingerIds.indexOf(b);
   if(f>=0&&partIds[b]!=null)touched[partIds[b]]|=1<<f;
   if(g>=0&&partIds[a]!=null)touched[partIds[a]]|=1<<g
  }
  c.delete();return touched
+}
+function supportedBy(prop,other){
+ return prop.support?.includes(other)&&prop.rest.includes(other)
 }
 function observe(){
  const st=stats,p=trial.p,v=d.qvel,x=d.qpos,hits=contacts();
@@ -56,13 +65,15 @@ function observe(){
   }
   if(pinched&&!s.held&&s.free>=3){if(s.grabs&&s.up)st.regrips++;s.grabs++}
   s.held=pinched;s.free=hits[i]?0:s.free+1;
+  // Keep evidence of a pickup separate from the 3 cm transfer required by swap.
+  if(pinched&&s.z>.001&&!s.rest.length)s.picked=true;
   if(pinched&&s.z>.030){
    if(!s.raised)st.lifts++;
    s.raised=s.up=s.transfer=true
   }
   if(s.free>5)s.raised=false;
   const quiet=Math.hypot(v[j],v[j+1],v[j+2])<.011&&Math.hypot(v[j+3],v[j+4],v[j+5])<.17;
-  s.still=quiet&&!s.robot&&!hits[i]&&s.rest.length?s.still+1:0;
+  s.still=quiet&&!s.robot&&!hits[i]&&s.support.length?s.still+1:0;
   if(!s.still)settled=false
  }
  st.stable=settled?st.stable+1:0;
@@ -74,6 +85,7 @@ function observe(){
  if(trial.k===1){
   const travel=x[items[2].q];
   if(!st.down&&travel>.011){
+   if(st.presses>=3)st.bad||=bi('多按了确认钮。',"Extra confirmation press.");
    st.down=true;st.confirmed=hits[2]!==0;st.snapshot=st.props.slice(0,2).map(s=>s.still>=5&&Math.abs(s.z)<.004&&s.upright>.98?p.slice(0,3).findIndex(point=>dist(s.pos,point)<.022):-1)
   }
   if(st.down&&hits[2])st.confirmed=true;
@@ -123,8 +135,8 @@ function verdict(blind=false){
  if(!props[0].pos)return {score,reason:bi('场景尚未停稳。',"Scene has not settled.")};
  if(k===0){
   const [a,b,c]=trial.order.map(i=>props[i]),h=items[0].z;
-  function layer(t,u){return t.up&&t.rest.includes(props.indexOf(u))&&t.still>10&&t.upright>.98&&dist(t.pos,u.pos)<.016&&Math.abs(t.z-u.z-2*h)<.004}
-  if(a.rest.includes(-1)&&a.upright>.98&&dist(a.pos,p[trial.order[0]])<.022&&Math.abs(a.z)<.004&&layer(b,a))score=layer(c,b)?100:20;
+  function layer(t,u){return t.up&&supportedBy(t,props.indexOf(u))&&t.still>10&&t.upright>.98&&dist(t.pos,u.pos)<.016&&Math.abs(t.z-u.z-2*h)<.004}
+  if(supportedBy(a,-1)&&a.upright>.98&&dist(a.pos,p[trial.order[0]])<.022&&Math.abs(a.z)<.004&&layer(b,a))score=layer(c,b)?100:20;
   if(score<100)reason=bi('按色序在底块原位堆叠，对齐每一层，松开后等它站稳。',"Stack in color order over the original base. Align the layers, release and wait for stability.")
  }else if(k===1){
   const placed=props.slice(0,2).every((a,i)=>dist(a.pos,p[1-i])<.022&&Math.abs(a.z)<.004&&a.upright>.98);
@@ -138,7 +150,7 @@ function verdict(blind=false){
   const used=new Set();
   for(let c of props.slice(0,3)){
    const slot=[-1,0,1].find(j=>dist(c.pos,[p[3][0],p[3][1]+j*.09])<.0115);
-   if(slot!==undefined&&c.rest.includes(-1)&&c.upright>.995&&Math.abs(c.z)<.004&&c.still>12&&c.up)used.add(slot)
+   if(slot!==undefined&&supportedBy(c,-1)&&c.upright>.995&&Math.abs(c.z)<.004&&c.still>12&&c.up)used.add(slot)
   }
   score=[0,20,40,100][used.size];if(score<100)reason=bi('已插稳 ',"Seated tubes ")+used.size+bi(' / 3 支。试管需要直立到底，松开后能独立站稳。'," / 3. Release each tube upright and fully seated.")
  }

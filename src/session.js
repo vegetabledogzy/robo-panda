@@ -35,7 +35,10 @@ function startSession(params){
  if(snap&&snap.batch.protocol===protocol&&snap.batch.results.length<snap.batch.count){
   slot=key;Object.assign(batch,snap.batch);
   // Preserve coverage for in-progress runs saved under the previous name.
-  for(const r of batch.results)if(r.suite==='Panda Dojo')r.suite=suites[3];
+  for(const r of batch.results){
+   if(r.suite==='Panda Dojo')r.suite=suites[3];
+   r.judgeVersion??='legacy';
+  }
   prepare(snap.trial);
   for(const k of fields){
    const v=snap.state[k];
@@ -124,17 +127,17 @@ function finishBlind(expired=false,aborted=false){
  mode='done';drag=null;runId++;clearInterval(alarm);
  const result=verdict(true),c=catalog[trial.k],time=expired?batch.limit:elapsed;
  accumulate();
- const row={n:batch.results.length+1,suite:suites[c.suite],id:c.id,name:c.title,
+ const row={n:batch.results.length+1,judgeVersion,suite:suites[c.suite],id:c.id,name:c.title,
   goal:objective(trial)+(trial.k===0?bi(' 底至顶 '," Base to top ")+trial.order.map(i=>labels[i]).join(' → '):''),
   score:aborted||round.resets?0:result.score,retryScore:round.resets&&!aborted?result.score:null,
   seconds:Math.round(time*10)/10,simSeconds:round.sim/500,moves:round.moves,lifts:round.lifts,losses:round.losses,
   pauses:round.pauses,resets:round.resets,restores:round.restores,
-  end:aborted?bi('提前交卷',"Ended early"):expired?bi('到时',"Time limit"):bi('手动',"Manual"),result:aborted?bi('未完成',"Incomplete"):(round.resets?bi('重试 · ',"Retry · "):'')+(result.reason||bi('通过',"Passed"))};
+  end:aborted?bi('提前交卷',"Ended early"):expired?bi('到时',"Time limit"):bi('手动',"Manual"),result:aborted?bi('未完成',"Incomplete"):(round.resets?bi('复位后首试记 0 分，重试 · ',"First score 0 after reset. Retry · "):'')+(result.reason||bi('通过',"Passed"))};
  batch.results.push(row);
  if(!aborted&&batch.results.length<batch.count)nextBlind();
  else{
   batch.complete=!aborted;
-  batch.language=locale;batch.version='2.2.0';batch.engine='MuJoCo '+mj.mj_versionString();
+  batch.language=locale;batch.version=judgeVersion;batch.engine='MuJoCo '+mj.mj_versionString();
   try{localStorage.removeItem(prefix+slot);sessionStorage.removeItem(tabKey)}catch{}
   report();
  }

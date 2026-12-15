@@ -142,7 +142,7 @@ $('start').onclick=()=>{if(mode==='setup')run()};
 const key='robo-panda-local-v1';let history=[],persist=true;
 if(!batch)try{history=JSON.parse(localStorage.getItem(key)||localStorage.getItem('panda-dojo-local-v1')||'[]');if(!Array.isArray(history))history=[]}catch{persist=false}
 function save(r){
- const st=stats,rec={layout:JSON.stringify(trial),date:new Date().toISOString(),task:trial.k,level:trial.level,score:r.score,seconds:Math.round((performance.now()-st.begin)/1000),moves:st.moves,lifts:st.lifts,losses:st.losses,recovered:st.recovered,reason:r.reason};
+ const st=stats,rec={judgeVersion,layout:JSON.stringify(trial),date:new Date().toISOString(),task:trial.k,level:trial.level,score:r.score,seconds:Math.round((performance.now()-st.begin)/1000),moves:st.moves,lifts:st.lifts,losses:st.losses,recovered:st.recovered,reason:r.reason};
  history.push(rec);
  try{localStorage.setItem(key,JSON.stringify(history))}catch{persist=false}
  return rec
@@ -161,7 +161,7 @@ $('accept').onclick=()=>{
  if(mode!=='live')return;
  const r=verdict(),rec=save(r);mode='done';$('mode').textContent=bi('本轮结束',"Finished");
  $('heading').textContent=(r.score===100?bi('完成任务',"Task complete"):bi('本轮未通过',"Not passed"))+'　'+r.score+' / 100';
- $('detail').textContent=(r.reason||bi('物件已停稳，双爪已张开并回到起点。',"Objects settled and both hands returned open to their home position."))+bi('\n\n用时 ',"\n\nTime ")+rec.seconds+bi(' 秒　操作 '," s · Moves ")+rec.moves+bi(' 次　抓起 '," · Lifts ")+rec.lifts+bi(' 次\n滑落 ',"\nSlips ")+rec.losses+bi(' 次　重新夹起 '," · Recoveries ")+rec.recovered+bi(' 次',"")+(persist?'':bi('\n当前浏览器仅支持本页记录，请及时导出。',"\nStorage is unavailable. Export your results now."));
+ $('detail').textContent=(r.reason||(trial.k<4?bi('物件已停稳，双爪已张开并回到起点。',"Objects settled and both hands returned open to their home position."):bi('已满足本题的验收条件。',"The task requirements were met.")))+bi('\n\n用时 ',"\n\nTime ")+rec.seconds+bi(' 秒　操作 '," s · Moves ")+rec.moves+bi(' 次　抓起 '," · Lifts ")+rec.lifts+bi(' 次\n滑落 ',"\nSlips ")+rec.losses+bi(' 次　重新夹起 '," · Recoveries ")+rec.recovered+bi(' 次',"")+(persist?'':bi('\n当前浏览器仅支持本页记录，请及时导出。',"\nStorage is unavailable. Export your results now."));
  $('back').textContent=bi('返回布置',"Back to setup");$('accept').textContent=bi('同场重试',"Retry layout")
 };
 const ratio=(a,b)=>b?Math.round(100*a/b)+'%':'—';
@@ -184,7 +184,7 @@ $('history').onclick=()=>{
 };
 $('dismiss').onclick=()=>$('records').close();
 $('export').onclick=()=>{
- const rows=[[bi('验收时间 UTC',"Reviewed UTC"),bi('关卡',"Task"),bi('难度',"Difficulty"),bi('得分',"Score"),bi('用时秒',"Time (s)"),bi('操作次数',"Move count"),bi('提起次数',"Lifts"),bi('夹紧时滑落',"Slips"),bi('再次夹起',"Recoveries"),bi('结果',"Result"),bi('本轮布局与参数 JSON',"Layout and parameters (JSON)")],...history.map(r=>[r.date,tasks[r.task][0],levels[r.level-1],r.score,r.seconds,r.moves,r.lifts,r.losses,r.recovered,r.reason||bi('成功',"Success"),r.layout||''])];
+ const rows=[[bi('验收时间 UTC',"Reviewed UTC"),bi('关卡',"Task"),bi('难度',"Difficulty"),bi('得分',"Score"),bi('用时秒',"Time (s)"),bi('操作次数',"Move count"),bi('提起次数',"Lifts"),bi('夹紧时滑落',"Slips"),bi('再次夹起',"Recoveries"),bi('结果',"Result"),bi('本轮布局与参数 JSON',"Layout and parameters (JSON)"),bi('裁判版本',"Judge version")],...history.map(r=>[r.date,tasks[r.task][0],levels[r.level-1],r.score,r.seconds,r.moves,r.lifts,r.losses,r.recovered,r.reason||bi('成功',"Success"),r.layout||'',r.judgeVersion||'legacy'])];
  const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
  let a=document.createElement('a');a.href=url;a.download='robo-panda-'+Date.now()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
 };
