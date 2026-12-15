@@ -1,0 +1,10 @@
+.DS_Store
+.venv/
+.env*
+node_modules/
+__pycache__/
+.local/
+*.csv
+*.log
+*.mp4
+*.h264

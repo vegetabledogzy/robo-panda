@@ -1,0 +1,48 @@
+// This host owns a fresh local simulation. Never attach to a user's browser profile.
+import { chromium } from 'playwright-core';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { createInterface } from 'node:readline';
+import { perform, viewport } from './actions.mjs';
+const flags = process.argv.slice(2);
+const [task='stack',level='1',...extra] = flags.filter(a=>!a.startsWith('--'));
+if (!['stack','swap','cover','tubes'].includes(task) || !['1','2','3'].includes(level) ||
+    extra.length || flags.some(a=>a.startsWith('--')&&!['--shuffle','--base64','--show'].includes(a)))
+  throw Error('node agent/bridge.mjs stack|swap|cover|tubes 1|2|3 [--shuffle] [--base64] [--show]');
+const url = new URL('../index.html',import.meta.url);
+url.search = new URLSearchParams({task,level,shuffle:flags.includes('--shuffle')?'1':'0',start:'1'});
+const imagePath = new URL('../.local/frame.png',import.meta.url);
+const inline = flags.includes('--base64');
+const send = data => process.stdout.write(JSON.stringify(data)+'\n');
+const browser = await chromium.launch({channel:'chrome',headless:!flags.includes('--show')});
+try {
+  const context = await browser.newContext({viewport,deviceScaleFactor:1,acceptDownloads:false,serviceWorkers:'block'});
+  await context.route('**/*',route => route.request().url()===url.href ? route.continue() : route.abort());
+  const page = await context.newPage();
+  context.on('page',other=>{ if (other!==page) other.close().catch(()=>{}); });
+  await page.goto(url.href,{waitUntil:'load'});
+  // Startup check only. No DOM observations are provided to the policy.
+  await page.locator('#loading').waitFor({state:'hidden',timeout:45000});
+  if (!inline) await mkdir(new URL('.',imagePath),{recursive:true});
+  let seq=0;
+  async function frame() {
+    if (page.url()!==url.href) throw Error('Left simulation');
+    const png=await page.screenshot({type:'png',timeout:15000});
+    if (!inline) await writeFile(imagePath,png);
+    send({frame:seq++,...viewport,...(inline ? {png:png.toString('base64')} : {path:'.local/frame.png'})});
+  }
+  await frame();
+  const input = createInterface({input:process.stdin,terminal:false});
+  try {
+    let count=0;
+    for await (const line of input) {
+      if (++count>500) { send({error:'Round limit reached'}); break; }
+      if (line.length>512) { send({error:'Action too long'}); continue; }
+      if (page.url()!==url.href) throw Error('Left simulation');
+      let go;
+      try { go=await perform(page.mouse,JSON.parse(line)); }
+      catch (err) { send({error:err.message.slice(0,120)}); continue; }
+      if (!go) {send({done:true});break;}
+      await frame();
+    }
+  } finally { input.close(); }
+} finally { await browser.close(); }

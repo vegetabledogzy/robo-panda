@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panda Dojo · 双臂操控实验室</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--ink:#162535;--soft:#637587;--line:#dbe2e8;--mint:#63f2c7;--teal:#007858;--right:#87b9ff;--base:#101a24;--paper:#f7f9fb}
+body{margin:0;color:var(--ink);background:var(--base);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;-webkit-user-select:none;user-select:none}
+button,select{appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:white;border-radius:10px;font:inherit;color:inherit;padding:10px 14px;cursor:pointer;font-weight:550}
+button:hover,select:hover{filter:brightness(.95)}button:active{transform:translateY(1px)}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #00aa86}
+h1,h2,h3,p{margin:0}h1{font-size:26px;margin:4px 0 7px;letter-spacing:-.6px}h2{font-size:20px}h3{font-size:15px}p{font-size:13px;color:var(--soft);line-height:1.75}svg{width:19px;height:19px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header,.row,.pair,nav,.brand,.label,button,.seg,footer{display:flex;align-items:center;gap:8px}.row{justify-content:space-between}.pair>*{flex:1}button{justify-content:center}
+header{height:68px;color:#eaf2f6;border-bottom:1px solid #ffffff15;padding:0 24px;gap:24px;justify-content:space-between}
+.brand{gap:11px;white-space:nowrap;font:700 20px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.7px}.brand svg{width:36px;height:36px;color:var(--mint)}
+nav{gap:5px}header button,.glass{color:#bbcad5;background:none;border-color:transparent;font-size:14px;padding:10px 14px;white-space:nowrap}
+nav button b,.mono,.eyetag,.num{font:600 11px ui-monospace,"SFMono-Regular",Menlo,monospace;letter-spacing:.8px}
+nav button b{opacity:.7}header button:hover,.glass:hover{background:#ffffff10}nav button.active{color:var(--mint);background:#63f2c714;border-color:#63f2c735}
+nav button:disabled{opacity:.38}nav button.active:disabled{opacity:1}
+#history,#finish,.glass{border-color:#a0bdd13b}#finish{color:white;background:#213542}
+main{height:calc(100dvh - 68px);min-height:580px;position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,25vw,388px);isolation:isolate}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#field{position:relative;min-width:0;overflow:hidden;touch-action:none;cursor:grab}
+#field:active,.eye:active,.track:active{cursor:grabbing}
+#views,.state,.guide,#rise,#taskNote{position:absolute;background:#0d1a26e8;color:#e8eff5;border:1px solid #c6dcff27;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 4px 18px #06162912}
+#views{top:20px;right:20px;display:flex;gap:2px;padding:4px;border-radius:12px;cursor:default}
+#views button{background:transparent;border:none;padding:7px 12px;color:#b9cbd8;font-size:13px;border-radius:8px}
+#views .active{background:#405361;color:white}
+.state{border-radius:10px;padding:11px 14px;left:20px;top:20px;font-size:13px;line-height:19px;pointer-events:none}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px #63f2c718;margin:0 4px 2px 1px}
+.guide{left:50%;transform:translateX(-50%);bottom:23px;max-width:93%;width:max-content;display:flex;align-items:center;gap:10px;line-height:1.5;font-size:13px;border-radius:12px;padding:12px 17px;pointer-events:none}.guide svg{color:var(--mint)}
+aside{position:relative;min-height:0;padding:clamp(20px,2vw,30px);background:var(--paper);display:flex;flex-direction:column;overflow:auto}
+.mono{color:var(--teal);letter-spacing:1.6px}.num{color:#778b99}
+hr{border:none;border-top:1px solid var(--line);width:100%;margin:22px 0}
+.block{margin-top:18px}#summary{font-size:14px;color:#384e61}
+#sequence{padding:14px 0 0}#order{position:relative;flex:1;background:white;border:1px solid var(--line);border-radius:10px;height:44px;display:flex;align-items:center;padding:0 14px;justify-content:space-between}
+#order select{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+#swatches,.colorSeq{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600}
+#swatches i,.colorSeq i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:5px;vertical-align:0}
+#swatches span,.colorSeq span{white-space:nowrap}#swatches em,.colorSeq em{color:#a2b1c0;font-style:normal}
+.seg{background:#e3e9ef;border-radius:11px;padding:4px;gap:2px;margin:11px 0}
+.seg button{background:none;flex:1;padding:9px 4px;border:0;border-radius:8px;color:#536778;font-size:13px}
+.seg .active{background:white;color:var(--teal);font-weight:650;box-shadow:0 1px 4px #13263519}
+#message{color:#bb4b11;font-size:13px;line-height:1.5;margin-top:10px}
+.tools button{font-size:13px;white-space:nowrap;padding:11px 7px}
+.primary{width:100%;font-size:15px;color:white;background:#007e60;border:0;padding:15px;gap:10px}
+#start{margin-top:17px}#start svg{margin-left:4px}
+.bottom{margin-top:auto;padding-top:8px}
+.notice{font-size:12px;line-height:1.55;text-align:center;color:#687b8b;margin-top:11px}
+#panel{background:transparent;overflow:hidden;gap:13px;padding:21px 22px}
+#panel>*:not(.eyes){position:relative;z-index:2;flex-shrink:0}
+.eyes{display:flex;gap:9px;position:relative;flex:none;isolation:isolate}
+.eye{width:50%;min-width:0;height:clamp(108px,17vh,165px);border-radius:11px;position:relative;cursor:grab;touch-action:none;overflow:hidden;border:2px solid #b2bfcb}
+.eyes:before{position:absolute;content:"";inset:0;box-shadow:0 0 0 150vmax var(--paper);border-radius:10px;z-index:-1}
+.eyes:after{position:absolute;content:"";width:9px;left:calc(50% - 4.5px);background:var(--paper);top:0;bottom:0}
+.eye.active{border-color:#00b58a}.eye#eye1.active{border-color:#3476e9}
+.eyetag{position:absolute;left:5px;top:5px;background:#14212cde;border-radius:5px;color:white;padding:4px 6px;font-size:11px}
+.eye.active .eyetag{background:#00856a}#eye1.active .eyetag{background:#316ed4}
+.eye:before,.eye:after{position:absolute;content:"";width:12px;height:1px;background:white;box-shadow:0 0 2px #142735;left:50%;top:50%;transform:translate(-50%,-50%)}
+.eye:after{transform:translate(-50%,-50%) rotate(90deg)}
+#panel .seg{margin:0}#panel hr{margin:0}#arms .active:last-child{color:#2764c0}
+#fine,#zero{font-size:12px;padding:6px 10px;border-radius:8px}
+#fine.active{background:#d1f8ec;border-color:#68d2b4;color:#00775d}
+.small{font-size:12px;color:#647788}#grip{margin-top:2px}
+.track{height:36px;cursor:ew-resize;touch-action:none;display:flex;align-items:center;padding:0 15px}
+.rail{height:6px;background:#d2dce5;position:relative;width:100%;border-radius:10px}
+.handle{width:32px;height:25px;position:absolute;background:#173345;color:white;border-radius:7px;box-shadow:0 1px 4px #1733452e;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font:16px Arial}
+.fill{position:absolute;background:#08a17a;border-radius:7px;height:100%;width:0}
+#rotations{display:grid;grid-template-columns:36px 1fr;align-items:center;color:#526678;font-size:13px}
+#rotations .rail:before{content:"";position:absolute;left:50%;width:2px;top:-3px;bottom:-3px;background:#93a7b4}
+#rotations .handle{width:24px;height:20px;font-size:13px}
+#rise{top:49%;right:17px;transform:translateY(-50%);border-radius:16px;display:flex;flex-direction:column;align-items:center;width:58px;gap:23px;font-size:12px;padding:16px 0;cursor:ns-resize;touch-action:none}
+#vert{width:6px;height:clamp(190px,32vh,348px);background:#547082;position:relative;border-radius:12px}#vfill{bottom:0;width:100%;background:var(--mint)}
+#vknob{top:auto;transform:translate(-50%,50%);height:31px;width:39px;background:var(--mint);color:#0d3542}
+#infoBox{padding:13px 15px;background:#eaf0f4;border-radius:12px}#infoBox p{line-height:1.6;color:#445b6d;margin-top:5px}#infoBox .colorSeq{margin-top:6px}
+#helpText{line-height:1.6;font-size:12px}
+dialog{border:none;color:var(--ink);padding:26px;border-radius:19px;background:var(--paper);max-width:min(480px,96vw);box-shadow:0 14px 65px #0003}
+dialog::backdrop{background:#06182f99;backdrop-filter:blur(4px)}dialog p{font-size:14px;margin:12px 0 20px;white-space:pre-line}dialog .primary{width:auto;padding:11px 16px;font-size:14px}
+#records{width:700px;max-width:94vw}#log{max-height:48vh;overflow:auto;margin:14px auto}table{border-collapse:collapse;width:100%;text-align:left;font-size:13px}td,th{padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#e8eef2}#totals{display:flex;gap:8px;margin-top:16px}#totals div{flex:1;background:#e7eef4;padding:12px;border-radius:9px;font-size:12px}#totals b{display:block;font-size:17px}
+#loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#101a24;color:white;z-index:9;gap:18px}
+#info{color:#a9c1d4;max-width:80vw}.spin{height:26px;width:26px;border:3px solid #334657;border-top-color:var(--mint);border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-height:800px){header{height:58px}main{height:calc(100dvh - 58px)}aside{padding:18px 21px}hr{margin:16px 0}#panel{gap:8px;padding:15px 20px}.track{height:32px}#panel .seg button{padding:6px}#infoBox{padding:9px 12px}.eye{height:clamp(90px,16vh,122px)}.notice{margin-top:8px}.block{margin-top:12px}}
+@media(max-width:1050px){header{padding:0 14px;gap:6px}nav{gap:0}header button{font-size:13px;padding:9px}.brand{font-size:17px;gap:6px}nav button b{display:none}.guide{font-size:12px}main{grid-template-columns:minmax(0,1fr) 305px}#panel,aside{padding-left:16px;padding-right:16px}.state{left:12px}#views{right:12px}}
+@media(max-height:705px){#panel{gap:6px;padding-top:10px}.eye{height:94px}#panel .track{height:29px}#panel .seg{padding:2px}#helpText{font-size:11px}#infoBox p{font-size:12px}#infoBox{padding:8px 11px}hr{margin:10px 0}#panel h3{font-size:14px}}
+@media(max-width:780px){.brand span{display:none}header button{font-size:12px;padding:8px 6px}header svg{display:none}#mode{display:none}.state{display:none}main{grid-template-columns:minmax(300px,1fr) 278px}.guide{font-size:11px;bottom:10px}#views button{padding:7px}#panel{gap:6px}#rise{width:41px;right:7px}}
+#manual{width:490px}#manual h3{margin:15px 0 3px}#manual p{font-size:13px;margin:0}
+#manual .small{margin-top:18px;border-top:1px solid #d4dee7;padding-top:12px;line-height:1.75}
+@media(max-width:1100px){#instructions span{display:none}#instructions svg{display:block}}
+@media(max-height:665px){#panel{gap:4px}#helpText{line-height:1.35}#panel .track{height:27px}#infoBox .colorSeq{margin-top:3px}}
+.simtag{font:600 11px ui-monospace,monospace;color:var(--mint);letter-spacing:.03em;display:block;margin-top:2px}
+@media(max-width:900px){.brand svg{display:none}header{gap:4px}header button{padding:8px 6px}}
+</style></head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 36 36" stroke-width="2.6"><path d="M4 29h21M8 25l-2-9L18 5a4 4 0 0 1 6 1l5 8-6 4-5-5-5 6 2 6z"/><path d="m28 18 3 4-2 5m-5-7 1 5-4 2"/><circle cx="20" cy="9" r="1.4" fill="currentColor" stroke="none"/></svg><span>Panda Dojo<small class="simtag">MuJoCo · 仿真</small></span></div>
+<nav id="nav" aria-label="任务"></nav>
+<div class="row"><button id="instructions" title="操作说明" aria-label="操作说明"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.7 2.7 0 1 1 4.4 2.1Q12 12.2 12 13.3M12 16.5h.01"/></svg><span>操作说明</span></button><button id="history"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 15v-4m6 4V4m6 11V8"/></svg>试验记录</button>
+<button id="finish" hidden>结束并验收</button></div>
+</header>
+<main>
+<canvas id="gl"></canvas>
+<div id="field">
+<div class="state"><i class="dot"></i> <span id="mode">布置场景</span></div>
+<div id="views"><button class="active">全景</button><button>俯视</button><button>侧视</button></div>
+<div id="rise" hidden><b>上升</b><div id="vert"><div class="fill" id="vfill"></div><div class="handle" id="vknob">↕</div></div><b>下降</b></div>
+<div class="guide"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M5 10h14m-7-8v8"/><path stroke-width="3" d="M9 6v1"/></svg><span id="hint">左键拖动物件布置场景，切到俯视更容易对齐</span></div>
+</div>
+<aside id="edit">
+<div class="row"><span class="mono" id="over"></span><span class="num" id="num"></span></div>
+<h1 id="title"></h1><p id="summary"></p>
+<div id="sequence"><div class="row"><span class="small">从下到上</span><div id="order"><div id="swatches"></div><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg><select id="orderSelect" aria-label="从下到上的颜色顺序"></select></div></div></div>
+<hr>
+<h3>盲测难度</h3>
+<div class="seg" id="levels"><button>标准</button><button>物理扰动</button><button>未知手感</button></div>
+<p id="desc"></p>
+<hr>
+<h3>场景布置</h3><p style="margin-top:7px" id="explain"></p>
+<div class="pair tools block"><button id="shuffle"><svg viewBox="0 0 24 24"><path d="M3 5h2c6 0 7 14 13 14h3m-3-3 3 3-3 3M3 19h2c2 0 3-2 4-4m6-7c1-2 2-3 4-3h2m-3-3 3 3-3 3"/></svg>随机布置</button><button id="reset"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg>默认布局</button></div>
+<div id="message" role="alert"></div>
+<div class="bottom"><button class="primary" id="start">开始盲测<svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+<div class="notice">开始后锁定布局。可交给只看画面的 Agent 操作。</div></div>
+</aside>
+<aside id="panel" hidden>
+<div class="row"><h3>指尖俯视</h3><button id="fine">微调 × 0.2</button></div>
+<div class="eyes"><div class="eye active" id="eye0"><b class="eyetag">L</b></div><div class="eye" id="eye1"><b class="eyetag">R</b></div></div>
+<div class="seg" id="arms"><button>左臂</button><button>右臂</button></div>
+<div id="grip"><div class="row"><b>夹爪开合</b><span class="small">张开　→　夹紧</span></div>
+<div class="track" id="pinch"><div class="rail" id="horiz"><div id="hfill" class="fill"></div><div class="handle" id="hknob">↔</div></div></div></div>
+<hr>
+<div class="row"><h3>腕部姿态</h3><button id="zero">摆正手腕</button></div>
+<div id="rotations"></div>
+<div id="infoBox"><b id="brief"></b><div class="colorSeq" id="target"></div><p id="rule"></p></div>
+<p id="helpText">拖动指尖小窗也可平移。完成后双爪张开，抬高并回到各自圆环上方。</p>
+</aside>
+</main>
+<dialog id="manual"><div class="row"><h2>如何操作双臂</h2><button id="gotIt">知道了</button></div>
+<h3>布置工作台</h3><p>选一关，按住鼠标左键拖动物件，或点「随机布置」。俯视便于调整前后距离，侧视便于观察抓取高度。开始后只能移动机械臂。</p>
+<h3>平移和升降</h3><p>选左臂或右臂，在主画面空白处按住左键拖动。也可以在对应的指尖小窗上拖动，让十字对准物体。用竖条控制高度，等机械臂跟上后再做下一步。</p>
+<h3>夹取和放置</h3><p>向右拖开合条夹紧，向左拖到底松开。打开微调后，平移、升降和转腕的幅度缩小到五分之一。抓杯子时夹住顶部方柄，按按钮时先合拢夹爪。</p>
+<h3>归位和验收</h3><p>双爪完全张开，抬到竖条上方三分之一，左爪回到绿色圆环上方，右爪回到蓝色圆环上方。待物件停稳，由布置者点「结束并验收」。</p>
+<div class="small">本地 MuJoCo 双臂仿真，不连接实体设备。任务受 RoboDojo 启发，使用独立计分规则。盲测中隐藏评分和物体坐标。可在试验记录中导出已验收各轮的数据。</div>
+</dialog>
+<dialog id="judge"><h2 id="heading"></h2><p id="detail"></p><div class="row"><button id="back">继续操作</button><button class="primary" id="accept">确认结束</button></div></dialog>
+<dialog id="records"><div class="row"><h2>试验记录</h2><button id="dismiss">关闭</button></div>
+<div id="totals"></div><div id="log"></div><p id="about"></p><div class="row"><span class="small">Panda Dojo · 本地规则评分</span><button id="export">导出 CSV</button></div></dialog>
+<div id="loading"><div class="spin"></div><h2>Panda Dojo</h2><p id="info">正在读取离线仿真引擎…</p></div>
+<script id="pack" type="application/octet-stream">__PACK__</script>
+<script type="module">
+const $=id=>document.getElementById(id);let mj,m,d,T;
+__SCENE__
+__MOTION__
+__JUDGE__
+__DISPLAY__
+__INPUT__
+</script></body></html>
