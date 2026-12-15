@@ -1,8 +1,10 @@
-// Export the four standard layouts from the same engine and task definitions as the UI.
-import { writeFileSync } from 'node:fs';
+// Export standard layouts from the same engine and task definitions as the UI.
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { root, read, simulator } from './runtime.mjs';
 const sim = await simulator();
-const names = ['stack','swap','cover','tubes'];
+const full=process.argv.includes('--full');
+const names = full?sim.taskIds:sim.taskIds.slice(0,4);
+if(full)mkdirSync(new URL('.local/mjcf/',root),{recursive:true});
 const values = a => Array.from(a,v=>Number(v.toFixed(10))).join(' ');
 for (const [k,name] of names.entries()) {
   sim.prepare(sim.makeTrial(k,1));
@@ -25,7 +27,7 @@ for (const [k,name] of names.entries()) {
     .replace('type="plane"', 'rgba=".15 .21 .24 1" type="plane"')
     .replace('</mujoco>',key+'</mujoco>\n')
     .replaceAll('><geom','>\n<geom').replaceAll('><body','>\n<body');
-  const path = 'models/'+name+'.xml';
+  const path = (full?'.local/mjcf/':'models/')+name+'.xml';
   if(process.argv.includes('--check')) {
     if(read(path)!==xml) throw Error(path+' needs regeneration');
   } else writeFileSync(new URL(path,root),xml);

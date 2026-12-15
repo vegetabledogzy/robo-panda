@@ -3,18 +3,18 @@ import assert from 'node:assert/strict';
 import {simulator} from '../tools/runtime.mjs';
 const sim=await simulator();
 const {catalog,taskIds,makeTrial,parseRun,drawTrial,objective,summary}=sim;
-assert.equal(new Set(taskIds).size,36);
-assert.deepEqual([0,1,2].map(n=>catalog.filter(c=>c.suite===n).length),[10,22,4]);
+assert.equal(new Set(taskIds).size,42);
+assert.deepEqual([0,1,2,3].map(n=>catalog.filter(c=>c.suite===n).length),[10,22,4,6]);
 assert.equal(parseRun('?task=stack'),null);
-const example=parseRun('?blind=1&seed=7&layout=fixed&task=stack&level=1&n=36');
+const example=parseRun('?blind=1&seed=7&layout=fixed&task=stack&level=1&n=42');
 assert.equal(example.seed,undefined);
 assert.equal(example.task,undefined);
-assert.equal(example.count,36);
+assert.equal(example.count,42);
 assert.equal(example.pool,-1);
-const names=['RoboDojo','LIBERO','robosuite'];
+const names=['RoboDojo','LIBERO','robosuite','Panda Dojo'];
 for(let n=0;n<50;n++){
- const session=parseRun('?blind=1&n=36');
- while(session.results.length<36){
+ const session=parseRun('?blind=1&n=42');
+ while(session.results.length<42){
   const t=drawTrial(session),c=catalog[t.k];
   assert.equal(t.level,3);
   assert.equal(sim.issue(t),'');
@@ -22,10 +22,10 @@ for(let n=0;n<50;n++){
   assert.ok(t.p.flat().every(Number.isFinite));
   session.results.push({id:c.id,suite:names[c.suite]});
  }
- assert.equal(new Set(session.results.map(r=>r.id)).size,36);
- assert.equal(new Set(session.results.slice(0,3).map(r=>r.suite)).size,3);
+ assert.equal(new Set(session.results.map(r=>r.id)).size,42);
+ assert.equal(new Set(session.results.slice(0,4).map(r=>r.suite)).size,4);
 }
-for(let k=0;k<36;k++){
+for(let k=0;k<42;k++){
  const t=makeTrial(k,3,true);
  sim.prepare(t);
  for(let j=0;j<320;j++)sim.advance();
@@ -36,4 +36,4 @@ for(let k=0;k<36;k++){
 }
 assert.deepEqual(summary([{score:100,moves:4,seconds:5},{score:50,moves:2,seconds:6}]),{count:2,pass:1,rate:50,avg:75,moves:6,seconds:11});
 sim.dispose();
-console.log('PASS 36 randomized scenes, no-op scores, draw without replacement and aggregate');
+console.log('PASS 42 randomized scenes, no-op scores, draw without replacement and aggregate');

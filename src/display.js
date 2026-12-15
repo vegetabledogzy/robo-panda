@@ -150,7 +150,7 @@ function render(){
  renderer.setScissorTest(true);renderer.shadowMap.needsUpdate=true;
  function draw(r,c){renderer.setViewport(...r);renderer.setScissor(...r);renderer.clear();renderer.render(scene,c)}
  draw(area,cam);
- if(mode==='live'||mode==='done'){
+ if(mode==='live'||mode==='paused'||mode==='done'){
   const tcp=d.site_xpos;
   for(let i=0;i<2;i++){
    const r=eyes[i];if(!r[3])continue;

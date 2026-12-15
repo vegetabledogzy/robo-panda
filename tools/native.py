@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 import shutil
+import subprocess
 import time
 from pathlib import Path
 
@@ -14,7 +15,7 @@ NAMES = ("stack", "swap", "cover", "tubes")
 OUTPUT = ROOT / ".local" / "mjcf"
 
 
-def export():
+def export(full=False):
     html = (ROOT / "index.html").read_bytes()
     m = re.search(rb'id="pack" type="application/octet-stream">([A-Za-z0-9+/=]+)<', html)
     if not m:
@@ -42,9 +43,18 @@ def export():
         seen.add(name)
     if len(seen) != 67 or pos != len(raw):
         raise ValueError("Incomplete asset archive")
+    if full:
+        proc = subprocess.run(["node", "tools/models.mjs", "--full"], cwd=ROOT,
+                              capture_output=True, text=True, check=True)
+        names = re.findall(r"^([a-z0-9-]+) [0-9]+ positions", proc.stdout, re.M)
+        if len(set(names)) != 42 or not all((OUTPUT / (n+".xml")).is_file() for n in names):
+            raise ValueError("Unexpected task manifest")
+        print("Exported", len(names), "models and 67 verified meshes to", OUTPUT)
+        return names
     for name in NAMES:
         shutil.copyfile(ROOT / "models" / (name+".xml"), OUTPUT / (name+".xml"))
     print("Exported 4 models and 67 verified meshes to", OUTPUT)
+    return NAMES
 
 
 def simulate(name, gui):
@@ -55,7 +65,7 @@ def simulate(name, gui):
     data = mj.MjData(model)
     mj.mj_resetDataKeyframe(model, data, model.key("home").id)
     mj.mj_forward(model, data)
-    if model.nu != 8 or model.nmesh != 67 or model.nmocap != (3 if name in ("swap", "tubes") else 2):
+    if model.nu != 8 or model.nmesh != 67 or model.nmocap < 2:
         raise RuntimeError("Unexpected model topology")
     target = int(model.body("LDRAG").mocapid[0])
     initial = data.mocap_pos[target].copy()
@@ -95,14 +105,17 @@ def simulate(name, gui):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("task", choices=(*NAMES, "all"), nargs="?", default="all")
+    p.add_argument("--full", action="store_true", help="Rebuild all standard layouts using Node.js 22+")
+    p.add_argument("task", nargs="?", default="all")
     group = p.add_mutually_exclusive_group()
     group.add_argument("--export-only", action="store_true", help="No third party dependencies")
     group.add_argument("--viewer", action="store_true", help="View one scene interactively")
     args = p.parse_args()
     if args.viewer and args.task == "all":
         p.error("Choose a single task for --viewer")
-    export()
+    names = export(args.full)
+    if args.task != "all" and args.task not in names:
+        p.error("Unknown task. Use --full for the extended catalog.")
     if not args.export_only:
-        for task in NAMES if args.task == "all" else [args.task]:
+        for task in names if args.task == "all" else [args.task]:
             simulate(task, args.viewer)

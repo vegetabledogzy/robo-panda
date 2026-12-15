@@ -12,6 +12,20 @@
 
 网页已经内置物理引擎。原生版使用同一组 Panda 网格和任务定义，单独创建仿真实例。网页里的临时布局和动作不会同步到 Python。原生 XML 不包含网页的交互控件或裁判。
 
+## 导出全量 42 题
+
+在完整仓库根目录使用 Node.js 22+ 和 Python 3。第一条只导出文件，后两条需要安装 Python 版 MuJoCo 和 NumPy。命令各自可单独运行。
+
+```sh
+python3 tools/native.py --full --export-only
+python3 tools/native.py --full
+mjpython tools/native.py --full bridge --viewer
+```
+
+带 `--full` 时通过 [models.mjs](../tools/models.mjs) 从网页同源定义生成 42 份标准 MJCF 和 home 关键帧到 `.local/mjcf/`，提取 67 个已校验的网格。第三条在 macOS 打开双墩架桥，Linux 或 Windows 可用 python 代替 mjpython。用[任务库](https://vegetabledogzy.github.io/panda-dojo/tasks.html)里的 ID 替换 bridge 来切换场景。控制脚本只检查左末端运动，原生 XML 没有网页随机抽样或裁判。请在网页完成盲测。
+
+下方默认命令保留四个预生成模型的简便用法，无需 Node.js。
+
 ## 1　取得文件
 
 下载并解压 [ZIP](https://github.com/vegetabledogzy/panda-dojo/archive/refs/heads/main.zip)，在有 index.html 的目录打开终端。如果使用 Git，执行以下命令。

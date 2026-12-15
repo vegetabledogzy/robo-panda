@@ -1,6 +1,6 @@
 // Shared by the offline simulator and the lightweight benchmark launcher.
 // Stable array indices 0..3 preserve the previous browser's saved scores.
-const suites=['RoboDojo','LIBERO','robosuite'];
+const suites=['RoboDojo','LIBERO','robosuite','Panda Dojo'];
 const catalog=[];
 function addTask(suite,id,title,group,rule,type,extra={}){
  catalog.push({suite,id,title,group,rule,type,...extra});
@@ -40,16 +40,23 @@ addTask(2,'lift','单块提起','Lift','夹起红块，抬升至少 8 厘米并�
 addTask(2,'stack-two','双块堆叠','Stack','将红块叠到绿色底块正中，松手后保持稳定。绿块留在原位。','stackTwo');
 addTask(2,'dual-lift','双臂端盘','Two Arm Lift','双臂同时夹持托盘两端，平稳抬起 6 厘米并保持半秒。','dual',{holding:true});
 addTask(2,'bins','双格分拣','Pick Place','蓝色牛奶盒放进左侧蓝格，红色番茄罐放进右侧红格。','bins');
+// Panda Dojo extensions. The names describe local objectives, not upstream IDs.
+addTask(3,'gate','窄门推送','路径约束','沿桌面将橙块从两根立柱之间推到绿框内。不能提起或绕过门。','gate');
+addTask(3,'detour','绕障推送','路径规划','沿桌面绕过灰色隔板，把橙块推至绿框内。不能提起。','detour');
+addTask(3,'turn','横竖转位','旋转对齐','夹起橙色长条，将它转向放在绿框正中，长边与框平行。','turn');
+addTask(3,'bridge','双墩架桥','支撑平衡','将金色横梁架在两个独立桥墩上。松手后两端均须由桥墩承托。','bridge');
+addTask(3,'unlock','按键后上台','条件顺序','先完整按放黄钮一次，再将蓝块夹到青色高台中央。提前移动或多按无效。','unlock');
+addTask(3,'relay','两站接力','中途释放','把蓝块夹到黄台并松开放稳，再重新夹起，放在青台中央。','relay');
 const taskIds=catalog.map(c=>c.id);
-const protocol='panda-blind-1';
+const protocol='panda-blind-2';
 function parseRun(query){
  const p=new URLSearchParams(query);
  // Legacy task links explicitly open the training view. Blind mode ignores
  // any task, seed, start, layout or difficulty supplied in the URL.
  if(!p.has('blind')&&(p.get('practice')==='1'||taskIds.includes(p.get('task'))))return null;
  const count=Number(p.get('n')),pool=Number(p.get('pool')),limit=Number(p.get('limit'));
- return {protocol,count:[1,3,6,12,36].includes(count)?count:3,
-  pool:p.has('pool')&&[0,1,2].includes(pool)?pool:-1,
+ return {protocol,count:[1,3,4,6,12,36,42].includes(count)?count:3,
+  pool:p.has('pool')&&[0,1,2,3].includes(pool)?pool:-1,
   limit:[60,120,300].includes(limit)?limit:0,operator:p.get('by')==='agent'?'agent':'human',results:[]};
 }
 // Draw only when a new scene is needed. Never send a task list or seed to a participant.
@@ -59,7 +66,7 @@ function drawTrial(batch){
  const recent=cycle?batch.results.slice(-cycle):[];
  const unused=available.filter(k=>!recent.some(r=>r.id===taskIds[k]));
  let options=unused;
- if(batch.pool<0&&batch.results.length<3){
+ if(batch.pool<0&&batch.results.length<suites.length){
   const groups=suites.map((_,i)=>i).filter(i=>!batch.results.some(r=>r.suite===suites[i]));
   const group=groups[Math.floor(random()*groups.length)];
   options=unused.filter(k=>catalog[k].suite===group);

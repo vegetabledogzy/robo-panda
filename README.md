@@ -1,12 +1,27 @@
 # Panda Dojo · 双臂具身操作平台
 
-**[进入盲测大厅](https://vegetabledogzy.github.io/panda-dojo/bench.html)** · [直接抽 1 题](https://vegetabledogzy.github.io/panda-dojo/index.html?blind=1&n=1) · [跨套件 3 题](https://vegetabledogzy.github.io/panda-dojo/index.html?blind=1&n=3) · [协议与统计口径](docs/BLIND.md)
+**[进入盲测大厅](https://vegetabledogzy.github.io/panda-dojo/bench.html)** · [直接抽 1 题](https://vegetabledogzy.github.io/panda-dojo/index.html?blind=1&n=1) · [跨套件 4 题](https://vegetabledogzy.github.io/panda-dojo/index.html?blind=1&n=4) · [协议与统计口径](docs/BLIND.md)
 
-在浏览器中用鼠标左键操控两台 Franka Panda。人和 Computer Use Agent 使用同一套 MuJoCo 物理与评分规则。RoboDojo Lite 10 题、LIBERO Lite 22 题、robosuite Lite 4 题，共 36 条任务指令，部分题目共用场景模板。本站分数与原版独立。
+在浏览器中用鼠标左键操控两台 Franka Panda。人和 Computer Use Agent 使用同一套 MuJoCo 物理与评分规则。42 条指令分成 4 组，共用 28 种任务模板。可直接进行 [完整 42 题盲测](https://vegetabledogzy.github.io/panda-dojo/index.html?blind=1&n=42)。
+
+**[任务库](https://vegetabledogzy.github.io/panda-dojo/tasks.html)** · [数据与来源](docs/SOURCES.md) · [物理检查](docs/PHYSICS.md) · [导出 42 份 MJCF](docs/MUJOCO.md) · [引用本仓库](CITATION.cff) · [复制 BibTeX](https://vegetabledogzy.github.io/panda-dojo/bench.html#citation)
 
 - 默认入口直接盲测。抽题时才生成新场景，操作中只展示当前目标与控件，整组结束后导出 CSV 或 JSON。
 - 出题人可分享配置链接。同一链接每次重新抽样。正式评估请使用新的视觉会话，避免给操作者看下面的练习资料。
 - 仅需离线盲测时，可下载 ZIP 后打开 **bench.html**。单独保留 **index.html** 可直接开一组三题。
+
+- 顶栏支持暂停、复位本题、保存退出与提前交卷。复位保留总用时和动作，首试记 0 分，重试另列。保存后从同一浏览器的大厅继续。对比实验请记录中断与复位情况。
+
+## 2.0.0 · 任务与数据来源
+
+| 任务组 | 指令数 | 来源 |
+| --- | ---: | --- |
+| RoboDojo Lite | 10 | [公开任务目录](https://robodojo-benchmark.com/doc/sim-tasks/) · [论文](https://arxiv.org/abs/2607.04434) |
+| LIBERO Lite | 22 | [公开目标与分组](https://github.com/Lifelong-Robot-Learning/LIBERO/blob/master/libero/libero/benchmark/libero_suite_task_map.py) · [论文](https://arxiv.org/abs/2306.03310) |
+| robosuite Lite | 4 | [环境定义](https://robosuite.ai/docs/modules/environments.html) · [论文](https://arxiv.org/abs/2009.12293) |
+| Panda Dojo 原创 | 6 | [窄门推送、绕障推送、横竖转位、双墩架桥、按键后上台、两站接力](https://vegetabledogzy.github.io/panda-dojo/tasks.html?pool=3) |
+
+公开任务描述用于设计参考。项目独立实现布局和判分，未使用上述基准的训练样本、轨迹、权重或官方测试集。实际分发的第三方资产包括 [Menagerie Panda](https://github.com/google-deepmind/mujoco_menagerie/tree/main/franka_emika_panda) 派生模型与 67 个网格、MuJoCo 3.3.8 WebAssembly 和 Three.js 0.151.3。分数仅适用于本站协议 panda-blind-2。请勿与官方分数或旧版协议直接合并。
 
 <details>
 <summary>展开练习区与视频演示（含先验，请在测评结束后查看）</summary>
@@ -29,7 +44,7 @@
 
 ## 练习模式
 
-1. 在线打开 [任务大厅](https://vegetabledogzy.github.io/panda-dojo/platform.html#stack)，或解压后在浏览器打开 **bench.html**，点击「非盲测练习区」。选任务、难度和布局，点「进入仿真」。也可用 **index.html?practice=1** 打开练习工作台，在顶部切换 36 项任务。网页已内置 MuJoCo 3.3.8 WebAssembly、Three.js 和 Panda 模型，启动后可离线运行。无需安装 Python 或 Node.js。
+1. 在线打开 [任务大厅](https://vegetabledogzy.github.io/panda-dojo/platform.html#stack)，或解压后在浏览器打开 **bench.html**，点击「非盲测练习区」。选任务、难度和布局，点「进入仿真」。也可用 **index.html?practice=1** 打开练习工作台，在顶部切换 42 项任务。网页已内置 MuJoCo 3.3.8 WebAssembly、Three.js 和 Panda 模型，启动后可离线运行。无需安装 Python 或 Node.js。
 2. 先选「标准」和「俯视」。用左键布置物件，或点「随机布置」。点「开始练习」后，物件布局锁定，拖动改为控制夹爪。
 3. 在主画面空白处按住左键拖动，平移当前夹爪。竖条控制升降，开合条向右夹紧、向左张开。用「侧视」看高度，用「指尖俯视」对中心。
 4. 完成后张开两爪、抬高，左爪回绿色圆环，右爪回蓝色圆环。等物件停稳，点「结束并验收」再点「确认结束」。
@@ -51,7 +66,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | 03 遮挡记忆 · `cover` | 从左到右盖杯，再按红、绿、蓝揭杯 | 记忆位置、避免碰动色块 |
 | 04 试管入架 · `tubes` | 抓住彩色管帽，三支直立插入不同孔位 | 小间隙对准、松开后稳定 |
 
-三个难度分别是标准、物理扰动和未知手感。可以分享 [试管入架任务页](https://vegetabledogzy.github.io/panda-dojo/platform.html#tubes) 或直接打开 [随机遮挡记忆盲测](https://vegetabledogzy.github.io/panda-dojo/index.html?task=cover&level=3&shuffle=1&start=1)。
+三个难度分别是标准、物理扰动和未知手感。可以分享 [试管入架任务页](https://vegetabledogzy.github.io/panda-dojo/platform.html#tubes) 或直接打开 [随机遮挡记忆练习](https://vegetabledogzy.github.io/panda-dojo/index.html?task=cover&level=3&shuffle=1&start=1)。
 
 </details>
 
@@ -66,7 +81,23 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 ## 维护与边界
 
-- 要离线使用全部页面，请保留 bench.html、platform.html、media 文件夹和 index.html。只使用仿真时保留 `index.html` 即可。修改源码时保留完整仓库。使用 Node.js 22 以上版本运行 `npm run build`，从已有网页提取依赖并重新生成网页和四个 XML。依赖哈希见 [assets.lock.json](tools/assets.lock.json)。
-- `npm test` 包含构建一致性、物理参考动作、输入事件和动作校验。参考动作可读取物体状态，只用于回归测试。请单独统计纯视觉 Agent 的表现。
-- [models](models) 是标准布局的原生 MJCF。请先按教程导出网格，并使用模型内的 home 关键帧初始化。
-- 本项目只控制本地仿真，未包含实机驱动、远程桌面连接或模型密钥。任务受 RoboDojo 启发，采用独立规则和评分。组件来源与许可见 [NOTICE.md](NOTICE.md)。
+- 要离线使用全部页面，请保留 bench.html、tasks.html、src 文件夹、platform.html、media 文件夹和 index.html。只使用仿真时保留 `index.html` 即可。修改源码时保留完整仓库。使用 Node.js 22 以上版本运行 `npm run build`，从已有网页提取依赖并重新生成网页和四个 XML。依赖哈希见 [assets.lock.json](tools/assets.lock.json)。
+- `npm test` 包含构建一致性、物理参考动作、输入事件和动作校验。另运行 `npm run test:extended` 验证其余 38 项的标准轨迹和必要条件反例。参考动作可读取物体状态，只用于回归测试。请单独统计纯视觉 Agent 的表现。
+- [models](models) 保存最初四个标准布局的原生 MJCF。使用 `python3 tools/native.py --full --export-only` 可生成全部 42 个。请先按教程导出网格，并使用模型内的 home 关键帧初始化。
+- 本项目只控制本地仿真，未包含实机驱动、远程桌面连接或模型密钥。接触与摩擦由 MuJoCo 求解，夹爪柔性伺服和简化碰撞体有模型误差，尚未做真机标定。盲测为本地自评，无法阻止具备客户端权限的人改分。
+
+## 引用与许可
+
+请在 GitHub 使用 [CITATION.cff](CITATION.cff)，或[点击复制 BibTeX](https://vegetabledogzy.github.io/panda-dojo/bench.html#citation)。报告评测结果时请同时给出提交号、协议、题量、限时和中断数。参考上游工作时请另外引用相应论文。
+
+```bibtex
+@software{panda_dojo_2026,
+  author  = {{Panda Dojo contributors}},
+  title   = {{Panda Dojo}: Browser-based {MuJoCo} manipulation for blind visual evaluation},
+  version = {2.0.0},
+  year    = {2026},
+  url     = {https://github.com/vegetabledogzy/panda-dojo}
+}
+```
+
+原创代码与文档采用 [Apache-2.0](LICENSE)。研究和商业使用均可按许可进行。再分发时请保留适用的署名、许可和修改声明。模型及第三方组件保留各自许可，详见 [NOTICE.md](NOTICE.md)。

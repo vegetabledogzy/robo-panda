@@ -1,12 +1,14 @@
 {
   "name": "panda-dojo",
-  "version": "1.0.0",
+  "version": "2.0.0",
+  "license": "Apache-2.0",
   "private": true,
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {
     "build": "node tools/build.mjs && node tools/models.mjs",
     "test": "node tools/build.mjs --check && node tools/models.mjs --check && node tests/physics.mjs && node tests/blind.mjs && node tests/controls.mjs && node --test tests/actions.test.mjs",
+    "test:extended": "node tests/extended.mjs",
     "agent": "node agent/bridge.mjs",
     "test:browser": "node tests/browser.mjs"
   },

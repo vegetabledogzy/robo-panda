@@ -93,6 +93,14 @@ body.blind #infoBox{order:-2;margin-bottom:3px;background:#e1f1ec}body.blind #in
 body.blind #panel{gap:clamp(5px,1.1vh,11px)}body.blind .eye{height:clamp(90px,15vh,150px)}
 body.blind .guide,body.blind #helpText,body.blind #instructions,body.blind #history,body.blind #nav{display:none!important}
 @media(max-width:780px){#meter{font-size:12px;gap:8px}#watch{font-size:13px}#taskPicker{width:27vw}}
+#roundTools{display:flex;gap:4px;align-items:center}
+#roundTools button{border:1px solid #40515f}
+#finish{background:var(--mint);color:#102d29}
+#hold{width:min(430px,93vw)}#hold .row{gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#hold .warn{color:#99312a;border-color:#e8c3bf}
+#hold small{display:block;color:#526475;margin-bottom:12px}
+@media(max-width:970px){.blind .brand{display:none}#roundTools button{padding-inline:8px}.blind .row{gap:4px}}
+@media(max-width:610px){.blind header{height:98px;flex-direction:column;justify-content:center;gap:8px}.blind main{height:calc(100dvh - 98px)}}
 </style></head>
 <body>
 <header>
@@ -100,7 +108,8 @@ body.blind .guide,body.blind #helpText,body.blind #instructions,body.blind #hist
 <nav id="nav" aria-label="任务"><select id="taskPicker" aria-label="选择练习任务"></select></nav>
 <div hidden id="meter"><span id="progress"></span><b id="watch"></b></div>
 <div class="row"><button id="instructions" title="操作说明" aria-label="操作说明"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.7 2.7 0 1 1 4.4 2.1Q12 12.2 12 13.3M12 16.5h.01"/></svg><span>操作说明</span></button><button id="history"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 15v-4m6 4V4m6 11V8"/></svg>试验记录</button>
-<button id="finish" hidden>结束并验收</button></div>
+<div hidden id="roundTools"><button id="pause">暂停</button><button id="resetRound">复位本题</button><button id="leave">退出</button></div>
+<button id="finish"  hidden>结束并验收</button></div>
 </header>
 <main>
 <canvas id="gl"></canvas>
@@ -138,7 +147,11 @@ body.blind .guide,body.blind #helpText,body.blind #instructions,body.blind #hist
 <p id="helpText">拖动指尖小窗也可平移。完成后双爪张开，抬高并回到各自圆环上方。</p>
 </aside>
 </main>
-<dialog id="report"><div class="row"><h2 id="score"></h2><span class="mono">PANDA · BLIND 01</span></div>
+<dialog id="hold" aria-labelledby="holdTitle">
+<h2 id="holdTitle"></h2><p id="holdText"></p><small id="storageWarning" hidden>浏览器未能保存现场，请继续本次测评或提前交卷。</small>
+<div class="row"><button id="abort" class="warn">提前交卷</button><button id="applyHold"></button><button id="resume" autofocus class="primary">继续操作</button></div>
+</dialog>
+<dialog id="report"><div class="row"><h2 id="score"></h2><span class="mono">PANDA · BLIND 02</span></div>
 <p id="overview"></p><div class="scroll"><table id="scores"></table></div>
 <p>本站轻量版 · 满分计为通过。仅在此页保留结果，刷新前请导出。</p>
 <div class="row" style="flex-wrap:wrap"><a href="bench.html">返回盲测大厅</a><div class="row"><button id="csv">导出 CSV</button><button id="json">导出 JSON</button><button id="again" class="primary">重新抽题</button></div></div></dialog>
@@ -158,7 +171,7 @@ body.blind .guide,body.blind #helpText,body.blind #instructions,body.blind #hist
 const $=id=>document.getElementById(id);let mj,m,d,T;
 // Shared by the offline simulator and the lightweight benchmark launcher.
 // Stable array indices 0..3 preserve the previous browser's saved scores.
-const suites=['RoboDojo','LIBERO','robosuite'];
+const suites=['RoboDojo','LIBERO','robosuite','Panda Dojo'];
 const catalog=[];
 function addTask(suite,id,title,group,rule,type,extra={}){
  catalog.push({suite,id,title,group,rule,type,...extra});
@@ -198,16 +211,23 @@ addTask(2,'lift','单块提起','Lift','夹起红块，抬升至少 8 厘米并�
 addTask(2,'stack-two','双块堆叠','Stack','将红块叠到绿色底块正中，松手后保持稳定。绿块留在原位。','stackTwo');
 addTask(2,'dual-lift','双臂端盘','Two Arm Lift','双臂同时夹持托盘两端，平稳抬起 6 厘米并保持半秒。','dual',{holding:true});
 addTask(2,'bins','双格分拣','Pick Place','蓝色牛奶盒放进左侧蓝格，红色番茄罐放进右侧红格。','bins');
+// Panda Dojo extensions. The names describe local objectives, not upstream IDs.
+addTask(3,'gate','窄门推送','路径约束','沿桌面将橙块从两根立柱之间推到绿框内。不能提起或绕过门。','gate');
+addTask(3,'detour','绕障推送','路径规划','沿桌面绕过灰色隔板，把橙块推至绿框内。不能提起。','detour');
+addTask(3,'turn','横竖转位','旋转对齐','夹起橙色长条，将它转向放在绿框正中，长边与框平行。','turn');
+addTask(3,'bridge','双墩架桥','支撑平衡','将金色横梁架在两个独立桥墩上。松手后两端均须由桥墩承托。','bridge');
+addTask(3,'unlock','按键后上台','条件顺序','先完整按放黄钮一次，再将蓝块夹到青色高台中央。提前移动或多按无效。','unlock');
+addTask(3,'relay','两站接力','中途释放','把蓝块夹到黄台并松开放稳，再重新夹起，放在青台中央。','relay');
 const taskIds=catalog.map(c=>c.id);
-const protocol='panda-blind-1';
+const protocol='panda-blind-2';
 function parseRun(query){
  const p=new URLSearchParams(query);
  // Legacy task links explicitly open the training view. Blind mode ignores
  // any task, seed, start, layout or difficulty supplied in the URL.
  if(!p.has('blind')&&(p.get('practice')==='1'||taskIds.includes(p.get('task'))))return null;
  const count=Number(p.get('n')),pool=Number(p.get('pool')),limit=Number(p.get('limit'));
- return {protocol,count:[1,3,6,12,36].includes(count)?count:3,
-  pool:p.has('pool')&&[0,1,2].includes(pool)?pool:-1,
+ return {protocol,count:[1,3,4,6,12,36,42].includes(count)?count:3,
+  pool:p.has('pool')&&[0,1,2,3].includes(pool)?pool:-1,
   limit:[60,120,300].includes(limit)?limit:0,operator:p.get('by')==='agent'?'agent':'human',results:[]};
 }
 // Draw only when a new scene is needed. Never send a task list or seed to a participant.
@@ -217,7 +237,7 @@ function drawTrial(batch){
  const recent=cycle?batch.results.slice(-cycle):[];
  const unused=available.filter(k=>!recent.some(r=>r.id===taskIds[k]));
  let options=unused;
- if(batch.pool<0&&batch.results.length<3){
+ if(batch.pool<0&&batch.results.length<suites.length){
   const groups=suites.map((_,i)=>i).filter(i=>!batch.results.some(r=>r.suite===suites[i]));
   const group=groups[Math.floor(random()*groups.length)];
   options=unused.filter(k=>catalog[k].suite===group);
@@ -364,6 +384,12 @@ function liteLayout(t,mix){
  const slots=[front,middle,right],far=[.016,0],left=[.015,-.15],blue=[.015,.15];
  let p;
  switch(type){
+ case 'gate':p=[[.026,0],[.224,0],[.125,-.08],[.125,.08]];break;
+ case 'detour':p=[[.054,-.173],[.054,.173],[.067,0]];break;
+ case 'turn':p=[[.12,-.16],[.12,.16]];break;
+ case 'bridge':p=[[.125,-.154],[.064,.149],[.186,.149]];break;
+ case 'unlock':p=[[.194,-.169],[.044,.139],[.206,.085]];break;
+ case 'relay':p=[[.17,-.192],[.037,0],[.19,.186]];break;
  case 'object':case 'pair':p=[...slots,far];break;
  case 'plate':case 'stove':case 'cheese':p=[[.19,-.123],[.03,.103]];break;
  case 'cups':case 'bins':p=[[.21,.131],[.21,-.131],left,blue];break;
@@ -394,6 +420,12 @@ function liteLayout(t,mix){
  if(!mix)return;
  // Keep relational instructions true and leave clearance around both grippers.
  const shift=rand(-.029,.029),mirror=random()<.5?-1:1;
+ if(c.suite===3){
+  const dx=rand(-.013,.013),dy=type==='gate'?rand(-.124,.124):shift;
+  for(const q of t.p){q[0]+=dx;q[1]=q[1]*mirror+dy}
+  if(type==='turn'||type==='relay'||type==='unlock')t.p[0][0]=rand(.081,.2);
+  return;
+ }
  if(['plate','stove','cheese','stackTwo','lift','press'].includes(type)){
   const slots=shuffled([rand(-.24,-.084),rand(.084,.24)]);
   t.p.forEach((q,i)=>{q[0]=rand(.022,.222);q[1]=slots[i]});
@@ -484,6 +516,34 @@ function liteSpecs(t,body,box,cyl){
   for(const a of [-1,1]){mark(b,w,.0018,0,a*h,color);mark(b,.0018,h,a*w,0,color)}
  }
  switch(type){
+ case 'gate':case 'detour':{
+  cube('#ff952e',.021);zone(.04,.04);
+  const post=(w,h)=>box(add('obstacle',0,D,false),[w,h,.029],[0,0,.029],.5,'#93a8b9','shell');
+  if(type==='gate'){post(.016,.019);post(.016,.019)}else post(.077,.016);
+  break;
+ }
+ case 'turn':case 'bridge':{
+  const beam=type==='bridge',length=beam?.093:.068;
+  const b=add('beam',.02,'#ffaf30');
+  box(b,[length,.018,.02],[0,0,0],.068,b.color,'block');
+  for(const s of [-1,1])box(b,[.003,.017,.0003],[s*(length-.012),0,.02],0,W,'ink',false);
+  if(beam)for(let i=0;i<2;i++){
+   box(add('pier',0,D,false),[.020,.045,.031],[0,0,.031],.28,'#88b6c7','shell');
+  }else zone(.028,.078);
+  break;
+ }
+ case 'relay':case 'unlock':{
+  cube(colors[2]);
+  const block=(c,h)=>{const b=add('stage',0,c,false);
+   box(b,[.052,.053,h/2],[0,0,h/2],.3,c,'shell');
+   box(b,[.014,.002,.0003],[0,0,h+.0001],0,W,'ink',false)};
+  if(type==='unlock'){
+   block('#29c9ae',.073);
+   const b=add('button',.036,'#ffcb3b',false);
+   cyl(b,.038,.01,0,.057,b.color,'solid');cyl(b,.022,.0005,.0101,0,W,'ink',false);
+  }else{block('#ffd150',.022);block('#29c9ae',.045)}
+  break;
+ }
  case 'object':food(def.pick);t.others.forEach(food);basket();break;
  case 'pair':def.pair.forEach(food);food(8);basket();break;
  case 'spatial':bowl();bowl();plate();
@@ -550,6 +610,29 @@ function liteSpecs(t,body,box,cyl){
 // The referee sees contacts and object state. No part of this feedback drives the hands.
 function observeLite(hits,x){
  const t=catalog[trial.k].type,a=stats.props[0];
+ if(t==='gate'||t==='detour'){
+  if(a.z>.012)stats.bad='必须沿桌面移动。';
+  const [x0,y0]=a.pos,center=trial.p[2];
+  if(t==='gate'&&Math.abs(x0-center[0])<.013){
+   if(Math.abs(y0-(center[1]+trial.p[3][1])/2)<.041)stats.crossed=true;
+   else stats.bad='没有从门内穿过。';
+  }
+  if(t==='detour'&&Math.abs(y0-center[1])<.014&&x0>center[0]+.090)stats.crossed=true;
+ }
+ if(t==='unlock'){
+  const travel=x[items[2].q];
+  if(!stats.presses&&(dist(a.pos,trial.p[0])>.014||a.z>.012))stats.bad='按钮释放前物件已移动。';
+  if(!stats.down&&travel>.011){stats.down=true;stats.confirmed=false}
+  if(stats.down&&hits[2])stats.confirmed=true;
+  if(stats.down&&travel<.0035){
+    stats.down=false;stats.presses++;
+    if(!stats.confirmed||stats.presses>1)stats.bad='按键次数或接触不符。';
+  }
+ }
+ if(t==='relay'){
+  if(!stats.stage&&a.still>=15&&a.up&&a.rest.includes(1)&&dist(a.pos,trial.p[1])<.025&&Math.abs(a.z-.022)<.004)stats.stage=1;
+  if(stats.stage===1&&a.held&&a.z>.052)stats.stage=2;
+ }
  if(t==='press'){
   for(let i=0;i<2;i++){
    const h=stats.props[i],down=x[items[i].q];
@@ -564,9 +647,9 @@ function observeLite(hits,x){
   return;
  }
  if(t==='lift'||t==='dual'){
-  const ok=t==='dual'?hits[0]===15&&a.upright>.988&&a.z>.060:a.held&&a.z>.080;
+  const ok=t==='dual'?hits[0]===15&&stats.handleMask===15&&a.upright>.988&&a.z>.060:a.held&&a.z>.080;
   const j=items[0].v,v=d.qvel;
-  stats.hold=ok&&Math.hypot(v[j],v[j+1],v[j+2])<.018?(stats.hold||0)+1:0;
+  stats.hold=ok&&!a.rest.length&&Math.hypot(v[j],v[j+1],v[j+2])<.018&&Math.hypot(v[j+3],v[j+4],v[j+5])<.20?(stats.hold||0)+1:0;
  }
  for(const [i,b] of items.entries()){
   if(!b.dynamic)continue;
@@ -581,19 +664,31 @@ function judgeLite(){
  if(stats.bad)return {score:0,reason:stats.bad};
  if(t==='press'){
   const n=trial.sequence.length;
-  const pass=stats.presses===n&&!s.some(h=>h.down);
+  const pass=stats.presses===n&&!s.some(h=>h.down||h.robot);
   return {score:pass?100:Math.min(75,Math.floor(75*stats.presses/n)),reason:pass?'':'按键序列未完成。'};
  }
  if(c.holding){
-  const pass=stats.hold>=25;
+  const pass=stats.hold>=25&&s[0].rest.length===0;
   return {score:pass?100:0,reason:pass?'':'提交时未保持稳定夹持或高度不足。'};
  }
  if(!s[0].pos)return {score:0,reason:'尚未初始化。'};
  const ready=(i,z=0,lift=true)=>s[i].upright>.975&&Math.abs(s[i].z-z)<.004&&s[i].still>=12&&(!lift||s[i].up);
- const at=(i,j,z=.008,r=.033,lift=true)=>ready(i,z,lift)&&dist(s[i].pos,p[j])<r;
- const inside=(i,j,w=.122)=>ready(i,.006)&&Math.abs(s[i].pos[0]-p[j][0])<.04&&Math.abs(s[i].pos[1]-p[j][1])<w-.027;
+ const at=(i,j,z=.008,r=.033,lift=true)=>ready(i,z,lift)&&s[i].rest.includes(z>0?j:-1)&&dist(s[i].pos,p[j])<r;
+ const inside=(i,j,w=.122)=>ready(i,.006)&&s[i].rest.includes(j)&&Math.abs(s[i].pos[0]-p[j][0])<.04&&Math.abs(s[i].pos[1]-p[j][1])<w-.027;
  let goals=[];
  switch(t){
+ case 'gate':case 'detour':goals=[!!stats.crossed&&at(0,1,0,.019,false)];break;
+ case 'turn':{
+  const j=items[0].q,q=d.qpos;
+  const axisX=1-2*(q[j+5]**2+q[j+6]**2);
+  goals=[at(0,1,0,.013)&&Math.abs(axisX)<.14];break;
+ }
+ case 'bridge':{
+  const middle=[(p[1][0]+p[2][0])/2,p[1][1]];
+  goals=[ready(0,.062)&&dist(s[0].pos,middle)<.022&&s[0].rest.includes(1)&&s[0].rest.includes(2)];break;
+ }
+ case 'unlock':goals=[stats.presses===1&&!stats.down&&!s[2].robot,stats.presses===1&&at(0,1,.073,.024)];break;
+ case 'relay':goals=[stats.stage>=1,stats.stage===2&&at(0,2,.045,.024)];break;
  case 'object':goals=[inside(0,3)];break;
  case 'pair':goals=[inside(0,3),inside(1,3)];break;
  case 'spatial':goals=[at(0,2)];break;
@@ -605,8 +700,8 @@ function judgeLite(){
  case 'pack':goals=[inside(0,2),inside(1,2)];break;
  case 'align':goals=[0,1,2].map(i=>at(i,i+3,0,.017));break;
  case 'sort':goals=[0,1,2,3].map(i=>inside(i,4+(i>>1),.103));break;
- case 'stackTwo':goals=[ready(0,.048)&&dist(s[0].pos,s[1].pos)<.016&&ready(1,0,false)];break;
- case 'sweep':goals=[0,1,2].map(i=>ready(i,0,false)&&Math.abs(s[i].pos[0]-p[3][0])<.034&&Math.abs(s[i].pos[1]-p[3][1])<.14);break;
+ case 'stackTwo':goals=[ready(0,.048)&&s[0].rest.includes(1)&&s[1].rest.includes(-1)&&dist(s[0].pos,s[1].pos)<.016&&ready(1,0,false)];break;
+ case 'sweep':goals=[0,1,2].map(i=>ready(i,0,false)&&s[i].rest.includes(-1)&&Math.abs(s[i].pos[0]-p[3][0])<.034&&Math.abs(s[i].pos[1]-p[3][1])<.14);break;
  case 'pushPlate':goals=[at(0,1,0,.017,false)];break;
  case 'pushT':goals=[at(0,1,0,.018,false)&&Math.abs(d.qpos[items[0].q+6])<.092];break;
  }
@@ -697,10 +792,27 @@ function initialStats(){
 }
 function contacts(){
  const touched=items.map(()=>0);
- if(trial.k<4&&arms.every((a,i)=>a.grip<.05&&d.qpos[7+12*i]>.038))return touched;
+ // Keep detecting contact even while the gripper is commanded open.
+ stats.handleMask=0;
+ for(const s of stats.props){s.rest=[];s.robot=false}
  const c=d.contact,ids=m.geom_bodyid;
  for(let j=0;j<d.ncon;j++){
-  let hit=c.get(j),a=ids[hit.geom1],b=ids[hit.geom2];hit.delete();
+  let hit=c.get(j),g1=hit.geom1,g2=hit.geom2,a=ids[g1],b=ids[g2];
+  const active=hit.efc_address>=0||hit.efc_address==null;
+  hit.delete();
+  if(!active)continue;
+  function note(other,item,geom){
+   const k=partIds[item];if(k==null)return;
+   const prop=stats.props[k],idx=partIds[other];
+   if(other===0)prop.rest.push(-1);
+   else if(idx!=null)prop.rest.push(idx);
+   else prop.robot=true;
+   if(items[k].kind==='tray'){
+    const f=fingerIds.indexOf(other),offset=geom-m.body_geomadr[item];
+    if(f>=0&&offset===(f<2?2:4))stats.handleMask|=1<<f;
+   }
+  }
+  note(a,b,g2);note(b,a,g1);
   let f=fingerIds.indexOf(a),g=fingerIds.indexOf(b);
   if(f>=0&&partIds[b]!=null)touched[partIds[b]]|=1<<f;
   if(g>=0&&partIds[a]!=null)touched[partIds[a]]|=1<<g
@@ -709,11 +821,15 @@ function contacts(){
 }
 function observe(){
  const st=stats,p=trial.p,v=d.qvel,x=d.qpos,hits=contacts();
+ if(!Array.from(x).every(Number.isFinite)||!Array.from(v).every(Number.isFinite)||
+    (st.sampleTime!=null && d.time<=st.sampleTime))st.bad='物理状态异常或仿真时钟重置。';
+ st.sampleTime=d.time;
  let settled=true;
  for(let [i,b] of items.entries()){
   if(!b.dynamic)continue;
   const s=st.props[i],q=b.q,j=b.v;
   s.pos=[x[q],x[q+1],x[q+2]];s.z=x[q+2]-b.z;s.upright=1-2*(x[q+4]**2+x[q+5]**2);
+  if(s.pos[2]<-.05)st.bad='有物件落下工作台。';
   const pinched=(hits[i]&3)===3||(hits[i]&12)===12;
   if(pinched)s.hand=(hits[i]&3)===3?0:1;
   if(!pinched&&s.held&&s.raised&&s.z>.03&&arms[s.hand].grip>.72&&!s.lost){
@@ -732,10 +848,14 @@ function observe(){
   }
   if(s.free>5)s.raised=false;
   const quiet=Math.hypot(v[j],v[j+1],v[j+2])<.011&&Math.hypot(v[j+3],v[j+4],v[j+5])<.17;
-  s.still=quiet&&!hits[i]?s.still+1:0;
+  s.still=quiet&&!s.robot&&!hits[i]&&s.rest.length?s.still+1:0;
   if(!s.still)settled=false
  }
  st.stable=settled?st.stable+1:0;
+ if(trial.k===0){
+  const i=trial.order[0],a=st.props[i];
+  if(a.z>.012||dist(a.pos,p[i])>.022)st.bad='底块曾离开原位。';
+ }
  if(trial.k>=4){observeLite(hits,x);return}
  if(trial.k===1){
   const travel=x[items[2].q];
@@ -781,14 +901,16 @@ function atHome(i){
  return Math.hypot(x[r]-home(i)[0],x[r+1]-home(i)[1])<.052&&x[r+2]>.16&&d.qpos[i*12+7]>.036&&arms[i].grip<.075
 }
 function verdict(blind=false){
+ if(!Array.from(d.qpos).every(Number.isFinite)||!Array.from(d.qvel).every(Number.isFinite))return {score:0,reason:'数值异常，本次无效。'};
+ if(stats.bad)return {score:0,reason:stats.bad};
  if(trial.k>=4)return judgeLite();
  const s=stats,props=s.props,p=trial.p,k=trial.k;
  let reason=s.bad,score=0;
  if(!props[0].pos)return {score,reason:'场景尚未停稳。'};
  if(k===0){
   const [a,b,c]=trial.order.map(i=>props[i]),h=items[0].z;
-  function layer(t,u){return t.up&&t.still>10&&t.upright>.98&&dist(t.pos,u.pos)<.016&&Math.abs(t.z-u.z-2*h)<.004}
-  if(a.upright>.98&&dist(a.pos,p[trial.order[0]])<.022&&Math.abs(a.z)<.004&&layer(b,a))score=layer(c,b)?100:20;
+  function layer(t,u){return t.up&&t.rest.includes(props.indexOf(u))&&t.still>10&&t.upright>.98&&dist(t.pos,u.pos)<.016&&Math.abs(t.z-u.z-2*h)<.004}
+  if(a.rest.includes(-1)&&a.upright>.98&&dist(a.pos,p[trial.order[0]])<.022&&Math.abs(a.z)<.004&&layer(b,a))score=layer(c,b)?100:20;
   if(score<100)reason='按色序在底块原位堆叠，对齐每一层，松开后等它站稳。'
  }else if(k===1){
   const placed=props.slice(0,2).every((a,i)=>dist(a.pos,p[1-i])<.022&&Math.abs(a.z)<.004&&a.upright>.98);
@@ -802,7 +924,7 @@ function verdict(blind=false){
   const used=new Set();
   for(let c of props.slice(0,3)){
    const slot=[-1,0,1].find(j=>dist(c.pos,[p[3][0],p[3][1]+j*.09])<.0115);
-   if(slot!==undefined&&c.upright>.995&&Math.abs(c.z)<.004&&c.still>12&&c.up)used.add(slot)
+   if(slot!==undefined&&c.rest.includes(-1)&&c.upright>.995&&Math.abs(c.z)<.004&&c.still>12&&c.up)used.add(slot)
   }
   score=[0,20,40,100][used.size];if(score<100)reason='已插稳 '+used.size+' / 3 支。试管需要直立到底，松开后能独立站稳。'
  }
@@ -966,7 +1088,7 @@ function render(){
  renderer.setScissorTest(true);renderer.shadowMap.needsUpdate=true;
  function draw(r,c){renderer.setViewport(...r);renderer.setScissor(...r);renderer.clear();renderer.render(scene,c)}
  draw(area,cam);
- if(mode==='live'||mode==='done'){
+ if(mode==='live'||mode==='paused'||mode==='done'){
   const tcp=d.site_xpos;
   for(let i=0;i<2;i++){
    const r=eyes[i];if(!r[3])continue;
@@ -991,29 +1113,111 @@ function pick(e){
  });return closest
 }
 
-// Blind sessions stay in memory. The only durable artifact is an optional final report.
+// Checkpoints are local to this browser. Neither the report nor the URL carries the trial state.
 const batch=parseRun(location.search);
-let alarm=null,stageClock=0;
+const prefix='pd:blind:2:',tabKey=prefix+'current';
+const fields=['qpos','qvel','act','ctrl','mocap_pos','mocap_quat','qacc_warmstart'];
+let alarm=null,stageClock=0,slot='',savedAt=0;
+const counters=()=>({seconds:0,resets:0,pauses:0,restores:0,moves:0,lifts:0,losses:0,sim:0});
+let round=counters();
 const sameScreen=()=>batch&&mode==='live';
+const elapsedTime=()=>round.seconds+(sameScreen()?(performance.now()-stageClock)/1000:0);
 function timeText(time){
  const s=Math.max(0,Math.ceil(time));
  return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+}
+function checkpoint(){
+ if(!batch||!['paused','live'].includes(mode))return false;
+ try{
+  const state=Object.fromEntries(fields.map(k=>[k,Array.from(d[k]||[])]));
+  const data={batch,trial,state,stats,arms,time:d.time,tick,side,view,fine,
+    round:{...round,seconds:elapsedTime()},updated:Date.now()};
+  localStorage.setItem(prefix+slot,JSON.stringify(data));
+  savedAt=performance.now();return true;
+ }catch{return false}
+}
+function startSession(params){
+ let key=params.get('resume'),snap=null;
+ try{
+  if(!key&&performance.getEntriesByType('navigation')[0]?.type==='reload')key=sessionStorage.getItem(tabKey);
+  if(/^[0-9a-f]{32}$/.test(key||''))snap=JSON.parse(localStorage.getItem(prefix+key));
+ }catch{}
+ if(snap&&snap.batch.protocol===protocol&&snap.batch.results.length<snap.batch.count){
+  slot=key;Object.assign(batch,snap.batch);
+  prepare(snap.trial);
+  for(const k of fields){
+   const v=snap.state[k];
+   if(!Array.isArray(v)||!v.every(Number.isFinite)||v.length!==(d[k]?.length||0))throw Error('存档与当前仿真版本不兼容');
+   if(v.length)d[k].set(v);
+  }
+  d.time=snap.time;mj.mj_forward(m,d);
+  ({stats,arms,tick,side,view,fine,round}=snap);
+  round.restores++;
+ }else{
+  if(params.has('resume')){
+   $('info').textContent='这份本地进度已结束或无法读取。';
+   const a=document.createElement('a');a.href='bench.html';a.textContent='回到测评大厅';a.style.color='#63f2c7';
+   $('loading').appendChild(a);return;
+  }
+  slot=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+  prepare(drawTrial(batch));
+ }
+ try{sessionStorage.setItem(tabKey,slot)}catch{}
+ construct();rebuild();run(true,true);
 }
 function startClock(){
  const seq=batch.results.length+1;
  $('progress').textContent='盲测　'+seq+' / '+batch.count;
  $('finish').textContent=seq===batch.count?'提交并查看结果':'提交本题';
+ $('roundTools').hidden=false;
  const update=()=>{
   if(!sameScreen())return;
-  const elapsed=(performance.now()-stageClock)/1000;
+  const elapsed=elapsedTime();
   $('watch').textContent=batch.limit?timeText(batch.limit-elapsed):timeText(Math.floor(elapsed));
   if(batch.limit&&elapsed>=batch.limit)finishBlind(true);
+  else if(performance.now()-savedAt>4000){savedAt=performance.now();checkpoint()}
  };
  stageClock=performance.now();
- clearInterval(alarm);alarm=setInterval(update,200);update();
+ clearInterval(alarm);alarm=setInterval(update,200);update();checkpoint();
 }
+function hold(kind){
+ if(!sameScreen())return;
+ if(batch.limit&&elapsedTime()>=batch.limit){finishBlind(true);return}
+ round.seconds=elapsedTime();round.pauses++;
+ mode='paused';runId++;clearInterval(alarm);drag=null;
+ $('mode').textContent='已暂停';
+ const reset=kind==='reset',exit=kind==='exit';
+ $('holdTitle').textContent=reset?'复位本题？':exit?'退出盲测？':'已暂停';
+ $('holdText').textContent=reset?'同一场景重新开始，保留用时和动作数。复位后本题首试记 0 分，重试成绩单独显示。':
+  exit?'保存后可从本机大厅继续。提前交卷会结束本组，当前题记 0 分，未完成的整组单独标记。':'仿真和计时已暂停。继续后从当前姿态恢复，暂停次数会写入报告。';
+ const saved=checkpoint();
+ $('storageWarning').hidden=saved;
+ $('abort').hidden=!exit;
+ $('applyHold').hidden=!reset&&!exit||exit&&!saved;
+ $('applyHold').textContent=reset?'确认复位':'保存并退出';
+ $('applyHold').onclick=()=>{
+  if(exit){if(checkpoint())location.href='bench.html';else $('storageWarning').hidden=false;return}
+  if(!reset||mode!=='paused')return;
+  $('hold').close();
+  accumulate();round.resets++;
+  parked=null;prepare(trial);rebuild();run(true);
+ };
+ $('hold').showModal();
+}
+function accumulate(){
+ for(const k of ['moves','lifts','losses'])round[k]+=stats[k];
+ round.sim+=tick;
+}
+$('resume').onclick=()=>{if(mode==='paused'){$('hold').close();run(true,true)}};
+$('hold').oncancel=e=>{e.preventDefault();$('resume').onclick()};
+$('pause').onclick=()=>hold('pause');
+$('resetRound').onclick=()=>hold('reset');
+$('leave').onclick=()=>hold('exit');
+$('abort').onclick=()=>{if(mode==='paused'){$('hold').close();finishBlind(false,true)}};
+document.addEventListener?.('visibilitychange',()=>{if(document.hidden&&sameScreen())hold('pause')});
+window.addEventListener('pagehide',()=>{if(sameScreen())hold('pause');else checkpoint()});
 async function nextBlind(){
- mode='loading';drag=null;side=0;fine=false;view=0;
+ mode='loading';drag=null;side=0;fine=false;view=0;round=counters();
  $('loading').hidden=false;$('info').textContent='抽取新场景…';
  await new Promise(resolve=>setTimeout(resolve,22));
  try{
@@ -1021,43 +1225,56 @@ async function nextBlind(){
   if(mode==='live')$('loading').hidden=true;
  }catch(e){failed(e)}
 }
-function finishBlind(expired=false){
- if(!sameScreen()||(!expired&&drag))return;
- const elapsed=(performance.now()-stageClock)/1000;
+function finishBlind(expired=false,aborted=false){
+ if(!aborted&&(!sameScreen()||(!expired&&drag)))return;
+ const elapsed=elapsedTime();
  expired=expired||!!(batch.limit&&elapsed>=batch.limit);
  mode='done';drag=null;runId++;clearInterval(alarm);
  const result=verdict(true),c=catalog[trial.k],time=expired?batch.limit:elapsed;
- // A deadline scores the current physical state. Failure to click Submit is not a bonus.
+ accumulate();
  const row={n:batch.results.length+1,suite:suites[c.suite],id:c.id,name:c.title,
   goal:objective(trial)+(trial.k===0?' 底至顶 '+trial.order.map(i=>labels[i]).join(' → '):''),
-  score:result.score,seconds:Math.round(time*10)/10,moves:stats.moves,lifts:stats.lifts,losses:stats.losses,
-  end:expired?'到时':'手动',result:result.reason||'通过'};
+  score:aborted||round.resets?0:result.score,retryScore:round.resets&&!aborted?result.score:null,
+  seconds:Math.round(time*10)/10,simSeconds:round.sim/500,moves:round.moves,lifts:round.lifts,losses:round.losses,
+  pauses:round.pauses,resets:round.resets,restores:round.restores,
+  end:aborted?'提前交卷':expired?'到时':'手动',result:aborted?'未完成':(round.resets?'重试 · ':'')+(result.reason||'通过')};
  batch.results.push(row);
- if(batch.results.length<batch.count)nextBlind();
- else report();
+ if(!aborted&&batch.results.length<batch.count)nextBlind();
+ else{
+  batch.complete=!aborted;
+  batch.version='2.0.0';batch.engine='MuJoCo '+mj.mj_versionString();
+  try{localStorage.removeItem(prefix+slot);sessionStorage.removeItem(tabKey)}catch{}
+  report();
+ }
 }
 function report(){
- $('mode').textContent='已交卷';$('finish').hidden=true;
+ $('mode').textContent='已交卷';$('finish').hidden=$('roundTools').hidden=true;
  const rows=batch.results,s=summary(rows);
+ batch.uninterrupted=batch.complete&&rows.every(r=>!(r.resets||r.pauses||r.restores));
+ const bySuite=Object.fromEntries(suites.filter(name=>rows.some(r=>r.suite===name))
+  .map(name=>[name,summary(rows.filter(r=>r.suite===name))]));
  $('score').textContent=s.pass+' / '+s.count+' 通过';
- $('overview').textContent='通过率 '+s.rate+'%　均分 '+s.avg+'　用时 '+s.seconds+' 秒　动作 '+s.moves+' 次';
+ $('overview').textContent=(batch.complete?(batch.uninterrupted?'连续完成':'含中断或重试'):'提前交卷 · 共 '+batch.count+' 题')+
+   '　首试通过率 '+s.rate+'%　均分 '+s.avg+'　用时 '+s.seconds+' 秒　动作 '+s.moves+' 次';
  const table=$('scores');table.replaceChildren();
- for(const cells of [['题目','任务集','分数','秒','动作','结束','判定'],...rows.map(r=>[r.n+'　'+r.name,r.suite,r.score,r.seconds,r.moves,r.end,r.result])]){
+ for(const cells of [['题目','任务集','首试','重试','秒','动作','暂停','复位','读档','结束','判定'],
+  ...rows.map(r=>[r.n+'　'+r.name,r.suite,r.score,r.retryScore??'—',r.seconds,r.moves,r.pauses,r.resets,r.restores,r.end,r.result])]){
   const tr=table.insertRow();
   for(const v of cells){const td=tr.insertCell();td.textContent=v}
  }
  const download=format=>{
   const keys=Object.keys(rows[0]);
-  const quote=v=>'"'+String(v).replaceAll('"','""')+'"';
-  const csv=[['protocol','operator','limit',...keys],...rows.map(r=>[protocol,batch.operator,batch.limit,...keys.map(k=>r[k])])]
+  const quote=v=>'"'+String(v??'').replaceAll('"','""')+'"';
+  const meta=['protocol','version','engine','operator','limit','pool','count','complete','uninterrupted'];
+  const csv=[[...meta,...keys],...rows.map(r=>[...meta.map(k=>batch[k]),...keys.map(k=>r[k])])]
     .map(r=>r.map(quote).join(',')).join('\r\n');
-  const payload=format==='csv'?'\uFEFF'+csv:JSON.stringify({...batch,summary:s},null,2);
+  const payload=format==='csv'?'\uFEFF'+csv:JSON.stringify({...batch,summary:s,bySuite},null,2);
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([payload],{type:format==='csv'?'text/csv;charset=utf-8':'application/json'}));
   link.download='Panda-Dojo-'+Date.now()+'.'+format;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
  };
  $('csv').onclick=()=>download('csv');$('json').onclick=()=>download('json');
- $('again').onclick=()=>location.reload();
+ $('again').onclick=()=>{location.href='index.html?'+new URLSearchParams({blind:1,n:batch.count,by:batch.operator,pool:batch.pool,limit:batch.limit})};
  $('report').oncancel=e=>e.preventDefault();
  $('report').showModal();
 }
@@ -1175,22 +1392,23 @@ for(const [el,k] of [[field,'xy'],[$('eye0'),'wrist'],[$('eye1'),'wrist'],[$('ri
  el.onlostpointercapture=el.onpointercancel=drop;el.onpointerup=e=>{e.stopPropagation();pointerMove(e);drop(e)}
 }
 let runId=0;
-function run(prepared=false){
+function run(prepared=false,continuing=false){
  if(issue(trial))return;
  try{
-  drag=null;mode='live';side=0;fine=false;if(!prepared)prepare(trial);
+  drag=null;mode='live';if(!continuing){side=0;fine=false}if(!prepared)prepare(trial);
   for(let b of $('nav').children)b.disabled=true;
   $('edit').hidden=$('history').hidden=true;
   $('panel').hidden=$('rise').hidden=$('finish').hidden=false;
   $('brief').textContent=batch?'任务目标':tasks[trial.k][0];$('rule').textContent=objective(trial);
   if(!batch)$('helpText').textContent=trial.k<4?'完成后双爪张开，抬高并回到各自圆环上方。':'按本题目标验收。放置后应脱离物件并等待稳定。';
   $('target').hidden=trial.k!==0;$('target').innerHTML=trial.k?'':'底 → 顶　'+shades(trial.order);
-  selectArm(0);changeView(view);
+  selectArm(side);changeView(view);
   clock=stats.begin=performance.now();const id=++runId;
-  if(batch)startClock();
+  if(batch){startClock();if(!sameScreen())return}
   function loop(t){
    if(mode!=='live'||runId!==id)return;
    try{
+    if(batch&&batch.limit&&elapsedTime()>=batch.limit){finishBlind(true);return}
     const count=Math.min(28,Math.floor(Math.max(0,t-clock)/2));
     if(count===28)clock=t;else clock+=count*2;
     for(let i=0;i<count;i++)advance();
@@ -1251,7 +1469,7 @@ $('export').onclick=()=>{
  const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
  let a=document.createElement('a');a.href=url;a.download='PandaDojo-'+Date.now()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
 };
-window.addEventListener('resize',()=>{if(['setup','live','done'].includes(mode)){resizeScene();render()}});
+window.addEventListener('resize',()=>{if(['setup','live','paused','done'].includes(mode)){resizeScene();render()}});
 async function unpack(){
  if(typeof DecompressionStream==='undefined')throw Error('请使用新版 Safari 或 Chrome 打开此文件');
  let s=$('pack').textContent.trim(),b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));$('pack').remove();
@@ -1284,7 +1502,7 @@ async function main(){
  if(batch){
   document.body.classList.add('blind');$('meter').hidden=false;
   $('nav').hidden=$('edit').hidden=$('history').hidden=$('instructions').hidden=true;
-  prepare(drawTrial(batch));construct();rebuild();run(true);
+  startSession(params);
   if(mode==='live')$('loading').hidden=true;
   return;
  }
@@ -1297,14 +1515,17 @@ async function main(){
 }
 main().catch(failed)
 
-</script><template id="licenses"># Attribution
+</script><template id="licenses"># Panda Dojo
+
+Copyright 2026 Panda Dojo contributors. Original code and documentation are licensed under the [Apache License, Version 2.0](LICENSE). Retain applicable notices and mark modified files when redistributing changes. Third-party components remain under their own licenses.
+
+## Third-party components
 
 - MuJoCo 3.3.8, Google DeepMind, distributed as the WebAssembly module in [mujoco-js 0.0.7](https://www.npmjs.com/package/mujoco-js/v/0.0.7). See [Apache 2.0](licenses/Apache-2.0.txt).
 - Meshes and original Panda MJCF from [Google DeepMind MuJoCo Menagerie, franka_emika_panda](https://github.com/google-deepmind/mujoco_menagerie/tree/main/franka_emika_panda), [Apache 2.0](licenses/Apache-2.0.txt). Mesh files are unchanged. The derived MJCF duplicates and repositions the arms, changes reference poses and contact settings, adds finger actuation, compliant welds, mocap targets, tool sites, task geometry and an initial keyframe for native use.
 - [Three.js 0.151.3](https://www.npmjs.com/package/three/v/0.151.3), Copyright 2010–2023 Three.js authors, [MIT](licenses/three-MIT.txt).
-- Panda Dojo is an independent simulation inspired by RoboDojo tasks. It uses its own layouts, interaction model and scoring. Results are not official benchmark scores. No real robot driver or third-party benchmark code is included.
 
-The embedded package carries its original attribution. These notices apply to the named components. No additional license is granted here for the original project code.
+Panda Dojo independently implements a set of manipulation objectives inspired by RoboDojo, LIBERO and robosuite, and includes six local extensions. No official benchmark code, training data, recorded demonstrations or evaluation splits are bundled. See [source map](docs/SOURCES.md) for scope and references. Scores are specific to this implementation.
 
 The MIT License
 

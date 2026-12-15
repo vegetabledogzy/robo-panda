@@ -34,14 +34,16 @@ const body=read('index.html').split('<script type="module">')[1].split('</script
   .replace('await Promise.all([load(pack.engine),load(pack.three)])','deps')
   .replace('T=graphics;', 'T={...graphics,WebGLRenderer:Renderer,PMREMGenerator:Env};')
   .replace('main().catch(failed)','');
-const runTests=new Function('files','deps','document','Renderer','Env','requestAnimationFrame','query',`
-  const devicePixelRatio=1,window={addEventListener(){}},location={search:query||'?task=tubes&level=1&start=1'};
+const storage=new Map();
+const memory={setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k)??null,removeItem:k=>storage.delete(k)};
+const runTests=new Function('memory','files','deps','document','Renderer','Env','requestAnimationFrame','query',`
+  const localStorage=memory,sessionStorage=memory,devicePixelRatio=1,window={addEventListener(){}},location={search:query||'?task=tubes&level=1&start=1'};
   ${body}
   return {main,layout,makeTrial,changeView,run,advance,render,$,verdict,
     screen:p=>vec(...p,0).project(cam),
     state:()=>({batch,mode,trial,d,m,stats,side,arms,fine,history})};
 `);
-const app=runTests(files,deps,document,Renderer,Env,raf);
+const app=runTests(memory,files,deps,document,Renderer,Env,raf);
 const {$,state}=app;
 await app.main();
 assert.equal(state().trial.k,3);
@@ -94,7 +96,7 @@ for (let k=0;k<4;k++){
 state().d.delete();state().m.delete();
 
 dom.clear();
-const blind=runTests(files,deps,document,Renderer,Env,raf,'?blind=1&n=3&seed=42&task=tubes');
+const blind=runTests(memory,files,deps,document,Renderer,Env,raf,'?blind=1&n=3&seed=42&task=tubes');
 const lines=[];
 $('scores').replaceChildren=noop;
 $('scores').insertRow=()=>{const row=[];lines.push(row);return {insertCell(){const v={};row.push(v);return v}}};
@@ -117,3 +119,47 @@ assert.equal($('score').textContent,'0 / 3 通过');
 assert.ok(!/layout|gain|density|seed|positions/.test(JSON.stringify(blind.state().batch)));
 blind.state().d.delete();blind.state().m.delete();
 console.log('PASS blind handoff, only final report, scores and parameter redaction');
+
+const launch=query=>runTests(memory,files,deps,document,Renderer,Env,raf,query);
+const x=launch('?blind=1&n=1&pool=3');
+await x.main();
+const pos=a=>Array.from(a.state().d.qpos);
+const start=pos(x);
+await drag('field',32,14);
+for(let j=0;j<152;j++)x.advance();
+const active=pos(x),original=structuredClone(x.state().trial);
+assert.notDeepEqual(active,start);
+$('pause').onclick();
+pending(performance.now()+80);
+assert.equal(x.state().mode,'paused');
+assert.deepEqual(pos(x),active);
+$('resume').onclick();$('leave').onclick();
+assert.equal($('storageWarning').hidden,true);
+$('applyHold').onclick();
+const id=storage.get('pd:blind:2:current');
+assert.equal(id.length,32);
+const y=launch('?blind=1&resume='+id);
+await y.main();
+assert.deepEqual(y.state().trial,original);
+assert.deepEqual(pos(y),active);
+assert.deepEqual(y.state().arms,x.state().arms);
+assert.equal(y.state().d.time,x.state().d.time);
+for(let j=0;j<60;j++){x.advance();y.advance()}
+assert.equal(y.state().stats.bad,'');
+assert.ok(pos(y).every((v,i)=>Math.abs(v-pos(x)[i])<1e-7));
+$('resetRound').onclick();$('applyHold').onclick();
+assert.deepEqual(y.state().trial,original);
+assert.deepEqual(pos(y),start);
+$('finish').onclick();
+const row=y.state().batch.results[0];
+assert.equal(row.resets,1);assert.equal(row.pauses,3);assert.equal(row.restores,1);
+assert.equal(row.moves,1);assert.equal(row.score,0);assert.equal(row.retryScore,0);
+assert.equal(y.state().batch.uninterrupted,false);
+assert.equal(storage.has('pd:blind:2:'+id),false);
+const z=launch('?blind=1&n=4');
+await z.main();
+$('leave').onclick();$('abort').onclick();
+assert.equal(z.state().batch.complete,false);assert.equal(z.state().batch.results.length,1);
+assert.equal(z.state().batch.results[0].score,0);
+for(const a of [x,y,z]){a.state().d.delete();a.state().m.delete()}
+console.log('PASS pause, checkpoint, continuation, same-scene reset, early exit and scoring');

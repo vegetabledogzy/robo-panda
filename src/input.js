@@ -111,22 +111,23 @@ for(const [el,k] of [[field,'xy'],[$('eye0'),'wrist'],[$('eye1'),'wrist'],[$('ri
  el.onlostpointercapture=el.onpointercancel=drop;el.onpointerup=e=>{e.stopPropagation();pointerMove(e);drop(e)}
 }
 let runId=0;
-function run(prepared=false){
+function run(prepared=false,continuing=false){
  if(issue(trial))return;
  try{
-  drag=null;mode='live';side=0;fine=false;if(!prepared)prepare(trial);
+  drag=null;mode='live';if(!continuing){side=0;fine=false}if(!prepared)prepare(trial);
   for(let b of $('nav').children)b.disabled=true;
   $('edit').hidden=$('history').hidden=true;
   $('panel').hidden=$('rise').hidden=$('finish').hidden=false;
   $('brief').textContent=batch?'任务目标':tasks[trial.k][0];$('rule').textContent=objective(trial);
   if(!batch)$('helpText').textContent=trial.k<4?'完成后双爪张开，抬高并回到各自圆环上方。':'按本题目标验收。放置后应脱离物件并等待稳定。';
   $('target').hidden=trial.k!==0;$('target').innerHTML=trial.k?'':'底 → 顶　'+shades(trial.order);
-  selectArm(0);changeView(view);
+  selectArm(side);changeView(view);
   clock=stats.begin=performance.now();const id=++runId;
-  if(batch)startClock();
+  if(batch){startClock();if(!sameScreen())return}
   function loop(t){
    if(mode!=='live'||runId!==id)return;
    try{
+    if(batch&&batch.limit&&elapsedTime()>=batch.limit){finishBlind(true);return}
     const count=Math.min(28,Math.floor(Math.max(0,t-clock)/2));
     if(count===28)clock=t;else clock+=count*2;
     for(let i=0;i<count;i++)advance();
@@ -187,7 +188,7 @@ $('export').onclick=()=>{
  const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
  let a=document.createElement('a');a.href=url;a.download='PandaDojo-'+Date.now()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
 };
-window.addEventListener('resize',()=>{if(['setup','live','done'].includes(mode)){resizeScene();render()}});
+window.addEventListener('resize',()=>{if(['setup','live','paused','done'].includes(mode)){resizeScene();render()}});
 async function unpack(){
  if(typeof DecompressionStream==='undefined')throw Error('请使用新版 Safari 或 Chrome 打开此文件');
  let s=$('pack').textContent.trim(),b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));$('pack').remove();
@@ -220,7 +221,7 @@ async function main(){
  if(batch){
   document.body.classList.add('blind');$('meter').hidden=false;
   $('nav').hidden=$('edit').hidden=$('history').hidden=$('instructions').hidden=true;
-  prepare(drawTrial(batch));construct();rebuild();run(true);
+  startSession(params);
   if(mode==='live')$('loading').hidden=true;
   return;
  }

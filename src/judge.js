@@ -6,10 +6,27 @@ function initialStats(){
 }
 function contacts(){
  const touched=items.map(()=>0);
- if(trial.k<4&&arms.every((a,i)=>a.grip<.05&&d.qpos[7+12*i]>.038))return touched;
+ // Keep detecting contact even while the gripper is commanded open.
+ stats.handleMask=0;
+ for(const s of stats.props){s.rest=[];s.robot=false}
  const c=d.contact,ids=m.geom_bodyid;
  for(let j=0;j<d.ncon;j++){
-  let hit=c.get(j),a=ids[hit.geom1],b=ids[hit.geom2];hit.delete();
+  let hit=c.get(j),g1=hit.geom1,g2=hit.geom2,a=ids[g1],b=ids[g2];
+  const active=hit.efc_address>=0||hit.efc_address==null;
+  hit.delete();
+  if(!active)continue;
+  function note(other,item,geom){
+   const k=partIds[item];if(k==null)return;
+   const prop=stats.props[k],idx=partIds[other];
+   if(other===0)prop.rest.push(-1);
+   else if(idx!=null)prop.rest.push(idx);
+   else prop.robot=true;
+   if(items[k].kind==='tray'){
+    const f=fingerIds.indexOf(other),offset=geom-m.body_geomadr[item];
+    if(f>=0&&offset===(f<2?2:4))stats.handleMask|=1<<f;
+   }
+  }
+  note(a,b,g2);note(b,a,g1);
   let f=fingerIds.indexOf(a),g=fingerIds.indexOf(b);
   if(f>=0&&partIds[b]!=null)touched[partIds[b]]|=1<<f;
   if(g>=0&&partIds[a]!=null)touched[partIds[a]]|=1<<g
@@ -18,11 +35,15 @@ function contacts(){
 }
 function observe(){
  const st=stats,p=trial.p,v=d.qvel,x=d.qpos,hits=contacts();
+ if(!Array.from(x).every(Number.isFinite)||!Array.from(v).every(Number.isFinite)||
+    (st.sampleTime!=null && d.time<=st.sampleTime))st.bad='物理状态异常或仿真时钟重置。';
+ st.sampleTime=d.time;
  let settled=true;
  for(let [i,b] of items.entries()){
   if(!b.dynamic)continue;
   const s=st.props[i],q=b.q,j=b.v;
   s.pos=[x[q],x[q+1],x[q+2]];s.z=x[q+2]-b.z;s.upright=1-2*(x[q+4]**2+x[q+5]**2);
+  if(s.pos[2]<-.05)st.bad='有物件落下工作台。';
   const pinched=(hits[i]&3)===3||(hits[i]&12)===12;
   if(pinched)s.hand=(hits[i]&3)===3?0:1;
   if(!pinched&&s.held&&s.raised&&s.z>.03&&arms[s.hand].grip>.72&&!s.lost){
@@ -41,10 +62,14 @@ function observe(){
   }
   if(s.free>5)s.raised=false;
   const quiet=Math.hypot(v[j],v[j+1],v[j+2])<.011&&Math.hypot(v[j+3],v[j+4],v[j+5])<.17;
-  s.still=quiet&&!hits[i]?s.still+1:0;
+  s.still=quiet&&!s.robot&&!hits[i]&&s.rest.length?s.still+1:0;
   if(!s.still)settled=false
  }
  st.stable=settled?st.stable+1:0;
+ if(trial.k===0){
+  const i=trial.order[0],a=st.props[i];
+  if(a.z>.012||dist(a.pos,p[i])>.022)st.bad='底块曾离开原位。';
+ }
  if(trial.k>=4){observeLite(hits,x);return}
  if(trial.k===1){
   const travel=x[items[2].q];
@@ -90,14 +115,16 @@ function atHome(i){
  return Math.hypot(x[r]-home(i)[0],x[r+1]-home(i)[1])<.052&&x[r+2]>.16&&d.qpos[i*12+7]>.036&&arms[i].grip<.075
 }
 function verdict(blind=false){
+ if(!Array.from(d.qpos).every(Number.isFinite)||!Array.from(d.qvel).every(Number.isFinite))return {score:0,reason:'数值异常，本次无效。'};
+ if(stats.bad)return {score:0,reason:stats.bad};
  if(trial.k>=4)return judgeLite();
  const s=stats,props=s.props,p=trial.p,k=trial.k;
  let reason=s.bad,score=0;
  if(!props[0].pos)return {score,reason:'场景尚未停稳。'};
  if(k===0){
   const [a,b,c]=trial.order.map(i=>props[i]),h=items[0].z;
-  function layer(t,u){return t.up&&t.still>10&&t.upright>.98&&dist(t.pos,u.pos)<.016&&Math.abs(t.z-u.z-2*h)<.004}
-  if(a.upright>.98&&dist(a.pos,p[trial.order[0]])<.022&&Math.abs(a.z)<.004&&layer(b,a))score=layer(c,b)?100:20;
+  function layer(t,u){return t.up&&t.rest.includes(props.indexOf(u))&&t.still>10&&t.upright>.98&&dist(t.pos,u.pos)<.016&&Math.abs(t.z-u.z-2*h)<.004}
+  if(a.rest.includes(-1)&&a.upright>.98&&dist(a.pos,p[trial.order[0]])<.022&&Math.abs(a.z)<.004&&layer(b,a))score=layer(c,b)?100:20;
   if(score<100)reason='按色序在底块原位堆叠，对齐每一层，松开后等它站稳。'
  }else if(k===1){
   const placed=props.slice(0,2).every((a,i)=>dist(a.pos,p[1-i])<.022&&Math.abs(a.z)<.004&&a.upright>.98);
@@ -111,7 +138,7 @@ function verdict(blind=false){
   const used=new Set();
   for(let c of props.slice(0,3)){
    const slot=[-1,0,1].find(j=>dist(c.pos,[p[3][0],p[3][1]+j*.09])<.0115);
-   if(slot!==undefined&&c.upright>.995&&Math.abs(c.z)<.004&&c.still>12&&c.up)used.add(slot)
+   if(slot!==undefined&&c.rest.includes(-1)&&c.upright>.995&&Math.abs(c.z)<.004&&c.still>12&&c.up)used.add(slot)
   }
   score=[0,20,40,100][used.size];if(score<100)reason='已插稳 '+used.size+' / 3 支。试管需要直立到底，松开后能独立站稳。'
  }

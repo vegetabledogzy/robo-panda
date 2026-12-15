@@ -5,6 +5,12 @@ function liteLayout(t,mix){
  const slots=[front,middle,right],far=[.016,0],left=[.015,-.15],blue=[.015,.15];
  let p;
  switch(type){
+ case 'gate':p=[[.026,0],[.224,0],[.125,-.08],[.125,.08]];break;
+ case 'detour':p=[[.054,-.173],[.054,.173],[.067,0]];break;
+ case 'turn':p=[[.12,-.16],[.12,.16]];break;
+ case 'bridge':p=[[.125,-.154],[.064,.149],[.186,.149]];break;
+ case 'unlock':p=[[.194,-.169],[.044,.139],[.206,.085]];break;
+ case 'relay':p=[[.17,-.192],[.037,0],[.19,.186]];break;
  case 'object':case 'pair':p=[...slots,far];break;
  case 'plate':case 'stove':case 'cheese':p=[[.19,-.123],[.03,.103]];break;
  case 'cups':case 'bins':p=[[.21,.131],[.21,-.131],left,blue];break;
@@ -35,6 +41,12 @@ function liteLayout(t,mix){
  if(!mix)return;
  // Keep relational instructions true and leave clearance around both grippers.
  const shift=rand(-.029,.029),mirror=random()<.5?-1:1;
+ if(c.suite===3){
+  const dx=rand(-.013,.013),dy=type==='gate'?rand(-.124,.124):shift;
+  for(const q of t.p){q[0]+=dx;q[1]=q[1]*mirror+dy}
+  if(type==='turn'||type==='relay'||type==='unlock')t.p[0][0]=rand(.081,.2);
+  return;
+ }
  if(['plate','stove','cheese','stackTwo','lift','press'].includes(type)){
   const slots=shuffled([rand(-.24,-.084),rand(.084,.24)]);
   t.p.forEach((q,i)=>{q[0]=rand(.022,.222);q[1]=slots[i]});
@@ -125,6 +137,34 @@ function liteSpecs(t,body,box,cyl){
   for(const a of [-1,1]){mark(b,w,.0018,0,a*h,color);mark(b,.0018,h,a*w,0,color)}
  }
  switch(type){
+ case 'gate':case 'detour':{
+  cube('#ff952e',.021);zone(.04,.04);
+  const post=(w,h)=>box(add('obstacle',0,D,false),[w,h,.029],[0,0,.029],.5,'#93a8b9','shell');
+  if(type==='gate'){post(.016,.019);post(.016,.019)}else post(.077,.016);
+  break;
+ }
+ case 'turn':case 'bridge':{
+  const beam=type==='bridge',length=beam?.093:.068;
+  const b=add('beam',.02,'#ffaf30');
+  box(b,[length,.018,.02],[0,0,0],.068,b.color,'block');
+  for(const s of [-1,1])box(b,[.003,.017,.0003],[s*(length-.012),0,.02],0,W,'ink',false);
+  if(beam)for(let i=0;i<2;i++){
+   box(add('pier',0,D,false),[.020,.045,.031],[0,0,.031],.28,'#88b6c7','shell');
+  }else zone(.028,.078);
+  break;
+ }
+ case 'relay':case 'unlock':{
+  cube(colors[2]);
+  const block=(c,h)=>{const b=add('stage',0,c,false);
+   box(b,[.052,.053,h/2],[0,0,h/2],.3,c,'shell');
+   box(b,[.014,.002,.0003],[0,0,h+.0001],0,W,'ink',false)};
+  if(type==='unlock'){
+   block('#29c9ae',.073);
+   const b=add('button',.036,'#ffcb3b',false);
+   cyl(b,.038,.01,0,.057,b.color,'solid');cyl(b,.022,.0005,.0101,0,W,'ink',false);
+  }else{block('#ffd150',.022);block('#29c9ae',.045)}
+  break;
+ }
  case 'object':food(def.pick);t.others.forEach(food);basket();break;
  case 'pair':def.pair.forEach(food);food(8);basket();break;
  case 'spatial':bowl();bowl();plate();
@@ -191,6 +231,29 @@ function liteSpecs(t,body,box,cyl){
 // The referee sees contacts and object state. No part of this feedback drives the hands.
 function observeLite(hits,x){
  const t=catalog[trial.k].type,a=stats.props[0];
+ if(t==='gate'||t==='detour'){
+  if(a.z>.012)stats.bad='必须沿桌面移动。';
+  const [x0,y0]=a.pos,center=trial.p[2];
+  if(t==='gate'&&Math.abs(x0-center[0])<.013){
+   if(Math.abs(y0-(center[1]+trial.p[3][1])/2)<.041)stats.crossed=true;
+   else stats.bad='没有从门内穿过。';
+  }
+  if(t==='detour'&&Math.abs(y0-center[1])<.014&&x0>center[0]+.090)stats.crossed=true;
+ }
+ if(t==='unlock'){
+  const travel=x[items[2].q];
+  if(!stats.presses&&(dist(a.pos,trial.p[0])>.014||a.z>.012))stats.bad='按钮释放前物件已移动。';
+  if(!stats.down&&travel>.011){stats.down=true;stats.confirmed=false}
+  if(stats.down&&hits[2])stats.confirmed=true;
+  if(stats.down&&travel<.0035){
+    stats.down=false;stats.presses++;
+    if(!stats.confirmed||stats.presses>1)stats.bad='按键次数或接触不符。';
+  }
+ }
+ if(t==='relay'){
+  if(!stats.stage&&a.still>=15&&a.up&&a.rest.includes(1)&&dist(a.pos,trial.p[1])<.025&&Math.abs(a.z-.022)<.004)stats.stage=1;
+  if(stats.stage===1&&a.held&&a.z>.052)stats.stage=2;
+ }
  if(t==='press'){
   for(let i=0;i<2;i++){
    const h=stats.props[i],down=x[items[i].q];
@@ -205,9 +268,9 @@ function observeLite(hits,x){
   return;
  }
  if(t==='lift'||t==='dual'){
-  const ok=t==='dual'?hits[0]===15&&a.upright>.988&&a.z>.060:a.held&&a.z>.080;
+  const ok=t==='dual'?hits[0]===15&&stats.handleMask===15&&a.upright>.988&&a.z>.060:a.held&&a.z>.080;
   const j=items[0].v,v=d.qvel;
-  stats.hold=ok&&Math.hypot(v[j],v[j+1],v[j+2])<.018?(stats.hold||0)+1:0;
+  stats.hold=ok&&!a.rest.length&&Math.hypot(v[j],v[j+1],v[j+2])<.018&&Math.hypot(v[j+3],v[j+4],v[j+5])<.20?(stats.hold||0)+1:0;
  }
  for(const [i,b] of items.entries()){
   if(!b.dynamic)continue;
@@ -222,19 +285,31 @@ function judgeLite(){
  if(stats.bad)return {score:0,reason:stats.bad};
  if(t==='press'){
   const n=trial.sequence.length;
-  const pass=stats.presses===n&&!s.some(h=>h.down);
+  const pass=stats.presses===n&&!s.some(h=>h.down||h.robot);
   return {score:pass?100:Math.min(75,Math.floor(75*stats.presses/n)),reason:pass?'':'按键序列未完成。'};
  }
  if(c.holding){
-  const pass=stats.hold>=25;
+  const pass=stats.hold>=25&&s[0].rest.length===0;
   return {score:pass?100:0,reason:pass?'':'提交时未保持稳定夹持或高度不足。'};
  }
  if(!s[0].pos)return {score:0,reason:'尚未初始化。'};
  const ready=(i,z=0,lift=true)=>s[i].upright>.975&&Math.abs(s[i].z-z)<.004&&s[i].still>=12&&(!lift||s[i].up);
- const at=(i,j,z=.008,r=.033,lift=true)=>ready(i,z,lift)&&dist(s[i].pos,p[j])<r;
- const inside=(i,j,w=.122)=>ready(i,.006)&&Math.abs(s[i].pos[0]-p[j][0])<.04&&Math.abs(s[i].pos[1]-p[j][1])<w-.027;
+ const at=(i,j,z=.008,r=.033,lift=true)=>ready(i,z,lift)&&s[i].rest.includes(z>0?j:-1)&&dist(s[i].pos,p[j])<r;
+ const inside=(i,j,w=.122)=>ready(i,.006)&&s[i].rest.includes(j)&&Math.abs(s[i].pos[0]-p[j][0])<.04&&Math.abs(s[i].pos[1]-p[j][1])<w-.027;
  let goals=[];
  switch(t){
+ case 'gate':case 'detour':goals=[!!stats.crossed&&at(0,1,0,.019,false)];break;
+ case 'turn':{
+  const j=items[0].q,q=d.qpos;
+  const axisX=1-2*(q[j+5]**2+q[j+6]**2);
+  goals=[at(0,1,0,.013)&&Math.abs(axisX)<.14];break;
+ }
+ case 'bridge':{
+  const middle=[(p[1][0]+p[2][0])/2,p[1][1]];
+  goals=[ready(0,.062)&&dist(s[0].pos,middle)<.022&&s[0].rest.includes(1)&&s[0].rest.includes(2)];break;
+ }
+ case 'unlock':goals=[stats.presses===1&&!stats.down&&!s[2].robot,stats.presses===1&&at(0,1,.073,.024)];break;
+ case 'relay':goals=[stats.stage>=1,stats.stage===2&&at(0,2,.045,.024)];break;
  case 'object':goals=[inside(0,3)];break;
  case 'pair':goals=[inside(0,3),inside(1,3)];break;
  case 'spatial':goals=[at(0,2)];break;
@@ -246,8 +321,8 @@ function judgeLite(){
  case 'pack':goals=[inside(0,2),inside(1,2)];break;
  case 'align':goals=[0,1,2].map(i=>at(i,i+3,0,.017));break;
  case 'sort':goals=[0,1,2,3].map(i=>inside(i,4+(i>>1),.103));break;
- case 'stackTwo':goals=[ready(0,.048)&&dist(s[0].pos,s[1].pos)<.016&&ready(1,0,false)];break;
- case 'sweep':goals=[0,1,2].map(i=>ready(i,0,false)&&Math.abs(s[i].pos[0]-p[3][0])<.034&&Math.abs(s[i].pos[1]-p[3][1])<.14);break;
+ case 'stackTwo':goals=[ready(0,.048)&&s[0].rest.includes(1)&&s[1].rest.includes(-1)&&dist(s[0].pos,s[1].pos)<.016&&ready(1,0,false)];break;
+ case 'sweep':goals=[0,1,2].map(i=>ready(i,0,false)&&s[i].rest.includes(-1)&&Math.abs(s[i].pos[0]-p[3][0])<.034&&Math.abs(s[i].pos[1]-p[3][1])<.14);break;
  case 'pushPlate':goals=[at(0,1,0,.017,false)];break;
  case 'pushT':goals=[at(0,1,0,.018,false)&&Math.abs(d.qpos[items[0].q+6])<.092];break;
  }
