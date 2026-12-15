@@ -4,25 +4,51 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="../media/mark.svg">
 <title>robo-panda · Materials studio</title>
-<style>body{margin:0;background:#14202a;color:#f3faf9;font:16px system-ui}main{height:98vh;display:grid;place-content:center;text-align:center}a{color:#82e1c0}</style>
+<style>body{margin:0;background:#14202a;color:#f3faf9;font:16px system-ui}main{height:98vh;display:grid;place-content:center;text-align:center}a{color:#82e1c0;text-underline-offset:4px}h2{margin:0}p{font-size:14px;color:#c5d8de}
+progress{accent-color:#82e1c0;width:100%;height:9px}nav{font-size:13px;display:flex;justify-content:center;gap:20px;margin-top:22px}</style>
 </head>
 <body>
-<main><h2>robo-panda</h2><p id="status">Loading MuJoCo…　正在加载仿真…</p><a href="../bench.html">Back to lobby · 返回大厅</a></main>
+<main>
+<h2>robo-panda</h2>
+<p id="status">Loading MuJoCo…　正在加载仿真…</p>
+<progress id="download" aria-label="MuJoCo download"></progress>
+<nav><a href="" id="retry">Retry · 重试</a><a href="../bench.html">Back to lobby · 返回大厅</a></nav>
+</main>
 <script type="module">
-import {appHash} from '../agent/standard.mjs';
+const status=document.getElementById('status'),bar=document.getElementById('download');
+const params=new URLSearchParams(location.search||location.hash.slice(1));
+const zh=(params.get('lang')||navigator.language).startsWith('zh');
+async function download(){
+ const response=await fetch('../sim.html');
+ if(!response.ok)throw Error('HTTP '+response.status);
+ // Progress counts decoded bytes, even if the CDN compresses the response.
+ const expected=11157517, data=new Uint8Array(expected);
+ const reader=response.body.getReader();
+ let offset=0;
+ bar.max=expected;
+ for(;;){
+  const {done,value}=await reader.read();
+  if(done)break;
+  if(offset+value.length>expected)throw Error('Simulator version mismatch');
+  data.set(value,offset);offset+=value.length;bar.value=offset;
+  status.textContent=(zh?'加载仿真文件':'Loading MuJoCo')+'　'+(offset/1e6).toFixed(1)+' / 11.2 MB';
+ }
+ if(offset!==expected)throw Error('Incomplete download');
+ status.textContent=zh?'正在校验文件并加载材质…':'Checking files and loading materials…';
+ return data;
+}
 
 // Reuse the verified standalone app. Only the practice renderer is extended.
 async function launch(){
- const query=new URLSearchParams(location.search||location.hash.slice(1));
+ const query=params;
  if(query.has('blind')||query.has('resume')){
   location.replace('../sim.html?'+query);return;
  }
  query.set('practice','1');
  if(!query.has('task'))query.set('task','breakfast');
  history.replaceState(null,'','?'+query);
- const response=await fetch('../sim.html');
- if(!response.ok)throw Error('HTTP '+response.status);
- const bytes=await response.arrayBuffer();
+ document.getElementById('retry').href=location.href;
+ const [bytes,{appHash}]=await Promise.all([download(),import('../agent/standard.mjs')]);
  const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
  if(Array.from(hash,x=>x.toString(16).padStart(2,'0')).join('')!==appHash)throw Error('Simulator version mismatch');
  const page=new DOMParser().parseFromString(new TextDecoder().decode(bytes),'text/html');
@@ -54,6 +80,9 @@ async function launch(){
  document.documentElement.replaceWith(document.adoptNode(page.documentElement));
  document.body.append(script);
 }
-launch().catch(error=>{document.getElementById('status').textContent=error.message});
+launch().catch(error=>{
+ bar.hidden=true;
+ status.textContent=(zh?'加载失败，请重试。':'Could not load. Please retry. ')+error.message;
+});
 </script>
 </body></html>
