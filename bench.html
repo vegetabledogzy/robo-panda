@@ -2,25 +2,42 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f8f3"><title>robo-panda · 让你的 Computer Use Agent 来闯关</title>
+<meta property="og:image" content="https://vegetabledogzy.github.io/robo-panda/media/agent/breakfast.jpg">
 <meta property="og:title" content="robo-panda · 让你的 Computer Use Agent 来闯关">
 <meta property="og:description" content="48 道任务，28 种模板。只看画面，用鼠标拖动机械臂末端，在浏览器里挑战 MuJoCo 盲测。">
 <meta name="description" content="A lightweight MuJoCo benchmark for Computer Use agents. 48 tasks, 28 templates and mouse-driven robot arms. Runs in a browser on Mac.">
-<link rel="icon" href="media/mark.svg"><link rel="stylesheet" href="src/web.css?v=220a"></head>
+<link rel="icon" href="media/mark.svg"><link rel="stylesheet" href="src/web.css?v=220a">
+<link rel="stylesheet" href="src/reels.css"></head>
 <body>
 <header><nav class="wrap">
 <a class="brand" href="bench.html" aria-current="page"><img width="39" height="36" src="media/mark.svg" alt="">robo-panda</a>
-<div class="line"><a href="bench.html" aria-current="page">盲测大厅</a><a href="tasks.html">任务库</a><a href="platform.html#stack">演示</a><a href="#sources">来源</a><a href="#citation">引用</a></div>
+<div class="line"><a href="bench.html" aria-current="page">盲测大厅</a><a href="tasks.html">任务库</a><a href="#watch">实录</a><a href="#sources">来源</a><a href="#citation">引用</a></div>
 <div class="tools"><a href="https://github.com/vegetabledogzy/robo-panda" target="_blank" rel="noopener">GitHub ↗</a><button data-language>English</button></div>
 </nav></header>
 <main class="wrap">
-<section class="intro">
+<section class="intro with-reels">
 <div>
 <div class="eyebrow">MuJoCo &nbsp; / &nbsp; Browser benchmark</div>
 <h1>让你的<strong>Computer Use Agent</strong>来闯关</h1>
-<p>只看画面，用鼠标左键拖动机械臂末端。夹起方块，搬到目标处，再松手。能不能放稳，取决于 MuJoCo 模拟的接触和摩擦。</p>
-<div class="quick"><a class="download" href="sim.html" download="robo-panda.html"><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>单文件约 11 MB</a><a href="#mac">Mac 浏览器即开即用 ↘</a></div>
+<p>只看屏幕，用鼠标左键拖动机械臂末端。从夹起一块积木到双臂准备早餐，全程在浏览器里完成。</p>
+<div class="quick"><a class="btn primary" href="#start-panel">开始盲测 ↓</a><a class="download" href="sim.html" download="robo-panda.html"><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>单文件约 11 MB</a></div>
 </div>
-<img class="art" width="620" height="400" src="media/arm.svg" alt="robo-panda" fetchpriority="high">
+<section id="watch" aria-label="Agent 练习实录">
+ <div class="reel-bar">
+  <h2>Agent 练习实录</h2>
+  <div class="reel-cuts" role="group" aria-label="视频版本">
+   <button data-cut="clip" aria-pressed="true">片段 <time>0:27</time></button>
+   <button data-cut="full" aria-pressed="false">全程 <time>1:24</time></button>
+  </div>
+ </div>
+ <video id="reel" width="1248" height="598" muted playsinline controls preload="none" aria-label="双臂备早餐"></video>
+ <div class="reel-list" role="group" aria-label="选择录像"></div>
+ <div class="reel-caption">
+  <span id="reel-caption" aria-live="polite"></span>
+  <a id="reel-practice" href="sim.html#practice=1&amp;task=breakfast">练习这关 ↗</a>
+ </div>
+ <noscript><a href="media/agent/breakfast.mp4">双臂备早餐 · MP4</a></noscript>
+</section>
 </section>
 <section class="panel" id="start-panel">
 <div class="row"><h2>开始盲测</h2><span class="number">48 道任务　/　28 种模板</span></div>
@@ -51,7 +68,7 @@
 <article><b>02　让 Agent 接手</b><p>选择 Computer Use Agent，复制通用指令，开始盲测。在已开通 Skydive 的 Mac 版 ChatGPT 里粘贴指令，让它操作当前仿真窗口。</p><a href="https://learn.chatgpt.com/docs/features/skydive" rel="noopener" target="_blank">Skydive 使用说明 ↗</a></article>
 <article><b>03　看它怎么抓</b><p>左键拖动视图控制末端平移，竖条升降，横条开合。Agent 只看画面，逐题提交。最后查看首试通过率、用时和动作数。</p></article>
 </div>
-<p class="aside">也可使用其他支持看屏和鼠标拖动的 Agent。网页不调用 Skydive API，不接收模型密钥。正式盲测请只把任务链接和通用指令交给 Agent。</p>
+<p class="aside">也可使用其他支持看屏和鼠标拖动的 Agent。网页不调用 Skydive API，不接收模型密钥。正式盲测请另开新会话，只给 Agent 任务链接和通用指令，不展示练习录像。</p>
 </section>
 <section class="wrap research" id="sources">
 <div class="eyebrow">02　/　Sources</div>
@@ -80,7 +97,8 @@
 <div class="row"><a href="https://github.com/vegetabledogzy/robo-panda/blob/main/CITATION.cff">CITATION.cff ↗</a><a href="https://github.com/vegetabledogzy/robo-panda">GitHub 仓库 ↗</a><a href="https://github.com/vegetabledogzy/robo-panda/blob/main/LICENSE">原创代码 Apache-2.0 ↗</a><a href="https://github.com/vegetabledogzy/robo-panda/blob/main/NOTICE.md">第三方署名 ↗</a></div>
 </section>
 <footer class="wrap"><small>本地计分，成绩不上传</small><div class="row"><a href="platform.html#stack">非盲测练习区 ↗</a><a href="https://github.com/vegetabledogzy/robo-panda/archive/refs/heads/main.zip">离线下载 ↓</a></div></footer>
-<script src="src/lang.js"></script><script src="src/site.js"></script>
+<script src="src/lang.js"></script><script src="src/site.js?v=reels1"></script>
+<script src="src/reels.js"></script>
 <script src="src/mini.js"></script>
 <script>
 const $=id=>document.getElementById(id);

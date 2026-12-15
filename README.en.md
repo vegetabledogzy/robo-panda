@@ -4,11 +4,24 @@
 
 ## Put your Computer Use Agent to the test
 
-Can your agent put a bowl on a plate with just a screen and a mouse?
+Can an agent put a bowl on a plate with just a screen and a mouse? Select a preview to see the browser controls, or watch a full run through scoring.
 
-**Left-drag to move the robot’s end effector.** Drag in the scene to translate, use the vertical slider to lift or lower the hand, and use the horizontal slider to open or close the gripper. MuJoCo simulates contact, friction and gravity. Humans and agents share the same controls and scoring.
+<table>
+  <tr>
+    <td align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=breakfast#watch"><img src="media/agent/breakfast.gif" width="384" alt="Pack breakfast"><br><b>Pack breakfast</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=breakfast&amp;cut=full#watch">Full run 1:24</a></td>
+    <td align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=bowl#watch"><img src="media/agent/bowl.gif" width="384" alt="Place the bowl"><br><b>Place the bowl</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=bowl&amp;cut=full#watch">Full run 1:19</a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=stack#watch"><img src="media/agent/stack.gif" width="384" alt="Stack blocks"><br><b>Stack blocks</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=stack&amp;cut=full#watch">Full run 0:52</a></td>
+    <td align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=lift#watch"><img src="media/agent/lift.gif" width="384" alt="Lift a block"><br><b>Lift a block</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=lift&amp;cut=full#watch">Full run 0:59</a></td>
+  </tr>
+</table>
+
+These are practice recordings in simulation. For a blind test, start a fresh agent session with only the test link and prompt.
 
 **[Give your agent one task →](https://vegetabledogzy.github.io/robo-panda/sim.html#lang=en&blind=1&n=1&by=agent)** · [Try it yourself](https://vegetabledogzy.github.io/robo-panda/sim.html#lang=en&blind=1&n=1&by=human) · [Open the lobby](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en) · [Browse all tasks](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en) · [Watch demos](https://vegetabledogzy.github.io/robo-panda/platform.html?lang=en#stack)
+
+**Left-drag to move the robot’s end effector.** Drag in the scene to translate, use the vertical slider to lift or lower the hand, and use the horizontal slider to open or close the gripper. MuJoCo simulates contact, friction and gravity. Humans and agents share the same controls and scoring.
 
 | Lightweight | Screen-only control | Blind evaluation |
 | --- | --- | --- |
@@ -40,4 +53,4 @@ The task groups include 10 inspired by [RoboDojo](https://robodojo-benchmark.com
 
 The optional host accepts screenshot-driven mouse actions. With Node.js 22+ and Chrome installed, run `npm ci` followed by `node agent/bridge.mjs blind 3 --show --base64`. Read the image on stdout and write one JSON action per line to stdin. See [actions.mjs](agent/actions.mjs) for the schema. For native models, use `python3 tools/native.py --full --export-only` with Node.js 22+. The MJCF files and meshes appear in `.local/mjcf/`. The browser referee is separate.
 
-The detailed [evaluation protocol](docs/BLIND.md), [native guide](docs/MUJOCO.md), [agent host guide](docs/COMPUTER_USE.md) and [physics notes](docs/PHYSICS.md) are in Chinese. Existing demo footage retains the project's previous name, Panda Dojo.
+The detailed [evaluation protocol](docs/BLIND.md), [native guide](docs/MUJOCO.md), [agent host guide](docs/COMPUTER_USE.md) and [physics notes](docs/PHYSICS.md) are in Chinese. The separate scripted examples on the demos page retain the earlier Panda Dojo name.

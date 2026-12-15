@@ -4,11 +4,24 @@
 
 ## 让你的 Computer Use Agent 来闯关
 
-只给它一块屏幕和一个鼠标，它能把碗放到盘子上吗？
+只看屏幕，用鼠标能把碗放到盘子上吗？点动图看网页操作，点「全程」看这轮练习从开始到验收的过程。
 
-在 robo-panda 里，Agent 可以**按住鼠标左键，直接拖动机械臂末端**。在画面中拖动控制平移，用竖条升降，用横条开合夹爪。夹住、抬起、搬运、松手，全程由 MuJoCo 模拟接触与摩擦。人和 Agent 用同一套控件，按同一套规则计分。
+<table>
+  <tr>
+    <td align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=breakfast#watch"><img src="media/agent/breakfast.gif" width="384" alt="双臂备早餐"><br><b>双臂备早餐</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=breakfast&amp;cut=full#watch">全程 1:24</a></td>
+    <td align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=bowl#watch"><img src="media/agent/bowl.gif" width="384" alt="黑碗上盘"><br><b>黑碗上盘</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=bowl&amp;cut=full#watch">全程 1:19</a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=stack#watch"><img src="media/agent/stack.gif" width="384" alt="双块堆叠"><br><b>双块堆叠</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=stack&amp;cut=full#watch">全程 0:52</a></td>
+    <td align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=lift#watch"><img src="media/agent/lift.gif" width="384" alt="单块提起"><br><b>单块提起</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=lift&amp;cut=full#watch">全程 0:59</a></td>
+  </tr>
+</table>
+
+以上是 MuJoCo 仿真练习录像。正式盲测请另开新会话，只给 Agent 测试链接和通用指令。
 
 **[让你的 Agent 挑战 1 题 →](https://vegetabledogzy.github.io/robo-panda/sim.html#lang=zh&blind=1&n=1&by=agent)**　·　[自己试一题](https://vegetabledogzy.github.io/robo-panda/sim.html#lang=zh&blind=1&n=1&by=human)　·　[盲测大厅](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh)　·　[练习与演示](https://vegetabledogzy.github.io/robo-panda/platform.html?lang=zh#stack)
+
+在 robo-panda 里，Agent 可以**按住鼠标左键，直接拖动机械臂末端**。在画面中拖动控制平移，用竖条升降，用横条开合夹爪。夹住、抬起、搬运、松手，全程由 MuJoCo 模拟接触与摩擦。人和 Agent 用同一套控件，按同一套规则计分。
 
 | 轻量运行 | 纯视觉操作 | 盲测 |
 | --- | --- | --- |
@@ -31,7 +44,7 @@
 **[任务库](https://vegetabledogzy.github.io/robo-panda/tasks.html)** · [数据与来源](docs/SOURCES.md) · [物理检查](docs/PHYSICS.md) · [导出 48 份 MJCF](docs/MUJOCO.md) · [引用本仓库](CITATION.cff) · [复制 BibTeX](https://vegetabledogzy.github.io/robo-panda/bench.html#citation)
 
 - 通过盲测链接直接进入。抽题时才生成新场景，操作中只展示当前目标与控件，整组结束后导出 CSV 或 JSON。
-- 出题人可分享配置链接。同一链接每次重新抽样。正式评估请使用新的视觉会话，避免给操作者看下面的练习资料。
+- 出题人可分享配置链接。同一链接每次重新抽样。正式评估请使用新的视觉会话，避免给操作者看练习资料。
 - 仅需离线盲测时，可下载 ZIP 后打开 **bench.html**。单独保留 **sim.html** 可直接开一组三题。
 
 - 顶栏支持暂停、复位本题、保存退出与提前交卷。复位保留总用时和动作，首试记 0 分，重试另列。保存后从同一浏览器的大厅继续。对比实验请记录中断与复位情况。
@@ -64,7 +77,7 @@
 | 遮挡记忆 | [25.3 秒 · MP4](https://vegetabledogzy.github.io/robo-panda/media/cover.mp4) | [盖杯与揭杯](https://vegetabledogzy.github.io/robo-panda/sim.html?task=cover) |
 | 试管入架 | [13.5 秒 · MP4](https://vegetabledogzy.github.io/robo-panda/media/tubes.mp4) | [直立插孔](https://vegetabledogzy.github.io/robo-panda/sim.html?task=tubes) |
 
-视频沿用原项目 Panda Dojo 的演示素材。视频用标准布局与脚本控制器生成，包含位置先验。每段都按物理轨迹离线渲染并加速，视角、灯光和字幕与操作页略有不同。它们用来说明任务流程，不能用作纯视觉 Agent 的成绩。
+此折叠区的四段视频沿用原项目 Panda Dojo 的素材，使用标准布局与脚本控制器生成，包含位置先验。每段都按物理轨迹离线渲染并加速，视角、灯光和字幕与操作页略有不同。它们用来说明任务流程，不能用作纯视觉 Agent 的成绩。
 
 ## 练习模式
 

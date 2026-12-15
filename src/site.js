@@ -1,4 +1,13 @@
 applyLocale({
+ "只看屏幕，用鼠标左键拖动机械臂末端。从夹起一块积木到双臂准备早餐，全程在浏览器里完成。": "Watch the screen and left-drag the gripper. Lift a block or pack breakfast with two arms, all in your browser.",
+ "实录": "Recordings",
+ "开始盲测 ↓": "Start a blind test ↓",
+ "Agent 练习实录": "Agent practice",
+ "视频版本": "Video version",
+ "选择录像": "Choose a recording",
+ "片段": "Clip",
+ "全程": "Full run",
+ "练习这关 ↗": "Try this task ↗",
  "robo-panda · 让你的 Computer Use Agent 来闯关": "robo-panda · Put your Computer Use Agent to the test",
  "任务库": "Tasks",
  "来源": "Sources",
@@ -38,7 +47,7 @@ applyLocale({
  "Skydive 使用说明 ↗": "Skydive guide ↗",
  "03　看它怎么抓": "03　Watch the grasp",
  "左键拖动视图控制末端平移，竖条升降，横条开合。Agent 只看画面，逐题提交。最后查看首试通过率、用时和动作数。": "Left-drag in the scene to move the end effector. The vertical slider adjusts height. The horizontal slider controls grip. The agent works from the screen. Review first-attempt success, time and actions at the end.",
- "也可使用其他支持看屏和鼠标拖动的 Agent。网页不调用 Skydive API，不接收模型密钥。正式盲测请只把任务链接和通用指令交给 Agent。": "Any agent that can see the screen and drag a mouse can try. The page uses no Skydive API or model keys. For a blind run, share only the test link and the generic prompt.",
+ "也可使用其他支持看屏和鼠标拖动的 Agent。网页不调用 Skydive API，不接收模型密钥。正式盲测请另开新会话，只给 Agent 任务链接和通用指令，不展示练习录像。": "Any agent that can see the screen and drag a mouse can try. The page uses no Skydive API or model keys. For a blind run, start a new session and share only the test link and the generic prompt. Keep recordings out of that session.",
  "任务与数据来源": "Tasks and data sources",
  "浏览 48 条任务指令 ↗": "Explore all 48 tasks ↗",
  "48 条指令共用 28 种任务模板。我们参考了以下公开任务描述，在浏览器里重新搭建场景、控制器和裁判。没有导入上游训练数据、示范轨迹、策略权重或官方评测集。成绩仅适用于 robo-panda 的本地协议。": "48 instructions share 28 task templates. We rebuilt the scenes, controls and scoring from public task descriptions. No upstream datasets, demonstrations, policy weights or official evaluation splits are bundled. Scores belong to robo-panda only.",
@@ -116,5 +125,4 @@ applyLocale({
  "日常挑战": "Everyday tasks",
  "六个路径、支撑和顺序挑战，加上六个日常操作任务。": "Six challenges in planning, support and sequencing, plus six everyday tasks.",
  "本地计分，成绩不上传": "Local scoring · No score uploads",
- "只看画面，用鼠标左键拖动机械臂末端。夹起方块，搬到目标处，再松手。能不能放稳，取决于 MuJoCo 模拟的接触和摩擦。": "Left-drag the robot’s end effector using only what you see. Pick up a block, carry it to the target and release it. MuJoCo simulates the contact and friction that keep it in place."
 });
