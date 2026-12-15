@@ -1,6 +1,12 @@
 // Keep the canonical task IDs, layouts, sampling and success checks unchanged.
 if(en){
  const englishTasks={
+  breakfast:['Pack breakfast','Selective picking','Put the blue milk carton and orange juice carton in the gray basket. Leave the purple pudding cup in place.'],
+  condiments:['Sort the sauces','Two bins','Place the green dressing bottle in the green bin and the red ketchup bottle in the red bin. Leave both upright.'],
+  'place-setting':['Set the table','Left and right','Place the black bowl on the left plate and the yellow cup on the right plate. Keep both upright.'],
+  'tea-clear':['Clear the cups','Tray packing','Place both the white cup and the yellow cup upright in the gray tray and release them.'],
+  'shape-sort':['Sort by shape','Shape recognition','Put the two cylinders in the yellow tray and both cubes in the green tray.'],
+  shelf:['Stock the shelf','Alignment','Center the orange soup can, red tomato can and purple pudding cup in the matching colored squares.'],
   stack:['Three-color stack','Layer alignment','Keep the base block in place. Stack the other two on it in the requested color order.'],
   swap:['Swap blocks','Sequencing','Swap the red and blue blocks via the spare pad. Lift over 3 cm per move. Press and release the yellow button once after each stable placement, three times in total.'],
   cover:['Hidden colors','Spatial memory','Cover the blocks from left to right. Uncover red, green, then blue. Leave the blocks in place and set the cups upside down away from them.'],
@@ -41,7 +47,7 @@ if(en){
  for(const c of catalog){
   if(c.type==='object'){
    const [name,feature]=grocery[c.pick];c.title=name+' into basket';c.rule='Put the '+feature+' into the gray basket. Leave the other two items in place.';
-  }else if(c.type==='pair'){
+  }else if(c.type==='pair'&&!c.variant){
    const [a,b]=c.pair.map(k=>grocery[k]);c.title=a[0]+' + '+b[0];
    c.rule='Put the '+a[1]+' and the '+b[1]+' in the basket. Leave the purple pudding cup in place.';
   }else [c.title,c.group,c.rule]=englishTasks[c.id];

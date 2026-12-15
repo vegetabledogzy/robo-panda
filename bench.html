@@ -1,107 +1,50 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0a1319"><title>robo-panda · 让你的 Computer Use Agent 来闯关</title>
-<style>
-:root{color-scheme:dark;--bg:#0a1319;--panel:#131f27;--line:#2b3b45;--muted:#a3b6c1;--mint:#71efc7;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.55 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;color:#f1f7fa}
-a{color:inherit;text-decoration:none}a:hover{color:var(--mint)}button,select{font:inherit;color:inherit;background:none;border:0;cursor:pointer}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--mint);outline-offset:4px}
-.wrap{width:min(1140px,90%);margin:auto}.row,nav,footer,.brand,.switch,.hero,.actions,summary{display:flex;align-items:center}nav,footer,.row,.hero,summary{justify-content:space-between}header{border-bottom:1px solid var(--line)}nav{height:74px}.brand{font-size:22px;font-weight:700;letter-spacing:-.65px;gap:10px}.brand svg{width:27px;fill:var(--mint)}nav .row,footer .row{gap:25px;color:var(--muted);font-size:14px}
-main{display:grid;grid-template-columns:1.08fr 1fr;gap:clamp(45px,6.4vw,104px);align-items:center;padding:clamp(40px,7vh,94px) 0}
-h1,h2,p{margin:0}h1{font-size:clamp(40px,4.7vw,66px);font-weight:700;line-height:1.24;letter-spacing:-.045em;margin:14px 0}h2{font-size:21px}.eyebrow,.number{font:600 12px var(--mono);color:var(--mint);letter-spacing:.14em}
-.desc{color:#afc1cb;font-size:16px;line-height:1.85;max-width:470px}.art{display:block;width:100%;margin:24px 0 19px}small{font-size:13px;color:var(--muted)}
-.numbers{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);padding-top:18px}.numbers div{padding-left:13px;border-left:1px solid var(--line)}.numbers div:first-child{padding-left:0;border:0}.numbers b{display:block;font:500 27px var(--mono);letter-spacing:-1px}.numbers span{font-size:13px;color:var(--muted)}
-.panel{background:linear-gradient(135deg,#16252e,#111c23);border:1px solid #2d404a;border-radius:20px;padding:clamp(20px,2.6vw,34px);box-shadow:0 18px 45px #0002}.panel .number{font-size:11px;color:#9ab1bc}
-fieldset{border:0;margin:22px 0 0;padding:0;min-width:0}legend,label{display:block;font-size:14px;color:#c9d7dd;margin-bottom:8px;padding:0}
-.switch{background:#0c171e;padding:4px;gap:3px;border-radius:11px}.switch button{flex:1;min-height:40px;border-radius:8px;font-size:14px;white-space:nowrap;color:var(--muted)}.switch button[aria-pressed=true]{background:#294640;color:var(--mint);box-shadow:inset 0 0 0 1px #39675c;font-weight:600}.switch button:hover{color:white}.settings{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:14px;margin:21px 0 0}select{width:100%;background:#0e1920;border:1px solid #31434e;border-radius:9px;height:45px;padding:0 10px;font-size:14px}
-.actions{gap:12px;margin:24px 0 12px}#launch{border-radius:11px;flex:1;display:flex;align-items:center;justify-content:center;background:var(--mint);height:52px;font-size:16px;font-weight:650;color:#0b2922;gap:14px}#launch:hover{background:#91ffdb}#copy{height:52px;border:1px solid #415660;border-radius:11px;padding:0 15px;font-size:14px}#copy:hover{background:#28383e}.foot{display:block;text-align:center;font-size:12px;line-height:1.8;min-height:22px}
-details{margin-top:18px;border-top:1px solid #31434d;padding-top:16px}summary{cursor:pointer;list-style:none;color:#c0d5de;font-size:14px}summary::-webkit-details-marker{display:none}summary:after{content:'＋';color:var(--mint)}details[open] summary:after{content:'−'}details p{font-size:13px;color:var(--muted);margin-top:10px}#copyPrompt{margin-top:10px;color:var(--mint);font-size:13px;padding:0}
-footer{border-top:1px solid var(--line);padding:22px 0 32px;gap:12px;flex-wrap:wrap}footer .row{font-size:13px}
-@media(max-width:900px){main{grid-template-columns:1fr;gap:25px;padding:28px 0}.wrap{max-width:590px}.art,.numbers{display:none}nav{height:60px}.brand{font-size:19px}nav .row{gap:16px;font-size:13px}h1{font-size:38px;margin:6px 0}.desc{font-size:14px}fieldset{margin-top:16px}.panel{padding:20px}.hero{gap:10px}.settings{margin-top:16px}.actions{margin-top:18px}}
-@media(max-width:470px){.wrap{width:92%}.settings{grid-template-columns:1.3fr 1fr;gap:8px}select{font-size:13px;padding-left:6px}.brand svg{width:22px}.switch button{font-size:13px;padding:1px 4px}nav .row a:last-child{display:none}h1{font-size:34px}.panel{padding:17px}.number{display:none}.actions{gap:9px}#copy{padding:0 10px}}
-
-.research{border-top:1px solid var(--line);padding:38px 0 40px;scroll-margin-top:10px}
-.research h2{margin:7px 0 12px;font-size:26px}.research p{font-size:15px;line-height:1.9;color:#b7c8d2;max-width:900px}
-.research a,#saves a,#bibCopy{color:var(--mint)}.research a:hover{text-decoration:underline}
-.research .row,#saves .row{flex-wrap:wrap;gap:12px}
-.sources{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin:28px 0}
-.sources article{border-top:2px solid #405a66;padding:15px 0}.sources article:last-child{border-color:var(--mint)}
-.sources b{font-size:17px}.sources span{float:right;font:15px var(--mono);color:#9bb6c6}
-.sources p{font-size:14px;margin:12px 0;min-height:52px}.sources a{font-size:14px;margin-right:15px}
-.research pre{background:var(--panel);border:1px solid var(--line);padding:18px 20px;border-radius:12px;color:#cadbe4;font:13px/1.65 var(--mono);overflow:auto}
-#saves .row{font-size:13px;margin-top:13px;border-radius:9px;background:#0d191e;padding:10px 13px}
-#saves button{color:#adc0ca}.research .row a{font-size:14px}
-#bibCopy{border:1px solid #36594f;border-radius:10px;padding:9px 16px;font-size:14px}
-@media(max-width:900px){.sources{grid-template-columns:1fr 1fr}nav .row{gap:10px}.research{padding:26px 0}.switch button{font-size:13px;padding:3px}}
-@media(max-width:520px){.sources{grid-template-columns:1fr;gap:6px}.sources p{min-height:0}.switch button{font-size:12px;padding:1px}.brand svg{display:none}nav .row a:nth-last-child(-n+2){display:none}}
-.language{border:1px solid #385463;border-radius:8px;padding:5px 11px;color:#d9ede8}
-main{padding:clamp(32px,5vh,68px) 0;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,75px)}
-h1{font-size:clamp(35px,3.85vw,50px);letter-spacing:-.035em;margin:15px 0;line-height:1.17}h1 strong{display:block;color:var(--mint);white-space:nowrap;font-size:.98em;font-weight:700;letter-spacing:-.055em}
-.desc{max-width:535px;line-height:1.7;font-size:16px}
-.quick,.handoff{display:flex;align-items:center;gap:15px;flex-wrap:wrap;font-size:13px;margin-top:15px;color:#dcece9}
-.quick span:before{content:'✓';color:var(--mint);padding-right:5px}
-.quick a,.handoff a{color:var(--mint)}.handoff{justify-content:space-between;border-top:1px solid var(--line);padding-top:16px;gap:9px}
-.art{margin:15px 0 6px;max-height:220px}
-#copyPrompt{margin:0;font-size:14px;border-radius:8px;background:#234038;padding:8px 12px;color:var(--mint)}
-details{border-top:0;margin-top:13px;padding-top:0}summary{font-size:13px;color:var(--muted)}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:15px 0 20px}
-.steps b{display:block;padding-top:15px;font-size:17px;border-top:1px solid #45616c;margin-bottom:12px}
-.steps p{font-size:15px;line-height:1.75}.steps a,.research .aside{font-size:13px;color:#95b5c5}
-html[lang=en] .sources p{min-height:112px;line-height:1.65}html[lang=en] .numbers span{font-size:12px}
-html[lang=en] .switch button{font-size:13px;padding-inline:3px}
-html[lang=en] #launch{gap:6px;font-size:15px}
-@media(max-width:990px){main{grid-template-columns:1fr;gap:22px}.art,.numbers{display:none}.wrap{max-width:620px}.steps{grid-template-columns:1fr;gap:13px}.steps b{margin-bottom:5px}html[lang=en] .sources p{min-height:auto}.language{padding:4px 8px}nav .row{gap:10px}nav .row a:nth-child(4){display:none}}
-@media(max-width:600px){h1{font-size:min(9vw,40px)}.desc{font-size:14px}.quick{font-size:12px;gap:8px}.brand{font-size:17px}nav .row a:nth-child(2),nav .row a:nth-child(5){display:none}nav .row{gap:10px;font-size:13px}.settings{grid-template-columns:1fr 1fr}#launch svg{display:none}#howmany button{font-size:12px}.numbers span{font-size:12px}}
-</style></head>
+<meta name="theme-color" content="#f8f8f3"><title>robo-panda · 让你的 Computer Use Agent 来闯关</title>
+<meta property="og:title" content="robo-panda · 让你的 Computer Use Agent 来闯关">
+<meta property="og:description" content="48 道任务，28 种模板。只看画面，用鼠标拖动机械臂末端，在浏览器里挑战 MuJoCo 盲测。">
+<meta name="description" content="A lightweight MuJoCo benchmark for Computer Use agents. 48 tasks, 28 templates and mouse-driven robot arms. Runs in a browser on Mac.">
+<link rel="icon" href="media/mark.svg"><link rel="stylesheet" href="src/web.css"></head>
 <body>
-<header><nav class="wrap"><a href="bench.html" class="brand"><svg viewBox="0 0 30 32" aria-hidden="true"><rect x="1" y="15" width="7" height="15" rx="3"/><rect x="11" y="2" width="7" height="28" rx="3"/><rect x="21" y="9" width="7" height="21" rx="3"/></svg>robo-panda</a><div class="row"><a href="tasks.html">任务库</a><a href="#sources">来源</a><a href="#citation">引用</a><a href="https://github.com/vegetabledogzy/robo-panda/blob/main/docs/BLIND.md" target="_blank" rel="noopener">测评规则 ↗</a><a href="https://github.com/vegetabledogzy/robo-panda" target="_blank" rel="noopener">GitHub ↗</a><button class="language" data-language>English</button></div></nav></header>
-<main class="wrap"><section>
-<div class="eyebrow">MUJOCO　 /　 BROWSER BENCHMARK</div>
+<header><nav class="wrap">
+<a class="brand" href="bench.html" aria-current="page"><img width="39" height="36" src="media/mark.svg" alt="">robo-panda</a>
+<div class="line"><a href="bench.html" aria-current="page">盲测大厅</a><a href="tasks.html">任务库</a><a href="platform.html#stack">演示</a><a href="#sources">来源</a><a href="#citation">引用</a></div>
+<div class="tools"><a href="https://github.com/vegetabledogzy/robo-panda" target="_blank" rel="noopener">GitHub ↗</a><button data-language>English</button></div>
+</nav></header>
+<main class="wrap">
+<section class="intro">
+<div>
+<div class="eyebrow">MuJoCo &nbsp; / &nbsp; Browser benchmark</div>
 <h1>让你的<strong>Computer Use Agent</strong>来闯关</h1>
-<p class="desc">只看画面，用鼠标左键直接拖动机械臂末端。夹起方块，移到目标，松手。能不能放稳，交给 MuJoCo 的接触和摩擦来决定。</p>
-<div class="quick"><span>Mac 浏览器即开即用</span><span>无需安装 Python</span><a href="sim.html" download="robo-panda.html">单文件约 11 MB ↓</a></div>
-<svg class="art" viewBox="0 0 560 245" role="img" aria-label="左键拖动夹爪，把方块从起点搬到目标框">
-<defs>
-<pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="#34474e"/></pattern>
-<linearGradient id="metal" x2=".5" y2="1"><stop stop-color="#29404b"/><stop offset="1" stop-color="#101e28"/></linearGradient>
-<g id="hub" fill="#101e27" stroke="currentColor"><circle r="18"/><circle r="11" opacity=".6"/><circle r="4" fill="currentColor"/><path d="M-14 0h3M11 0h3M0-14v3M0 11v3"/></g>
-<g id="arm" stroke="currentColor" fill="url(#metal)" stroke-width="1.8" stroke-linejoin="round">
-<path d="M40 213h102v9H40zM55 213v-19q0-8 8-8h58q8 0 8 8v19z"/>
-<path d="M72 186l-6-45q-1-15 15-25l55-29 11 24-40 35-2 40z"/>
-<path d="M75 120l45-76a23 23 0 0 1 34-5l18 16-62 84z"/>
-<g transform="translate(94 137)"><use href="#hub"/></g>
-<path d="M131 68q-15-21 3-33 12-7 26 3l64 41q17 11 5 32l-14 11-84-54z"/>
-<path d="M161 49l54 35M70 203h42M81 166h12M74 174h19" opacity=".55"/>
-<g transform="translate(143 54)"><use href="#hub"/></g>
-<path d="M202 100l6 33h36l-10-41zM212 133v9h29v-9M204 142h45v16h-45z"/>
-<path d="M211 158v19l6 4v-23m25 0v19l-6 4v-23"/>
-<g transform="translate(217 98)"><use href="#hub"/></g>
-</g></defs>
-<rect width="560" height="245" rx="15" fill="url(#dots)"/>
-<g stroke="#56707c" fill="none"><path d="M5 222h550M280 14v207" stroke-dasharray="5 6"/><path d="M14 40V15h25m482 0h25v25M14 201v21h25m482 0h25v-21"/></g>
-<use href="#arm" color="#75ebcb"/><use href="#arm" transform="translate(560 0) scale(-1 1)" color="#91b5e0"/>
-<g fill="none" stroke="#71efc7" stroke-width="1.75" stroke-linecap="round">
- <rect x="218" y="166" width="18" height="20" rx="2" fill="#71efc7"/>
- <path stroke-dasharray="4 5" d="M242 183 C260 187 259 162 281 163 S307 186 317 199"/>
- <path d="M307 198l11 2-1-11"/>
- <rect x="325" y="194" width="25" height="25" rx="3" stroke-dasharray="3 3"/>
- <path d="M218 174l9 25 4-9 10-3z" fill="white" stroke="#111f28"/>
-</g>
-</svg>
-<div class="numbers"><div><b>10</b><span>RoboDojo Lite</span></div><div><b>22</b><span>LIBERO Lite</span></div><div><b>04</b><span>robosuite Lite</span></div><div><b>06</b><span>robo-panda</span></div></div>
+<p>只看画面，用鼠标左键拖动机械臂末端。夹起方块，搬到目标处，再松手。能不能放稳，取决于 MuJoCo 模拟的接触和摩擦。</p>
+<div class="quick"><a class="download" href="sim.html" download="robo-panda.html"><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>单文件约 11 MB</a><a href="#mac">Mac 浏览器即开即用 ↘</a></div>
+</div>
+<img class="art" width="620" height="400" src="media/arm.svg" alt="robo-panda" fetchpriority="high">
 </section>
-<section class="panel"><div class="hero"><h2>开始盲测</h2><span class="number">42 TASKS</span></div>
+<section class="panel" id="start-panel">
+<div class="row"><h2>开始盲测</h2><span class="number">48 道任务　/　28 种模板</span></div>
+<div class="controls">
 <fieldset><legend>操作者</legend><div id="who" class="switch"><button aria-pressed="false" data-v="human">人类</button><button aria-pressed="true" data-v="agent">Computer Use Agent</button></div></fieldset>
-<fieldset><legend>题量</legend><div id="howmany" class="switch"><button aria-pressed="false" data-v="1">1 题</button><button aria-pressed="true" data-v="3">3 题</button><button aria-pressed="false" data-v="4">4 题</button><button aria-pressed="false" data-v="6">6 题</button><button aria-pressed="false" data-v="12">12 题</button><button aria-pressed="false" data-v="42">42 题</button></div></fieldset>
-<div class="settings"><div><label for="pool">任务范围</label><select id="pool"><option value="-1">混合抽题</option><option value="0">RoboDojo Lite</option><option value="1">LIBERO Lite</option><option value="2">robosuite Lite</option><option value="3">robo-panda 原创</option></select></div>
+<fieldset><legend>题量</legend><div id="howmany" class="switch"><button aria-pressed="false" data-v="1">1 题</button><button aria-pressed="true" data-v="3">3 题</button><button aria-pressed="false" data-v="4">4 题</button><button aria-pressed="false" data-v="6">6 题</button><button aria-pressed="false" data-v="12">12 题</button><button aria-pressed="false" data-v="48">48 题</button></div></fieldset>
+<div><label for="pool">任务范围</label><select id="pool"><option value="-1">混合抽题</option><option value="0">RoboDojo Lite</option><option value="1">LIBERO Lite</option><option value="2">robosuite Lite</option><option value="3">robo-panda 原创</option></select></div>
 <div><label for="limit">每题限时</label><select id="limit"><option value="0">不限时</option><option value="60">60 秒</option><option value="120">120 秒</option><option value="300">300 秒</option></select></div></div>
-<div class="actions"><a id="launch" href="sim.html#blind=1&amp;n=3&amp;by=agent"><span id="start">开始盲测</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><button id="copy">复制链接</button></div>
-<small class="foot" id="hint" aria-live="polite">打开链接时重新抽题，链接不包含场景或答案。</small>
+<div class="actions">
+<div><div class="handoff"><button id="copyPrompt">复制盲测指令</button><a href="#mac">在 Mac 上用 Skydive ↗</a></div>
+<small class="foot" id="hint" aria-live="polite"></small></div>
+<div class="line"><button id="copy">复制链接</button><a class="btn primary" id="launch"  href="sim.html#blind=1&amp;n=3&amp;by=agent"><span id="start">开始盲测</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+</div>
 <div id="saves" aria-live="polite"></div>
-<div class="handoff"><button id="copyPrompt">复制盲测指令</button><a href="#mac">在 Mac 上用 Skydive ↗</a></div><details><summary>查看给 Agent 的指令</summary><p id="prompt">仅操作当前 robo-panda 仿真窗口。只看画面和任务目标，用鼠标左键拖动机械臂末端，点击或拖动控件，等待物件稳定。禁止访问源码、DOM、网络、终端、调试工具和历史记录，不暂停、不复位、不刷新、不重开。完成后提交本题，直到看到最终报告。</p></details>
-</section></main>
+<details><summary>查看给 Agent 的指令</summary><p id="prompt">仅操作当前 robo-panda 仿真窗口。只看画面和任务目标，用鼠标左键拖动机械臂末端，点击或拖动控件，等待物件稳定。禁止访问源码、DOM、网络、终端、调试工具和历史记录，不暂停、不复位、不刷新、不重开。完成后提交本题，直到看到最终报告。</p></details>
+</section>
+<section class="research" id="fresh">
+<div class="eyebrow">Practice &nbsp; / &nbsp; New</div>
+<div class="row"><h2>六个日常挑战</h2><a href="tasks.html?set=everyday">查看新任务 →</a></div>
+<div class="tiles" id="tiles"></div>
+</section>
+</main>
 <section class="wrap research" id="mac">
-<div class="eyebrow">01　/　BRING YOUR OWN AGENT</div>
+<div class="eyebrow">01　/　Quick start</div>
 <div class="row"><h2>从浏览器到夹爪，只需要鼠标</h2><a href="platform.html#stack">看抓取演示 ↗</a></div>
 <div class="steps">
 <article><b>01　打开网页</b><p>在 Mac 的桌面浏览器打开盲测。引擎和双臂模型都在网页里运行，无需安装 MuJoCo 或启动后端。</p></article>
@@ -111,35 +54,44 @@ html[lang=en] #launch{gap:6px;font-size:15px}
 <p class="aside">也可使用其他支持看屏和鼠标拖动的 Agent。网页不调用 Skydive API，不接收模型密钥。正式盲测请只把任务链接和通用指令交给 Agent。</p>
 </section>
 <section class="wrap research" id="sources">
-<div class="eyebrow">02　/　BENCHMARK SOURCES</div>
-<div class="row"><h2>任务与数据来源</h2><a href="tasks.html">浏览 42 条任务指令 ↗</a></div>
-<p>42 条指令共用 28 种任务模板。我们参考了以下公开任务描述，在浏览器里重新搭建场景、控制器和裁判。没有导入上游训练数据、示范轨迹、策略权重或官方评测集。成绩仅适用于 robo-panda 的本地协议。</p>
+<div class="eyebrow">02　/　Sources</div>
+<div class="row"><h2>任务与数据来源</h2><a href="tasks.html">浏览 48 条任务指令 ↗</a></div>
+<p>48 条指令共用 28 种任务模板。我们参考了以下公开任务描述，在浏览器里重新搭建场景、控制器和裁判。没有导入上游训练数据、示范轨迹、策略权重或官方评测集。成绩仅适用于 robo-panda 的本地协议。</p>
 <div class="sources">
 <article><span>10</span><b>RoboDojo</b><p>参考操作目标与技能分类，重建推移、记忆、装配与按键等场景。</p><a href="https://robodojo-benchmark.com/doc/sim-tasks/">任务目录 ↗</a><a href="https://arxiv.org/abs/2607.04434">论文 ↗</a></article>
 <article><span>22</span><b>LIBERO</b><p>物体识别 10 题、空间关系 4 题、目标变换 4 题、多步组合 4 题。</p><a href="https://github.com/Lifelong-Robot-Learning/LIBERO/blob/master/libero/libero/benchmark/libero_suite_task_map.py">任务表 ↗</a><a href="https://arxiv.org/abs/2306.03310">论文 ↗</a></article>
 <article><span>04</span><b>robosuite</b><p>参考提起、堆叠、双臂协作和分拣四类环境，重新定义验收条件。</p><a href="https://robosuite.ai/docs/modules/environments.html">环境定义 ↗</a><a href="https://arxiv.org/abs/2009.12293">论文 ↗</a></article>
-<article><span>06</span><b>robo-panda</b><p>新增路径约束、角度对齐、双点支撑与先后顺序测试。</p><a href="tasks.html?pool=3">查看原创任务 ↗</a></article>
+<article><span>12</span><b>robo-panda</b><p>六个路径、支撑和顺序挑战，加上六个日常操作任务。</p><a href="tasks.html?pool=3">查看原创任务 ↗</a></article>
 </div>
 <p>实际使用 <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/franka_emika_panda">Menagerie 的 Panda 模型</a>及 67 个网格、<a href="https://www.npmjs.com/package/mujoco-js/v/0.0.7">MuJoCo 3.3.8 WebAssembly</a> 和 <a href="https://www.npmjs.com/package/three/v/0.151.3">Three.js 0.151.3</a>。抓取依靠接触和摩擦，夹爪使用柔性伺服，部分物件使用简化碰撞体。</p>
 <p><a href="https://github.com/vegetabledogzy/robo-panda/blob/main/docs/SOURCES.md">逐项来源与改动</a>　·　<a href="https://github.com/vegetabledogzy/robo-panda/blob/main/docs/PHYSICS.md">物理规则与验证范围</a>　·　<a href="https://github.com/vegetabledogzy/robo-panda/blob/main/docs/BLIND.md">盲测协议 v2</a></p>
 </section>
 <section class="wrap research" id="citation">
-<div class="eyebrow">03　/　CITATION</div>
+<div class="eyebrow">03　/　Citation</div>
 <div class="row"><h2>引用 robo-panda</h2><button id="bibCopy">复制 BibTeX</button></div>
 <p>发表结果时请注明 Git 提交号、测评协议、样本量和中断次数。讨论上游基准时请另引原论文。</p>
 <pre id="bib">@software{robo_panda_2026,
   author  = {{robo-panda contributors}},
   title   = {{robo-panda}: Browser-based {MuJoCo} manipulation for blind visual evaluation},
-  version = {2.1.0},
+  version = {2.2.0},
   year    = {2026},
   url     = {https://github.com/vegetabledogzy/robo-panda}
 }</pre>
 <div class="row"><a href="https://github.com/vegetabledogzy/robo-panda/blob/main/CITATION.cff">CITATION.cff ↗</a><a href="https://github.com/vegetabledogzy/robo-panda">GitHub 仓库 ↗</a><a href="https://github.com/vegetabledogzy/robo-panda/blob/main/LICENSE">原创代码 Apache-2.0 ↗</a><a href="https://github.com/vegetabledogzy/robo-panda/blob/main/NOTICE.md">第三方署名 ↗</a></div>
 </section>
-<footer class="wrap"><small>本站轻量改编版　·　独立计分　·　无成绩上传</small><div class="row"><a href="platform.html#stack">非盲测练习区 ↗</a><a href="https://github.com/vegetabledogzy/robo-panda/archive/refs/heads/main.zip">离线下载 ↓</a></div></footer>
+<footer class="wrap"><small>本地计分，成绩不上传</small><div class="row"><a href="platform.html#stack">非盲测练习区 ↗</a><a href="https://github.com/vegetabledogzy/robo-panda/archive/refs/heads/main.zip">离线下载 ↓</a></div></footer>
 <script src="src/lang.js"></script><script src="src/site.js"></script>
+<script src="src/mini.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+for(const [id,zh,title] of [
+ ['breakfast','早餐备餐','Pack breakfast'],['condiments','调料归位','Sort the sauces'],
+ ['place-setting','摆好餐具','Set the table'],['tea-clear','收拾茶杯','Clear the cups'],
+ ['shape-sort','按形状分拣','Sort by shape'],['shelf','罐头陈列','Stock the shelf']]){
+ const a=document.createElement('a');a.className='tile';a.href='sim.html#lang='+locale+'&practice=1&task='+id;
+ taskIcon(a,id);const b=document.createElement('strong'),label=document.createElement('small');
+ b.textContent=bi(zh,title);label.textContent=bi('进入练习 ↗','Practice ↗');a.append(b,label);$('tiles').append(a);
+}
 const chosen=id=>$(id).querySelector('[aria-pressed=true]').dataset.v;
 function update(){
  const p=new URLSearchParams({lang:locale,blind:1,n:chosen('howmany'),by:chosen('who')});
@@ -148,7 +100,7 @@ function update(){
  const button=$('launch').cloneNode(true);
  button.href='sim.html#'+p.toString();
  $('launch').replaceWith(button);
- const n=+chosen('howmany'),size=[10,22,4,6][+$('pool').value]||42;
+ const n=+chosen('howmany'),size=[10,22,4,12][+$('pool').value]||48;
  $('start').textContent=en?'Start '+n+(n===1?' task':' tasks'):'开始 '+n+' 题盲测';
  $('hint').textContent=n>size?bi('每抽完一轮题库再重新洗牌，每次布局都不同。',"After a full cycle, the pool reshuffles with new layouts."):bi('每次打开重新抽题，链接不含题目或布局。',"Fresh draw on open. The link contains no goals or layouts.");
 }

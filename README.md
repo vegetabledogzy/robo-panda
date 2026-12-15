@@ -12,7 +12,7 @@
 
 | 轻量运行 | 纯视觉操作 | 盲测 |
 | --- | --- | --- |
-| 约 11 MB 单文件，Mac 浏览器打开就能用，无需安装 Python、MuJoCo 或配置服务器 | 传入截图，返回点击、拖动与等待。可用支持鼠标拖动的 Computer Use Agent | 42 条指令、28 种模板。每题重新抽样，交卷后在本机导出成绩 |
+| 约 11 MB 单文件，Mac 浏览器打开就能用，无需安装 Python、MuJoCo 或配置服务器 | 传入截图，返回点击、拖动与等待。可用支持鼠标拖动的 Computer Use Agent | 48 条指令、28 种模板。每题重新抽样，交卷后在本机导出成绩 |
 
 ### 在 Mac 上交给 Skydive
 
@@ -26,9 +26,9 @@
 
 ### 评测与复现
 
-[跨套件 4 题](https://vegetabledogzy.github.io/robo-panda/sim.html#lang=zh&blind=1&n=4) · [完整 42 题](https://vegetabledogzy.github.io/robo-panda/sim.html#lang=zh&blind=1&n=42) · [协议与统计口径](docs/BLIND.md)
+[跨套件 4 题](https://vegetabledogzy.github.io/robo-panda/sim.html#lang=zh&blind=1&n=4) · [完整 48 题](https://vegetabledogzy.github.io/robo-panda/sim.html#lang=zh&blind=1&n=48) · [协议与统计口径](docs/BLIND.md)
 
-**[任务库](https://vegetabledogzy.github.io/robo-panda/tasks.html)** · [数据与来源](docs/SOURCES.md) · [物理检查](docs/PHYSICS.md) · [导出 42 份 MJCF](docs/MUJOCO.md) · [引用本仓库](CITATION.cff) · [复制 BibTeX](https://vegetabledogzy.github.io/robo-panda/bench.html#citation)
+**[任务库](https://vegetabledogzy.github.io/robo-panda/tasks.html)** · [数据与来源](docs/SOURCES.md) · [物理检查](docs/PHYSICS.md) · [导出 48 份 MJCF](docs/MUJOCO.md) · [引用本仓库](CITATION.cff) · [复制 BibTeX](https://vegetabledogzy.github.io/robo-panda/bench.html#citation)
 
 - 通过盲测链接直接进入。抽题时才生成新场景，操作中只展示当前目标与控件，整组结束后导出 CSV 或 JSON。
 - 出题人可分享配置链接。同一链接每次重新抽样。正式评估请使用新的视觉会话，避免给操作者看下面的练习资料。
@@ -43,7 +43,7 @@
 | RoboDojo Lite | 10 | [公开任务目录](https://robodojo-benchmark.com/doc/sim-tasks/) · [论文](https://arxiv.org/abs/2607.04434) |
 | LIBERO Lite | 22 | [公开目标与分组](https://github.com/Lifelong-Robot-Learning/LIBERO/blob/master/libero/libero/benchmark/libero_suite_task_map.py) · [论文](https://arxiv.org/abs/2306.03310) |
 | robosuite Lite | 4 | [环境定义](https://robosuite.ai/docs/modules/environments.html) · [论文](https://arxiv.org/abs/2009.12293) |
-| robo-panda 原创 | 6 | [窄门推送、绕障推送、横竖转位、双墩架桥、按键后上台、两站接力](https://vegetabledogzy.github.io/robo-panda/tasks.html?pool=3) |
+| robo-panda 原创 | 12 | [窄门推送、绕障推送、横竖转位、双墩架桥、按键后上台、两站接力](https://vegetabledogzy.github.io/robo-panda/tasks.html?pool=3) · [六项日常操作](https://vegetabledogzy.github.io/robo-panda/tasks.html?set=everyday) |
 
 公开任务描述用于设计参考。项目独立实现布局和判分，未使用上述基准的训练样本、轨迹、权重或官方测试集。实际分发的第三方资产包括 [Menagerie Panda](https://github.com/google-deepmind/mujoco_menagerie/tree/main/franka_emika_panda) 派生模型与 67 个网格、MuJoCo 3.3.8 WebAssembly 和 Three.js 0.151.3。分数仅适用于本站协议 panda-blind-2。请勿与官方分数或旧版协议直接合并。
 
@@ -68,7 +68,7 @@
 
 ## 练习模式
 
-1. 在线打开 [任务大厅](https://vegetabledogzy.github.io/robo-panda/platform.html#stack)，或解压后在浏览器打开 **bench.html**，点击「非盲测练习区」。选任务、难度和布局，点「进入仿真」。也可用 **sim.html?practice=1** 打开练习工作台，在顶部切换 42 项任务。网页已内置 MuJoCo 3.3.8 WebAssembly、Three.js 和 Panda 模型，启动后可离线运行。无需安装 Python 或 Node.js。
+1. 在线打开 [任务大厅](https://vegetabledogzy.github.io/robo-panda/platform.html#stack)，或解压后在浏览器打开 **bench.html**，点击「非盲测练习区」。选任务、难度和布局，点「进入仿真」。也可用 **sim.html?practice=1** 打开练习工作台，在顶部切换 48 项任务。网页已内置 MuJoCo 3.3.8 WebAssembly、Three.js 和 Panda 模型，启动后可离线运行。无需安装 Python 或 Node.js。
 2. 先选「标准」和「俯视」。用左键布置物件，或点「随机布置」。点「开始练习」后，物件布局锁定，拖动改为控制夹爪。
 3. 在主画面空白处按住左键拖动，平移当前夹爪。竖条控制升降，开合条向右夹紧、向左张开。用「侧视」看高度，用「指尖俯视」对中心。
 4. 完成后张开两爪、抬高，左爪回绿色圆环，右爪回蓝色圆环。等物件停稳，点「结束并验收」再点「确认结束」。
@@ -106,8 +106,8 @@ python3 -m http.server 8000 --bind 127.0.0.1
 ## 维护与边界
 
 - 要离线使用全部页面，请保留 index.html、bench.html、tasks.html、src 文件夹、platform.html、media 文件夹和 sim.html。只使用仿真时保留 `sim.html` 即可。修改源码时保留完整仓库。使用 Node.js 22 以上版本运行 `npm run build`，从已有网页提取依赖并重新生成网页和四个 XML。依赖哈希见 [assets.lock.json](tools/assets.lock.json)。
-- `npm test` 包含构建一致性、物理参考动作、输入事件和动作校验。另运行 `npm run test:extended` 验证其余 38 项的标准轨迹和必要条件反例。参考动作可读取物体状态，只用于回归测试。请单独统计纯视觉 Agent 的表现。
-- [models](models) 保存最初四个标准布局的原生 MJCF。使用 `python3 tools/native.py --full --export-only` 可生成全部 42 个。请先按教程导出网格，并使用模型内的 home 关键帧初始化。
+- `npm test` 包含构建一致性、物理参考动作、输入事件和动作校验。另运行 `npm run test:extended` 验证其余 44 项的标准轨迹和必要条件反例。参考动作可读取物体状态，只用于回归测试。请单独统计纯视觉 Agent 的表现。
+- [models](models) 保存最初四个标准布局的原生 MJCF。使用 `python3 tools/native.py --full --export-only` 可生成全部 48 个。请先按教程导出网格，并使用模型内的 home 关键帧初始化。
 - 本项目只控制本地仿真，未包含实机驱动、远程桌面连接或模型密钥。接触与摩擦由 MuJoCo 求解，夹爪柔性伺服和简化碰撞体有模型误差，尚未做真机标定。盲测为本地自评，无法阻止具备客户端权限的人改分。
 
 ## 引用与许可
@@ -118,7 +118,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 @software{robo_panda_2026,
   author  = {{robo-panda contributors}},
   title   = {{robo-panda}: Browser-based {MuJoCo} manipulation for blind visual evaluation},
-  version = {2.1.0},
+  version = {2.2.0},
   year    = {2026},
   url     = {https://github.com/vegetabledogzy/robo-panda}
 }

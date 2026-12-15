@@ -41,7 +41,7 @@ function liteLayout(t,mix){
  if(!mix)return;
  // Keep relational instructions true and leave clearance around both grippers.
  const shift=rand(-.029,.029),mirror=random()<.5?-1:1;
- if(c.suite===3){
+ if(c.suite===3&&!c.variant){
   const dx=rand(-.013,.013),dy=type==='gate'?rand(-.124,.124):shift;
   for(const q of t.p){q[0]+=dx;q[1]=q[1]*mirror+dy}
   if(type==='turn'||type==='relay'||type==='unlock')t.p[0][0]=rand(.081,.2);
@@ -136,7 +136,20 @@ function liteSpecs(t,body,box,cyl){
   const b=target();
   for(const a of [-1,1]){mark(b,w,.0018,0,a*h,color);mark(b,.0018,h,a*w,0,color)}
  }
- switch(type){
+ // Only the props differ from these tasks' existing templates.
+ switch(def.variant&&type!=='pair'?def.id:type){
+ case 'condiments':
+  food(2);food(4);basket(colors[1],.075);basket(colors[0],.075);break;
+ case 'place-setting':
+  bowl();bowl('#ffc92f',true);plate();plate();break;
+ case 'tea-clear':
+  bowl(W,true);bowl('#ffc92f',true);basket();break;
+ case 'shape-sort':
+  for(let i=0;i<2;i++)cyl(add('can',0,W),.019,.019,.019,.047,W,'solid');
+  cube(W,.019);cube(W,.019);basket('#ffcb3b',.103);basket(colors[1],.103);break;
+ case 'shelf':
+  for(const i of [0,5,8])food(i);
+  for(const i of [0,5,8])zone(.037,.037,pantry[i][3]);break;
  case 'gate':case 'detour':{
   cube('#ff952e',.021);zone(.04,.04);
   const post=(w,h)=>box(add('obstacle',0,D,false),[w,h,.029],[0,0,.029],.5,'#93a8b9','shell');

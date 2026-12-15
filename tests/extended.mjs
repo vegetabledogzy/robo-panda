@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {simulator} from '../tools/runtime.mjs';
 const s=await simulator();
-for (let k of (process.argv.length>2?process.argv.slice(2).map(Number):Array.from({length:38},(_,i)=>i+4))) {
+for (let k of (process.argv.length>2?process.argv.slice(2).map(Number):Array.from({length:s.catalog.length-4},(_,i)=>i+4))) {
  const t=s.makeTrial(k,1);s.prepare(t);const {arms,stats}=s.state(),p=t.p.map(q=>q.slice());
  function pose(i,q,z,g,n){arms[i].goal.splice(0,3,q[0],q[1],z);arms[i].grip=g;for(let j=0;j<n;j++)s.advance()}
  function pick(i,z,j,y=0,up=.006,a=0){

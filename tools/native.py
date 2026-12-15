@@ -47,7 +47,7 @@ def export(full=False):
         proc = subprocess.run(["node", "tools/models.mjs", "--full"], cwd=ROOT,
                               capture_output=True, text=True, check=True)
         names = re.findall(r"^([a-z0-9-]+) [0-9]+ positions", proc.stdout, re.M)
-        if len(set(names)) != 42 or not all((OUTPUT / (n+".xml")).is_file() for n in names):
+        if len(set(names)) != 48 or not all((OUTPUT / (n+".xml")).is_file() for n in names):
             raise ValueError("Unexpected task manifest")
         print("Exported", len(names), "models and 67 verified meshes to", OUTPUT)
         return names

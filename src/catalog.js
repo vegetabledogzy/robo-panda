@@ -47,6 +47,13 @@ addTask(3,'turn','横竖转位','旋转对齐','夹起橙色长条，将它转�
 addTask(3,'bridge','双墩架桥','支撑平衡','将金色横梁架在两个独立桥墩上。松手后两端均须由桥墩承托。','bridge');
 addTask(3,'unlock','按键后上台','条件顺序','先完整按放黄钮一次，再将蓝块夹到青色高台中央。提前移动或多按无效。','unlock');
 addTask(3,'relay','两站接力','中途释放','把蓝块夹到黄台并松开放稳，再重新夹起，放在青台中央。','relay');
+// Everyday task variants share existing mechanics, scoring and layout randomization.
+addTask(3,'breakfast','早餐备餐','选择取物','把蓝色牛奶盒和橙色果汁盒放进灰篮，紫色布丁杯留在原位。','pair',{pair:[7,9],variant:true});
+addTask(3,'condiments','调料归位','双格收纳','把绿色沙拉酱放进绿格，红色番茄酱放进红格。两瓶都要站稳。','bins',{variant:true});
+addTask(3,'place-setting','摆好餐具','左右配对','把黑碗摆在左侧白盘上，把黄杯摆在右侧白盘上。两件都要正放。','cups',{variant:true});
+addTask(3,'tea-clear','收拾茶杯','双件收纳','将白杯和黄杯都放进灰色托盘，松手后两只杯子都要直立。','pack',{variant:true});
+addTask(3,'shape-sort','按形状分拣','形状识别','将两个圆柱放进黄色托盘，两个方块放进绿色托盘。','sort',{variant:true});
+addTask(3,'shelf','罐头陈列','对位摆放','把橙色浓汤罐、红色番茄罐和紫色布丁杯分别摆在同色方框中央。','align',{variant:true});
 const taskIds=catalog.map(c=>c.id);
 const protocol='panda-blind-2';
 function parseRun(query){
@@ -55,7 +62,7 @@ function parseRun(query){
  // any task, seed, start, layout or difficulty supplied in the URL.
  if(!p.has('blind')&&(p.get('practice')==='1'||taskIds.includes(p.get('task'))))return null;
  const count=Number(p.get('n')),pool=Number(p.get('pool')),limit=Number(p.get('limit'));
- return {protocol,count:[1,3,4,6,12,36,42].includes(count)?count:3,
+ return {protocol,count:[1,3,4,6,12,36,42,48].includes(count)?count:3,
   pool:p.has('pool')&&[0,1,2,3].includes(pool)?pool:-1,
   limit:[60,120,300].includes(limit)?limit:0,operator:p.get('by')==='agent'?'agent':'human',results:[]};
 }

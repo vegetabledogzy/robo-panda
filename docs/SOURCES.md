@@ -2,7 +2,7 @@
 
 [测评大厅](https://vegetabledogzy.github.io/robo-panda/bench.html) · [可搜索的任务目录](https://vegetabledogzy.github.io/robo-panda/tasks.html) · [引用本项目](../CITATION.cff)
 
-robo-panda 2.1.0 采用自主编写的网页交互、任务几何、随机化与裁判。下表记录设计参考关系。Lite 和 Long 是本站的分组名。42 条指令按 [catalog.js](../src/catalog.js) 的 type 去重，并将四个 classic 场景分别计数，得到 28 种模板。模板数量也不代表独立的技能数量。
+robo-panda 2.2.0 采用自主编写的网页交互、任务几何、随机化与裁判。下表记录设计参考关系。Lite 和 Long 是本站的分组名。48 条指令按 [catalog.js](../src/catalog.js) 的 type 去重，并将四个 classic 场景分别计数，得到 28 种模板。模板数量也不代表独立的技能数量。
 
 **上游基准样本使用量为 0。** 项目没有读入 RoboDojo、LIBERO 或 robosuite 的训练集、示范轨迹、图像数据、策略权重、官方测试划分、场景资产或裁判代码。每轮状态由本地程序生成。四段演示来自本站的参考控制器。报告不可作为这些上游基准的官方分数。
 
@@ -50,9 +50,20 @@ robo-panda 2.1.0 采用自主编写的网页交互、任务几何、随机化与
 | dual-lift | Two Arm Lift | 两端刚性把手的托盘，检查四指接触、水平程度和速度 |
 | bins | Pick Place | 两种物品放到两个带色容器 |
 
-### robo-panda 扩展组 · 6 条
+### robo-panda 扩展组 · 12 条
 
 gate、detour、turn、bridge、unlock、relay 是本项目新增的路径、旋转、双点支撑和事件序列测试。它们没有上游任务编号。[物理与判定细节](PHYSICS.md)
+
+2.2.0 增加六条日常操作指令。物品和目标组合有变化，沿用六种既有布局、接触条件与评分模板，不计作新增物理模板。
+
+| ID | 场景 | 复用的模板 |
+| --- | --- | --- |
+| breakfast | 牛奶和果汁装篮，留下布丁 | pair |
+| condiments | 沙拉酱和番茄酱分格收纳 | bins |
+| place-setting | 按左右位置摆放碗和杯子 | cups |
+| tea-clear | 两只杯子直立收进托盘 | pack |
+| shape-sort | 分开同色的方块与圆柱 | sort |
+| shelf | 三件食品按色标对齐 | align |
 
 ## 随仓库分发的组件
 

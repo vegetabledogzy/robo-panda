@@ -338,6 +338,13 @@ addTask(3,'turn','横竖转位','旋转对齐','夹起橙色长条，将它转�
 addTask(3,'bridge','双墩架桥','支撑平衡','将金色横梁架在两个独立桥墩上。松手后两端均须由桥墩承托。','bridge');
 addTask(3,'unlock','按键后上台','条件顺序','先完整按放黄钮一次，再将蓝块夹到青色高台中央。提前移动或多按无效。','unlock');
 addTask(3,'relay','两站接力','中途释放','把蓝块夹到黄台并松开放稳，再重新夹起，放在青台中央。','relay');
+// Everyday task variants share existing mechanics, scoring and layout randomization.
+addTask(3,'breakfast','早餐备餐','选择取物','把蓝色牛奶盒和橙色果汁盒放进灰篮，紫色布丁杯留在原位。','pair',{pair:[7,9],variant:true});
+addTask(3,'condiments','调料归位','双格收纳','把绿色沙拉酱放进绿格，红色番茄酱放进红格。两瓶都要站稳。','bins',{variant:true});
+addTask(3,'place-setting','摆好餐具','左右配对','把黑碗摆在左侧白盘上，把黄杯摆在右侧白盘上。两件都要正放。','cups',{variant:true});
+addTask(3,'tea-clear','收拾茶杯','双件收纳','将白杯和黄杯都放进灰色托盘，松手后两只杯子都要直立。','pack',{variant:true});
+addTask(3,'shape-sort','按形状分拣','形状识别','将两个圆柱放进黄色托盘，两个方块放进绿色托盘。','sort',{variant:true});
+addTask(3,'shelf','罐头陈列','对位摆放','把橙色浓汤罐、红色番茄罐和紫色布丁杯分别摆在同色方框中央。','align',{variant:true});
 const taskIds=catalog.map(c=>c.id);
 const protocol='panda-blind-2';
 function parseRun(query){
@@ -346,7 +353,7 @@ function parseRun(query){
  // any task, seed, start, layout or difficulty supplied in the URL.
  if(!p.has('blind')&&(p.get('practice')==='1'||taskIds.includes(p.get('task'))))return null;
  const count=Number(p.get('n')),pool=Number(p.get('pool')),limit=Number(p.get('limit'));
- return {protocol,count:[1,3,4,6,12,36,42].includes(count)?count:3,
+ return {protocol,count:[1,3,4,6,12,36,42,48].includes(count)?count:3,
   pool:p.has('pool')&&[0,1,2,3].includes(pool)?pool:-1,
   limit:[60,120,300].includes(limit)?limit:0,operator:p.get('by')==='agent'?'agent':'human',results:[]};
 }
@@ -391,6 +398,12 @@ function summary(rows){
 // Keep the canonical task IDs, layouts, sampling and success checks unchanged.
 if(en){
  const englishTasks={
+  breakfast:['Pack breakfast','Selective picking','Put the blue milk carton and orange juice carton in the gray basket. Leave the purple pudding cup in place.'],
+  condiments:['Sort the sauces','Two bins','Place the green dressing bottle in the green bin and the red ketchup bottle in the red bin. Leave both upright.'],
+  'place-setting':['Set the table','Left and right','Place the black bowl on the left plate and the yellow cup on the right plate. Keep both upright.'],
+  'tea-clear':['Clear the cups','Tray packing','Place both the white cup and the yellow cup upright in the gray tray and release them.'],
+  'shape-sort':['Sort by shape','Shape recognition','Put the two cylinders in the yellow tray and both cubes in the green tray.'],
+  shelf:['Stock the shelf','Alignment','Center the orange soup can, red tomato can and purple pudding cup in the matching colored squares.'],
   stack:['Three-color stack','Layer alignment','Keep the base block in place. Stack the other two on it in the requested color order.'],
   swap:['Swap blocks','Sequencing','Swap the red and blue blocks via the spare pad. Lift over 3 cm per move. Press and release the yellow button once after each stable placement, three times in total.'],
   cover:['Hidden colors','Spatial memory','Cover the blocks from left to right. Uncover red, green, then blue. Leave the blocks in place and set the cups upside down away from them.'],
@@ -431,7 +444,7 @@ if(en){
  for(const c of catalog){
   if(c.type==='object'){
    const [name,feature]=grocery[c.pick];c.title=name+' into basket';c.rule='Put the '+feature+' into the gray basket. Leave the other two items in place.';
-  }else if(c.type==='pair'){
+  }else if(c.type==='pair'&&!c.variant){
    const [a,b]=c.pair.map(k=>grocery[k]);c.title=a[0]+' + '+b[0];
    c.rule='Put the '+a[1]+' and the '+b[1]+' in the basket. Leave the purple pudding cup in place.';
   }else [c.title,c.group,c.rule]=englishTasks[c.id];
@@ -595,7 +608,7 @@ function liteLayout(t,mix){
  if(!mix)return;
  // Keep relational instructions true and leave clearance around both grippers.
  const shift=rand(-.029,.029),mirror=random()<.5?-1:1;
- if(c.suite===3){
+ if(c.suite===3&&!c.variant){
   const dx=rand(-.013,.013),dy=type==='gate'?rand(-.124,.124):shift;
   for(const q of t.p){q[0]+=dx;q[1]=q[1]*mirror+dy}
   if(type==='turn'||type==='relay'||type==='unlock')t.p[0][0]=rand(.081,.2);
@@ -690,7 +703,20 @@ function liteSpecs(t,body,box,cyl){
   const b=target();
   for(const a of [-1,1]){mark(b,w,.0018,0,a*h,color);mark(b,.0018,h,a*w,0,color)}
  }
- switch(type){
+ // Only the props differ from these tasks' existing templates.
+ switch(def.variant&&type!=='pair'?def.id:type){
+ case 'condiments':
+  food(2);food(4);basket(colors[1],.075);basket(colors[0],.075);break;
+ case 'place-setting':
+  bowl();bowl('#ffc92f',true);plate();plate();break;
+ case 'tea-clear':
+  bowl(W,true);bowl('#ffc92f',true);basket();break;
+ case 'shape-sort':
+  for(let i=0;i<2;i++)cyl(add('can',0,W),.019,.019,.019,.047,W,'solid');
+  cube(W,.019);cube(W,.019);basket('#ffcb3b',.103);basket(colors[1],.103);break;
+ case 'shelf':
+  for(const i of [0,5,8])food(i);
+  for(const i of [0,5,8])zone(.037,.037,pantry[i][3]);break;
  case 'gate':case 'detour':{
   cube('#ff952e',.021);zone(.04,.04);
   const post=(w,h)=>box(add('obstacle',0,D,false),[w,h,.029],[0,0,.029],.5,'#93a8b9','shell');
@@ -1424,7 +1450,7 @@ function finishBlind(expired=false,aborted=false){
  if(!aborted&&batch.results.length<batch.count)nextBlind();
  else{
   batch.complete=!aborted;
-  batch.language=locale;batch.version='2.1.0';batch.engine='MuJoCo '+mj.mj_versionString();
+  batch.language=locale;batch.version='2.2.0';batch.engine='MuJoCo '+mj.mj_versionString();
   try{localStorage.removeItem(prefix+slot);sessionStorage.removeItem(tabKey)}catch{}
   report();
  }
@@ -1710,7 +1736,7 @@ Copyright 2026 Panda Dojo contributors. The project is now named robo-panda. Ori
 - Meshes and original Panda MJCF from [Google DeepMind MuJoCo Menagerie, franka_emika_panda](https://github.com/google-deepmind/mujoco_menagerie/tree/main/franka_emika_panda), [Apache 2.0](licenses/Apache-2.0.txt). Mesh files are unchanged. The derived MJCF duplicates and repositions the arms, changes reference poses and contact settings, adds finger actuation, compliant welds, mocap targets, tool sites, task geometry and an initial keyframe for native use.
 - [Three.js 0.151.3](https://www.npmjs.com/package/three/v/0.151.3), Copyright 2010–2023 Three.js authors, [MIT](licenses/three-MIT.txt).
 
-robo-panda independently implements a set of manipulation objectives inspired by RoboDojo, LIBERO and robosuite, and includes six local extensions. No official benchmark code, training data, recorded demonstrations or evaluation splits are bundled. See [source map](docs/SOURCES.md) for scope and references. Scores are specific to this implementation.
+robo-panda independently implements a set of manipulation objectives inspired by RoboDojo, LIBERO and robosuite, and includes twelve local tasks, six of which reuse existing task templates. No official benchmark code, training data, recorded demonstrations or evaluation splits are bundled. See [source map](docs/SOURCES.md) for scope and references. Scores are specific to this implementation.
 
 The MIT License
 

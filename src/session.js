@@ -134,7 +134,7 @@ function finishBlind(expired=false,aborted=false){
  if(!aborted&&batch.results.length<batch.count)nextBlind();
  else{
   batch.complete=!aborted;
-  batch.language=locale;batch.version='2.1.0';batch.engine='MuJoCo '+mj.mj_versionString();
+  batch.language=locale;batch.version='2.2.0';batch.engine='MuJoCo '+mj.mj_versionString();
   try{localStorage.removeItem(prefix+slot);sessionStorage.removeItem(tabKey)}catch{}
   report();
  }

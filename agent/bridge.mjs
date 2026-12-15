@@ -7,9 +7,9 @@ import { perform, viewport } from './actions.mjs';
 const flags = process.argv.slice(2);
 const [task='blind',level=task==='blind'?'3':'1',...extra] = flags.filter(a=>!a.startsWith('--'));
 const blind=task==='blind';
-if ((blind ? !['1','3','4','6','12','36','42'].includes(level) : (!['stack','swap','cover','tubes'].includes(task) || !['1','2','3'].includes(level))) ||
+if ((blind ? !['1','3','4','6','12','36','42','48'].includes(level) : (!['stack','swap','cover','tubes'].includes(task) || !['1','2','3'].includes(level))) ||
     extra.length || flags.some(a=>a.startsWith('--')&&!['--shuffle','--base64','--show'].includes(a)))
-  throw Error('node agent/bridge.mjs blind 1|3|4|6|12|36|42 OR stack|swap|cover|tubes 1|2|3 [--shuffle] [--base64] [--show]');
+  throw Error('node agent/bridge.mjs blind 1|3|4|6|12|36|42|48 OR stack|swap|cover|tubes 1|2|3 [--shuffle] [--base64] [--show]');
 const url = new URL('../sim.html',import.meta.url);
 url.search = new URLSearchParams(blind?{blind:1,n:level,by:"agent"}:{task,level,shuffle:flags.includes('--shuffle')?'1':'0',start:'1'});
 const imagePath = new URL('../.local/frame.png',import.meta.url);

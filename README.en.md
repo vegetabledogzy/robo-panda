@@ -12,7 +12,7 @@ Can your agent put a bowl on a plate with just a screen and a mouse?
 
 | Lightweight | Screen-only control | Blind evaluation |
 | --- | --- | --- |
-| One portable HTML file, about 11 MB. Run it on a Mac without installing Python, MuJoCo or a backend. | An agent observes the scene, clicks, drags and waits. No joint coordinates or model keys needed. | 42 instructions across 28 templates. New layouts and physics variations per run. Local CSV and JSON reports. |
+| One portable HTML file, about 11 MB. Run it on a Mac without installing Python, MuJoCo or a backend. | An agent observes the scene, clicks, drags and waits. No joint coordinates or model keys needed. | 48 instructions across 28 templates. New layouts and physics variations per run. Local CSV and JSON reports. |
 
 ### Use Skydive on Mac
 
@@ -32,7 +32,7 @@ Download the standalone file from the lobby and double-click it for a three-task
 
 A score of 100 passes. A reset keeps time and actions, marks the first attempt zero and reports the retry separately. Pausing, restoring, resetting and ending early are recorded. A saved run stays in the same browser. Client-side reports are suitable for self-evaluation. For independent comparisons, use an isolated host and external logs.
 
-The task groups include 10 inspired by [RoboDojo](https://robodojo-benchmark.com/doc/sim-tasks/), 22 by [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO), four by [robosuite](https://robosuite.ai/docs/modules/environments.html) and six original tasks. The project uses independent geometry, randomization and scoring. No upstream training data, demonstrations or official evaluation splits are bundled. Scores apply only to robo-panda. Simplified collision shapes and compliant control have not been calibrated against a physical arm.
+The task groups include 10 inspired by [RoboDojo](https://robodojo-benchmark.com/doc/sim-tasks/), 22 by [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO), four by [robosuite](https://robosuite.ai/docs/modules/environments.html) and twelve local tasks, including [six everyday variations](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=everyday). The project uses independent geometry, randomization and scoring. No upstream training data, demonstrations or official evaluation splits are bundled. Scores apply only to robo-panda. Simplified collision shapes and compliant control have not been calibrated against a physical arm.
 
 [Sources and citation](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en#sources) · [CITATION.cff](CITATION.cff) · [Apache-2.0](LICENSE) · [Third-party notices](NOTICE.md)
 

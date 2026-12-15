@@ -10,7 +10,7 @@
 
 [盲测大厅](https://vegetabledogzy.github.io/robo-panda/bench.html) · [评测协议](BLIND.md)
 
-正式测评只给新会话看当前网页画面和通用指令。以下练习策略和示例坐标请与参赛 Agent 隔离。开发者可用 `node agent/bridge.mjs blind 3 --show --base64` 启动三题，第二个参数选 1、3、4、6、12、42，兼容旧题量 36。看到最终报告后发送 done，宿主保存内置 JSON 到 `.local/reports/` 再退出。下文的四个旧任务参数会打开练习模式。
+正式测评只给新会话看当前网页画面和通用指令。以下练习策略和示例坐标请与参赛 Agent 隔离。开发者可用 `node agent/bridge.mjs blind 3 --show --base64` 启动三题，第二个参数选 1、3、4、6、12、48，兼容旧题量 36 和 42。看到最终报告后发送 done，宿主保存内置 JSON 到 `.local/reports/` 再退出。下文的四个旧任务参数会打开练习模式。
 
 ## 用现成的桌面 Agent 练习
 

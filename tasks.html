@@ -3,58 +3,63 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>任务库 · robo-panda</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#0a1319;color:#f1f7fa;font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
-:root{color-scheme:dark;--line:#2b3b45;--muted:#acbdc7;--mint:#71efc7}
-main,nav{width:min(1120px,90%);margin:auto}
-a{text-decoration:none;color:var(--mint)}a:hover{text-decoration:underline}
-nav,.row,.links,.meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-nav{border-bottom:1px solid var(--line);height:75px}nav a:first-child{font-size:20px;letter-spacing:-.4px;color:white;font-weight:700}
-.meta,code{font:13px ui-monospace,monospace;color:var(--muted)}.kicker{color:var(--mint);letter-spacing:.14em;font:600 12px ui-monospace,monospace;margin-top:48px}
-h1{font-size:clamp(34px,4vw,52px);letter-spacing:-.04em;margin:5px 0}p{margin:0;color:var(--muted)}
-.controls{margin:32px 0 12px}input,select{font:inherit;background:#111f28;border:1px solid #344955;padding:9px 12px;border-radius:9px;min-width:0;color:white}input{flex:1}select{min-width:180px}
-input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
-#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(315px,100%),1fr));gap:16px;padding:18px 0 48px}article{display:flex;flex-direction:column;background:#121f28;border:1px solid #2b3f4c;border-radius:14px;padding:22px}
-article h2{margin:21px 0 7px;font-size:21px}article p{font-size:14px;flex:1;line-height:1.8}
-.links{padding-top:14px;border-top:1px solid var(--line);margin-top:23px;font-size:14px}
-.meta span:first-child{color:#96bde9}.own span:first-child{color:var(--mint)}
-@media(max-width:600px){.controls>*{width:100%;flex:auto}.kicker{margin-top:25px}nav{font-size:13px}}
-[data-language]{background:none;border:1px solid #385463;color:white;border-radius:8px;padding:6px 10px;cursor:pointer}
-</style>
+<link rel="icon" href="media/mark.svg"><link rel="stylesheet" href="src/web.css">
 </head>
 <body>
-<nav><a href="bench.html">← robo-panda</a><a href="bench.html#sources">来源与引用 ↗</a><button data-language>English</button></nav>
-<main>
-<div class="kicker">PRACTICE　/　02</div>
+<header><nav class="wrap">
+<a class="brand" href="bench.html"><img width="39" height="36" src="media/mark.svg" alt="">robo-panda</a>
+<div class="line"><a href="bench.html">盲测大厅</a><a href="tasks.html" aria-current="page">任务库</a><a href="platform.html#stack">演示</a><a href="bench.html#sources">来源</a><a href="bench.html#citation">引用</a></div>
+<div class="tools"><a href="https://github.com/vegetabledogzy/robo-panda" target="_blank" rel="noopener">GitHub ↗</a><button data-language>English</button></div>
+</nav></header>
+<main class="wrap catalog">
+<div class="top"><div><div class="eyebrow">Practice &nbsp; / &nbsp; Catalog</div>
 <h1>任务库</h1>
 <p>这里展示题目与练习入口。正式盲测请让操作者直接打开独立的测评链接，避免提前接触任务。</p>
-<div class="row controls"><input id="search" type="search" placeholder="搜索任务名称、技能或 ID" aria-label="搜索任务"><select id="group" aria-label="筛选任务集"><option value="-1">全部任务集</option></select></div>
-<div class="row"><p id="count" aria-live="polite"></p><a href="platform.html#stack">四关演示视频 ↗</a></div>
+</div></div>
+<div class="filters"><input id="search" type="search" placeholder="搜索任务名称、技能或 ID" aria-label="搜索任务"><select id="group" aria-label="筛选任务集"><option value="-1">全部任务集</option></select><button type="button" class="btn" aria-pressed="false" id="everyday">日常挑战</button></div>
+<div class="row results"><p id="count" aria-live="polite"></p><a class="link" href="platform.html#stack">四关演示视频 ↗</a></div>
 <section id="cards" aria-label="练习任务"></section>
 </main>
 <script src="src/lang.js"></script><script src="src/site.js"></script>
-<script src="src/catalog.js"></script><script src="src/task-en.js"></script>
+<script src="src/mini.js"></script><script src="src/catalog.js"></script><script src="src/task-en.js"></script>
 <script>
 const el=id=>document.getElementById(id),group=el('group'),query=el('search');
 const names=suites.map((s,i)=>s+(i===3?bi(' 原创'," originals"):' Lite'));
 names.forEach((s,i)=>group.add(new Option(s,i)));
-const pool=new URLSearchParams(location.search).get('pool');
+const params=new URLSearchParams(location.search),pool=params.get('pool'),special=el('everyday');
+let everyday=params.get('set')==='everyday';
+query.value=params.get('q')||'';
 if(['0','1','2','3'].includes(pool))group.value=pool;
 function renderCards(){
+ if(everyday)group.value='3';
+ special.setAttribute('aria-pressed',String(everyday));
+ const url=new URL(location.href);
+ for(const [name,value] of [['set',everyday?'everyday':''],['q',query.value.trim()],['pool',group.value==='-1'||everyday?'':group.value]]){
+  if(value)url.searchParams.set(name,value);else url.searchParams.delete(name);
+ }
+ try{history.replaceState(null,'',url)}catch{}
+
  const q=query.value.trim().toLowerCase(),list=el('cards');
- const results=catalog.filter(c=>(group.value==='-1'||c.suite===+group.value)&&[c.id,c.title,c.group,c.rule,names[c.suite]].join(' ').toLowerCase().includes(q));
+ const results=catalog.filter(c=>(!everyday||c.variant)&&(group.value==='-1'||c.suite===+group.value)&&[c.id,c.title,c.group,c.rule,names[c.suite]].join(' ').toLowerCase().includes(q)).sort((a,b)=>Number(!!b.variant)-Number(!!a.variant));
  el('count').textContent=results.length+' / '+catalog.length+bi(' 条指令 · '," tasks · ")+new Set(results.map(c=>c.type==='classic'?c.id:c.type)).size+bi(' 种任务模板'," templates");
  list.replaceChildren();
+ if(!results.length){const empty=document.createElement('p');empty.className='empty';
+  empty.textContent=bi('没有匹配的任务。请换个关键词，或选择全部任务集。','No matches. Try a different keyword or choose all suites.');list.append(empty);
+ }
  for(const c of results){
   const card=document.createElement('article');
-  if(c.suite===3)card.className='own';
+  card.className='task';
+  card.style.setProperty('--tint',['#f7e8dc','#e6edf8','#f0e9f6','#e0f0e9'][c.suite]);
   function add(parent,tag,label){const e=document.createElement(tag);if(label)e.textContent=label;parent.append(e);return e}
-  const meta=add(card,'div');meta.className='meta';add(meta,'span',names[c.suite]);add(meta,'span',c.group);
+  const meta=add(card,'div');meta.className='row meta';add(meta,'span',names[c.suite]).className='tag';add(meta,'span',c.group);
+  if(c.variant)taskIcon(card,c.id);
   add(card,'h2',c.title);add(card,'p',c.rule);
-  const links=add(card,'div');links.className='links';add(links,'code',c.id);
+  const links=add(card,'div');links.className='links row';add(links,'code',c.id);
   add(links,'a',bi('进入练习 →',"Practice →")).href='sim.html#lang='+locale+'&practice=1&task='+encodeURIComponent(c.id);
   list.append(card);
  }
 }
-query.oninput=group.onchange=renderCards;renderCards();
+query.oninput=renderCards;
+group.onchange=()=>{everyday=false;renderCards()};
+special.onclick=()=>{everyday=!everyday;group.value=everyday?'3':'-1';renderCards()};renderCards();
 </script></body></html>
