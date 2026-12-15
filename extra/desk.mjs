@@ -34,9 +34,12 @@ export function desk(bi,rand,shuffled){
     const moves=t.plan.map(([i,j])=>names[i]+' → '+slots[j]).join(bi('，',', '));
     const guards=t.k===4?bi('其余两件保持原位。','Keep both other items in place.'):
       t.k===7?'':bi('校车保持原位。','Keep the bus in place.');
-    const job=t.k===6?bi('将两盒蜡笔交换托盘','Swap the two crayon boxes between their trays'):
-      (t.ordered?bi('依次放稳，每件松手后停稳半秒再夹起下一件。','Set down in order. Release for 0.5 s before lifting the next. '):'')+moves;
-    return bi(job+'。'+guards+'夹起搬运，直立放稳，松手半秒。',job+'. '+guards+' Lift each item. Leave upright and released for 0.5 s.');
+    const job=t.k===6?bi('将两盒蜡笔交换托盘','Swap the crayon boxes between trays'):
+      (t.ordered?bi('按顺序搬运。','In order · '):bi('搬运','Move the '))+moves;
+    const rule=t.ordered?bi('每件夹起、直立放稳并松手半秒后，再夹下一件。',
+      'Lift each item. Release it upright for 0.5 s before lifting the next.'):
+      bi('夹起搬运，直立放稳并松手半秒。','Lift each item. Leave upright and released for 0.5 s.');
+    return bi(job+'。'+guards+rule,[job+'.',guards,rule].filter(Boolean).join(' '));
   }
   function specs(t,body,box){
     for(const [i,{model,half,mass}] of props.entries()){

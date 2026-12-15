@@ -44,6 +44,10 @@ async function evaluate(ctx,{id,k}){
   // Bind the draw in memory. There is no browser parameter for choosing a task.
   const launch=files.get('/extra/run.html').toString().replace('main().catch(failed);',
     'batch.count=1;drawTrial=()=>makeTrial('+k+',3,true);checkpoint=()=>false;'+
+    // Render once per observation. The original simulation loop, action timing
+    // and wall clock keep running while the policy works.
+    'const paint=render;render=()=>{};window.renderFrame=()=>new Promise(ready=>'+
+    'requestAnimationFrame(()=>{paint();requestAnimationFrame(()=>ready())}));'+
     'report=()=>{baseReport();window.receiveReport(batch)};main().catch(failed);');
   await page.exposeFunction('receiveReport',report.resolve);
   await ctx.route('**/*',route=>{
@@ -70,6 +74,7 @@ async function evaluate(ctx,{id,k}){
   async function drive(){
     for(let frame=0;frame<budget;frame++){
       if(page.url()!==url||await page.locator('#hold').isVisible())return fail('interrupted');
+      await page.evaluate(()=>window.renderFrame());
       const png=await page.screenshot({type:'png'});
       if(signal.aborted)return;
       let action;
