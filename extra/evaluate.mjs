@@ -34,6 +34,8 @@ const jobs=Array.from({length:smoke?1:rounds},(_,i)=>{
 }).flat();
 const origin='https://extra.invalid',url=origin+'/extra/run.html?by=agent&lang='+lang+'&panel='+panel;
 const config={protocol:'robo-panda-extra-1',version:'extra-1.0',revision:revision.digest('hex'),model,lang,panel,rounds,workers,budget,limit,viewport};
+if(config.revision!==readFileSync(new URL('revision.sha256',import.meta.url),'utf8').trim())
+  throw Error('Extra evaluator, rules or assets changed. Restore the published Extra revision.');
 const dir=new URL('../.local/extra-reports/'+randomUUID()+'/',import.meta.url);
 const save=(name,value)=>writeFileSync(new URL(name+'.json',dir),JSON.stringify(value,null,2)+'\n',{flag:'wx'});
 if(!smoke){mkdirSync(dir,{recursive:true});save('plan',{...config,jobs});console.log(dir.pathname)}

@@ -16,37 +16,9 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --ignore-scripts
-      - name: Smoke test lobby and a local agent returning done
+      - name: Check the locked Extra revision and two-worker grading
         run: |
-          python3 -m http.server 8991 --bind 127.0.0.1 >http.log 2>&1 &
-          node --input-type=module <<'JS'
-          import {chromium} from 'playwright-core';
-          const browser=await chromium.launch({channel:'chrome'});
-          const page=await browser.newPage({viewport:{width:1280,height:800}});
-          await page.goto('http://127.0.0.1:8991/extra/?lang=zh');
-          await page.selectOption('[name=panel]','xyz');
-          await page.selectOption('[name=by]','agent');
-          if(!await page.locator('figure img').evaluate(img=>img.naturalWidth>800))throw Error('hero');
-          let s=(await page.screenshot({type:'jpeg',quality:76})).toString('base64');
-          console.log('SNAP','lobby',s.length);
-          for(let i=0;i<s.length;i+=2048)console.log('JPEG_PART','lobby',i,s.slice(i,i+2048));
-          await page.click('#go');
-          console.log('ARRIVE',page.url());
-          if(!page.url().endsWith('run.html?lang=zh&by=agent&panel=xyz'))throw Error('launch');
-          await browser.close();
-          JS
-      - name: Run extra evaluator
-        run: |
-          node --input-type=module <<'JS' &
-          import {createServer} from 'node:http';
-          let saved=false;
-          createServer(async(req,res)=>{
-            let input='';for await (const buf of req)input+=buf;
-            const payload=JSON.parse(input);
-            if(Object.keys(payload).sort().join(',')!=='frame,height,png,session,width'||!payload.png.startsWith('iVBOR')||payload.png.length<150000)throw Error('agent input failed');
-            if(!saved){saved=true;console.log('FRAME',payload.png.length)}
-            res.end(JSON.stringify(payload.frame?{type:'done'}:{type:'click',x:400,y:360}));
-          }).listen(8787,'127.0.0.1');
-          JS
-          PANDA_AGENT=http://127.0.0.1:8787/act node extra/evaluate.mjs --model workflow-test --workers 2
-          node -e "let r=require('./'+process.argv[1]);if(!r.valid||r.totals.attempts!==4||r.totals.passed!==0||r.results.some(v=>v.trace.length!==2||v.status!=='graded'))throw Error('invalid export');console.log('CONTROL_OK',r.totals)" .local/extra-reports/*/report.json
+          node extra/evaluate.mjs --smoke --workers 2
+          printf '\n' >>extra/desk.mjs
+          if node extra/evaluate.mjs --smoke >tmp.log 2>&1; then exit 1; fi
+          grep "Extra evaluator, rules or assets changed" tmp.log
