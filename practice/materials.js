@@ -7,6 +7,8 @@ export function studio(T,scene,table,pantry){
  function draw(parent,geometry,finish,x=0,y=0,z=0){
   const opt=typeof finish==='string'?{color:finish}:finish;
   const mat=new T.MeshStandardMaterial({roughness:.42,metalness:.015,envMapIntensity:.45,...opt});
+  // The pinned Three.js r151 bundle uses legacy color management.
+  if(opt.color&&!T.ColorManagement.enabled)mat.color.convertSRGBToLinear();
   const obj=new T.Mesh(geometry,mat);
   obj.position.set(x/1000,y/1000,z/1000);obj.castShadow=obj.receiveShadow=true;
   parent.add(obj);
@@ -15,10 +17,10 @@ export function studio(T,scene,table,pantry){
  const satin=(color,roughness=.25)=>({color,roughness,envMapIntensity:.66});
  const metal=(color=steel)=>({color,roughness:.29,metalness:.8,envMapIntensity:.96});
  function box(parent,size,center,finish,radius=0){
-  const g=new T.BoxGeometry(...size.map(n=>n/1000),1,1,1);
+  const dimensions=size.map(n=>n/1000);
   if(radius){
    // Additional edge rings keep the silhouette and the flat gripping faces.
-   const rounded=new T.BoxGeometry(...size.map(n=>n/1000),6,6,6);
+   const rounded=new T.BoxGeometry(...dimensions,6,6,6);
    const {position:p,normal:n}=rounded.attributes;
    const core=size.map(s=>s/2-radius);
    for(let j=0;j<p.count;j++){
@@ -27,14 +29,21 @@ export function studio(T,scene,table,pantry){
     const d=new T.Vector3(...offset).normalize();
     p.setXYZ(j,...a.map((v,k)=>(Math.sign(v)*core[k]+radius*d.getComponent(k))/1000));
     n.setXYZ(j,d.x,d.y,d.z);
+    if(finish.map)rounded.attributes.uv.setXY(j,p.getY(j)/dimensions[1]+.5,.5-p.getX(j)/dimensions[0]);
    }
-   g.dispose();return draw(parent,rounded,finish,...center);
+   return draw(parent,rounded,finish,...center);
   }
-  return draw(parent,g,finish,...center);
+  return draw(parent,new T.BoxGeometry(...dimensions),finish,...center);
  }
  function spin(parent,profile,finish){
   const geo=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r/1000,h/1000)),64);
   geo.rotateX(Math.PI/2);geo.rotateZ(-Math.PI/2);
+  // Bake the occlusion of the foot and interior into the revolved profile.
+  if(profile.some(p=>p.length===3)){
+   const ao=Array.from({length:geo.attributes.position.count},(_,i)=>profile[i%profile.length][2]??1);
+   geo.setAttribute('color',new T.Float32BufferAttribute(ao.flatMap(v=>[v,v,v]),3));
+   finish={...finish,vertexColors:true};
+  }
   return draw(parent,geo,finish);
  }
  function cyl(parent,r,z,h,finish,x=0,y=0){
@@ -116,13 +125,13 @@ export function studio(T,scene,table,pantry){
   if(kind==='bowl'||kind==='dish'){
    const dish=kind==='dish',r=dish?69:b.g[0].size[0]*1000+1;
    const h=dish?24:r===25?59:44,wall=dish?5:5.7;
-   spin(parent,[[0,.6],[r*.62,.6],[r*.64,0],[r*.74,0],[r*.76,.95],[r-5,2.5],[r-2,5],[r-.5,9],[r,h-3],[r-.1,h-1],[r-.7,h],[r-2,h+.6],[r-wall+.9,h+.4],[r-wall,h-1],[r-wall,h-5],[r-wall-1,14],[r-wall-3,10],[r-wall-6,8.4],[0,8]],glaze);
+   spin(parent,[[0,.6],[r*.62,.6],[r*.64,0],[r*.74,0],[r*.76,.95,.49],[r-5,2.5,.62],[r-2,5,.75],[r-.5,9,.83],[r,h-3],[r-.1,h-1],[r-.7,h],[r-2,h+.6],[r-wall+.9,h+.4],[r-wall,h-1],[r-wall,h-5,.86],[r-wall-1,14,.35],[r-wall-3,10,.28],[r-wall-6,8.4,.34],[0,8,.64]],glaze);
    const detail=dish?steel:r===25?'#315563':'#96a9b3';
    lip(parent,r-2.7,h,.95,satin(detail));lip(parent,r-.28,h-4,.42,satin(detail));
    if(r===25)lip(parent,r-1.1,9,.48,blue);
   }else{
    const r=kind==='disc'?48:66,h=kind==='disc'?26:8;
-   spin(parent,[[0,.4],[r*.52,.4],[r*.54,0],[r*.65,0],[r*.67,1],[r-7,2],[r-2,4],[r,h-.8],[r-.45,h+.35],[r-2,h+1],[r-8,h+.88],[r-15,h+.08],[0,h]],glaze);
+   spin(parent,[[0,.4],[r*.52,.4],[r*.54,0],[r*.65,0],[r*.67,1],[r-7,2,.54],[r-2,4,.7],[r,h-.8],[r-.45,h+.35],[r-2,h+1],[r-8,h+.88],[r-13,h+.22,.84],[r-15,h+.08,.73],[0,h,.96]],glaze);
    lip(parent,r-5,h+1,.82,blue);lip(parent,r-8,h+.86,.36,blue);
   }
  }
@@ -138,9 +147,9 @@ export function studio(T,scene,table,pantry){
     for(const z of [2,79])lip(group,r-.6,z,.6,satin('#c0e8ec'));
     cyl(group,16.5,83,6,metal('#626c7c'));
     box(group,[36,36,36],[0,0,104],satin(b.color,.36),2.6);
-    for(const s of [-1,1])for(let j=-4;j<=4;j++){
-     box(group,[.6,1,24],[17.97*s,j*3.4,104],satin(b.color));
-     box(group,[1,.6,24],[j*3.4,17.97*s,104],satin(b.color));
+    for(const s of [-1,1])for(let j=-3;j<=3;j++){
+     box(group,[.5,1.4,24],[17.97*s,j*4,104],satin(b.color));
+     box(group,[1.4,.5,24],[j*4,17.97*s,104],satin(b.color));
     }
     cyl(group,10.5,122.05,.25,cream);lip(group,11.8,122,.38,satin(b.color));break;
    }
@@ -153,7 +162,7 @@ export function studio(T,scene,table,pantry){
      box(group,[128,8.3,3],[0,s*(l/2-4),22.4],poly,1.3);
      box(group,[45,1.2,4.5],[0,s*(l/2-.3),14],'#536172',.52);
     }
-    for(let i=-5;i<=5;i++)box(group,[2,l-25,.6],[i*10,0,6.05],poly,.29);
+    for(let i=-5;i<=5;i++)box(group,[1.5,l-25,.62],[i*10,0,6.13],poly,.26).castShadow=false;
     break;
    }
    default:return false;
@@ -168,7 +177,7 @@ export function studio(T,scene,table,pantry){
   table.remove(o);o.geometry.dispose();o.material.map?.dispose();o.material.dispose();
  }
  box(table,[1250,1610,61],[-50,0,-68],metal('#24333f'),12);
- box(table,[1276,1640,40],[-50,0,-21],{map:tex.wood,roughness:.52},9);
+ box(table,[1276,1640,40],[-50,0,-21],{map:tex.wood,color:"#dfcdba",roughness:.48},9);
  const surface=new T.Shape();
  surface.moveTo(-.446,-.36);surface.lineTo(.446,-.36);
  surface.quadraticCurveTo(.48,-.36,.48,-.326);surface.lineTo(.48,.326);
@@ -180,7 +189,7 @@ export function studio(T,scene,table,pantry){
  const pad=draw(table,topGeo,{map:tex.mat,roughness:.86,envMapIntensity:.24},22,0,-.12);
  pad.rotation.z=Math.PI/2;pad.castShadow=false;
  for(const light of scene.children)if(light.isDirectionalLight){
-  light.intensity=light.castShadow?1.24:.84;
+  light.intensity=light.castShadow?1.18:.81;
   if(light.castShadow){light.shadow.bias=-.00008;light.shadow.normalBias=.00038}
  }
  scene.add(new T.HemisphereLight(0xfff7ef,0xbcc6ce,.47));
@@ -207,10 +216,12 @@ export function studio(T,scene,table,pantry){
      if(!obj||g.style==='ink')return;
      const mat=obj.material;
      if(['block','cube','beam','tee','pier'].includes(b.kind)){
-      mat.map=tex.wood;mat.color.multiply(new T.Color(1.51,2.16,3.6));
+      mat.map=tex.wood;mat.color.set(g.color).convertSRGBToLinear().multiply(new T.Color(1.25,1.93,3.63));
+      const {position:p,uv}=obj.geometry.attributes;
+      for(let v=0;v<p.count;v++)uv.setXY(v,2*p.getX(v)+p.getY(v)+.23,p.getY(v)+1.7*p.getZ(v)+.31);
       mat.roughness=.43;mat.metalness=.02;
      }else if(b.kind==='stove'||b.kind==='rack'){
-      mat.metalness=.44;mat.roughness=.32;mat.envMapIntensity=.68;
+      mat.color.convertSRGBToLinear();mat.metalness=.44;mat.roughness=.32;mat.envMapIntensity=.68;
      }else{mat.roughness=.35}
     });
    }

@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scene: [breakfast, place-setting, tubes, shelf, condiments]
+        scene: [breakfast, place-setting, tubes, shelf, condiments, stack]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,7 +31,9 @@ jobs:
           const browser=await chromium.launch({channel:'chrome'});
           try{
             const page=await browser.newPage({viewport:{width:1420,height:880}});
-            page.setDefaultTimeout(80000);
+            page.setDefaultTimeout(120000);
+            page.on('response',r=>{if(!r.ok())console.log('HTTP FAILURE',r.url(),r.status())});
+            page.setDefaultNavigationTimeout(80000);
             page.on('console',m=>{if(['error','warning'].includes(m.type())) console.log(m.text().slice(0,400))});
             page.on('pageerror',e=>console.log(e.stack?.slice(0,700)));
             const base='http://127.0.0.1:8991/practice/?lang=en&task='+name;
@@ -43,19 +45,22 @@ jobs:
               let s=jpeg.toString('base64');console.log('SNAP',id,s.length);
               for(let i=0;i<s.length;i+=2048)console.log('JPEG_PART',id,i,s.slice(i,i+2048));
             }
-            if(name==='place-setting'){
-              await page.getByText('Overview',{exact:true}).count().then(async n=>{if(n)await page.getByText('Overview',{exact:true}).click();else await page.locator('#views button').first().click()});
-              await snap('wide');await page.getByText('Detail',{exact:true}).click();
-            }
-            await page.locator('#start').click();
-            await page.locator('#finish').waitFor({state:'visible'});
-            await snap(name,name==='breakfast');
+            if(await page.locator('#views button').count()!==3)throw Error('Unexpected view count');
+            if(name==='breakfast')await snap('wide',true);
+            await page.locator('#views button').nth(2).click();
+            await snap(name);
             if(name==='breakfast'){
-              await page.mouse.move(368,340);await page.mouse.down();await page.mouse.move(475,422,{steps:4});await page.mouse.up();
               await page.locator('#views button').nth(1).click();
               await snap('overhead');
             }
-            if(name==='tubes')await page.locator('#xPlus').click();
+            if(name==='tubes'||name==='breakfast'){
+              await page.locator('#start').click();
+              await page.locator('#finish').waitFor({state:'visible'});
+              if(name==='tubes')await page.locator('#xPlus').click();
+              else {
+                await page.mouse.move(368,340);await page.mouse.down();await page.mouse.move(455,420);await page.mouse.up();
+              }
+            }
             console.log('CONTROL_OK',name);
           }finally{await browser.close()}
           JS

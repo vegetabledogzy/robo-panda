@@ -98,16 +98,18 @@ export function prints(T){
  // Deterministic texture grain never consumes the task sampler's random stream.
  let seed=52189;
  function noise(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
- const wood=paint('grain',1024,512,(c,w,h)=>{
+ const wood=paint('grain',1536,1024,(c,w,h)=>{
   const data=c.createImageData(w,h);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-   const t=x*Math.PI*2/w,r=y+3.5*Math.sin(t*2+y*.011)+1.4*Math.cos(t*4+y*.042);
-   const l=9*Math.sin(.32*r+1.5*Math.sin(.17*r))+5*Math.sin(r*1.3)+4*Math.sin(r*3.6)+12*(noise()-.5);
+   const t=x*Math.PI*2/w,lane=Math.floor(y/64),offset=31*lane;
+   const r=y+offset+2.7*Math.sin(2*t+.024*y+lane)+.87*Math.cos(4*t+.062*y);
+   const bands=6*Math.sin(lane*8.5)+3*Math.cos(.142*r+.32*Math.sin(t*3)+.12*r);
+   const l=bands+3.2*Math.sin(.39*r)+2.4*Math.sin(r*2.37)+16*(noise()-.5)-(y%64===0?15:0);
    const k=(x+y*w)*4;
    data.data[k]=218+l;data.data[k+1]=177+l;data.data[k+2]=129+l;data.data[k+3]=255;
   }
   c.putImageData(data,0,0);
-  for(let j=0;j<2700;j++){
+  for(let j=0;j<12000;j++){
    c.fillStyle=noise()>.55?'#68321b20':'#fffbed35';
    c.fillRect(noise()*w,noise()*h,3+noise()*42,.35+noise());
   }
