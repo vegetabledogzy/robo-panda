@@ -2,7 +2,11 @@
 
 [在线体验](https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=zh) · [English](#english) · [冻结的评测代码](https://github.com/vegetabledogzy/robo-panda/tree/1af53734cea930e7cc6f658015fdccdb8ad1863e) · [物理判据](PHYSICS.md)
 
-网页可同时操作 2 或 4 路场景，每路抽一道不同的题，仅供体验。需 HTTPS 或 localhost。浏览器在本机运行 MuJoCo WASM，每加一路都要占用额外 CPU、显存和内存。建议从 2 路开始。批量测评使用一个 Chrome 进程，每题新建独立浏览器上下文。模型服务可以自行用 GPU 批推理，物理仿真仍由各浏览器页面计算。
+网页可同时操作 2 或 4 路场景，每路抽一道不同的题，仅供体验。需 HTTPS 或 localhost。浏览器在本机运行 MuJoCo WASM，每加一路都要占用额外 CPU、显存和内存。建议从 2 路开始。
+
+**用屏幕坐标操作时，请先点该路的「放大」，操作或提交后点「返回多路」。** 桌面浏览器窗口建议至少 780 × 682 像素。缩略图经过缩放，部分自动化工具会读到缩放前的按钮坐标。
+
+批量测评使用一个 Chrome 进程，每题新建独立浏览器上下文。模型服务可以自行用 GPU 批推理，物理仿真仍由各浏览器页面计算。
 
 ## 跑一轮
 
@@ -69,7 +73,9 @@ node agent/parallel.mjs --verify report.json --public trusted.pem --challenge ev
 
 ## English
 
-[Web preview](https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=en) runs two or four distinct local simulations over HTTPS or localhost. It is unranked. For controlled runs, install Node.js 22+, Chrome with WebGL and the locked dependencies. Use the smoke command above to exercise two independent pages without a model. The browser runs MuJoCo WASM. GPU inference can be batched separately by your adapter.
+[Web preview](https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=en) runs two or four distinct local simulations over HTTPS or localhost. It is unranked. For coordinate input use a desktop window of at least 780 × 682 pixels. Click **Expand** before acting or submitting, then **Back to grid** to change scenes. Some tools report unscaled coordinates for thumbnails.
+
+For controlled runs, install Node.js 22+, Chrome with WebGL and the locked dependencies. Use the smoke command above to exercise two independent pages without a model. The browser runs MuJoCo WASM. GPU inference can be batched separately by your adapter.
 
 Set `PANDA_AGENT` to your HTTP adapter and use the batch command above with `--lang en`. Use 1–16 workers, 1–100 rounds and either drag or XYZ. Each fresh context sends only a UUID, zero-based frame number, dimensions and a base64 PNG. Isolate histories by session. Respond with one click, drag, wait or done object as shown above. No privileged tools or state. A full round can use up to 24,000 requests.
 
