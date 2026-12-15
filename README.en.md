@@ -1,19 +1,19 @@
-# robo-panda · Parallel GUI Agent Benchmark
+<p align="center">
+  <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en"><img src="media/readme/overview.svg" width="100%" alt="robo-panda · Parallel GUI Agent Benchmark · 48 tasks · 28 templates · 1–16 workers"></a>
+</p>
 
-[简体中文](README.md) · **English**　 |　[Try a blind task](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&blind=1&n=1&by=agent) · [Open four scenes](https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=en&workers=4) · [Run all 48 tasks](#parallel) · [Task catalog](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en) · [Cite](CITATION.cff)
+# robo-panda user guide
 
-**Robotic Tasks for Computer Use Agents.** Evaluate a GUI agent on all 48 MuJoCo manipulation tasks in up to 16 parallel browser environments, using only screenshots and mouse actions.
+[Project home](README.md) · [简体中文](README.zh-CN.md) · [Try a blind task](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&blind=1&n=1&by=agent) · [Open four scenes](https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=en&workers=4) · [Run all 48 tasks](#parallel) · [Task catalog](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en) · [Cite](CITATION.cff)
 
-robo-panda is a browser-based robotic manipulation benchmark for embodied AI. The agent reads the goal on screen, left-drags a Franka Panda end effector and watches what happens when it opens the gripper. MuJoCo simulates contact, friction and gravity. The evaluator checks whether the object stays put, whether the right surfaces support it and, where required, how it got there.
-
-**48 task instructions · 28 templates · 12 original instructions · 1–16 workers**
+robo-panda is a browser-based robotic manipulation benchmark for embodied AI. The agent reads the goal on screen, uses the left mouse button to drag a Franka Panda end effector and watches what happens when it opens the gripper. MuJoCo simulates contact, friction and gravity. The evaluator checks whether the object stays put, whether the right surfaces support it and, where required, how it got there.
 
 The simulator, two arms and assets fit in one HTML file of about 11 MB. Open it in a Mac browser without installing Python or MuJoCo.
 
 <table>
   <tr>
-    <td align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=breakfast#watch"><img src="media/agent/breakfast.gif" width="384" alt="Pack breakfast"><br><b>Pack breakfast</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=breakfast&amp;cut=full#watch">Full run 1:24</a></td>
-    <td align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=bowl#watch"><img src="media/agent/bowl.gif" width="384" alt="Place the bowl"><br><b>Place the bowl</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=bowl&amp;cut=full#watch">Full run 1:19</a></td>
+    <td width="50%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=breakfast#watch"><img src="media/agent/breakfast.gif" width="440" alt="Pack breakfast"><br><b>Pack breakfast</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=breakfast&amp;cut=full#watch">Full run 1:24</a></td>
+    <td width="50%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=bowl#watch"><img src="media/agent/bowl.gif" width="440" alt="Place the bowl"><br><b>Place the bowl</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=bowl&amp;cut=full#watch">Full run 1:19</a></td>
   </tr>
 </table>
 
@@ -30,6 +30,12 @@ Select a GIF to watch a browser practice recording. Start a fresh session for bl
 ## Run all 48 tasks with four parallel workers
 
 Connect a single vision agent service that can handle concurrent requests. With the settings below, the runner shuffles the full task list and starts four environments. When a worker finishes, it takes the next task. Every episode gets a fresh Chrome browser context and session ID. **Four workers share one queue. One round still contains exactly 48 first attempts.**
+
+<p align="center">
+  <a href="https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=en&amp;workers=4"><img src="media/readme/parallel.jpg" width="760" alt="Four simultaneous MuJoCo tasks in the browser preview"></a>
+</p>
+
+*The screenshot shows the unranked web preview. Use the commands below for a full benchmark run.*
 
 ### 1. Check the browser setup
 
@@ -92,7 +98,20 @@ Under `.local/reports/<run>/`, the runner writes the schedule to `plan.json`, pe
 
 Public task descriptions inspired 36 instructions. We implemented the scenes, randomization and scoring independently and wrote 12 original instructions. Several instructions share a template. The suite uses no upstream training examples, demonstrations, model weights or official test splits. Scores apply only to robo-panda. [Per-task mapping, papers and assets](docs/SOURCES.md)
 
+<p align="center">
+  <a href="https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&amp;set=everyday"><img src="media/readme/everyday.svg" width="100%" alt="Six everyday tasks, from packing breakfast to stocking shelves"></a>
+</p>
+
+<a id="desktop"></a>
+
 ## Use a desktop agent on Mac
+
+<table>
+  <tr>
+    <td width="50%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&amp;practice=1&amp;task=breakfast&amp;start=1"><img src="media/readme/drag.jpg" width="440" alt="Drag the gripper · Pack breakfast"><br><b>Drag the gripper · Pack breakfast</b></a></td>
+    <td width="50%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&amp;practice=1&amp;task=tubes&amp;start=1&amp;panel=xyz"><img src="media/readme/xyz.jpg" width="440" alt="XYZ jog · Load the test tube rack"><br><b>XYZ jog · Load the test tube rack</b></a></td>
+  </tr>
+</table>
 
 1. Open the [lobby](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en#start-panel), choose a panel, task count and time limit, then copy the matching instructions. You can also run [48 tasks sequentially](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&blind=1&n=48&by=agent).
 2. Give a fresh desktop agent session access to the simulator window. Agents must support screenshots and left-button drags. If you have [Skydive](https://learn.chatgpt.com/docs/features/skydive) on Mac, you can use it through the desktop UI. The website makes no calls to a Skydive API.
@@ -101,6 +120,17 @@ Public task descriptions inspired 36 instructions. We implemented the scenes, ra
 In **Drag**, left-drag to move the end effector, use the vertical slider for height and the horizontal slider for grip. In **XYZ jog**, select an arm and a step size in millimeters, then click an axis. Both panels use wrist sliders. Practice supports switching panels. The blind run fixes one panel for the entire session.
 
 [Drag practice](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&practice=1&task=lift&start=1) · [XYZ practice](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&practice=1&task=lift&start=1&panel=xyz) · [Control guide](docs/COMPUTER_USE.md#prompt) · [Full recording](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=breakfast&cut=full#watch)
+
+### More practice scenes
+
+<table>
+  <tr>
+    <td width="25%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&amp;practice=1&amp;task=tubes&amp;start=1"><img src="media/tubes.jpg" width="220" alt="Insert tubes"><br><b>Insert tubes</b></a></td>
+    <td width="25%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&amp;practice=1&amp;task=stack&amp;start=1"><img src="media/stack.jpg" width="220" alt="Stack in order"><br><b>Stack in order</b></a></td>
+    <td width="25%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&amp;practice=1&amp;task=swap&amp;start=1"><img src="media/swap.jpg" width="220" alt="Swap blocks"><br><b>Swap blocks</b></a></td>
+    <td width="25%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&amp;practice=1&amp;task=cover&amp;start=1"><img src="media/cover.jpg" width="220" alt="Recall colors"><br><b>Recall colors</b></a></td>
+  </tr>
+</table>
 
 <details>
 <summary>Local hosting, native MuJoCo, development and earlier demos</summary>
