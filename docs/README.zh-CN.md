@@ -39,7 +39,7 @@ robo-panda 用双臂操作任务评测 GUI Agent 和 Computer Use Agent（CUA）
 
 *网页并行体验，每路一道独立的题。正式跑完整套基准请使用下方命令。*
 
-### 1. 先检查浏览器环境
+### 1. 安装依赖
 
 准备 Node.js 22+、桌面 Chrome 和 WebGL。下面的双路自检不调用模型，验证加载、截图、鼠标点击和交卷。两题都未完成是预期结果。
 
@@ -47,12 +47,13 @@ robo-panda 用双臂操作任务评测 GUI Agent 和 Computer Use Agent（CUA）
 git clone https://github.com/vegetabledogzy/robo-panda.git
 cd robo-panda
 npm ci --ignore-scripts
+# 可选，检查双路运行
 npm run bench -- --smoke --workers 2
 ```
 
 ### 2. 接入 Agent，运行一轮
 
-将 `PANDA_AGENT` 指向自己的 HTTP 适配器。请替换下面的示例地址。`--model` 只标记报告中的模型版本，实际调用哪个模型由适配器决定。
+将 `PANDA_AGENT` 指向自己的 HTTP 适配器。请替换下面的示例地址。默认只需 `PANDA_AGENT=http://127.0.0.1:8000/act npm run bench` 即可跑两路。`--model` 是报告标签，默认值为 `local`。
 
 ```sh
 PANDA_AGENT=http://127.0.0.1:8000/act npm run bench -- \
@@ -75,7 +76,7 @@ PANDA_AGENT=http://127.0.0.1:8000/act npm run bench -- \
 
 - 每题限时 **300 秒**，最多 **500 次操作**。到时按当时的物理状态自动交卷。部分分只用于诊断。
 - 暂停、复位、读档、提前退出、非法动作、耗尽动作次数和 Agent 请求错误均按失败计入。宿主出错时整组无效，不能签名。
-- [固定协议 `robo-panda-parallel-1`](PARALLEL.md) 使用 [2.2.1 裁判](PHYSICS.md) 和[文件哈希校验](../agent/rules.lock.json)。公开比较时，由独立评测方控制机器、登记场次、保管 Ed25519 私钥并签发报告。自行签名仅供自测。
+- 需要固定版本对比时，加上 `--strict --model 模型名`。[固定协议 `robo-panda-parallel-1`](PARALLEL.md) 使用 [2.2.1 裁判](PHYSICS.md) 和[文件哈希校验](../agent/rules.lock.json)。公开比较时，由独立评测方控制机器、登记场次、保管 Ed25519 私钥并签发报告。自行签名仅供自测。
 - 报告中请注明提交号、模型和提示版本、面板、语言、并发数、硬件、时延及通过数和总题数。不同轮次重新生成布局，拖动和点动分开比较。
 
 [评测程序](../agent/parallel.mjs) · [任务调度与统计](../agent/standard.mjs) · [允许的鼠标动作](../agent/actions.mjs) · [双路浏览器交互验证](https://github.com/vegetabledogzy/robo-panda/actions/runs/49545079974)
@@ -155,7 +156,7 @@ PANDA_AGENT=http://127.0.0.1:8000/act npm run bench -- \
 - **单文件运行**　在大厅点击离线下载，双击 `robo-panda.html` 即可运行。仓库中的同一文件叫 `sim.html`。它内置 MuJoCo 3.3.8 WebAssembly、Three.js 和基于 [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie/tree/main/franka_emika_panda) 的 Panda 模型。
 - **本地网站**　[下载完整仓库](https://github.com/vegetabledogzy/robo-panda/archive/refs/heads/main.zip) 并解压，或使用上面的克隆目录。在根目录执行 `python3 -m http.server 8001 --bind 127.0.0.1`，访问 [localhost 大厅](http://localhost:8001/bench.html?lang=zh)。并行体验需要 HTTPS 或 localhost。
 - **模型与控制**　[单路截图与鼠标接口](COMPUTER_USE.md#bridge) · [导出 48 个原生 MJCF](MUJOCO.md) · [场景](../src/scene.js) · [控制](../src/motion.js) · [物理判据](PHYSICS.md)。简化碰撞体与柔性伺服尚未经过真机标定。
-- **开发**　用 Node.js 22+ 执行 `npm run build` 重建仿真文件。`npm test` 与 `npm run test:extended` 用于回归检查。参考控制器可读取内部状态，不能作为视觉 Agent 的成绩。修改仿真会触发固定版本校验。
+- **开发**　用 Node.js 22+ 执行 `npm run build` 重建仿真文件。`npm test` 与 `npm run test:extended` 用于回归检查。参考控制器可读取内部状态，不能作为视觉 Agent 的成绩。普通试跑可使用重新构建的仿真。仅在启用 `--strict`、指定挑战编号、签名或验签时校验固定版本。
 - **早期脚本演示**　[三色堆叠](https://vegetabledogzy.github.io/robo-panda/media/stack.mp4) · [交换方块](https://vegetabledogzy.github.io/robo-panda/media/swap.mp4) · [遮挡记忆](https://vegetabledogzy.github.io/robo-panda/media/cover.mp4) · [试管入架](https://vegetabledogzy.github.io/robo-panda/media/tubes.mp4) · [四关练习区](https://vegetabledogzy.github.io/robo-panda/platform.html?lang=zh#stack) · [任务说明](TASKS.md)。这些离线渲染视频使用已知布局，供理解任务流程。
 
 </details>

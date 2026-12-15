@@ -1,6 +1,6 @@
 # Extra 01 · Art desk
 
-[Start a run](https://vegetabledogzy.github.io/robo-panda/extra/?lang=en) · [Agent view](https://vegetabledogzy.github.io/robo-panda/extra/run.html?lang=en&by=agent) · [中文入口](https://vegetabledogzy.github.io/robo-panda/extra/?lang=zh) · [Core 48](../README.md)
+[Start now](https://vegetabledogzy.github.io/robo-panda/extra/run.html?lang=en) · [Choose controls](https://vegetabledogzy.github.io/robo-panda/extra/?lang=en) · [Agent view](https://vegetabledogzy.github.io/robo-panda/extra/run.html?lang=en&by=agent) · [中文入口](https://vegetabledogzy.github.io/robo-panda/extra/?lang=zh) · [Core 48](../README.md)
 
 **Pilot protocol `robo-panda-extra-1`, judge `extra-1.0`.** Four original manipulation goals share a desk and three scanned objects. Report Extra separately. Its layouts, on-screen goals and scores never enter the core 48-task denominator.
 
@@ -24,13 +24,12 @@ One browser run draws each goal once, in random order. Each gets 300 active seco
 Use the same [screenshot and mouse agent API](../agent/actions.mjs) as the standard runner. From the repository root, with Node 22+, desktop Chrome and the project dependencies installed, run
 
 ```sh
-node extra/evaluate.mjs --smoke --workers 2
-PANDA_AGENT=http://127.0.0.1:8787/act node extra/evaluate.mjs --model my-agent --workers 4 --rounds 5 --lang en --panel drag
+PANDA_AGENT=http://127.0.0.1:8787/act npm run bench:extra
 ```
 
 Replace the example URL with your agent endpoint. For Chinese runs on minimal Linux images, install a CJK font such as `fonts-noto-cjk` before starting Chrome. Each round schedules four independent, randomly shuffled browser contexts, one per goal. Workers share the queue. Your endpoint receives a session ID, frame index, viewport dimensions and a base64 PNG. Return a single validated click, drag, wait or done action. No ground truth or task ID goes to the endpoint. Use 1–16 workers and 1–100 rounds, with a fixed ceiling of 500 actions and 300 seconds per episode.
 
-Before starting, the runner checks its code, the core simulator, control protocol, judge, renderer and models against [revision.sha256](revision.sha256). Workers draw one frame per observation while the physics loop and clock continue. The smoke check uses dummy actions and produces no benchmark score. Actual runs write a private plan, traces, file revision and per-goal counts under `.local/extra-reports/`. Interrupted episodes, invalid actions, exhausted budgets and agent errors count as failures. A host error invalidates the run. Report the revision, rounds, model, language, panel, concurrency and denominators. This pilot uses fresh layouts. Its local reports are unsigned. Run from a trusted checkout and do not accept participant-edited results.
+The default is one round with two workers, English instructions and drag controls. Local runs accept rebuilt files and record `strict: false` and `revision: null`. Add `-- --strict --model my-agent --workers 4 --rounds 5` to the command above to compare five rounds on the [pinned revision](revision.sha256). You can also test the setup without a model using `npm run bench:extra -- --smoke`. Actual runs write a private plan, traces, file revision and per-goal counts under `.local/extra-reports/`. Interrupted episodes, invalid actions, exhausted budgets and agent errors count as failures. A host error invalidates the run. Report the revision, rounds, model, language, panel, concurrency and denominators. This pilot uses fresh layouts. Its local reports are unsigned. Run from a trusted checkout and do not accept participant-edited results.
 
 ### What the judge checks
 
@@ -40,7 +39,7 @@ Before starting, the runner checks its code, the core simulator, control protoco
 - A protected item moving more than 8 mm or rotating more than 15° at any sample fails the attempt, even if subsequently restored. Physics errors fail closed.
 - Geometry is scanned. Dynamics use box proxies and estimated masses of 110, 108 and 52 g respectively, varied by the simulator's density factor. The toy is one rigid prop with fixed wheels. Trays are fixed. Friction, drag gain, layout and camera vary. No measured real-world transfer or model success rate is claimed.
 
-For local use, serve the repository root on localhost and open `/extra/`. This extension reuses the SHA-256 checked `sim.html` plus local modules. The single-file core download still works independently. Extra loads three compressed models (516,592 bytes) only in the extension. No external asset server or API key is needed at runtime.
+For local use, serve the repository root on localhost and open `/extra/`. The browser loads `sim.html` and the scans in parallel. The single-file core download still works independently. Extra loads three compressed models (516,592 bytes) only in the extension. No external asset server or API key is needed at runtime.
 
 ## Scans and credits
 
@@ -56,6 +55,6 @@ We centered the OBJ meshes in metres, rounded coordinates to 0.01 mm, kept the o
 
 ## 中文说明
 
-手工桌是单独计分的扩展盲测。四题共享三件扫描模型，分别考察辨认相近包装、按序收纳、交换托盘和连续整理。每题限时 300 秒，只计首试。复位后首试记零，重试单列。暂停、读档、提前交卷都会留下记录。请将完整连续场次与中断场次分开统计。精简版 Linux 环境运行中文场次前，请先安装中文字体（例如 `fonts-noto-cjk`）。并行评测沿用原有截图和鼠标协议，运行前校验代码、裁判与模型的版本摘要。报告未签名，请使用可信主机运行。
+手工桌是单独计分的扩展盲测。四题共享三件扫描模型，分别考察辨认相近包装、按序收纳、交换托盘和连续整理。每题限时 300 秒，只计首试。复位后首试记零，重试单列。暂停、读档、提前交卷都会留下记录。请将完整连续场次与中断场次分开统计。精简版 Linux 环境运行中文场次前，请先安装中文字体（例如 `fonts-noto-cjk`）。[直接开始](https://vegetabledogzy.github.io/robo-panda/extra/run.html?lang=zh)即可进入第一题。并行试跑只需设置 `PANDA_AGENT` 后执行 `npm run bench:extra`。需要对比固定版本时，加上 `-- --strict --model 模型名`。报告未签名，请使用可信主机运行。
 
 允许模型读取屏幕并操作鼠标。请让它直接进入盲测页，不提供任务表、坐标、演示或物理状态。抓起时须脱离支撑面并升高超过 4 毫米，放下后须完全进入指定托盘，保持直立，松手并停稳 0.5 仿真秒。受保护物品移动超过 8 毫米或偏转超过 15 度即失败。碰撞体按外形尺寸简化，质量与摩擦为仿真参数。该场景用于验证视觉与操作能力，尚未做真机迁移验证。

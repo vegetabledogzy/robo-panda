@@ -39,7 +39,7 @@ Connect a single vision agent service that can handle concurrent requests. With 
 
 *The screenshot shows the unranked web preview. Use the commands below for a full benchmark run.*
 
-### 1. Check the browser setup
+### 1. Install dependencies
 
 Use Node.js 22+, desktop Chrome and WebGL. The two-worker smoke check loads the simulations, captures screenshots, clicks and submits. Both tasks should finish unsolved. This check uses no model and produces no benchmark score.
 
@@ -47,12 +47,13 @@ Use Node.js 22+, desktop Chrome and WebGL. The two-worker smoke check loads the 
 git clone https://github.com/vegetabledogzy/robo-panda.git
 cd robo-panda
 npm ci --ignore-scripts
+# Optional
 npm run bench -- --smoke --workers 2
 ```
 
 ### 2. Connect your agent and run one round
 
-Set `PANDA_AGENT` to your HTTP adapter. The URL below is an example. You supply the model service. The `--model` value labels the report.
+Set `PANDA_AGENT` to your HTTP adapter. The URL below is an example. You supply the model service. The optional `--model` label defaults to `local`. For a two-worker trial, `PANDA_AGENT=http://127.0.0.1:8000/act npm run bench` is enough.
 
 ```sh
 PANDA_AGENT=http://127.0.0.1:8000/act npm run bench -- \
@@ -75,7 +76,7 @@ Under `.local/reports/<run>/`, the runner writes the schedule to `plan.json`, pe
 
 - The budget is **300 seconds and 500 actions per task**. At time expiry the judge scores the current physical state. Partial credit is diagnostic only.
 - Pauses, resets, restores, early exits, invalid actions, action exhaustion and agent errors count as failures. A host error invalidates the run and prevents signing.
-- [Protocol `robo-panda-parallel-1`](PARALLEL.md#english) pins judge 2.2.1 and [checks file hashes](../agent/rules.lock.json). For independent comparisons, a trusted evaluator controls the host, registers a unique challenge and signs the report with its own Ed25519 key. A self-signed report is for local use.
+- With `--strict --model NAME`, [protocol `robo-panda-parallel-1`](PARALLEL.md#english) pins judge 2.2.1 and [checks file hashes](../agent/rules.lock.json). For independent comparisons, a trusted evaluator controls the host, registers a unique challenge and signs the report with its own Ed25519 key. A self-signed report is for local use.
 - Report the commit, model and prompt versions, panel, language, worker count, hardware, latency and raw pass counts. Layouts vary across rounds. Compare drag and XYZ jog separately.
 
 [Runner](../agent/parallel.mjs) · [Scheduling and scoring](../agent/standard.mjs) · [Mouse actions](../agent/actions.mjs) · [Two-environment browser check](https://github.com/vegetabledogzy/robo-panda/actions/runs/49545079974)
@@ -155,7 +156,7 @@ Open this practice page over HTTPS or localhost. The visible tabletop is about 6
 - For **offline use**, download `robo-panda.html` from the lobby and double-click it. The same file is named `sim.html` in this repository. It includes MuJoCo 3.3.8 WebAssembly, Three.js and Panda models derived from [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie/tree/main/franka_emika_panda).
 - To **host locally**, clone the repository or extract the [ZIP](https://github.com/vegetabledogzy/robo-panda/archive/refs/heads/main.zip). Run `python3 -m http.server 8001 --bind 127.0.0.1` in its root and open the [local lobby](http://localhost:8001/bench.html?lang=en). Parallel preview requires HTTPS or localhost.
 - [Single-agent bridge](COMPUTER_USE.md#bridge) · [Native MuJoCo and MJCF export](MUJOCO.md) · [Scenes](../src/scene.js) · [Motion](../src/motion.js) · [Physics checks](PHYSICS.md). Run `python3 tools/native.py --full --export-only` to export all 48 models. The compliant controller and simplified contact geometry have not been calibrated on hardware.
-- To **rebuild** with Node.js 22+, run `npm run build` to rebuild the simulator. The regression checks in `npm test` and `npm run test:extended` can use privileged state. They do not measure agent performance. Changing the simulator trips the pinned evaluator's integrity check.
+- To **rebuild** with Node.js 22+, run `npm run build` to rebuild the simulator. The regression checks in `npm test` and `npm run test:extended` can use privileged state. They do not measure agent performance. Ordinary runs accept rebuilt files. Signing, verification and `--strict` require the pinned release.
 - [Stack](https://vegetabledogzy.github.io/robo-panda/media/stack.mp4) · [Swap](https://vegetabledogzy.github.io/robo-panda/media/swap.mp4) · [Occlusion](https://vegetabledogzy.github.io/robo-panda/media/cover.mp4) · [Insertion](https://vegetabledogzy.github.io/robo-panda/media/tubes.mp4) · [Practice hub](https://vegetabledogzy.github.io/robo-panda/platform.html?lang=en#stack) · [Task guide](TASKS.md). These earlier videos use offline rendering and scripted controllers with known layouts.
 
 </details>

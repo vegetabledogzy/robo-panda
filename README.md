@@ -5,6 +5,7 @@
 <p align="center">
   <a href="https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&amp;blind=1&amp;n=1&amp;by=agent"><b>Try a blind task</b></a>　·　
   <a href="https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=en&amp;workers=4"><b>Open four scenes</b></a>　·　
+  <a href="https://vegetabledogzy.github.io/robo-panda/extra/run.html?lang=en"><b>Try the art desk</b></a>　·　
   <a href="#parallel"><b>Run all 48 tasks</b></a>　·　
   <a href="https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en">Task catalog</a>　·　
   <a href="docs/README.md">Guide</a>　·　
@@ -47,12 +48,13 @@ The web preview is unranked. Use the runner below for a full evaluation. **Succe
 <details>
 <summary><b>Quick start</b> · Connect a GUI agent and run the full benchmark</summary>
 
-Install Node.js 22+ and desktop Chrome with WebGL. Check two environments without calling a model. Both tasks should finish unsolved.
+Install Node.js 22+ and desktop Chrome with WebGL. The optional smoke test starts two environments without calling a model.
 
 ```sh
 git clone https://github.com/vegetabledogzy/robo-panda.git
 cd robo-panda
 npm ci --ignore-scripts
+# Optional
 npm run bench -- --smoke --workers 2
 ```
 
@@ -76,9 +78,9 @@ Each task has a 300-second clock and a 500-action budget. At time expiry the jud
 
 The judge checks contacts, support, stability and required action order. To build a bridge, for example, the released beam must rest on **both** piers. For a two-stop transfer, the block must settle at the first stop before the agent picks it up again.
 
-The [parallel protocol](docs/PARALLEL.md#english) (`robo-panda-parallel-1`) pins the simulator and evaluator. Independent operators can sign reports with Ed25519. Verification requires a trusted public key and a preregistered challenge. Practice videos and self-signed reports are for demonstration or self-evaluation.
+Local runs accept rebuilt files. For comparisons, add `--strict --model NAME` to use the [pinned evaluator](docs/PARALLEL.md#english). Signing and verification automatically enable strict mode. Independent operators can sign reports with Ed25519. Verification requires a trusted public key and a preregistered challenge. Practice videos and self-signed reports are for demonstration or self-evaluation.
 
-[Physics checks](docs/PHYSICS.md) · [Scoring code](agent/standard.mjs) · [File hashes](agent/rules.lock.json) · [Browser check](https://github.com/vegetabledogzy/robo-panda/actions/runs/49545079974)
+[Physics checks](docs/PHYSICS.md) · [Scoring code](agent/standard.mjs) · [File hashes](agent/rules.lock.json) · [Browser check](https://github.com/vegetabledogzy/robo-panda/actions/workflows/benchmark.yml)
 
 </details>
 
