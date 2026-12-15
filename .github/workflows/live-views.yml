@@ -1,0 +1,60 @@
+name: Check live robo-panda pages
+on:
+  push:
+    branches: [codex/extra-easy-start]
+    paths: [.github/workflows/live-views.yml]
+permissions:
+  contents: read
+jobs:
+  published:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Visit the public lobby and start a real Extra session
+        run: |
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright-core';
+          import {readFileSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          const base='https://vegetabledogzy.github.io/robo-panda/';
+          for(const file of ['index.html','bench.html','sim.html','parallel.html','practice/index.html','extra/run.html','extra/revision.sha256','src/loader.js','agent/standard.mjs']){
+            const res=await fetch(base+file+'?published=0e176d22',{signal:AbortSignal.timeout(30000)});
+            assert.equal(res.status,200,file);
+            assert.ok(Buffer.from(await res.arrayBuffer()).equals(readFileSync(file)),file+' differs');
+            console.log('LIVE',file,res.status);
+          }
+          const browser=await chromium.launch({channel:'chrome'});
+          try{
+            const page=await browser.newPage({viewport:{width:390,height:844},locale:'en-US'});
+            page.setDefaultTimeout(90000);
+            const scans=new Set();
+            page.on('response',r=>{
+              if(r.url().endsWith('.glb.gz')&&r.ok())scans.add(r.url());
+              if(r.status()>=400)console.warn(r.status(),r.url());
+            });
+            page.on('pageerror',e=>console.error(e.message));
+            await page.goto(base,{waitUntil:'domcontentloaded'});
+            await page.waitForURL('**/bench.html',{waitUntil:'domcontentloaded'});
+            await page.waitForSelector('#launch');
+            console.log('LIVE original entrance',page.url());
+            await page.goto(base+'extra/?lang=en',{waitUntil:'domcontentloaded'});
+            await page.click('#agent');
+            await page.waitForSelector('#finish');
+            await page.locator('#loading').waitFor({state:'hidden'});
+            assert.equal(scans.size,3);
+            const {fits,progress,goal}=await page.evaluate(()=>({
+              fits:document.documentElement.scrollWidth<=innerWidth,
+              progress:document.querySelector('#progress').innerText,
+              goal:document.querySelector('#rule').innerText
+            }));
+            console.log('LIVE task',progress,goal,'scans',scans.size,'fits',fits);
+            assert.ok(fits&&goal&&progress.includes('1 / 4'));
+          }finally{await browser.close()}
+          JS
