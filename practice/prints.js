@@ -76,7 +76,8 @@ export function prints(T){
     c.fillStyle=band;c.fillRect(0,178,512,118);
     type(c,names[i],256,240,59,ink,435);
     c.fillStyle='#fff9e8';c.fillRect(100,324,312,144);
-    for(let x=122;x<388;x+=7+(x%5))c.fillStyle='#15293d',c.fillRect(x,340,1+x%6,93);
+    c.fillStyle='#15293d';
+    for(let x=122;x<388;x+=7+(x%5))c.fillRect(x,340,1+x%6,93);
     type(c,'0  102826  0148',256,448,22,'#142733');
     return;
    }
@@ -86,7 +87,10 @@ export function prints(T){
    c.beginPath();c.moveTo(0,151);c.quadraticCurveTo(252,114,512,151);c.lineTo(512,282);c.quadraticCurveTo(246,258,0,282);c.fill();
    type(c,names[i],256,208,102,ink,475);
    type(c,'•  P A N D A   /   K I T C H E N  •',256,87,25,i===1?'#794608':'#fffbea',403);
-   c.save();c.translate(256,376);art(c,i);c.restore();
+   c.save();c.translate(256,376);
+   if(i===7||i===9)c.scale(1.36,.82);
+   if(i===8||i===0||i===5)c.scale(1.26,.88);
+   art(c,i);c.restore();
   });
  }
  function wrap(i,color){
@@ -142,7 +146,10 @@ export function prints(T){
   const g=c.createLinearGradient(0,0,0,512);
   for(const [u,v] of [[0,'#bcd8e0'],[.36,'#e0f1f4'],[.37,'#72cada'],[.38,'#e1ffff'],[.39,'#54bcca'],[1,'#207497']])g.addColorStop(u,v);
   c.fillStyle=g;c.fillRect(0,0,512,512);
-  for(let x=0;x<512;x+=256)for(let i=0;i<18;i++){
+  c.globalCompositeOperation='destination-in';
+  c.fillStyle='rgba(0,0,0,.32)';c.fillRect(0,0,512,186);
+  c.globalCompositeOperation='source-over';
+  for(let x=-115;x<513;x+=256)for(let i=0;i<18;i++){
    c.fillStyle='#f9ffff';c.fillRect(x+83,440-i*21,i%4?29:54,4);
    if(!(i%4))type(c,String(1+i/4),x+155,440-i*21,23,'white');
   }

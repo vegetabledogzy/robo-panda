@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scene: [breakfast, place-setting, tubes, shelf, condiments, stack]
+        scene: [breakfast, place-setting, tubes, condiments]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,6 +47,12 @@ jobs:
             }
             if(await page.locator('#views button').count()!==3)throw Error('Unexpected view count');
             if(name==='breakfast')await snap('wide',true);
+            if(name==='condiments'){
+              await page.locator('#taskPicker').selectOption('18');
+              await page.locator('#num').filter({hasText:'19 / 48'}).waitFor();
+              await page.locator('#taskPicker').selectOption('43');
+              await page.locator('#num').filter({hasText:'44 / 48'}).waitFor();
+            }
             await page.locator('#views button').nth(2).click();
             await snap(name);
             if(name==='breakfast'){

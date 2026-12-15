@@ -3,7 +3,7 @@ import {prints} from './prints.js';
 // Decorative meshes use millimetres. Their parents get the live MuJoCo geom
 // transforms. Original meshes stay in the picking list and the physics is untouched.
 export function studio(T,scene,table,pantry){
- const tex=prints(T),tau=Math.PI*2,steel='#c2c9ce',cream='#fff8e9';
+ const tex=prints(T),steel='#c2c9ce',cream='#fff8e9';
  function draw(parent,geometry,finish,x=0,y=0,z=0){
   const opt=typeof finish==='string'?{color:finish}:finish;
   const mat=new T.MeshStandardMaterial({roughness:.42,metalness:.015,envMapIntensity:.45,...opt});
@@ -87,7 +87,7 @@ export function studio(T,scene,table,pantry){
  function grocery(parent,i){
   const [,,,color,shape]=pantry[i],tin=metal();
   if(shape==='box'||shape==='carton'){
-   const carton=shape==='carton',h=carton?75:48;
+   const carton=shape==='carton',h=carton?73:48;
    box(parent,[50,42,h],[0,0,h/2],color,1.15);
    printBox(parent,i,color,50,42,h);
    if(carton){
@@ -124,11 +124,15 @@ export function studio(T,scene,table,pantry){
   const kind=b.kind,glaze=satin(b.color,.215),blue=satin('#41889e');
   if(kind==='bowl'||kind==='dish'){
    const dish=kind==='dish',r=dish?69:b.g[0].size[0]*1000+1;
-   const h=dish?24:r===25?59:44,wall=dish?5:5.7;
-   spin(parent,[[0,.6],[r*.62,.6],[r*.64,0],[r*.74,0],[r*.76,.95,.49],[r-5,2.5,.62],[r-2,5,.75],[r-.5,9,.83],[r,h-3],[r-.1,h-1],[r-.7,h],[r-2,h+.6],[r-wall+.9,h+.4],[r-wall,h-1],[r-wall,h-5,.86],[r-wall-1,14,.35],[r-wall-3,10,.28],[r-wall-6,8.4,.34],[0,8,.64]],glaze);
-   const detail=dish?steel:r===25?'#315563':'#96a9b3';
+   const cup=!dish&&r===25;
+   const h=dish?24:cup?59:44,wall=dish?5:5.7;
+   // Preserve the grasp diameter at the upper wall and the interior floor height.
+   const foot=dish||cup?[[r-5,2.5,.62],[r-2,5,.75],[r-.5,9,.83]]:
+     [[r-6,2,.54],[r-4,4,.62],[r-2,8,.71],[r-.85,14,.85],[r-.12,23,.95]];
+   spin(parent,[[0,.6],[r*.62,.6],[r*.64,0],[r*.74,0],[r*.76,.95,.49],...foot,[r,h-3],[r-.1,h-1],[r-.7,h],[r-2,h+.6],[r-wall+.9,h+.4],[r-wall,h-1],[r-wall,h-5,.86],[r-wall-1,14,.35],[r-wall-3,10,.28],[r-wall-6,8.4,.34],[0,8,.64]],glaze);
+   const detail=dish?steel:cup?'#315563':'#96a9b3';
    lip(parent,r-2.7,h,.95,satin(detail));lip(parent,r-.28,h-4,.42,satin(detail));
-   if(r===25)lip(parent,r-1.1,9,.48,blue);
+   if(cup)lip(parent,r-1.1,9,.48,blue);
   }else{
    const r=kind==='disc'?48:66,h=kind==='disc'?26:8;
    spin(parent,[[0,.4],[r*.52,.4],[r*.54,0],[r*.65,0],[r*.67,1],[r-7,2,.54],[r-2,4,.7],[r,h-.8],[r-.45,h+.35],[r-2,h+1],[r-8,h+.88],[r-13,h+.22,.84],[r-15,h+.08,.73],[0,h,.96]],glaze);
@@ -143,7 +147,7 @@ export function studio(T,scene,table,pantry){
    case 'dish':case 'plate':case 'bowl':case 'disc':china(group,b);break;
    case 'tube':{
     const r=b.g[0].size[0]*1000;
-    cyl(group,r,41,82,{map:tex.tube,roughness:.17,envMapIntensity:.85});
+    cyl(group,r,41,82,{map:tex.tube,transparent:true,roughness:.16,envMapIntensity:.65});
     for(const z of [2,79])lip(group,r-.6,z,.6,satin('#c0e8ec'));
     cyl(group,16.5,83,6,metal('#626c7c'));
     box(group,[36,36,36],[0,0,104],satin(b.color,.36),2.6);
@@ -162,7 +166,10 @@ export function studio(T,scene,table,pantry){
      box(group,[128,8.3,3],[0,s*(l/2-4),22.4],poly,1.3);
      box(group,[45,1.2,4.5],[0,s*(l/2-.3),14],'#536172',.52);
     }
-    for(let i=-5;i<=5;i++)box(group,[1.5,l-25,.62],[i*10,0,6.13],poly,.26).castShadow=false;
+    for(let i=-4;i<=4;i++){
+     const rib=box(group,[2,l-25,.72],[i*12,0,6.2],poly,.33);
+     rib.castShadow=rib.receiveShadow=false;
+    }
     break;
    }
    default:return false;
