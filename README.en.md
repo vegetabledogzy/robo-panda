@@ -2,9 +2,9 @@
 
 [简体中文](README.md) · **English**
 
-## Put your Computer Use Agent to the test
+## Robotic Tasks for Computer Use Agents
 
-Can an agent put a bowl on a plate with just a screen and a mouse? Select a preview to see the browser controls, or watch a full run through scoring.
+robo-panda is a browser-based MuJoCo benchmark for robotic manipulation. Select a preview to see the browser controls, or watch a full practice run through scoring.
 
 <table>
   <tr>
@@ -19,7 +19,7 @@ Can an agent put a bowl on a plate with just a screen and a mouse? Select a prev
 
 These are practice recordings in simulation. For a blind test, start a fresh agent session with only the test link and prompt.
 
-**[Give your agent one task →](https://vegetabledogzy.github.io/robo-panda/sim.html#lang=en&blind=1&n=1&by=agent)** · [Try it yourself](https://vegetabledogzy.github.io/robo-panda/sim.html#lang=en&blind=1&n=1&by=human) · [Open the lobby](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en) · [Browse all tasks](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en) · [Watch demos](https://vegetabledogzy.github.io/robo-panda/platform.html?lang=en#stack)
+**[Single-task agent test →](https://vegetabledogzy.github.io/robo-panda/sim.html#lang=en&blind=1&n=1&by=agent)** · [Try it yourself](https://vegetabledogzy.github.io/robo-panda/sim.html#lang=en&blind=1&n=1&by=human) · [Open the lobby](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en) · [Browse all tasks](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en) · [Watch demos](https://vegetabledogzy.github.io/robo-panda/platform.html?lang=en#stack)
 
 **Left-drag to move the robot’s end effector.** Drag in the scene to translate, use the vertical slider to lift or lower the hand, and use the horizontal slider to open or close the gripper. MuJoCo simulates contact, friction and gravity. Humans and agents share the same controls and scoring.
 

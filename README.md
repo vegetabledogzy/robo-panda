@@ -2,9 +2,9 @@
 
 **简体中文** · [English](README.en.md)
 
-## 让你的 Computer Use Agent 来闯关
+## Robotic Tasks for Computer Use Agents
 
-只看屏幕，用鼠标能把碗放到盘子上吗？点动图看网页操作，点「全程」看这轮练习从开始到验收的过程。
+robo-panda 是基于 MuJoCo 的网页机械臂操作评测平台。点击动图查看操作片段，或选择「全程」查看完整练习和验收结果。
 
 <table>
   <tr>
@@ -19,7 +19,7 @@
 
 以上是 MuJoCo 仿真练习录像。正式盲测请另开新会话，只给 Agent 测试链接和通用指令。
 
-**[让你的 Agent 挑战 1 题 →](https://vegetabledogzy.github.io/robo-panda/sim.html#lang=zh&blind=1&n=1&by=agent)**　·　[自己试一题](https://vegetabledogzy.github.io/robo-panda/sim.html#lang=zh&blind=1&n=1&by=human)　·　[盲测大厅](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh)　·　[练习与演示](https://vegetabledogzy.github.io/robo-panda/platform.html?lang=zh#stack)
+**[Agent 单题盲测 →](https://vegetabledogzy.github.io/robo-panda/sim.html#lang=zh&blind=1&n=1&by=agent)**　·　[自己试一题](https://vegetabledogzy.github.io/robo-panda/sim.html#lang=zh&blind=1&n=1&by=human)　·　[盲测大厅](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh)　·　[练习与演示](https://vegetabledogzy.github.io/robo-panda/platform.html?lang=zh#stack)
 
 在 robo-panda 里，Agent 可以**按住鼠标左键，直接拖动机械臂末端**。在画面中拖动控制平移，用竖条升降，用横条开合夹爪。夹住、抬起、搬运、松手，全程由 MuJoCo 模拟接触与摩擦。人和 Agent 用同一套控件，按同一套规则计分。
 

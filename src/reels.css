@@ -5,6 +5,8 @@
   padding: 32px 0 34px;
 }
 .with-reels h1 {font-size:clamp(30px,3.88vw,49px);line-height:1.16}
+.with-reels > div:first-child {container-type:inline-size}
+.with-reels h1 strong {font-size:min(.96em,9.6cqi);white-space:normal;text-wrap:balance}
 .with-reels p {max-width:26em}
 .with-reels .quick {gap:20px}
 .with-reels .primary {padding:12px 23px}
