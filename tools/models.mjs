@@ -27,7 +27,7 @@ for (const [k,name] of names.entries()) {
     .replace('type="plane"', 'rgba=".15 .21 .24 1" type="plane"')
     .replace('</mujoco>',key+'</mujoco>\n')
     .replaceAll('><geom','>\n<geom').replaceAll('><body','>\n<body');
-  const path = (full?'.local/mjcf/':'models/')+name+'.xml';
+  const path = (full?'.local/mjcf/':'tools/models/')+name+'.xml';
   if(process.argv.includes('--check')) {
     if(read(path)!==xml) throw Error(path+' needs regeneration');
   } else writeFileSync(new URL(path,root),xml);

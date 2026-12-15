@@ -7,8 +7,8 @@
   <a href="https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=en&amp;workers=4"><b>Open four scenes</b></a>　·　
   <a href="#parallel"><b>Run all 48 tasks</b></a>　·　
   <a href="https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en">Task catalog</a>　·　
-  <a href="README.en.md">Guide</a>　·　
-  <a href="README.zh-CN.md">中文</a>
+  <a href="docs/README.md">Guide</a>　·　
+  <a href="docs/README.zh-CN.md">中文</a>
 </p>
 
 **robo-panda** is a browser-based MuJoCo benchmark for **GUI agents and computer use agents**. Control two Franka Panda arms using only screenshots and mouse actions. Evaluate all **48 manipulation tasks** across **up to 16 parallel browser environments**.
@@ -65,7 +65,7 @@ PANDA_AGENT=http://127.0.0.1:8000/act npm run bench -- \
 
 The runner sends 1440 × 900 PNGs. Keep separate histories per `session` and return one `click`, `drag`, `wait` or `done` per request. A round can generate up to 24,000 requests. Find the report under `.local/reports/<run>/report.json`.
 
-[Setup guide](README.en.md#parallel) · [Runner](agent/parallel.mjs) · [Action format](agent/actions.mjs)
+[Setup guide](docs/README.md#parallel) · [Runner](agent/parallel.mjs) · [Action format](agent/actions.mjs)
 
 </details>
 
@@ -93,7 +93,7 @@ The [parallel protocol](docs/PARALLEL.md#english) (`robo-panda-parallel-1`) pins
 
 **Drag** to move the end effector freely or **jog** along X, Y and Z in millimeter steps. Both panels include wrist cameras, rotation sliders and gripper controls. Select either screenshot to open that practice scene.
 
-[Run on Mac](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en#start-panel) · [Use a desktop agent](README.en.md#desktop) · [Export native MuJoCo models](docs/MUJOCO.md)
+[Run on Mac](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en#start-panel) · [Use a desktop agent](docs/README.md#desktop) · [Export native MuJoCo models](docs/MUJOCO.md)
 
 ## Inside the task suite
 
@@ -118,4 +118,4 @@ The [parallel protocol](docs/PARALLEL.md#english) (`robo-panda-parallel-1`) pins
 
 A **single HTML file** (about 11 MB) contains MuJoCo WebAssembly, Three.js and the arm models. Download it from the [lobby](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en) and open it in a desktop browser, including on Mac. The parallel preview requires HTTPS or localhost.
 
-[English guide](README.en.md) · [简体中文](README.zh-CN.md) · [Cite robo-panda](CITATION.cff) · [Copy BibTeX](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en#citation) · [Apache-2.0](LICENSE) · [Third-party notices](NOTICE.md)
+[English guide](docs/README.md) · [简体中文](docs/README.zh-CN.md) · [Cite robo-panda](CITATION.cff) · [Copy BibTeX](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en#citation) · [Apache-2.0](LICENSE) · [Third-party notices](NOTICE.md)

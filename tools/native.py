@@ -52,7 +52,7 @@ def export(full=False):
         print("Exported", len(names), "models and 67 verified meshes to", OUTPUT)
         return names
     for name in NAMES:
-        shutil.copyfile(ROOT / "models" / (name+".xml"), OUTPUT / (name+".xml"))
+        shutil.copyfile(ROOT / "tools" / "models" / (name+".xml"), OUTPUT / (name+".xml"))
     print("Exported 4 models and 67 verified meshes to", OUTPUT)
     return NAMES
 

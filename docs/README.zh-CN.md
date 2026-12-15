@@ -1,10 +1,10 @@
 <p align="center">
-  <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh"><img src="media/readme/overview.svg" width="100%" alt="robo-panda · Parallel GUI Agent Benchmark · 48 tasks · 28 templates · 1–16 workers"></a>
+  <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh"><img src="../media/readme/overview.svg" width="100%" alt="robo-panda · Parallel GUI Agent Benchmark · 48 tasks · 28 templates · 1–16 workers"></a>
 </p>
 
 # robo-panda 中文使用指南
 
-[English homepage](README.md) · [English guide](README.en.md) · [在线盲测](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh) · [四路体验](https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=zh&workers=4) · [并行跑完整 48 题](#parallel) · [任务库](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh) · [引用](CITATION.cff)
+[English homepage](../README.md) · [English guide](README.md) · [在线盲测](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh) · [四路体验](https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=zh&workers=4) · [并行跑完整 48 题](#parallel) · [任务库](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh) · [引用](../CITATION.cff)
 
 robo-panda 用双臂操作任务评测 GUI Agent 和 Computer Use Agent（CUA）的视觉决策与连续控制能力。Agent **只看截图，用鼠标左键拖动 Franka Panda 机械臂末端**。物体有没有被夹住、松手后能否站稳，由 MuJoCo 仿真中的接触和运动状态决定。
 
@@ -12,8 +12,8 @@ robo-panda 用双臂操作任务评测 GUI Agent 和 Computer Use Agent（CUA）
 
 <table>
   <tr>
-    <td width="50%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=breakfast#watch"><img src="media/agent/breakfast.gif" width="440" alt="早餐备餐"><br><b>早餐备餐</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=breakfast&amp;cut=full#watch">全程 1:24</a></td>
-    <td width="50%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=bowl#watch"><img src="media/agent/bowl.gif" width="440" alt="黑碗上盘"><br><b>黑碗上盘</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=bowl&amp;cut=full#watch">全程 1:19</a></td>
+    <td width="50%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=breakfast#watch"><img src="../media/agent/breakfast.gif" width="440" alt="早餐备餐"><br><b>早餐备餐</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=breakfast&amp;cut=full#watch">全程 1:24</a></td>
+    <td width="50%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=bowl#watch"><img src="../media/agent/bowl.gif" width="440" alt="黑碗上盘"><br><b>黑碗上盘</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=bowl&amp;cut=full#watch">全程 1:19</a></td>
   </tr>
 </table>
 
@@ -23,7 +23,7 @@ robo-panda 用双臂操作任务评测 GUI Agent 和 Computer Use Agent（CUA）
 | --- | --- | --- |
 | 先试一题 | [拖动末端](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=zh&blind=1&n=1&by=agent) · [XYZ 点动](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=zh&blind=1&n=1&by=agent&panel=xyz) | 随机任务、交卷判定和本地报告 |
 | 同屏看多个场景 | [开 2 路](https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=zh&workers=2) · [开 4 路](https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=zh&workers=4) | 每路一道不同的题，放大后操作。仅供体验 |
-| **用自己的 GUI Agent 测完整套基准** | [并行评测](#parallel) · [HTTP 接口与验签](docs/PARALLEL.md) | 1–16 路自动调度，完整覆盖 48 题，汇总首试成功率和各组成绩 |
+| **用自己的 GUI Agent 测完整套基准** | [并行评测](#parallel) · [HTTP 接口与验签](PARALLEL.md) | 1–16 路自动调度，完整覆盖 48 题，汇总首试成功率和各组成绩 |
 
 <a id="parallel"></a>
 
@@ -32,7 +32,7 @@ robo-panda 用双臂操作任务评测 GUI Agent 和 Computer Use Agent（CUA）
 接入一个能处理并发请求的视觉 Agent 服务后，评测程序先打乱 48 题，再同时启动 4 个独立环境。哪一路先交卷，哪一路就领取下一题。每题使用全新的浏览器上下文和会话 ID。**4 路共享同一份任务清单，一轮共 48 次首试。**
 
 <p align="center">
-  <a href="https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=zh&amp;workers=4"><img src="media/readme/parallel.jpg" width="760" alt="四个独立的 MuJoCo 仿真窗口"></a>
+  <a href="https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=zh&amp;workers=4"><img src="../media/readme/parallel.jpg" width="760" alt="四个独立的 MuJoCo 仿真窗口"></a>
 </p>
 
 *网页并行体验，每路一道独立的题。正式跑完整套基准请使用下方命令。*
@@ -73,10 +73,10 @@ PANDA_AGENT=http://127.0.0.1:8000/act npm run bench -- \
 
 - 每题限时 **300 秒**，最多 **500 次操作**。到时按当时的物理状态自动交卷。部分分只用于诊断。
 - 暂停、复位、读档、提前退出、非法动作、耗尽动作次数和 Agent 请求错误均按失败计入。宿主出错时整组无效，不能签名。
-- [固定协议 `robo-panda-parallel-1`](docs/PARALLEL.md) 使用 [2.2.1 裁判](docs/PHYSICS.md) 和[文件哈希校验](agent/rules.lock.json)。公开比较时，由独立评测方控制机器、登记场次、保管 Ed25519 私钥并签发报告。自行签名仅供自测。
+- [固定协议 `robo-panda-parallel-1`](PARALLEL.md) 使用 [2.2.1 裁判](PHYSICS.md) 和[文件哈希校验](../agent/rules.lock.json)。公开比较时，由独立评测方控制机器、登记场次、保管 Ed25519 私钥并签发报告。自行签名仅供自测。
 - 报告中请注明提交号、模型和提示版本、面板、语言、并发数、硬件、时延及通过数和总题数。不同轮次重新生成布局，拖动和点动分开比较。
 
-[评测程序](agent/parallel.mjs) · [任务调度与统计](agent/standard.mjs) · [允许的鼠标动作](agent/actions.mjs) · [双路浏览器交互验证](https://github.com/vegetabledogzy/robo-panda/actions/runs/49545079974)
+[评测程序](../agent/parallel.mjs) · [任务调度与统计](../agent/standard.mjs) · [允许的鼠标动作](../agent/actions.mjs) · [双路浏览器交互验证](https://github.com/vegetabledogzy/robo-panda/actions/runs/49545079974)
 
 ## 这套基准具体测什么
 
@@ -84,8 +84,8 @@ PANDA_AGENT=http://127.0.0.1:8000/act npm run bench -- \
 
 <table>
   <tr>
-    <td align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=stack#watch"><img src="media/agent/stack.gif" width="384" alt="双块堆叠"><br><b>双块堆叠</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=stack&amp;cut=full#watch">全程 0:52</a></td>
-    <td align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=lift#watch"><img src="media/agent/lift.gif" width="384" alt="单块提起"><br><b>单块提起</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=lift&amp;cut=full#watch">全程 0:59</a></td>
+    <td align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=stack#watch"><img src="../media/agent/stack.gif" width="384" alt="双块堆叠"><br><b>双块堆叠</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=stack&amp;cut=full#watch">全程 0:52</a></td>
+    <td align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=lift#watch"><img src="../media/agent/lift.gif" width="384" alt="单块提起"><br><b>单块提起</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=lift&amp;cut=full#watch">全程 0:59</a></td>
   </tr>
 </table>
 
@@ -94,12 +94,12 @@ PANDA_AGENT=http://127.0.0.1:8000/act npm run bench -- \
 | [RoboDojo Lite](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&pool=0) | 10 | 试管入架、推 T 对位、遮挡记忆 | [RoboDojo 任务目录](https://robodojo-benchmark.com/doc/sim-tasks/) |
 | [LIBERO Lite](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&pool=1) | 22 | 按空间关系取碗、指定物品入篮、双杯配盘 | [LIBERO 目标与分组](https://github.com/Lifelong-Robot-Learning/LIBERO) |
 | [robosuite Lite](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&pool=2) | 4 | 单块提起、双块堆叠、双臂端盘、双格分拣 | [robosuite 环境](https://robosuite.ai/docs/modules/environments.html) |
-| [robo-panda 原创](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&pool=3) | 12 | 双墩架桥、绕障推送、两站接力、[六项日常操作](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&set=everyday) | [本站任务定义](src/catalog.js) |
+| [robo-panda 原创](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&pool=3) | 12 | 双墩架桥、绕障推送、两站接力、[六项日常操作](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&set=everyday) | [本站任务定义](../src/catalog.js) |
 
-前 36 条指令参考公开任务描述。我们独立设计了场景、随机化和评分规则，另编写了 12 条原创指令。部分指令共享操作模板。项目未使用上游训练集、演示轨迹、模型权重或官方测试划分，成绩仅适用于 robo-panda。[逐题来源、论文与资产清单](docs/SOURCES.md)
+前 36 条指令参考公开任务描述。我们独立设计了场景、随机化和评分规则，另编写了 12 条原创指令。部分指令共享操作模板。项目未使用上游训练集、演示轨迹、模型权重或官方测试划分，成绩仅适用于 robo-panda。[逐题来源、论文与资产清单](SOURCES.md)
 
 <p align="center">
-  <a href="https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&amp;set=everyday"><img src="media/readme/everyday.svg" width="100%" alt="六个日常任务"></a>
+  <a href="https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&amp;set=everyday"><img src="../media/readme/everyday.svg" width="100%" alt="六个日常任务"></a>
 </p>
 
 <a id="desktop"></a>
@@ -108,27 +108,27 @@ PANDA_AGENT=http://127.0.0.1:8000/act npm run bench -- \
 
 <table>
   <tr>
-    <td width="50%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/sim.html?lang=zh&amp;practice=1&amp;task=breakfast&amp;start=1"><img src="media/readme/drag.jpg" width="440" alt="拖动末端 · 早餐备餐"><br><b>拖动末端 · 早餐备餐</b></a></td>
-    <td width="50%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/sim.html?lang=zh&amp;practice=1&amp;task=tubes&amp;start=1&amp;panel=xyz"><img src="media/readme/xyz.jpg" width="440" alt="XYZ 点动 · 试管入架"><br><b>XYZ 点动 · 试管入架</b></a></td>
+    <td width="50%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/sim.html?lang=zh&amp;practice=1&amp;task=breakfast&amp;start=1"><img src="../media/readme/drag.jpg" width="440" alt="拖动末端 · 早餐备餐"><br><b>拖动末端 · 早餐备餐</b></a></td>
+    <td width="50%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/sim.html?lang=zh&amp;practice=1&amp;task=tubes&amp;start=1&amp;panel=xyz"><img src="../media/readme/xyz.jpg" width="440" alt="XYZ 点动 · 试管入架"><br><b>XYZ 点动 · 试管入架</b></a></td>
   </tr>
 </table>
 
 1. 打开[盲测大厅](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh#start-panel)，选好面板、题量和时限，复制对应的盲测指令。也可直接进入[单窗口 48 题](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=zh&blind=1&n=48&by=agent)。
 2. 在新会话里让支持截图和左键拖动的 Agent 操作当前仿真窗口。已开通 [Skydive](https://learn.chatgpt.com/docs/features/skydive) 的用户可通过 Mac 桌面交互使用。网页不调用 Skydive API。
-3. Agent 逐题提交，结束后导出本地 CSV 或 JSON。单窗口自测允许保存退出，遵循[网页盲测协议](docs/BLIND.md)。做全套对比实验时使用上方并行评测程序。
+3. Agent 逐题提交，结束后导出本地 CSV 或 JSON。单窗口自测允许保存退出，遵循[网页盲测协议](BLIND.md)。做全套对比实验时使用上方并行评测程序。
 
 使用**拖动模式**时，按住左键拖动末端，竖条控制升降，横条控制夹爪。使用 **XYZ 点动模式**时，选择手臂和毫米步长，再点对应轴向。两种模式都用滑条转腕。练习时可切换面板，盲测时整组固定。
 
-[拖动练习](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=zh&practice=1&task=lift&start=1) · [XYZ 练习](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=zh&practice=1&task=lift&start=1&panel=xyz) · [操作与提示词](docs/COMPUTER_USE.md#prompt) · [完整录像](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&demo=breakfast&cut=full#watch)
+[拖动练习](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=zh&practice=1&task=lift&start=1) · [XYZ 练习](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=zh&practice=1&task=lift&start=1&panel=xyz) · [操作与提示词](COMPUTER_USE.md#prompt) · [完整录像](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&demo=breakfast&cut=full#watch)
 
 ### 更多练习场景
 
 <table>
   <tr>
-    <td width="25%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/sim.html?lang=zh&amp;practice=1&amp;task=tubes&amp;start=1"><img src="media/tubes.jpg" width="220" alt="试管入架"><br><b>试管入架</b></a></td>
-    <td width="25%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/sim.html?lang=zh&amp;practice=1&amp;task=stack&amp;start=1"><img src="media/stack.jpg" width="220" alt="三色堆叠"><br><b>三色堆叠</b></a></td>
-    <td width="25%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/sim.html?lang=zh&amp;practice=1&amp;task=swap&amp;start=1"><img src="media/swap.jpg" width="220" alt="交换方块"><br><b>交换方块</b></a></td>
-    <td width="25%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/sim.html?lang=zh&amp;practice=1&amp;task=cover&amp;start=1"><img src="media/cover.jpg" width="220" alt="遮挡记忆"><br><b>遮挡记忆</b></a></td>
+    <td width="25%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/sim.html?lang=zh&amp;practice=1&amp;task=tubes&amp;start=1"><img src="../media/tubes.jpg" width="220" alt="试管入架"><br><b>试管入架</b></a></td>
+    <td width="25%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/sim.html?lang=zh&amp;practice=1&amp;task=stack&amp;start=1"><img src="../media/stack.jpg" width="220" alt="三色堆叠"><br><b>三色堆叠</b></a></td>
+    <td width="25%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/sim.html?lang=zh&amp;practice=1&amp;task=swap&amp;start=1"><img src="../media/swap.jpg" width="220" alt="交换方块"><br><b>交换方块</b></a></td>
+    <td width="25%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/sim.html?lang=zh&amp;practice=1&amp;task=cover&amp;start=1"><img src="../media/cover.jpg" width="220" alt="遮挡记忆"><br><b>遮挡记忆</b></a></td>
   </tr>
 </table>
 
@@ -137,15 +137,15 @@ PANDA_AGENT=http://127.0.0.1:8000/act npm run bench -- \
 
 - **单文件运行**　在大厅点击离线下载，双击 `robo-panda.html` 即可运行。仓库中的同一文件叫 `sim.html`。它内置 MuJoCo 3.3.8 WebAssembly、Three.js 和基于 [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie/tree/main/franka_emika_panda) 的 Panda 模型。
 - **本地网站**　[下载完整仓库](https://github.com/vegetabledogzy/robo-panda/archive/refs/heads/main.zip) 并解压，或使用上面的克隆目录。在根目录执行 `python3 -m http.server 8001 --bind 127.0.0.1`，访问 [localhost 大厅](http://localhost:8001/bench.html?lang=zh)。并行体验需要 HTTPS 或 localhost。
-- **模型与控制**　[单路截图与鼠标接口](docs/COMPUTER_USE.md#bridge) · [导出 48 个原生 MJCF](docs/MUJOCO.md) · [场景](src/scene.js) · [控制](src/motion.js) · [物理判据](docs/PHYSICS.md)。简化碰撞体与柔性伺服尚未经过真机标定。
+- **模型与控制**　[单路截图与鼠标接口](COMPUTER_USE.md#bridge) · [导出 48 个原生 MJCF](MUJOCO.md) · [场景](../src/scene.js) · [控制](../src/motion.js) · [物理判据](PHYSICS.md)。简化碰撞体与柔性伺服尚未经过真机标定。
 - **开发**　用 Node.js 22+ 执行 `npm run build` 重建仿真文件。`npm test` 与 `npm run test:extended` 用于回归检查。参考控制器可读取内部状态，不能作为视觉 Agent 的成绩。修改仿真会触发固定版本校验。
-- **早期脚本演示**　[三色堆叠](https://vegetabledogzy.github.io/robo-panda/media/stack.mp4) · [交换方块](https://vegetabledogzy.github.io/robo-panda/media/swap.mp4) · [遮挡记忆](https://vegetabledogzy.github.io/robo-panda/media/cover.mp4) · [试管入架](https://vegetabledogzy.github.io/robo-panda/media/tubes.mp4) · [四关练习区](https://vegetabledogzy.github.io/robo-panda/platform.html?lang=zh#stack) · [任务说明](docs/TASKS.md)。这些离线渲染视频使用已知布局，供理解任务流程。
+- **早期脚本演示**　[三色堆叠](https://vegetabledogzy.github.io/robo-panda/media/stack.mp4) · [交换方块](https://vegetabledogzy.github.io/robo-panda/media/swap.mp4) · [遮挡记忆](https://vegetabledogzy.github.io/robo-panda/media/cover.mp4) · [试管入架](https://vegetabledogzy.github.io/robo-panda/media/tubes.mp4) · [四关练习区](https://vegetabledogzy.github.io/robo-panda/platform.html?lang=zh#stack) · [任务说明](TASKS.md)。这些离线渲染视频使用已知布局，供理解任务流程。
 
 </details>
 
 ## 引用与许可
 
-[引用本项目](CITATION.cff) · [复制 BibTeX](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh#citation) · [第三方许可](NOTICE.md)
+[引用本项目](../CITATION.cff) · [复制 BibTeX](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh#citation) · [第三方许可](../NOTICE.md)
 
 ```bibtex
 @software{robo_panda_2026,
@@ -157,4 +157,4 @@ PANDA_AGENT=http://127.0.0.1:8000/act npm run bench -- \
 }
 ```
 
-原创代码与文档采用 [Apache-2.0](LICENSE)。研究和商业使用均可按许可进行。再分发时请保留适用的署名、许可和修改声明。模型及第三方组件保留各自许可，详见 [NOTICE.md](NOTICE.md)。
+原创代码与文档采用 [Apache-2.0](../LICENSE)。研究和商业使用均可按许可进行。再分发时请保留适用的署名、许可和修改声明。模型及第三方组件保留各自许可，详见 [NOTICE.md](../NOTICE.md)。

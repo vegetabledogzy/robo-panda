@@ -41,7 +41,7 @@ cd robo-panda
 python3 tools/native.py --export-only
 ```
 
-此步只用 Python 标准库。脚本从网页提取并校验 67 个网格，把它们写入 `.local/mjcf/assets/`，并将四个 XML 放到 `.local/mjcf/`。例如，要在已有的 MuJoCo 工程里导入试管场景，请加载 **.local/mjcf/tubes.xml**。移动模型时一起复制同级 assets 目录。直接打开仓库 models 下的 XML 会缺少网格。
+此步只用 Python 标准库。脚本从网页提取并校验 67 个网格，把它们写入 `.local/mjcf/assets/`，并将四个 XML 放到 `.local/mjcf/`。例如，要在已有的 MuJoCo 工程里导入试管场景，请加载 **.local/mjcf/tubes.xml**。移动模型时一起复制同级 assets 目录。直接打开 [tools/models](../tools/models) 中的 XML 会缺少网格。
 
 ## 3　用 Python 运行
 
