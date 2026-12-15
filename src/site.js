@@ -1,4 +1,7 @@
 applyLocale({
+ "移动方式": "Movement",
+ "拖动": "Drag",
+ "XYZ 点动": "XYZ jog",
  "只看屏幕，用鼠标左键拖动机械臂末端。从夹起一块积木到双臂准备早餐，全程在浏览器里完成。": "Watch the screen and left-drag the gripper. Lift a block or pack breakfast with two arms, all in your browser.",
  "实录": "Recordings",
  "开始盲测 ↓": "Start a blind test ↓",
@@ -43,7 +46,7 @@ applyLocale({
  "选择 Computer Use Agent，复制通用指令，开始盲测。在已开通 Skydive 的 Mac 版 ChatGPT 里粘贴指令，让它操作当前仿真窗口。": "Select Computer Use Agent, copy the prompt and start a blind run. If Skydive is available in ChatGPT for Mac, paste the prompt there and let it control the simulation window.",
  "Skydive 使用说明 ↗": "Skydive guide ↗",
  "03　看它怎么抓": "03　Watch the grasp",
- "左键拖动视图控制末端平移，竖条升降，横条开合。Agent 只看画面，逐题提交。最后查看首试通过率、用时和动作数。": "Left-drag in the scene to move the end effector. The vertical slider adjusts height. The horizontal slider controls grip. The agent works from the screen. Review first-attempt success, time and actions at the end.",
+ "选「拖动」可在画面上平移末端，用竖条升降。选「XYZ 点动」可按毫米步长移动。两种面板都能拖动滑条转腕。整组盲测使用同一面板。": "Drag in the scene and use the height slider, or select XYZ jog to move in millimeter steps. Both panels use wrist sliders. One panel applies to the whole blind run.",
  "也可使用其他支持看屏和鼠标拖动的 Agent。网页不调用 Skydive API，不接收模型密钥。正式盲测请另开新会话，只给 Agent 任务链接和通用指令，不展示练习录像。": "Any agent that can see the screen and drag a mouse can try. The page uses no Skydive API or model keys. For a blind run, start a new session and share only the test link and the generic prompt. Keep recordings out of that session.",
  "任务与数据来源": "Tasks and data sources",
  "浏览 48 条任务指令 ↗": "Explore all 48 tasks ↗",

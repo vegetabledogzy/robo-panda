@@ -7,7 +7,14 @@
 <meta property="og:description" content="基于 MuJoCo 的网页机械臂操作评测，包含 48 道任务和 28 种模板，支持鼠标拖动末端和纯视觉盲测。">
 <meta name="description" content="A lightweight MuJoCo benchmark for Computer Use agents. 48 tasks, 28 templates and mouse-driven robot arms. Runs in a browser on Mac.">
 <link rel="icon" href="media/mark.svg"><link rel="stylesheet" href="src/web.css?v=220a">
-<link rel="stylesheet" href="src/reels.css?v=2"></head>
+<link rel="stylesheet" href="src/reels.css?v=2">
+<style>
+#start-panel .panelHeading{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap}
+#start-panel .method{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#start-panel .method b{font-size:13px;font-weight:550;color:var(--sub)}
+#controller{height:40px}#controller button{padding:3px 15px;font-size:13px}
+#controller svg{width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.65;margin-right:6px}
+</style></head>
 <body>
 <header><nav class="wrap">
 <a class="brand" href="bench.html" aria-current="page"><img width="39" height="36" src="media/mark.svg" alt="">robo-panda</a>
@@ -40,7 +47,13 @@
 </section>
 </section>
 <section class="panel" id="start-panel">
-<div class="row"><h2>开始盲测</h2><span class="number">48 道任务　/　28 种模板</span></div>
+<div class="row">
+<div class="panelHeading"><h2>开始盲测</h2><span class="number">48 道任务　/　28 种模板</span></div>
+<div class="method"><b id="methodLabel">移动方式</b>
+<div class="switch" id="controller" role="group" aria-labelledby="methodLabel">
+<button aria-pressed="true" data-v="drag"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l11 8-5 1-3 5zM10 11l4 6"/></svg>拖动</button>
+<button aria-pressed="false" data-v="xyz"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16M7 5l3-3 3 3M7 15l3 3 3-3M5 7l-3 3 3 3M15 7l3 3-3 3"/></svg>XYZ 点动</button>
+</div></div></div>
 <div class="controls">
 <fieldset><legend>操作者</legend><div id="who" class="switch"><button aria-pressed="false" data-v="human">人类</button><button aria-pressed="true" data-v="agent">Computer Use Agent</button></div></fieldset>
 <fieldset><legend>题量</legend><div id="howmany" class="switch"><button aria-pressed="false" data-v="1">1 题</button><button aria-pressed="true" data-v="3">3 题</button><button aria-pressed="false" data-v="4">4 题</button><button aria-pressed="false" data-v="6">6 题</button><button aria-pressed="false" data-v="12">12 题</button><button aria-pressed="false" data-v="48">48 题</button></div></fieldset>
@@ -66,7 +79,7 @@
 <div class="steps">
 <article><b>01　打开网页</b><p>在 Mac 的桌面浏览器打开盲测。引擎和双臂模型都在网页里运行，无需安装 MuJoCo 或启动后端。</p></article>
 <article><b>02　让 Agent 接手</b><p>选择 Computer Use Agent，复制通用指令，开始盲测。在已开通 Skydive 的 Mac 版 ChatGPT 里粘贴指令，让它操作当前仿真窗口。</p><a href="https://learn.chatgpt.com/docs/features/skydive" rel="noopener" target="_blank">Skydive 使用说明 ↗</a></article>
-<article><b>03　看它怎么抓</b><p>左键拖动视图控制末端平移，竖条升降，横条开合。Agent 只看画面，逐题提交。最后查看首试通过率、用时和动作数。</p></article>
+<article><b>03　看它怎么抓</b><p>选「拖动」可在画面上平移末端，用竖条升降。选「XYZ 点动」可按毫米步长移动。两种面板都能拖动滑条转腕。整组盲测使用同一面板。</p></article>
 </div>
 <p class="aside">也可使用其他支持看屏和鼠标拖动的 Agent。网页不调用 Skydive API，不接收模型密钥。正式盲测请另开新会话，只给 Agent 任务链接和通用指令，不展示练习录像。</p>
 </section>
@@ -97,7 +110,7 @@
 <div class="row"><a href="https://github.com/vegetabledogzy/robo-panda/blob/main/CITATION.cff">CITATION.cff ↗</a><a href="https://github.com/vegetabledogzy/robo-panda">GitHub 仓库 ↗</a><a href="https://github.com/vegetabledogzy/robo-panda/blob/main/LICENSE">原创代码 Apache-2.0 ↗</a><a href="https://github.com/vegetabledogzy/robo-panda/blob/main/NOTICE.md">第三方署名 ↗</a></div>
 </section>
 <footer class="wrap"><small>本地计分，成绩不上传</small><div class="row"><a href="platform.html#stack">非盲测练习区 ↗</a><a href="https://github.com/vegetabledogzy/robo-panda/archive/refs/heads/main.zip">离线下载 ↓</a></div></footer>
-<script src="src/lang.js"></script><script src="src/site.js?v=reels2"></script>
+<script src="src/lang.js"></script><script src="src/site.js?v=xyz1"></script>
 <script src="src/reels.js"></script>
 <script src="src/mini.js"></script>
 <script>
@@ -111,20 +124,26 @@ for(const [id,zh,title] of [
  b.textContent=bi(zh,title);label.textContent=bi('进入练习 ↗','Practice ↗');a.append(b,label);$('tiles').append(a);
 }
 const chosen=id=>$(id).querySelector('[aria-pressed=true]').dataset.v;
+const dragPrompt=$('prompt').textContent;
+const xyzPrompt=bi('仅操作当前 robo-panda 仿真窗口。只看画面和任务目标，选择手臂和毫米步长，点击 XYZ 按键移动末端。俯视时 X+ 向下、Y+ 向右、Z+ 抬升，切换视角不改变方向。点击或拖动控制夹爪，拖动滑条转腕，等待物件稳定。禁止访问源码、DOM、网络、终端、调试工具和历史记录，不暂停、不复位、不刷新、不重开。完成后提交本题，直到看到最终报告。','Stay in the current robo-panda simulator. Use only the visible scene and goal. Select the arm and step in mm, then click the XYZ buttons. In Top view X+ points down, Y+ points right, and Z+ raises the gripper. Axes stay fixed when switching cameras. Click or drag to grip. Drag the sliders to rotate the wrist. Wait for objects to settle. Do not access source, the DOM, network, terminal, debugging tools or history. Do not pause, reset, reload or restart. Submit each task and stop at the final report.');
 function update(){
  const p=new URLSearchParams({lang:locale,blind:1,n:chosen('howmany'),by:chosen('who')});
+ const xyz=chosen('controller')==='xyz';
+ if(xyz)p.set('panel','xyz');
+ $('prompt').textContent=xyz?xyzPrompt:dragPrompt;
  if($('pool').value!=='-1')p.set('pool',$('pool').value);
  if($('limit').value!=='0')p.set('limit',$('limit').value);
  const button=$('launch').cloneNode(true);
- button.href='sim.html#'+p.toString();
+ button.href=(xyz?'sim.html?':'sim.html#')+p.toString();
  $('launch').replaceWith(button);
  const n=+chosen('howmany'),size=[10,22,4,12][+$('pool').value]||48;
  $('start').textContent=en?'Start '+n+(n===1?' task':' tasks'):'开始 '+n+' 题盲测';
  $('hint').textContent=n>size?bi('每抽完一轮题库再重新洗牌，每次布局都不同。',"After a full cycle, the pool reshuffles with new layouts."):bi('每次打开重新抽题，链接不含题目或布局。',"Fresh draw on open. The link contains no goals or layouts.");
 }
-for(const id of ['howmany','who'])for(const b of $(id).children)b.onclick=()=>{
+for(const id of ['howmany','who','controller'])for(const b of $(id).children)b.onclick=()=>{
  for(const opt of $(id).children)opt.setAttribute('aria-pressed',String(opt===b));update();
 };
+if(new URLSearchParams(runQuery).get('panel')==='xyz')$('controller').lastElementChild.click();
 $('pool').onchange=$('limit').onchange=update;
 async function copy(text,b){
  try{await navigator.clipboard.writeText(text);const old=b.textContent;b.textContent=bi('已复制',"Copied");setTimeout(()=>b.textContent=old,1600)}
@@ -143,7 +162,7 @@ function listRuns(){
   for(const [k,v] of saves){
    const row=document.createElement('div'),a=document.createElement('a'),b=document.createElement('button');
    row.className='row';a.href='sim.html#lang='+locale+'&blind=1&resume='+k.slice(prefix.length);
-   a.textContent=bi('继续本机进度 · 已交 ',"Resume · Submitted ")+v.batch.results.length+' / '+v.batch.count+'　'+new Date(v.updated).toLocaleString(en?'en-US':'zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+   a.textContent=(v.batch.panel==='xyz'?bi('XYZ 点动 · ','XYZ jog · '):'')+bi('继续本机进度 · 已交 ',"Resume · Submitted ")+v.batch.results.length+' / '+v.batch.count+'　'+new Date(v.updated).toLocaleString(en?'en-US':'zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
    b.textContent=bi('删除',"Delete");b.onclick=()=>{if(confirm(bi('永久删除这份本机进度？',"Permanently delete this local checkpoint?"))){localStorage.removeItem(k);listRuns()}};
    row.append(a,b);root.append(row);
   }

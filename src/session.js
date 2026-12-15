@@ -20,7 +20,7 @@ function checkpoint(){
  if(!batch||!['paused','live'].includes(mode))return false;
  try{
   const state=Object.fromEntries(fields.map(k=>[k,Array.from(d[k]||[])]));
-  const data={batch,trial,state,stats,arms,time:d.time,tick,side,view,fine,
+  const data={batch,trial,state,stats,arms,time:d.time,tick,side,view,fine,jogStep,
     round:{...round,seconds:elapsedTime()},updated:Date.now()};
   localStorage.setItem(prefix+slot,JSON.stringify(data));
   savedAt=performance.now();return true;
@@ -34,6 +34,9 @@ function startSession(params){
  }catch{}
  if(snap&&snap.batch.protocol===protocol&&snap.batch.results.length<snap.batch.count){
   slot=key;Object.assign(batch,snap.batch);
+  // The run, not the resume URL, owns the panel. Old saves used drag.
+  panelMode=snap.batch.panel==='xyz'?'xyz':'drag';
+  if(jogSteps.includes(snap.jogStep))jogStep=snap.jogStep;
   // Preserve coverage for in-progress runs saved under the previous name.
   for(const r of batch.results){
    if(r.suite==='Panda Dojo')r.suite=suites[3];
@@ -57,6 +60,7 @@ function startSession(params){
   slot=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
   prepare(drawTrial(batch));
  }
+ batch.panel=panelMode;
  try{sessionStorage.setItem(tabKey,slot)}catch{}
  construct();rebuild();run(true,true);
 }
@@ -152,6 +156,7 @@ function report(){
  $('score').textContent=s.pass+' / '+s.count+bi(' 通过'," passed");
  $('overview').textContent=(batch.complete?(batch.uninterrupted?bi('连续完成',"Uninterrupted"):bi('含中断或重试',"Interrupted or retried")):bi('提前交卷 · 共 ',"Ended early · ")+batch.count+bi(' 题'," tasks planned"))+
    bi('　首试通过率 '," · First-attempt pass rate ")+s.rate+bi('%　均分 ',"% · Mean ")+s.avg+bi('　用时 '," · Time ")+s.seconds+bi(' 秒　动作 '," s · Moves ")+s.moves+bi(' 次',"");
+ if(batch.panel==='xyz')$('overview').textContent+=bi('　·　XYZ 点动',' · XYZ jog');
  const table=$('scores');table.replaceChildren();
  for(const cells of [[bi('题目',"Task"),bi('任务集',"Suite"),bi('首试',"First"),bi('重试',"Retry"),bi('秒',"Sec"),bi('动作',"Moves"),bi('暂停',"Pauses"),bi('复位',"Resets"),bi('读档',"Resumes"),bi('结束',"End"),bi('判定',"Verdict")],
   ...rows.map(r=>[r.n+'　'+r.name,r.suite,r.score,r.retryScore??'—',r.seconds,r.moves,r.pauses,r.resets,r.restores,r.end,r.result])]){
@@ -161,7 +166,7 @@ function report(){
  const download=format=>{
   const keys=Object.keys(rows[0]);
   const quote=v=>'"'+String(v??'').replaceAll('"','""')+'"';
-  const meta=['protocol','version','engine','language','operator','limit','pool','count','complete','uninterrupted'];
+  const meta=['protocol','version','engine','language','operator','limit','pool','count','complete','uninterrupted','panel'];
   const csv=[[...meta,...keys],...rows.map(r=>[...meta.map(k=>batch[k]),...keys.map(k=>r[k])])]
     .map(r=>r.map(quote).join(',')).join('\r\n');
   const payload=format==='csv'?'\uFEFF'+csv:JSON.stringify({...batch,summary:s,bySuite},null,2);
@@ -172,6 +177,7 @@ function report(){
  $('csv').onclick=()=>download('csv');$('json').onclick=()=>download('json');
  $('again').onclick=()=>{const url=new URL(location.href);
   url.search='';url.hash=new URLSearchParams({lang:locale,blind:1,n:batch.count,by:batch.operator,pool:batch.pool,limit:batch.limit});
+  if(batch.panel==='xyz')url.hash+='&panel=xyz';
   if(location.search)location.replace(url);else{location.hash=url.hash;location.reload()}};
  $('report').oncancel=e=>e.preventDefault();
  $('report').showModal();

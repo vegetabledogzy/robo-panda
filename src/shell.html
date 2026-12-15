@@ -113,6 +113,58 @@ html[lang=en] #infoBox p{line-height:1.45;font-size:13px}
 html[lang=en] #report{width:min(1120px,96vw)}
 @media(max-width:1000px){html[lang=en] header .brand{display:none}html[lang=en] header button{padding:8px 6px}}
 @media(max-width:740px){html[lang=en] .blind header{height:98px;flex-direction:column;justify-content:center;gap:8px}html[lang=en] .blind main{height:calc(100dvh - 98px)}}
+/* Practice can change panels in place. Blind runs use the panel picked in the lobby. */
+.state:has(#panelSwitch:not([hidden])){display:flex;align-items:center;padding:5px 5px 5px 14px;gap:7px;flex-wrap:wrap}
+#panelSwitch{display:flex;gap:2px;margin-left:5px;padding-left:7px;border-left:1px solid #496072;pointer-events:auto}
+#panelSwitch button{background:none;color:#c5d4de;font-size:13px;border:0;border-radius:7px;padding:6px 12px;white-space:nowrap}
+#panelSwitch button[aria-pressed=true]{background:#d1f9eb;color:#115747}
+#panelSwitch button:hover:not([aria-pressed=true]){background:#ffffff16}
+body.xyz .state{white-space:nowrap}
+@media(max-width:1020px){.state:has(#panelSwitch:not([hidden])) #mode,.state:has(#panelSwitch:not([hidden])) .dot{display:none}
+.state:has(#panelSwitch:not([hidden])){left:12px;padding:4px}#panelSwitch{margin:0;border:0;padding:0}}
+@media(max-width:740px){.state:has(#panelSwitch:not([hidden])){top:72px}#panelSwitch button{padding-inline:9px}}
+.xyz #field{cursor:default}.xyz .eye{cursor:pointer}
+.xyz #panel{overflow-y:auto;gap:clamp(6px,.95vh,11px);padding-block:clamp(10px,1.7vh,20px)}
+.xyz #panel hr,.xyz #helpText{display:none}
+.xyz #panel .eye{height:clamp(83px,14vh,152px)}
+.xyz #panel .seg button{padding-block:6px}
+.xyz #grip{border-top:1px solid var(--line);padding-top:9px}
+#jawKeys,#stepKeys{display:flex;gap:5px}
+#jawKeys button,#stepKeys button{padding:5px 10px;font-size:12px;border-radius:8px;line-height:17px;white-space:nowrap}
+#stepKeys{gap:3px}
+#stepKeys button{min-width:clamp(35px,2.95vw,44px);padding-inline:5px;font-variant-numeric:tabular-nums}
+#stepKeys button[aria-pressed=true]{color:white;background:#147a67;border-color:#147a67}
+#jog{border-top:1px solid var(--line);padding-top:10px}
+#jog .row{font-size:13px;color:#455e6b}
+#jogKeys{display:grid;grid-template-columns:repeat(3,1fr) 1.18fr;grid-template-rows:repeat(3,clamp(34px,4.45vh,46px));gap:5px;margin-top:8px;align-items:stretch}
+#jogKeys button{font:650 14px/1 ui-monospace,Menlo,monospace;padding:0;gap:5px;touch-action:manipulation;color:#234758;border:1px solid #cfdce4;box-shadow:0 2px 2px #12335109}
+#jogKeys button:not(:disabled):active,#jawKeys button:not(:disabled):active{background:#c7f3e7;border-color:#29ad92}
+#jogKeys svg{width:16px;height:16px;stroke-width:2.2}
+#jogKeys .up{transform:rotate(-90deg)}#jogKeys .left{transform:rotate(180deg)}#jogKeys .down{transform:rotate(90deg)}
+#jogKeys button:disabled{opacity:.43;background:#e5ecef;box-shadow:none}
+#xMinus{grid-area:1/2}#yMinus{grid-area:2/1}#yPlus{grid-area:2/3}#xPlus{grid-area:3/2}
+#plane{grid-area:2/2;display:grid;place-content:center;color:#657e8d;font:600 13px ui-monospace,monospace;letter-spacing:1px}
+#zKeys{grid-area:1/4/4/5;display:grid;gap:5px;margin-left:6px;border-left:1px solid #dae4ea;padding-left:10px}
+#zKeys button{background:#e3f4ef;border-color:#bcded5;color:#146958}
+#jogKeys button:focus-visible{outline-offset:1px}
+@media(max-height:850px){
+ .xyz #panel{gap:6px;padding-block:10px}.xyz #panel .eye{height:clamp(82px,13.5vh,112px)}
+ .xyz #panel .track{height:31px}.xyz #infoBox{padding:8px 12px}.xyz #infoBox p{font-size:13px;margin-top:3px}
+ .xyz #panel #jog,.xyz #grip{padding-top:6px}.xyz #jogKeys{margin-top:6px}
+}
+@media(max-height:740px){
+ .xyz #panel{gap:5px;padding-block:7px}.xyz #panel .track{height:28px}
+ .xyz #panel .eye{height:clamp(76px,12vh,93px)}
+ .xyz #jogKeys{grid-template-rows:repeat(3,31px);gap:4px}
+ .xyz #panel .seg{padding:2px}.xyz #panel .seg button{padding-block:4px}
+ .xyz #infoBox{padding:6px 10px}.xyz #infoBox p{line-height:1.35;font-size:12px}
+ .xyz #fine,.xyz #zero,.xyz #jawKeys button,.xyz #stepKeys button{padding-block:4px}
+ .xyz #panel #jog,.xyz #grip{padding-top:4px}
+}
+@media(max-height:670px){
+ .xyz #panel .track{height:25px}.xyz #panel .eye{height:70px}.xyz #panel{gap:4px}
+ .xyz #jogKeys{grid-template-rows:repeat(3,28px)}.xyz #panel .seg button{padding-block:3px}
+}
 </style></head>
 <body>
 <header>
@@ -126,7 +178,8 @@ html[lang=en] #report{width:min(1120px,96vw)}
 <main>
 <canvas id="gl"></canvas>
 <div id="field">
-<div class="state"><i class="dot"></i> <span id="mode">布置场景</span></div>
+<div class="state"><i class="dot"></i> <span id="mode">布置场景</span>
+<div id="panelSwitch" role="group" aria-label="移动方式" hidden><button id="dragPanel" aria-pressed="true">拖动</button><button id="xyzPanel" aria-pressed="false">XYZ 点动</button></div></div>
 <div id="views"><button class="active">全景</button><button>俯视</button><button>侧视</button></div>
 <div id="rise" hidden><b>上升</b><div id="vert"><div class="fill" id="vfill"></div><div class="handle" id="vknob">↕</div></div><b>下降</b></div>
 <div class="guide"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M5 10h14m-7-8v8"/><path stroke-width="3" d="M9 6v1"/></svg><span id="hint">左键拖动物件布置场景，切到俯视更容易对齐</span></div>
@@ -150,7 +203,18 @@ html[lang=en] #report{width:min(1120px,96vw)}
 <div class="row"><h3>指尖俯视</h3><button id="fine">微调 × 0.2</button></div>
 <div class="eyes"><div class="eye active" id="eye0"><b class="eyetag">L</b></div><div class="eye" id="eye1"><b class="eyetag">R</b></div></div>
 <div class="seg" id="arms"><button>左臂</button><button>右臂</button></div>
-<div id="grip"><div class="row"><b>夹爪开合</b><span class="small">张开　→　夹紧</span></div>
+<section id="jog" aria-label="末端点动" hidden>
+<div class="row"><b>步长 · mm</b><div id="stepKeys" role="group" aria-label="移动步长（毫米）"><button id="mm1">1</button><button id="mm5">5</button><button id="mm10">10</button><button id="mm50">50</button></div></div>
+<div id="jogKeys" role="group" aria-label="工作台坐标轴">
+<button id="xMinus" aria-label="X−"><svg class="up" aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>X−</button>
+<button id="yMinus" aria-label="Y−"><svg class="left" aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>Y−</button>
+<span id="plane" aria-hidden="true">XY</span>
+<button id="yPlus" aria-label="Y+">Y+<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
+<button id="xPlus" aria-label="X+"><svg class="down" aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>X+</button>
+<div id="zKeys"><button id="zPlus" aria-label="Z+"><svg class="up" aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>Z+</button>
+<button id="zMinus" aria-label="Z−"><svg class="down" aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>Z−</button></div>
+</div></section>
+<div id="grip"><div class="row"><b>夹爪开合</b><span class="small" id="jawHint">张开　→　夹紧</span><div id="jawKeys" hidden><button id="jawOpen">张开</button><button id="jawClose">夹紧</button></div></div>
 <div class="track" id="pinch"><div class="rail" id="horiz"><div id="hfill" class="fill"></div><div class="handle" id="hknob">↔</div></div></div></div>
 <hr>
 <div class="row"><h3>腕部姿态</h3><button id="zero">摆正手腕</button></div>
@@ -170,6 +234,7 @@ html[lang=en] #report{width:min(1120px,96vw)}
 <dialog id="manual"><div class="row"><h2>如何操作双臂</h2><button id="gotIt">知道了</button></div>
 <h3>布置工作台</h3><p>选一关，按住鼠标左键拖动物件，或点「随机布置」。俯视便于调整前后距离，侧视便于观察抓取高度。开始后只能移动机械臂。</p>
 <h3>平移和升降</h3><p>选左臂或右臂，在主画面空白处按住左键拖动。也可以在对应的指尖小窗上拖动，让十字对准物体。用竖条控制高度，等机械臂跟上后再做下一步。</p>
+<h3>XYZ 点动</h3><p>练习时可在画面左上角切换。选好毫米步长，点击一次移动一步。以俯视图为准，X+ 向下，Y+ 向右，Z+ 抬升。切换视角不改变方向。开合和转腕仍可拖动，微调只影响转腕。</p>
 <h3>夹取和放置</h3><p>向右拖开合条夹紧，向左拖到底松开。打开微调后，平移、升降和转腕的幅度缩小到五分之一。抓杯子时夹住顶部方柄，按按钮时先合拢夹爪。</p>
 <h3>归位和验收</h3><p>双爪完全张开，抬到竖条上方三分之一，左爪回到绿色圆环上方，右爪回到蓝色圆环上方。待物件停稳，由布置者点「结束并验收」。</p>
 <div class="small">本地 MuJoCo 双臂仿真，不连接实体设备。任务受 RoboDojo 启发，使用独立计分规则。盲测中隐藏评分和物体坐标。可在试验记录中导出已验收各轮的数据。</div>

@@ -113,6 +113,58 @@ html[lang=en] #infoBox p{line-height:1.45;font-size:13px}
 html[lang=en] #report{width:min(1120px,96vw)}
 @media(max-width:1000px){html[lang=en] header .brand{display:none}html[lang=en] header button{padding:8px 6px}}
 @media(max-width:740px){html[lang=en] .blind header{height:98px;flex-direction:column;justify-content:center;gap:8px}html[lang=en] .blind main{height:calc(100dvh - 98px)}}
+/* Practice can change panels in place. Blind runs use the panel picked in the lobby. */
+.state:has(#panelSwitch:not([hidden])){display:flex;align-items:center;padding:5px 5px 5px 14px;gap:7px;flex-wrap:wrap}
+#panelSwitch{display:flex;gap:2px;margin-left:5px;padding-left:7px;border-left:1px solid #496072;pointer-events:auto}
+#panelSwitch button{background:none;color:#c5d4de;font-size:13px;border:0;border-radius:7px;padding:6px 12px;white-space:nowrap}
+#panelSwitch button[aria-pressed=true]{background:#d1f9eb;color:#115747}
+#panelSwitch button:hover:not([aria-pressed=true]){background:#ffffff16}
+body.xyz .state{white-space:nowrap}
+@media(max-width:1020px){.state:has(#panelSwitch:not([hidden])) #mode,.state:has(#panelSwitch:not([hidden])) .dot{display:none}
+.state:has(#panelSwitch:not([hidden])){left:12px;padding:4px}#panelSwitch{margin:0;border:0;padding:0}}
+@media(max-width:740px){.state:has(#panelSwitch:not([hidden])){top:72px}#panelSwitch button{padding-inline:9px}}
+.xyz #field{cursor:default}.xyz .eye{cursor:pointer}
+.xyz #panel{overflow-y:auto;gap:clamp(6px,.95vh,11px);padding-block:clamp(10px,1.7vh,20px)}
+.xyz #panel hr,.xyz #helpText{display:none}
+.xyz #panel .eye{height:clamp(83px,14vh,152px)}
+.xyz #panel .seg button{padding-block:6px}
+.xyz #grip{border-top:1px solid var(--line);padding-top:9px}
+#jawKeys,#stepKeys{display:flex;gap:5px}
+#jawKeys button,#stepKeys button{padding:5px 10px;font-size:12px;border-radius:8px;line-height:17px;white-space:nowrap}
+#stepKeys{gap:3px}
+#stepKeys button{min-width:clamp(35px,2.95vw,44px);padding-inline:5px;font-variant-numeric:tabular-nums}
+#stepKeys button[aria-pressed=true]{color:white;background:#147a67;border-color:#147a67}
+#jog{border-top:1px solid var(--line);padding-top:10px}
+#jog .row{font-size:13px;color:#455e6b}
+#jogKeys{display:grid;grid-template-columns:repeat(3,1fr) 1.18fr;grid-template-rows:repeat(3,clamp(34px,4.45vh,46px));gap:5px;margin-top:8px;align-items:stretch}
+#jogKeys button{font:650 14px/1 ui-monospace,Menlo,monospace;padding:0;gap:5px;touch-action:manipulation;color:#234758;border:1px solid #cfdce4;box-shadow:0 2px 2px #12335109}
+#jogKeys button:not(:disabled):active,#jawKeys button:not(:disabled):active{background:#c7f3e7;border-color:#29ad92}
+#jogKeys svg{width:16px;height:16px;stroke-width:2.2}
+#jogKeys .up{transform:rotate(-90deg)}#jogKeys .left{transform:rotate(180deg)}#jogKeys .down{transform:rotate(90deg)}
+#jogKeys button:disabled{opacity:.43;background:#e5ecef;box-shadow:none}
+#xMinus{grid-area:1/2}#yMinus{grid-area:2/1}#yPlus{grid-area:2/3}#xPlus{grid-area:3/2}
+#plane{grid-area:2/2;display:grid;place-content:center;color:#657e8d;font:600 13px ui-monospace,monospace;letter-spacing:1px}
+#zKeys{grid-area:1/4/4/5;display:grid;gap:5px;margin-left:6px;border-left:1px solid #dae4ea;padding-left:10px}
+#zKeys button{background:#e3f4ef;border-color:#bcded5;color:#146958}
+#jogKeys button:focus-visible{outline-offset:1px}
+@media(max-height:850px){
+ .xyz #panel{gap:6px;padding-block:10px}.xyz #panel .eye{height:clamp(82px,13.5vh,112px)}
+ .xyz #panel .track{height:31px}.xyz #infoBox{padding:8px 12px}.xyz #infoBox p{font-size:13px;margin-top:3px}
+ .xyz #panel #jog,.xyz #grip{padding-top:6px}.xyz #jogKeys{margin-top:6px}
+}
+@media(max-height:740px){
+ .xyz #panel{gap:5px;padding-block:7px}.xyz #panel .track{height:28px}
+ .xyz #panel .eye{height:clamp(76px,12vh,93px)}
+ .xyz #jogKeys{grid-template-rows:repeat(3,31px);gap:4px}
+ .xyz #panel .seg{padding:2px}.xyz #panel .seg button{padding-block:4px}
+ .xyz #infoBox{padding:6px 10px}.xyz #infoBox p{line-height:1.35;font-size:12px}
+ .xyz #fine,.xyz #zero,.xyz #jawKeys button,.xyz #stepKeys button{padding-block:4px}
+ .xyz #panel #jog,.xyz #grip{padding-top:4px}
+}
+@media(max-height:670px){
+ .xyz #panel .track{height:25px}.xyz #panel .eye{height:70px}.xyz #panel{gap:4px}
+ .xyz #jogKeys{grid-template-rows:repeat(3,28px)}.xyz #panel .seg button{padding-block:3px}
+}
 </style></head>
 <body>
 <header>
@@ -126,7 +178,8 @@ html[lang=en] #report{width:min(1120px,96vw)}
 <main>
 <canvas id="gl"></canvas>
 <div id="field">
-<div class="state"><i class="dot"></i> <span id="mode">布置场景</span></div>
+<div class="state"><i class="dot"></i> <span id="mode">布置场景</span>
+<div id="panelSwitch" role="group" aria-label="移动方式" hidden><button id="dragPanel" aria-pressed="true">拖动</button><button id="xyzPanel" aria-pressed="false">XYZ 点动</button></div></div>
 <div id="views"><button class="active">全景</button><button>俯视</button><button>侧视</button></div>
 <div id="rise" hidden><b>上升</b><div id="vert"><div class="fill" id="vfill"></div><div class="handle" id="vknob">↕</div></div><b>下降</b></div>
 <div class="guide"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M5 10h14m-7-8v8"/><path stroke-width="3" d="M9 6v1"/></svg><span id="hint">左键拖动物件布置场景，切到俯视更容易对齐</span></div>
@@ -150,7 +203,18 @@ html[lang=en] #report{width:min(1120px,96vw)}
 <div class="row"><h3>指尖俯视</h3><button id="fine">微调 × 0.2</button></div>
 <div class="eyes"><div class="eye active" id="eye0"><b class="eyetag">L</b></div><div class="eye" id="eye1"><b class="eyetag">R</b></div></div>
 <div class="seg" id="arms"><button>左臂</button><button>右臂</button></div>
-<div id="grip"><div class="row"><b>夹爪开合</b><span class="small">张开　→　夹紧</span></div>
+<section id="jog" aria-label="末端点动" hidden>
+<div class="row"><b>步长 · mm</b><div id="stepKeys" role="group" aria-label="移动步长（毫米）"><button id="mm1">1</button><button id="mm5">5</button><button id="mm10">10</button><button id="mm50">50</button></div></div>
+<div id="jogKeys" role="group" aria-label="工作台坐标轴">
+<button id="xMinus" aria-label="X−"><svg class="up" aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>X−</button>
+<button id="yMinus" aria-label="Y−"><svg class="left" aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>Y−</button>
+<span id="plane" aria-hidden="true">XY</span>
+<button id="yPlus" aria-label="Y+">Y+<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
+<button id="xPlus" aria-label="X+"><svg class="down" aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>X+</button>
+<div id="zKeys"><button id="zPlus" aria-label="Z+"><svg class="up" aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>Z+</button>
+<button id="zMinus" aria-label="Z−"><svg class="down" aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>Z−</button></div>
+</div></section>
+<div id="grip"><div class="row"><b>夹爪开合</b><span class="small" id="jawHint">张开　→　夹紧</span><div id="jawKeys" hidden><button id="jawOpen">张开</button><button id="jawClose">夹紧</button></div></div>
 <div class="track" id="pinch"><div class="rail" id="horiz"><div id="hfill" class="fill"></div><div class="handle" id="hknob">↔</div></div></div></div>
 <hr>
 <div class="row"><h3>腕部姿态</h3><button id="zero">摆正手腕</button></div>
@@ -170,6 +234,7 @@ html[lang=en] #report{width:min(1120px,96vw)}
 <dialog id="manual"><div class="row"><h2>如何操作双臂</h2><button id="gotIt">知道了</button></div>
 <h3>布置工作台</h3><p>选一关，按住鼠标左键拖动物件，或点「随机布置」。俯视便于调整前后距离，侧视便于观察抓取高度。开始后只能移动机械臂。</p>
 <h3>平移和升降</h3><p>选左臂或右臂，在主画面空白处按住左键拖动。也可以在对应的指尖小窗上拖动，让十字对准物体。用竖条控制高度，等机械臂跟上后再做下一步。</p>
+<h3>XYZ 点动</h3><p>练习时可在画面左上角切换。选好毫米步长，点击一次移动一步。以俯视图为准，X+ 向下，Y+ 向右，Z+ 抬升。切换视角不改变方向。开合和转腕仍可拖动，微调只影响转腕。</p>
 <h3>夹取和放置</h3><p>向右拖开合条夹紧，向左拖到底松开。打开微调后，平移、升降和转腕的幅度缩小到五分之一。抓杯子时夹住顶部方柄，按按钮时先合拢夹爪。</p>
 <h3>归位和验收</h3><p>双爪完全张开，抬到竖条上方三分之一，左爪回到绿色圆环上方，右爪回到蓝色圆环上方。待物件停稳，由布置者点「结束并验收」。</p>
 <div class="small">本地 MuJoCo 双臂仿真，不连接实体设备。任务受 RoboDojo 启发，使用独立计分规则。盲测中隐藏评分和物体坐标。可在试验记录中导出已验收各轮的数据。</div>
@@ -227,6 +292,16 @@ function applyLocale(dictionary){
 }
 
 applyLocale({
+ "移动方式": "Movement",
+ "拖动": "Drag",
+ "XYZ 点动": "XYZ jog",
+ "末端点动": "Jog the gripper",
+ "步长 · mm": "Step · mm",
+ "移动步长（毫米）": "Step size in millimeters",
+ "工作台坐标轴": "Table axes",
+ "张开": "Open",
+ "夹紧": "Close",
+ "练习时可在画面左上角切换。选好毫米步长，点击一次移动一步。以俯视图为准，X+ 向下，Y+ 向右，Z+ 抬升。切换视角不改变方向。开合和转腕仍可拖动，微调只影响转腕。": "Switch panels at the top left in practice. Choose a step in mm. Each click moves the target one step. In Top view, X+ points down and Y+ points right. Z+ lifts the hand. Changing the camera keeps the same axes. Drag to adjust grip and wrist. Fine mode affects only the wrist.",
  "robo-panda · 双臂操控实验室": "robo-panda · Dual-arm simulator",
  "MuJoCo · 仿真": "MuJoCo · Simulation",
  "任务": "Tasks",
@@ -1403,7 +1478,7 @@ function checkpoint(){
  if(!batch||!['paused','live'].includes(mode))return false;
  try{
   const state=Object.fromEntries(fields.map(k=>[k,Array.from(d[k]||[])]));
-  const data={batch,trial,state,stats,arms,time:d.time,tick,side,view,fine,
+  const data={batch,trial,state,stats,arms,time:d.time,tick,side,view,fine,jogStep,
     round:{...round,seconds:elapsedTime()},updated:Date.now()};
   localStorage.setItem(prefix+slot,JSON.stringify(data));
   savedAt=performance.now();return true;
@@ -1417,6 +1492,9 @@ function startSession(params){
  }catch{}
  if(snap&&snap.batch.protocol===protocol&&snap.batch.results.length<snap.batch.count){
   slot=key;Object.assign(batch,snap.batch);
+  // The run, not the resume URL, owns the panel. Old saves used drag.
+  panelMode=snap.batch.panel==='xyz'?'xyz':'drag';
+  if(jogSteps.includes(snap.jogStep))jogStep=snap.jogStep;
   // Preserve coverage for in-progress runs saved under the previous name.
   for(const r of batch.results){
    if(r.suite==='Panda Dojo')r.suite=suites[3];
@@ -1440,6 +1518,7 @@ function startSession(params){
   slot=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
   prepare(drawTrial(batch));
  }
+ batch.panel=panelMode;
  try{sessionStorage.setItem(tabKey,slot)}catch{}
  construct();rebuild();run(true,true);
 }
@@ -1535,6 +1614,7 @@ function report(){
  $('score').textContent=s.pass+' / '+s.count+bi(' 通过'," passed");
  $('overview').textContent=(batch.complete?(batch.uninterrupted?bi('连续完成',"Uninterrupted"):bi('含中断或重试',"Interrupted or retried")):bi('提前交卷 · 共 ',"Ended early · ")+batch.count+bi(' 题'," tasks planned"))+
    bi('　首试通过率 '," · First-attempt pass rate ")+s.rate+bi('%　均分 ',"% · Mean ")+s.avg+bi('　用时 '," · Time ")+s.seconds+bi(' 秒　动作 '," s · Moves ")+s.moves+bi(' 次',"");
+ if(batch.panel==='xyz')$('overview').textContent+=bi('　·　XYZ 点动',' · XYZ jog');
  const table=$('scores');table.replaceChildren();
  for(const cells of [[bi('题目',"Task"),bi('任务集',"Suite"),bi('首试',"First"),bi('重试',"Retry"),bi('秒',"Sec"),bi('动作',"Moves"),bi('暂停',"Pauses"),bi('复位',"Resets"),bi('读档',"Resumes"),bi('结束',"End"),bi('判定',"Verdict")],
   ...rows.map(r=>[r.n+'　'+r.name,r.suite,r.score,r.retryScore??'—',r.seconds,r.moves,r.pauses,r.resets,r.restores,r.end,r.result])]){
@@ -1544,7 +1624,7 @@ function report(){
  const download=format=>{
   const keys=Object.keys(rows[0]);
   const quote=v=>'"'+String(v??'').replaceAll('"','""')+'"';
-  const meta=['protocol','version','engine','language','operator','limit','pool','count','complete','uninterrupted'];
+  const meta=['protocol','version','engine','language','operator','limit','pool','count','complete','uninterrupted','panel'];
   const csv=[[...meta,...keys],...rows.map(r=>[...meta.map(k=>batch[k]),...keys.map(k=>r[k])])]
     .map(r=>r.map(quote).join(',')).join('\r\n');
   const payload=format==='csv'?'\uFEFF'+csv:JSON.stringify({...batch,summary:s,bySuite},null,2);
@@ -1555,6 +1635,7 @@ function report(){
  $('csv').onclick=()=>download('csv');$('json').onclick=()=>download('json');
  $('again').onclick=()=>{const url=new URL(location.href);
   url.search='';url.hash=new URLSearchParams({lang:locale,blind:1,n:batch.count,by:batch.operator,pool:batch.pool,limit:batch.limit});
+  if(batch.panel==='xyz')url.hash+='&panel=xyz';
   if(location.search)location.replace(url);else{location.hash=url.hash;location.reload()}};
  $('report').oncancel=e=>e.preventDefault();
  $('report').showModal();
@@ -1577,6 +1658,64 @@ function message(){
 function changeView(i){
  view=i;chosen('views',i);resizeScene();render()
 }
+// The two panels command the same bounded, rate-limited MuJoCo target.
+// Only the drag panel maps screen pixels through the randomized pointer gains.
+const jogSteps=[1,5,10,50];
+const workspaceBounds=[[-.041,.302],[-.361,.361],[low,high]];
+const jogKeys=[
+ ['xMinus',0,-1],['xPlus',0,1],['yMinus',1,-1],['yPlus',1,1],['zMinus',2,-1],['zPlus',2,1]
+];
+let panelMode=new URLSearchParams(runQuery).get('panel')==='xyz'?'xyz':'drag',jogStep=10;
+function countMove(){
+ if(!batch)stats.panel=!stats.panel||stats.panel===panelMode?panelMode:'mixed';
+ stats.moves++;
+}
+function updateJog(){
+ const arm=arms[side];
+ for(const [id,axis,direction] of jogKeys){
+  const edge=workspaceBounds[axis][direction>0?1:0];
+  $(id).disabled=direction*(edge-arm.goal[axis])<=1e-9;
+ }
+ $('jawOpen').disabled=arm.grip===0;
+ $('jawClose').disabled=arm.grip===1;
+}
+function chooseStep(mm){
+ jogStep=mm;
+ for(const n of jogSteps)$('mm'+n).ariaPressed=String(n===mm);
+}
+function jogging(){return mode==='live'&&panelMode==='xyz'&&!drag}
+for(const n of jogSteps)$('mm'+n).onclick=()=>{if(jogging())chooseStep(n)};
+for(const [id,axis,direction] of jogKeys)$(id).onclick=()=>{
+ if(!jogging()||$(id).disabled)return;
+ const g=arms[side].goal;
+ g[axis]=clamp(g[axis]+direction*jogStep/1000,...workspaceBounds[axis]);
+ countMove();bars();
+};
+for(const [id,grip] of [['jawOpen',0],['jawClose',1]])$(id).onclick=()=>{
+ if(!jogging()||arms[side].grip===grip)return;
+ arms[side].grip=grip;countMove();bars();
+};
+function syncPanel(){
+ const xyz=panelMode==='xyz',live=mode==='live';
+ if(mode==='setup')$('desc').textContent=xyz&&trial.level===3?
+  bi('镜头和物理条件随机变化。XYZ 按键始终按所选毫米步长移动目标。','Camera and physics vary. XYZ buttons always step the target in millimeters.'):descs[trial.level-1];
+ $('panelSwitch').hidden=!!batch;
+ $('dragPanel').ariaPressed=String(!xyz);
+ $('xyzPanel').ariaPressed=String(xyz);
+ document.body.classList.toggle('xyz',xyz&&live);
+ $('rise').hidden=!live||xyz;
+ $('jog').hidden=$('jawKeys').hidden=!xyz;
+ $('jawHint').hidden=xyz;
+ $('fine').textContent=xyz?bi('手腕微调 × 0.2','Fine wrist × 0.2'):bi('微调 × 0.2','Fine × 0.2');
+ if(xyz)chooseStep(jogStep);
+}
+$('panelSwitch').onpointerdown=e=>e.stopPropagation();
+for(const name of ['drag','xyz'])$(name+'Panel').onclick=()=>{
+ if(batch||drag||panelMode===name||!['setup','live'].includes(mode))return;
+ panelMode=name;$('panel').scrollTop=0;syncPanel();
+ if(mode==='live'){selectArm(side);resizeScene();render()}
+};
+$('panel').onscroll=()=>{if(['live','paused','done'].includes(mode)){resizeScene();render()}};
 function config(){
  mode='setup';$('uiLang').hidden=false;drag=null;side=0;fine=false;
  for(const n of ['edit','history'])$(n).hidden=false;
@@ -1586,9 +1725,9 @@ function config(){
  $('taskPicker').value=String(t.k);chosen('levels',t.level-1);
  for(const b of $('nav').children)b.disabled=false;
  $('title').textContent=title;$('over').textContent=en.toUpperCase();$('num').textContent=String(t.k+1).padStart(2,'0')+' / '+tasks.length;
- $('summary').textContent=objective(t);$('explain').textContent=help;$('desc').textContent=descs[t.level-1];
+ $('summary').textContent=objective(t);$('explain').textContent=help;
  $('sequence').hidden=t.k!==0;$('swatches').innerHTML=shades(t.order);$('orderSelect').value=t.order.join('');
- message();rebuild();changeView(view);$('loading').hidden=true
+ syncPanel();message();rebuild();changeView(view);$('loading').hidden=true
 }
 async function layout(t,resetView=false){
  if(!['setup','done'].includes(mode))return;
@@ -1609,6 +1748,7 @@ buttons('views',changeView);
 $('views').onpointerdown=e=>e.stopPropagation();
 function bars(){
  const a=arms[side],g=a.goal;
+ if(panelMode==='xyz')updateJog();
  const h=(g[2]-low)/(high-low)*100+'%',q=a.grip*100+'%';
  $('vknob').style.bottom=h;$('vfill').style.height=h;$('hknob').style.left=q;$('hfill').style.width=q;
  for(let j=0;j<3;j++)$('knob'+j).style.left=50+g[j+3]/angles[j]*50+'%'
@@ -1618,11 +1758,16 @@ function selectArm(i){
  for(let j of [0,1])$('eye'+j).classList.toggle('active',side===j);
  $('mode').textContent=(batch?bi('盲测中  /  ',"Blind  /  "):bi('练习中  /  ',"Practice  /  "))+(i===0?bi('左臂',"Left arm"):bi('右臂',"Right arm"));
  $('hint').textContent=(side?bi('右臂',"Right arm"):bi('左臂',"Left arm"))+bi('　·　拖动画面平移　·　竖条升降　·　横条开合'," · Drag to move · Vertical for height · Horizontal for grip");
+ if(panelMode==='xyz'){
+  if(batch)$('mode').textContent+=bi('　·　XYZ 点动',' · XYZ jog');
+  $('hint').textContent=bi('俯视图中 X+ 向下，Y+ 向右　·　Z+ 抬升','Top view · X+ down · Y+ right · Z+ up');
+  if(!batch&&trial.k<4)$('hint').textContent+=bi('　·　验收前张开双爪，抬回圆环上方',' · Finish with open hands above the rings');
+ }
  $('fine').classList.toggle('active',fine);bars()
 }
 buttons('arms',selectArm);
 $('fine').onclick=()=>{fine=!fine;selectArm(side)};
-$('zero').onclick=()=>{if(mode==='live'){arms[side].goal.splice(3,3,0,0,0);stats.moves++;bars()}};
+$('zero').onclick=()=>{if(mode==='live'){arms[side].goal.splice(3,3,0,0,0);countMove();bars()}};
 function pointerDown(e,type){
  if(drag||e.button!==0||!e.isPrimary||!['setup','live'].includes(mode))return;
  const el=e.currentTarget;
@@ -1633,6 +1778,7 @@ function pointerDown(e,type){
   Object.assign(info,{type:'layout',i,start:trial.p[i].slice()})
  }else{
   if(type==='wrist')selectArm(+el.id.slice(-1));
+  if(panelMode==='xyz'&&['xy','wrist','z'].includes(type))return;
   const r=el.getBoundingClientRect();
   const span=Math.max(1,type==='z'?$('vert').getBoundingClientRect().height:type==='wrist'?r.width:type==='xy'?1:el.firstElementChild.getBoundingClientRect().width);
   Object.assign(info,{i:side,start:arms[side].goal.slice(),close:arms[side].grip,amp:fine?.2:1,span})
@@ -1643,7 +1789,7 @@ function pointerMove(e){
  if(!drag||drag.id!==e.pointerId)return;
  const {start:g,i,span,amp,type}=drag,dx=e.clientX-drag.x,dy=e.clientY-drag.y;
  if(!drag.changed&&Math.hypot(dx,dy)<1.3)return;
- if(!drag.changed&&mode==='live')stats.moves++;
+ if(!drag.changed&&mode==='live')countMove();
  drag.changed=true;
  const c=Math.cos(yaw),s=Math.sin(yaw),k=Math.sin(angle);
  if(mode==='setup'){
@@ -1656,9 +1802,9 @@ function pointerMove(e){
  if(type==='xy'||type==='wrist'){
   const u=dx*trial.gain[0]*amp*(type==='xy'?1/scale:.216/span);
   const v=dy*trial.gain[1]*amp*(type==='xy'?1/(scale*k):.216/span);
-  a.goal[0]=clamp(g[0]-s*u+c*v,-.041,.302);
-  a.goal[1]=clamp(g[1]+c*u+s*v,-.361,.361)
- }else if(type==='z')a.goal[2]=clamp(g[2]-dy*(high-low)*amp*trial.gain[2]/span,low,high);
+  a.goal[0]=clamp(g[0]-s*u+c*v,...workspaceBounds[0]);
+  a.goal[1]=clamp(g[1]+c*u+s*v,...workspaceBounds[1])
+ }else if(type==='z')a.goal[2]=clamp(g[2]-dy*(high-low)*amp*trial.gain[2]/span,...workspaceBounds[2]);
  else if(type==='jaw')a.grip=clamp(drag.close+dx/span,0,1);
  else {
   const j=+type,range=angles[j];
@@ -1679,7 +1825,7 @@ function run(prepared=false,continuing=false){
   drag=null;mode='live';if(!continuing){side=0;fine=false}if(!prepared)prepare(trial);
   $('uiLang').hidden=true;for(let b of $('nav').children)b.disabled=true;
   $('edit').hidden=$('history').hidden=true;
-  $('panel').hidden=$('rise').hidden=$('finish').hidden=false;
+  $('panel').hidden=$('finish').hidden=false;syncPanel();
   $('brief').textContent=batch?bi('任务目标',"Task goal"):tasks[trial.k][0];$('rule').textContent=objective(trial);
   if(!batch)$('helpText').textContent=trial.k<4?bi('完成后双爪张开，抬高并回到各自圆环上方。',"Finish with both hands open, raised above their home rings."):bi('按本题目标验收。放置后应脱离物件并等待稳定。',"Follow the goal. Release placed objects and let them settle.");
   $('target').hidden=trial.k!==0;$('target').innerHTML=trial.k?'':bi('底 → 顶　',"Base → top  ")+shades(trial.order);
@@ -1704,7 +1850,7 @@ $('start').onclick=()=>{if(mode==='setup')run()};
 const key='robo-panda-local-v1';let history=[],persist=true;
 if(!batch)try{history=JSON.parse(localStorage.getItem(key)||localStorage.getItem('panda-dojo-local-v1')||'[]');if(!Array.isArray(history))history=[]}catch{persist=false}
 function save(r){
- const st=stats,rec={judgeVersion,layout:JSON.stringify(trial),date:new Date().toISOString(),task:trial.k,level:trial.level,score:r.score,seconds:Math.round((performance.now()-st.begin)/1000),moves:st.moves,lifts:st.lifts,losses:st.losses,recovered:st.recovered,reason:r.reason};
+ const st=stats,rec={judgeVersion,panel:st.panel||panelMode,layout:JSON.stringify(trial),date:new Date().toISOString(),task:trial.k,level:trial.level,score:r.score,seconds:Math.round((performance.now()-st.begin)/1000),moves:st.moves,lifts:st.lifts,losses:st.losses,recovered:st.recovered,reason:r.reason};
  history.push(rec);
  try{localStorage.setItem(key,JSON.stringify(history))}catch{persist=false}
  return rec
@@ -1746,7 +1892,7 @@ $('history').onclick=()=>{
 };
 $('dismiss').onclick=()=>$('records').close();
 $('export').onclick=()=>{
- const rows=[[bi('验收时间 UTC',"Reviewed UTC"),bi('关卡',"Task"),bi('难度',"Difficulty"),bi('得分',"Score"),bi('用时秒',"Time (s)"),bi('操作次数',"Move count"),bi('提起次数',"Lifts"),bi('夹紧时滑落',"Slips"),bi('再次夹起',"Recoveries"),bi('结果',"Result"),bi('本轮布局与参数 JSON',"Layout and parameters (JSON)"),bi('裁判版本',"Judge version")],...history.map(r=>[r.date,tasks[r.task][0],levels[r.level-1],r.score,r.seconds,r.moves,r.lifts,r.losses,r.recovered,r.reason||bi('成功',"Success"),r.layout||'',r.judgeVersion||'legacy'])];
+ const rows=[[bi('验收时间 UTC',"Reviewed UTC"),bi('关卡',"Task"),bi('难度',"Difficulty"),bi('得分',"Score"),bi('用时秒',"Time (s)"),bi('操作次数',"Move count"),bi('提起次数',"Lifts"),bi('夹紧时滑落',"Slips"),bi('再次夹起',"Recoveries"),bi('结果',"Result"),bi('本轮布局与参数 JSON',"Layout and parameters (JSON)"),bi('裁判版本',"Judge version"),bi('移动方式',"Movement")],...history.map(r=>[r.date,tasks[r.task][0],levels[r.level-1],r.score,r.seconds,r.moves,r.lifts,r.losses,r.recovered,r.reason||bi('成功',"Success"),r.layout||'',r.judgeVersion||'legacy',r.panel||'drag'])];
  const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
  let a=document.createElement('a');a.href=url;a.download='robo-panda-'+Date.now()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
 };

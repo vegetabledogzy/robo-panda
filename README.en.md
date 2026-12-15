@@ -23,6 +23,12 @@ These are practice recordings in simulation. For a blind test, start a fresh age
 
 **Left-drag to move the robot’s end effector.** Drag in the scene to translate, use the vertical slider to lift or lower the hand, and use the horizontal slider to open or close the gripper. MuJoCo simulates contact, friction and gravity. Humans and agents share the same controls and scoring.
 
+**[Drag practice](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&practice=1&task=lift&start=1) · [XYZ jog practice](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&practice=1&task=lift&start=1&panel=xyz) · [Single blind task with XYZ jog](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&blind=1&n=1&by=agent&panel=xyz)**
+
+Switch panels at the top left in practice without moving the arm. In XYZ jog, select an arm, choose 1, 5, 10 or 50 mm, then click an axis button. In Top view X+ points down, Y+ points right, and Z+ lifts the hand. The axes stay fixed to the table as the view changes. Both panels keep the yaw, pitch, roll and gripper sliders. XYZ jog also has Open and Close buttons.
+
+Blind runs use the panel selected in the lobby for the whole run. Existing links default to Drag. Copy the matching agent prompt from the lobby. Report each panel separately. The exported `panel` field identifies the control method. Add `--xyz` to the optional agent bridge command for the jog panel.
+
 | Lightweight | Screen-only control | Blind evaluation |
 | --- | --- | --- |
 | One portable HTML file, about 11 MB. Run it on a Mac without installing Python, MuJoCo or a backend. | An agent observes the scene, clicks, drags and waits. No joint coordinates or model keys needed. | 48 instructions across 28 templates. New layouts and physics variations per run. Local CSV and JSON reports. |
@@ -33,7 +39,7 @@ These are practice recordings in simulation. For a blind test, start a fresh age
 2. Start the blind run. Keep the simulation visible. If you have [Skydive in ChatGPT for Mac](https://learn.chatgpt.com/docs/features/skydive), open it and paste the prompt. You can also use another screen-based agent that supports dragging.
 3. Let the agent work through the tasks and stop at the report. Compare first-attempt pass rate, time and action count.
 
-The agent uses the desktop interface. The website makes no calls to a Skydive API. For a blind evaluation, send the agent only the test link and the following instruction.
+The agent uses the desktop interface. The website makes no calls to a Skydive API. For a blind evaluation, send only the test link and the matching prompt. The example below is for Drag.
 
 > Stay in the current robo-panda simulator. Use only the visible scene and task goal. Left-drag to move the end effector, click or drag controls and wait for objects to settle. Do not access source code, the DOM, files, network or history. Do not pause, reset, reload or restart. Submit each task and stop at the final report.
 
