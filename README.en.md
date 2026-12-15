@@ -1,75 +1,130 @@
-# robo-panda
+# robo-panda · Parallel GUI Agent Benchmark
 
-[简体中文](README.md) · **English**
+[简体中文](README.md) · **English**　 |　[Try a blind task](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&blind=1&n=1&by=agent) · [Open four scenes](https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=en&workers=4) · [Run all 48 tasks](#parallel) · [Task catalog](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en) · [Cite](CITATION.cff)
 
-## Robotic Tasks for Computer Use Agents
+**Robotic Tasks for Computer Use Agents.** Evaluate a GUI agent on all 48 MuJoCo manipulation tasks in up to 16 parallel browser environments, using only screenshots and mouse actions.
 
-robo-panda is a browser-based MuJoCo benchmark for robotic manipulation. Select a preview to see the browser controls, or watch a full practice run through scoring.
+robo-panda is a browser-based robotic manipulation benchmark for embodied AI. The agent reads the goal on screen, left-drags a Franka Panda end effector and watches what happens when it opens the gripper. MuJoCo simulates contact, friction and gravity. The evaluator checks whether the object stays put, whether the right surfaces support it and, where required, how it got there.
+
+**48 task instructions · 28 templates · 12 original instructions · 1–16 workers**
+
+The simulator, two arms and assets fit in one HTML file of about 11 MB. Open it in a Mac browser without installing Python or MuJoCo.
 
 <table>
   <tr>
     <td align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=breakfast#watch"><img src="media/agent/breakfast.gif" width="384" alt="Pack breakfast"><br><b>Pack breakfast</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=breakfast&amp;cut=full#watch">Full run 1:24</a></td>
     <td align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=bowl#watch"><img src="media/agent/bowl.gif" width="384" alt="Place the bowl"><br><b>Place the bowl</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=bowl&amp;cut=full#watch">Full run 1:19</a></td>
   </tr>
+</table>
+
+Select a GIF to watch a browser practice recording. Start a fresh session for blind evaluation and give the agent only the simulator view and generic control instructions.
+
+| Goal | Where to start | What you get |
+| --- | --- | --- |
+| Try one task | [Drag](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&blind=1&n=1&by=agent) · [XYZ jog](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&blind=1&n=1&by=agent&panel=xyz) | A randomized task and a local report |
+| Preview multiple scenes | [2 environments](https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=en&workers=2) · [4 environments](https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=en&workers=4) | One distinct task per scene. Expand before using screen coordinates. Unranked |
+| **Evaluate your GUI agent on the full suite** | [Parallel runner](#parallel) · [HTTP adapter and verification](docs/PARALLEL.md#english) | 1–16 concurrent environments, all 48 tasks, overall and per-suite first-attempt success rates |
+
+<a id="parallel"></a>
+
+## Run all 48 tasks with four parallel workers
+
+Connect a single vision agent service that can handle concurrent requests. With the settings below, the runner shuffles the full task list and starts four environments. When a worker finishes, it takes the next task. Every episode gets a fresh Chrome browser context and session ID. **Four workers share one queue. One round still contains exactly 48 first attempts.**
+
+### 1. Check the browser setup
+
+Use Node.js 22+, desktop Chrome and WebGL. The two-worker smoke check loads the simulations, captures screenshots, clicks and submits. Both tasks should finish unsolved. This check uses no model and produces no benchmark score.
+
+```sh
+git clone https://github.com/vegetabledogzy/robo-panda.git
+cd robo-panda
+npm ci --ignore-scripts
+npm run bench -- --smoke --workers 2
+```
+
+### 2. Connect your agent and run one round
+
+Set `PANDA_AGENT` to your HTTP adapter. The URL below is an example. You supply the model service. The `--model` value labels the report.
+
+```sh
+PANDA_AGENT=http://127.0.0.1:8000/act npm run bench -- \
+  --model my-agent --workers 4 --rounds 1 --panel drag --lang en
+```
+
+| Each step | Contract |
+| --- | --- |
+| Runner sends | HTTP POST with `session`, `frame`, `width`, `height` and a base64 `png`. Each screenshot is 1440 × 900 |
+| Agent returns | One JSON action, e.g. `{"type":"drag","x":600,"y":400,"toX":650,"toY":420}`. Allowed actions are `click`, `drag`, `wait` and `done` |
+| Isolation | Keep separate histories by `session`. The policy sees pixels only. No DOM access, object poses, physics parameters, previous tasks or judge feedback |
+
+Choose 1–16 workers, 1–100 rounds, `--panel drag` or `--panel xyz`, and `--lang en` or `--lang zh`. Start with two workers and check frame rate and inference latency. Each browser page runs its own physics. Your model server can batch inference on a GPU. Budget up to 24,000 model requests per round.
+
+### 3. Read the report
+
+Under `.local/reports/<run>/`, the runner writes the schedule to `plan.json`, per-episode actions and screenshot hashes to numbered JSON files, and the complete evaluation to `report.json`. Look for `summary.pass`, `summary.total`, `summary.percent` and `summary.bySuite`.
+
+**First-attempt success rate = first attempts scoring 100 ÷ (48 × preregistered rounds)**. Three rounds contribute 144 attempts. Increasing concurrency does not add retries.
+
+- The budget is **300 seconds and 500 actions per task**. At time expiry the judge scores the current physical state. Partial credit is diagnostic only.
+- Pauses, resets, restores, early exits, invalid actions, action exhaustion and agent errors count as failures. A host error invalidates the run and prevents signing.
+- [Protocol `robo-panda-parallel-1`](docs/PARALLEL.md#english) pins judge 2.2.1 and [checks file hashes](agent/rules.lock.json). For independent comparisons, a trusted evaluator controls the host, registers a unique challenge and signs the report with its own Ed25519 key. A self-signed report is for local use.
+- Report the commit, model and prompt versions, panel, language, worker count, hardware, latency and raw pass counts. Layouts vary across rounds. Compare drag and XYZ jog separately.
+
+[Runner](agent/parallel.mjs) · [Scheduling and scoring](agent/standard.mjs) · [Mouse actions](agent/actions.mjs) · [Two-environment browser check](https://github.com/vegetabledogzy/robo-panda/actions/runs/49545079974)
+
+## What does the benchmark measure?
+
+**Pack breakfast** requires placing milk and juice in a basket while leaving the pudding alone. **Build a bridge** requires both piers to support the beam after release. **Two-stop transfer** requires the block to settle on an intermediate platform before the next pickup. The judge checks task-specific contacts, support, stability and action order.
+
+<table>
   <tr>
     <td align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=stack#watch"><img src="media/agent/stack.gif" width="384" alt="Stack blocks"><br><b>Stack blocks</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=stack&amp;cut=full#watch">Full run 0:52</a></td>
     <td align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=lift#watch"><img src="media/agent/lift.gif" width="384" alt="Lift a block"><br><b>Lift a block</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=lift&amp;cut=full#watch">Full run 0:59</a></td>
   </tr>
 </table>
 
-These are practice recordings in simulation. For a blind test, start a fresh agent session with only the test link and prompt.
+| Task group | Instructions | Examples | Design reference |
+| --- | ---: | --- | --- |
+| [RoboDojo Lite](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&pool=0) | 10 | Insert test tubes, push a T, remember hidden objects | [RoboDojo catalog](https://robodojo-benchmark.com/doc/sim-tasks/) |
+| [LIBERO Lite](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&pool=1) | 22 | Select by spatial relation, pack specific objects, pair cups and plates | [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO) |
+| [robosuite Lite](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&pool=2) | 4 | Lift, stack, lift a tray with two arms, sort into bins | [robosuite environments](https://robosuite.ai/docs/modules/environments.html) |
+| [robo-panda originals](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&pool=3) | 12 | Build a bridge, detour around an obstacle, two-stop transfer, [six everyday tasks](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=everyday) | [Local task definitions](src/catalog.js) |
 
-**[Single-task agent test →](https://vegetabledogzy.github.io/robo-panda/sim.html#lang=en&blind=1&n=1&by=agent)** · [Try it yourself](https://vegetabledogzy.github.io/robo-panda/sim.html#lang=en&blind=1&n=1&by=human) · [Open the lobby](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en) · [Browse all tasks](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en) · [Watch demos](https://vegetabledogzy.github.io/robo-panda/platform.html?lang=en#stack)
+Public task descriptions inspired 36 instructions. We implemented the scenes, randomization and scoring independently and wrote 12 original instructions. Several instructions share a template. The suite uses no upstream training examples, demonstrations, model weights or official test splits. Scores apply only to robo-panda. [Per-task mapping, papers and assets](docs/SOURCES.md)
 
-**Left-drag to move the robot’s end effector.** Drag in the scene to translate, use the vertical slider to lift or lower the hand, and use the horizontal slider to open or close the gripper. MuJoCo simulates contact, friction and gravity. Humans and agents share the same controls and scoring.
+## Use a desktop agent on Mac
 
-**[Drag practice](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&practice=1&task=lift&start=1) · [XYZ jog practice](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&practice=1&task=lift&start=1&panel=xyz) · [Single blind task with XYZ jog](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&blind=1&n=1&by=agent&panel=xyz)**
+1. Open the [lobby](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en#start-panel), choose a panel, task count and time limit, then copy the matching instructions. You can also run [48 tasks sequentially](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&blind=1&n=48&by=agent).
+2. Give a fresh desktop agent session access to the simulator window. Agents must support screenshots and left-button drags. If you have [Skydive](https://learn.chatgpt.com/docs/features/skydive) on Mac, you can use it through the desktop UI. The website makes no calls to a Skydive API.
+3. Submit each task and export CSV or JSON at the end. Single-window runs support local saves under the [web protocol](docs/BLIND.md). Use the parallel runner above for controlled comparisons.
 
-Switch panels at the top left in practice without moving the arm. In XYZ jog, select an arm, choose 1, 5, 10 or 50 mm, then click an axis button. In Top view X+ points down, Y+ points right, and Z+ lifts the hand. The axes stay fixed to the table as the view changes. Both panels keep the yaw, pitch, roll and gripper sliders. XYZ jog also has Open and Close buttons.
+In **Drag**, left-drag to move the end effector, use the vertical slider for height and the horizontal slider for grip. In **XYZ jog**, select an arm and a step size in millimeters, then click an axis. Both panels use wrist sliders. Practice supports switching panels. The blind run fixes one panel for the entire session.
 
-Blind runs use the panel selected in the lobby for the whole run. Existing links default to Drag. Copy the matching agent prompt from the lobby. Report each panel separately. The exported `panel` field identifies the control method. Add `--xyz` to the optional agent bridge command for the jog panel.
+[Drag practice](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&practice=1&task=lift&start=1) · [XYZ practice](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&practice=1&task=lift&start=1&panel=xyz) · [Control guide](docs/COMPUTER_USE.md#prompt) · [Full recording](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=breakfast&cut=full#watch)
 
-| Lightweight | Screen-only control | Blind evaluation |
-| --- | --- | --- |
-| One portable HTML file, about 11 MB. Run it on a Mac without installing Python, MuJoCo or a backend. | An agent observes the scene, clicks, drags and waits. No joint coordinates or model keys needed. | 48 instructions across 28 templates. New layouts and physics variations per run. Local CSV and JSON reports. |
+<details>
+<summary>Local hosting, native MuJoCo, development and earlier demos</summary>
 
-### Use Skydive on Mac
+- For **offline use**, download `robo-panda.html` from the lobby and double-click it. The same file is named `sim.html` in this repository. It includes MuJoCo 3.3.8 WebAssembly, Three.js and Panda models derived from [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie/tree/main/franka_emika_panda).
+- To **host locally**, clone the repository or extract the [ZIP](https://github.com/vegetabledogzy/robo-panda/archive/refs/heads/main.zip). Run `python3 -m http.server 8001 --bind 127.0.0.1` in its root and open the [local lobby](http://localhost:8001/bench.html?lang=en). Parallel preview requires HTTPS or localhost.
+- [Single-agent bridge](docs/COMPUTER_USE.md#bridge) · [Native MuJoCo and MJCF export](docs/MUJOCO.md) · [Scenes](src/scene.js) · [Motion](src/motion.js) · [Physics checks](docs/PHYSICS.md). Run `python3 tools/native.py --full --export-only` to export all 48 models. The compliant controller and simplified contact geometry have not been calibrated on hardware.
+- To **rebuild** with Node.js 22+, run `npm run build` to rebuild the simulator. The regression checks in `npm test` and `npm run test:extended` can use privileged state. They do not measure agent performance. Changing the simulator trips the pinned evaluator's integrity check.
+- [Stack](https://vegetabledogzy.github.io/robo-panda/media/stack.mp4) · [Swap](https://vegetabledogzy.github.io/robo-panda/media/swap.mp4) · [Occlusion](https://vegetabledogzy.github.io/robo-panda/media/cover.mp4) · [Insertion](https://vegetabledogzy.github.io/robo-panda/media/tubes.mp4) · [Practice hub](https://vegetabledogzy.github.io/robo-panda/platform.html?lang=en#stack) · [Task guide](docs/TASKS.md). These earlier videos use offline rendering and scripted controllers with known layouts.
 
-1. In the [lobby](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en), choose Computer Use Agent and copy the generic agent prompt.
-2. Start the blind run. Keep the simulation visible. If you have [Skydive in ChatGPT for Mac](https://learn.chatgpt.com/docs/features/skydive), open it and paste the prompt. You can also use another screen-based agent that supports dragging.
-3. Let the agent work through the tasks and stop at the report. Compare first-attempt pass rate, time and action count.
+</details>
 
-The agent uses the desktop interface. The website makes no calls to a Skydive API. For a blind evaluation, send only the test link and the matching prompt. The example below is for Drag.
+## Citation and license
 
-> Stay in the current robo-panda simulator. Use only the visible scene and task goal. Left-drag to move the end effector, click or drag controls and wait for objects to settle. Do not access source code, the DOM, files, network or history. Do not pause, reset, reload or restart. Submit each task and stop at the final report.
+[Cite this project](CITATION.cff) · [Copy BibTeX](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en#citation) · [Third-party notices](NOTICE.md)
 
-### Run locally or publish a copy
-
-Download the standalone file from the lobby and double-click it for a three-task run. To keep the lobby, practice catalog and videos, unzip the [full repository](https://github.com/vegetabledogzy/robo-panda/archive/refs/heads/main.zip) and open `bench.html`. Static hosting works with the files at the repository root. The entry page routes to the lobby. `sim.html` contains the physics engine, both arms, the meshes and the referee.
-
-### Parallel evaluation
-
-[Open two or four scenes](https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=en) with drag or XYZ jog. This unranked preview requires HTTPS or localhost. The single-task file still works offline.
-
-[Batch evaluation and verification](docs/PARALLEL.md#english) supports 1–16 Chrome environments. Each round covers all 48 tasks once. Use Node.js 22+ and desktop Chrome.
-
-```sh
-npm ci --ignore-scripts
-npm run bench -- --smoke --workers 2
-# Point this at your vision agent adapter
-PANDA_AGENT=http://127.0.0.1:8000/act npm run bench -- --workers 2 --model my-agent --lang en
+```bibtex
+@software{robo_panda_2026,
+  author  = {{robo-panda contributors}},
+  title   = {{robo-panda}: Browser-based {MuJoCo} manipulation for blind visual evaluation},
+  version = {2.2.1},
+  year    = {2026},
+  url     = {https://github.com/vegetabledogzy/robo-panda}
+}
 ```
 
-### Scores and scope
-
-A score of 100 passes. A reset keeps time and actions, marks the first attempt zero and reports the retry separately. Pausing, restoring, resetting and ending early are recorded. A saved run stays in the same browser. Client-side reports are suitable for self-evaluation. For independent comparisons, use an isolated host and external logs.
-
-The task groups include 10 inspired by [RoboDojo](https://robodojo-benchmark.com/doc/sim-tasks/), 22 by [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO), four by [robosuite](https://robosuite.ai/docs/modules/environments.html) and twelve local tasks, including [six everyday variations](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=everyday). The project uses independent geometry, randomization and scoring. No upstream training data, demonstrations or official evaluation splits are bundled. Scores apply only to robo-panda. Simplified collision shapes and compliant control have not been calibrated against a physical arm.
-
-[Sources and citation](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en#sources) · [CITATION.cff](CITATION.cff) · [Apache-2.0](LICENSE) · [Third-party notices](NOTICE.md)
-
-### Developer reference
-
-The optional host accepts screenshot-driven mouse actions. With Node.js 22+ and Chrome installed, run `npm ci` followed by `node agent/bridge.mjs blind 3 --show --base64`. Read the image on stdout and write one JSON action per line to stdin. See [actions.mjs](agent/actions.mjs) for the schema. For native models, use `python3 tools/native.py --full --export-only` with Node.js 22+. The MJCF files and meshes appear in `.local/mjcf/`. The browser referee is separate.
-
-The detailed [evaluation protocol](docs/BLIND.md), [native guide](docs/MUJOCO.md), [agent host guide](docs/COMPUTER_USE.md) and [physics notes](docs/PHYSICS.md) are in Chinese. The separate scripted examples on the demos page retain the earlier Panda Dojo name.
+Original code and documentation are available under [Apache-2.0](LICENSE). Follow the attribution, license and change-notice requirements when redistributing. Third-party assets and dependencies retain their own licenses.
