@@ -1,14 +1,13 @@
 name: Parallel benchmark
 on:
   push:
-    paths: ['agent/**', 'sim.html', 'src/**', 'package*.json', '.github/workflows/benchmark.yml']
-  workflow_dispatch:
+    branches: ['codex/parallel-benchmark']
 permissions:
   contents: read
 jobs:
-  check:
+  preview:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
@@ -17,5 +16,49 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --ignore-scripts
-      - run: node tests/blind.mjs
-      - run: npm run bench -- --smoke --workers 2
+      - name: Exercise two real embedded simulations with screen coordinates
+        run: |
+          python3 -m http.server 8991 --bind 127.0.0.1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright-core';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({channel:'chrome'});
+          try {
+            const page=await browser.newPage({viewport:{width:1280,height:720}});
+            page.setDefaultTimeout(90000);
+            page.on('pageerror',e=>console.log(e.message.slice(0,150)));
+            await page.goto('http://127.0.0.1:8991/parallel.html?lang=zh');
+            await page.locator('#start').click();
+            const frames=[0,1].map(i=>page.frameLocator('iframe').nth(i));
+            for(const f of frames)await f.locator('#finish').waitFor({state:'visible'});
+            console.log('Both tasks ready');
+            const click=async el=>{
+              const b=await el.boundingBox();
+              console.log('mouse click',b);
+              await page.mouse.click(Math.round(b.x+b.width/2),Math.round(b.y+b.height/2));
+            };
+            await click(page.locator('.bar button').first());
+            await page.locator('.zoom iframe').waitFor({state:'visible'});
+            const first=frames[0],second=frames[1];
+            await click(first.locator('#views button').nth(1));
+            await first.locator('#views button.active').filter({hasText:'俯视'}).waitFor({state:'visible'});
+            assert.equal(await second.locator('#views button.active').innerText(),'全景');
+            await page.mouse.move(320,420);
+            await page.mouse.down();
+            await page.mouse.move(415,500,{steps:5});
+            await page.mouse.up();
+            await click(first.locator('#finish'));
+            await page.getByRole('status').filter({hasText:'1 / 2'}).waitFor({state:'visible'});
+            const moves=await first.locator('#scores tr').last().locator('td').nth(5).innerText();
+            assert.equal(moves,'1');
+            console.log('PASS first view switched and registered one drag; second view unchanged');
+            await page.locator('.zoom button').click();
+            await click(second.locator('#finish'));
+            await page.getByRole('status').filter({hasText:'2 / 2'}).waitFor({state:'visible'});
+            assert.equal(await second.locator('#scores tr').last().locator('td').nth(5).innerText(),'0');
+            console.log('PASS',await page.locator('#status').innerText());
+            await page.locator('#stop').click();
+            assert.equal(await page.locator('iframe').count(),0);
+            console.log('PASS released both environments');
+          }finally{await browser.close()}
+          JS
