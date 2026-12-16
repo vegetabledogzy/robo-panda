@@ -37,8 +37,8 @@ body.xyz #panel{padding:clamp(14px,2.2vw,30px);gap:clamp(10px,1.6vh,18px)}
  #panel #cue{min-height:0;font-size:13px}#panel #rule{font-size:18px;margin:5px 0}#progressBars{margin:7px 0}
  #panel #jogKeys{grid-template-rows:repeat(3,34px)}#panel #grip{padding-top:8px}
  #panel .eyes{margin-bottom:10px}
+ html body header .brand{display:flex;font-size:17px;gap:5px}html body header{padding-inline:12px}
 }
-@media(max-width:590px){html body header .brand{display:flex;font-size:17px;gap:5px}html body header{padding-inline:12px}#panel .eyes{order:0}}
 @media(max-width:370px){header .brand img{display:none}header .row{gap:5px}}
 </style></head>
 <body id="boot">
@@ -54,6 +54,7 @@ const params=new URLSearchParams(location.search||location.hash.slice(1));
 const zh=(params.get('lang')||navigator.language).startsWith('zh');
 const lang=zh?'zh':'en';
 document.documentElement.lang=lang;
+document.getElementById('retry').href=location.href;
 document.getElementById('retry').textContent=zh?'重试':'Retry';
 const home=document.getElementById('home');
 home.textContent=zh?'返回首页':'Home';
@@ -70,6 +71,7 @@ async function launch(){
  mark.src='../media/mark.svg';mark.alt='';
  page.querySelector('.brand svg').replaceWith(mark);
  page.head.append(document.getElementById('tutor').cloneNode(true));
+ if(!entry?.textContent.includes('main().catch(failed)'))throw Error(zh?'仿真版本不兼容':'Incompatible simulator');
  const title=page.querySelector('title');
  title.textContent=zh?'第一次抓取 · robo-panda':'First lift · robo-panda';
  const query=new URLSearchParams({practice:1,task:'lift',panel:'xyz',start:1,lang});
@@ -98,7 +100,7 @@ async function launch(){
        const header=document.querySelector('header .row');
        header.insertAdjacentHTML('beforeend','<button id="againLift"></button><a id="backGuide"></a>');
        $('backGuide').href='guide.html?lang='+locale;
-       $('backGuide').textContent=bi('操作指南','Guide');
+       $('backGuide').textContent=bi('上手指南','Guide');
        $('againLift').textContent=bi('重新练习','Restart');
        $('againLift').onclick=()=>location.reload();
        // Use the normal XYZ button handlers, motion limits, contacts and physical verdict.
@@ -150,7 +152,7 @@ async function launch(){
            paint();
          };
        }
-       changeView(0);paint();resizeScene();
+       paint();changeView(0);
      }
      lesson().catch(failed)
    `);
