@@ -49,7 +49,12 @@ export async function simulator(extension) {
   const api = new Function('mj','source','extension', `"use strict"; let m,d;
     ${code}
     modelSource = source;
-    if(extension){
+    if(typeof extension==='function'){
+      const kit=extension({bi,rand,shuffled,pantry,taskIds,catalog,layout:liteLayout,specs:liteSpecs});
+      const sample=observeLite;
+      liteLayout=kit.layout;liteSpecs=kit.specs;
+      observeLite=(hits,x)=>{sample(hits,x);kit.observe(trial,stats)};
+    }else if(extension){
       liteLayout=extension.layout;
       liteSpecs=extension.specs;
       observeLite=()=>extension.observe(trial,stats,items,d);

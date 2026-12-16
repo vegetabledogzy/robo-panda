@@ -13,6 +13,8 @@ class Gym:
             raise ValueError("--physics varied currently applies to Lift")
         name, options = spec.task, {}
         if suite == "fetch":
+            if not name.startswith("Fetch"):
+                raise ValueError("Use a Fetch task or choose --suite gym")
             gym.register_envs(import_module("gymnasium_robotics"))
         elif suite == "metaworld":
             import_module("metaworld")
@@ -20,6 +22,7 @@ class Gym:
             options.update(env_name=spec.task, seed=spec.seed)
         elif register:
             gym.register_envs(import_module(register))
+        self.fetch = suite == "fetch"
         self.arms = [spec.robot]
         self.env = gym.make(name, render_mode="rgb_array", **options)
         try:
@@ -49,7 +52,7 @@ class Gym:
         if self.discrete:
             action = int(cmd.argmax() + s.start)
         else:
-            if "Grip" in self.axes and self.arms == ["Fetch"]:
+            if "Grip" in self.axes and self.fetch:
                 cmd[-1] *= -1  # Fetch opens on positive commands.
             action = (s.low + (cmd.reshape(s.shape) + 1.) * .5 * (s.high - s.low)).astype(s.dtype)
         _, reward, end, timeout, info = self.env.step(action)

@@ -19,7 +19,9 @@ button:hover,select:hover{border-color:var(--mint);background:#34505c}
 button:active{transform:translateY(1px)}
 button.on,#finish{background:var(--mint);border-color:var(--mint);color:#11322b}
 button:disabled{cursor:default}
-select{max-width:100%}
+#views{display:flex;flex-wrap:wrap;gap:5px}
+#views button{min-height:34px;font-size:14px;padding:6px 10px}
+.row{flex-wrap:wrap}
 #status,#result{color:var(--mint)}
 #motions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #arms,#scale{display:flex;gap:6px}
@@ -32,7 +34,7 @@ select{max-width:100%}
 <header><strong>robo-panda　<small>GUI / MuJoCo</small></strong><div id="status">Loading…</div></header>
 <main>
 <section>
- <div class="row"><label id="task"></label><select id="views" aria-label="Camera"></select></div>
+ <div class="row"><label id="task"></label><div id="views" aria-label="Camera"></div></div>
  <div id="goal"></div>
  <img id="screen" draggable="false" alt="Simulation camera">
  <div id="hint"></div>

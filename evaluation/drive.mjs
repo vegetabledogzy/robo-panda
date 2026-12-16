@@ -1,6 +1,6 @@
 // The policy only receives the existing screenshot contract, never a DOM or simulator API.
 import {chromium} from 'playwright-core';
-import {createHash,randomUUID} from 'node:crypto';
+import {createHash,randomUUID,randomInt} from 'node:crypto';
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {parseArgs} from 'node:util';
 import {perform,validate,viewport} from '../agent/actions.mjs';
@@ -12,6 +12,7 @@ const {values:a}=parseArgs({options:{
   rounds:{type:'string',default:'1'},model:{type:'string',default:'local'}
 }});
 const endpoint=process.env.PANDA_AGENT;
+if(!['en','zh'].includes(a.lang)||!['drag','xyz'].includes(a.panel))throw Error('Choose en|zh and drag|xyz');
 if(!a.smoke&&!endpoint)throw Error('Set PANDA_AGENT or pass --smoke');
 const rounds=Number(a.rounds);
 if(!Number.isInteger(rounds)||rounds<1)throw Error('Use a positive number of rounds');
@@ -70,7 +71,7 @@ async function play(page,goal){
     }
     if(frame===500||stop.aborted)return fail('budget');
     const png=await page.screenshot({type:'png'});
-    if(frame===0&&(a.native||['breakfast','place-setting'].includes(goal))){const b=(await page.screenshot({type:'jpeg',quality:88})).toString('base64');for(let j=0;j<b.length;j+=1800)console.log('PIC',goal?.replace('-','')||'arms',j,b.slice(j,j+1800))}
+    if(frame===0&&(a.native&&a.smoke||goal==='breakfast')){const b=(await page.screenshot({type:'jpeg',quality:88})).toString('base64');for(let j=0;j<b.length;j+=1800)console.log('PIC',goal?.replace('-','')||'arms',j,b.slice(j,j+1800))}
     let action;
     if(a.smoke){
       if(frame===0){
@@ -91,6 +92,7 @@ async function play(page,goal){
       }catch{return fail('agent-error')}
     }
     trace.push({image:createHash('sha256').update(png).digest('hex'),action});
+    if(!a.native&&await page.evaluate(()=>!!window.tabletopReport))continue;
     if(action.type==='done')await page.click('#finish');
     else await perform(page.mouse,action);
   }
@@ -112,7 +114,9 @@ try{
     const out=dir+'/report.json';
     console.log(out);save(out,report);
     for(let round=1;round<=rounds;round++){
-      for(const goal of goals){
+      const order=goals.slice();
+      for(let i=order.length-1;i>0;i--){const j=randomInt(i+1);[order[i],order[j]]=[order[j],order[i]]}
+      for(const goal of order){
         const row=await run(goal);
         console.log(round,goal,row.status,row.success,row.result?.result);
         report.episodes.push({round,goal,...row});

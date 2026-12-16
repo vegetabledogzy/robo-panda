@@ -17,8 +17,14 @@ function init(c){
   $('goal').textContent=c.goal;
   $('hint').textContent=c.drag?bi('拖动画面平移。主视角下，X+ 朝前景，Y+ 向右，Z+ 抬升。','Drag to translate. In agentview, X+ moves toward you, Y+ right and Z+ up.'):
     bi('点击面板控制。每次操作后观察物体和夹爪。','Use the panel and watch the camera after each action.');
-  c.views.forEach(v=>$('views').add(new Option(v,v)));
-  $('views').onchange=()=>send({op:'view',view:$('views').value});
+  const titles={agentview:bi('主视角','Overview'),frontview:bi('前方','Front'),
+    sideview:bi('侧面','Side'),birdview:bi('俯视','Top')};
+  c.views.forEach((view,i)=>{
+    const label=titles[view]||view.replace(/robot(\d+)_(eye_in_hand|robotview)/,(_,n,k)=>
+      (k==='eye_in_hand'?bi('腕部 ','Wrist '):bi('臂侧 ','Arm '))+(Number(n)+1));
+    button('views',label,()=>{if(!busy){highlight('views',i);send({op:'view',view})}},'view'+i);
+  });
+  highlight('views',0);
   c.arms.forEach((name,i)=>button('arms',(i+1)+' · '+name,()=>{arm=i;highlight('arms',i);showGrip()},'arm'+i));
   highlight('arms',0);
   [bi('微调','Fine'),bi('标准','Normal'),bi('大步','Large')].forEach((s,i)=>

@@ -1,7 +1,7 @@
 name: GUI simulation
 on:
   push:
-    paths: ['evaluation/**', 'tabletop/**', '.github/workflows/native.yml']
+    paths: ['evaluation/**', 'tabletop/**', 'tools/runtime.mjs', 'src/**', 'sim.html', 'practice/**', 'agent/actions.mjs', '.github/workflows/native.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,5 +32,34 @@ jobs:
         run: python -u -m evaluation.check
       - name: Drive the mixed-arm console with a mouse
         run: python -m evaluation --task TwoArmLift --smoke
+      - name: Exercise the HTTP agent and the external adapter
+        run: |
+          python -m unittest evaluation.test_session
+          python -m evaluation.mouse_demo &
+          demo=$!
+          trap 'kill "$demo"' EXIT
+          export PANDA_AGENT=http://127.0.0.1:8787/act
+          python -m evaluation --suite evaluation.example:Reach --task FetchReach-v4 --lang zh --agent
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          reports = [json.loads(p.read_text()) for p in Path('.local/evaluation').glob('*/report.json')]
+          report, = [r for r in reports if r['config']['agent']]
+          row, = report['episodes']
+          assert report['valid'] and row['status']=='graded' and row['steps']==1
+          assert [event['op'] for event in row['events']]==['start','drag','finish']
+          PY
+  tabletop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: node tabletop/check.mjs
       - name: Run Tabletop through Chrome
-        run: node evaluation/drive.mjs --smoke --panel xyz
+        run: npm run bench:tabletop -- --smoke --panel xyz

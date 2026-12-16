@@ -55,8 +55,7 @@ def check_gym():
                               ("gym","Pendulum-v1","Pendulum")]:
         r = Gym(Episode(task, robot, 7, 20), name)
         try:
-            if name != "gym":
-                assert r.render("RGB").std() > 4
+            assert r.render("RGB").std() > 4
             result = r.step([[0]*len(r.axes)])
             print(name, result)
             assert (result.success is None) == (name == "gym")

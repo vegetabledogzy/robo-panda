@@ -6,7 +6,6 @@ import math
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
-from PIL import Image
 
 
 def unit(x):
@@ -81,6 +80,7 @@ class Session:
         if op == "start":
             response["config"] = self.public
         if op != "finish":
+            from PIL import Image
             buffer = io.BytesIO()
             Image.fromarray(self.env.render(self.view)).save(buffer, format="JPEG", quality=93)
             response["jpeg"] = base64.b64encode(buffer.getvalue()).decode()

@@ -13,7 +13,7 @@ from .session import Session, Server, Handler
 
 
 def parse():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(prog="python -m evaluation", description=__doc__)
     p.add_argument("--suite", default="robosuite", help="robosuite, fetch, metaworld, gym or module:factory")
     p.add_argument("--task")
     p.add_argument("--robot", help="Panda, Sawyer, IIWA, UR5e or Panda+Sawyer")
@@ -59,6 +59,10 @@ def parse():
         description = ("双指夹住方块并抬高至少 5 厘米，保持 0.5 秒后提交。",
                        "Pinch the cube with both pads, lift at least 5 cm and hold for 0.5 s at submission.")
     a.goal = a.goal or description[a.lang=="en"]
+    if a.metric == "any":
+        a.goal += " 达成一次即可。" if a.lang=="zh" else " Achieve this at least once."
+    elif a.metric == "final":
+        a.goal += " 提交时保持目标状态。" if a.lang=="zh" else " Hold the goal state at submission."
     return a
 
 
