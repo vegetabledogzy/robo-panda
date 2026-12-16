@@ -54,31 +54,38 @@ export function jugState(tilt,ml){
  }
  return {level,head:Math.max(0,level-rim),...section(level,true)}
 }
-// A horizontal cut of a tilted conical glass. Integrate circular segments
-// along its axis, including the off-axis centre of mass and rim overflow.
+// Sweep normalized chords through the tapered cup. The disk weights sum to π.
+// Integrating the varying radius analytically avoids stair steps at small tilts.
+const chords=Array.from({length:48},(_,i)=>{
+ const theta=(i+1)*Math.PI/49;
+ return {u:Math.cos(theta),weight:2*Math.PI*Math.sin(theta)**2/49}
+});
 export function cupState(r,up,ml){
  const c=Math.max(0,up[2]),sn=Math.hypot(up[0],up[1]),H=P.rimHeight-P.floor;
- const rim=H*c-(r-P.wall)*sn,steps=36,dz=H/steps;
- if(sn<.002&&c>0){
-  const h=Math.min(rim/c,depthFor(r,ml)),a=radius(r,P.floor),b=radius(r,P.floor+h);
-  const z=h*(a*a+2*a*b+3*b*b)/(4*(a*a+a*b+b*b));
+ const b=radius(r,P.floor),k=r*.14/.093,rim=H*c-(r-P.wall)*sn;
+ if(sn<.0001&&c>0){
+  const h=Math.min(rim/c,depthFor(r,ml)),a=b+k*h;
+  const z=h*(b*b+2*a*b+3*a*a)/(4*(b*b+a*b+a*a));
   return {level:h*c,capacity:volumeAt(r,P.floor+rim/c),cy:0,cz:P.floor+z}
  }
- if(c<.001)return {level:-r,capacity:0,cy:0,cz:P.floor};
- const section=(level,moment=false)=>{
+ if(rim<=-b*sn)return {level:-r,capacity:0,cy:0,cz:P.floor};
+ function section(level,moment=false){
   let v=0,cy=0,cz=0;
-  for(let i=0;i<steps;i++){
-   const z=(i+.5)*dz,a=radius(r,P.floor+z),u=(z*c-level)/sn;
-   if(u>=a)continue;
-   const b=Math.sqrt(Math.max(0,a*a-u*u)),w=u<=-a?Math.PI*a*a:a*a*Math.acos(u/a)-u*b;
-   v+=w;
-   if(moment){cy+=2*b*b*b/3;cz+=w*z}
+  for(const {u,weight} of chords){
+   const h=Math.max(0,Math.min(H,(level+b*sn*u)/(c-k*sn*u)));
+   const t=k*h,dv=weight*h*(b*b+b*t+t*t/3);
+   v+=dv;
+   if(moment){
+    const z=weight*h*h*(b*b/2+2*b*t/3+t*t/4);
+    cy+=u*(b*dv+k*z);cz+=z
+   }
   }
-  return moment?{cy:v?cy/v:0,cz:P.floor+(v?cz/v:0)}:v*dz*1e6
- };
+  return moment?{cy:v?cy/v:0,cz:P.floor+(v?cz/v:0)}:v*1e6
+ }
  const capacity=section(rim);
- let l=-r,h=rim;
- for(let i=0;i<19;i++){
+ if(!ml)return {capacity,level:-b*sn,cy:0,cz:P.floor};
+ let l=-b*sn,h=rim;
+ for(let i=0;i<21;i++){
   const mid=(l+h)/2;
   if(section(mid)<ml)l=mid;else h=mid
  }

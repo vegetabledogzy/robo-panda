@@ -109,12 +109,30 @@ export function drawerInsert(room){
  const base='<geom type="box" size=".115 .165 .005" pos="-.05 0 .012" mass="0"/>'
  return base+organizer(room).map(({x,y,z,a,b,h})=>'<geom type="box" size="'+[a,b,h/2].join(' ')+'" pos="'+[x,y,z+h/2].join(' ')+'" mass="0"/>').join('')
 }
+// A ring foot, an open tapered bowl and a swept handle let small tools
+// enter the ceramic cup. The proxy follows the scaled Tea Set profile.
+function ceramicCup(mass){
+ const part=(type,shape,m)=>'<geom type="'+type+'" '+shape+' mass="'+m+'" conaffinity="3" friction=".62 .003 .0002" solref=".006 1"/>'
+ const tube=(from,to,r,m)=>part('capsule','fromto="'+[...from,...to].join(' ')+'" size="'+r+'"',m)
+ const count=16
+ let xml=part('cylinder','pos="0 0 .005" size=".019 .005"',mass*.32)
+ for(let i=0;i<count;i++){
+  const point=(j,r,z)=>[r*Math.cos(2*Math.PI*j/count),r*Math.sin(2*Math.PI*j/count),z]
+  const lower=point(i,.016,.009),belly=point(i,.025,.024),lip=point(i,.032,.05)
+  xml+=tube(lower,belly,.0028,mass*.24/count)+tube(belly,lip,.0025,mass*.33/count)
+  xml+=tube(lip,point(i+1,.032,.05),.002,mass*.11/count)
+ }
+ const path=[[0,-.026,.017],[0,-.042,.025],[0,-.048,.039],[0,-.044,.045],[0,-.03,.044]]
+ for(let i=1;i<path.length;i++)xml+=tube(path[i-1],path[i],.0032,.022/(path.length-1))
+ return xml
+}
 export function propXML(list){
  return list.map(({name,key,x,y,z=0,yaw,shape,a,b,h,mass})=>{
   const geom=shape==='c'?'cylinder':'box'
   const size=shape==='c'?[a,h/2]:[a,b,h/2]
-  const handle=key==='mug'?'<geom type="box" pos="0 -.039 .032" size=".005 .012 .015" mass=".022" friction=".58 .002 .0002"/>':''
-  return '<body name="'+name+'" pos="'+[x,y,z+.00025].join(' ')+'" euler="0 0 '+yaw+'"><freejoint/><geom type="'+geom+'" size="'+size.join(' ')+'" pos="0 0 '+h/2+'" mass="'+mass+'" conaffinity="3" friction=".62 .003 .0002" solref=".006 1"/>'+handle+'</body>'
+  const body='<body name="'+name+'" pos="'+[x,y,z+.00025].join(' ')+'" euler="0 0 '+yaw+'"><freejoint/>'
+  const primitive='<geom type="'+geom+'" size="'+size.join(' ')+'" pos="0 0 '+h/2+'" mass="'+mass+'" conaffinity="3" friction=".62 .003 .0002" solref=".006 1"/>'
+  return body+(key==='mug'?ceramicCup(mass):primitive)+'</body>'
  }).join('')
 }
 export function bindProps(mj,m,list){
@@ -128,4 +146,3 @@ export function attachBody(group,d,id){
   group.matrixWorldNeedsUpdate=true
  }
 }
-

@@ -100,7 +100,7 @@ function stepMotion(){
   if(fluid)d.qpos[fluid.cupQpos]=1.2;
   for(const p of s.props)d.qpos[m.jnt_qposadr[m.body_jntadr[p.id]]]+=1
   for(let j=0;j<2;j++){
-   const a=arms[j];a.digits=a.curls=a.angles=null;a.now=L(.191104787488,j?.243:-.243,.03747977135);a.goal=L(.04,j?.343:-.277,.222);a.grip=id==='fold'?.96:(j&&rig.dex?0:.57)
+   const a=arms[j];a.digits=a.curls=a.angles=null;a.now=L(.191104787488,j?.243:-.243,.03747977135);a.goal=L(.04,j?.343:-.277,.222);a.grip=id==='fold'?.96:fluid&&!j?.855:(j&&rig.dex?0:.57)
   }
   mj.mj_forward(m,d);
   for(let i=0;i<810;i++)stepMotion();

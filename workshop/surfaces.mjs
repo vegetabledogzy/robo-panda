@@ -14,7 +14,9 @@ function load(name){
    }
    const res=await fetch(src)
    if(!res.ok)throw Error(name+' '+res.status)
-   return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+   const bytes=await res.arrayBuffer()
+   if(new DataView(bytes).getUint16(0)!==0x1f8b)return bytes
+   return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
   })()
   cache.set(name,promise)
   promise.catch(()=>cache.delete(name))
@@ -37,7 +39,7 @@ async function maps(T,key){
  const tex=image=>{
   const m=new T.Texture(image)
   m.flipY=oak;m.anisotropy=4;m.wrapS=m.wrapT=T.RepeatWrapping
-  if(oak)m.repeat.set(1,1.52)
+  if(oak)m.repeat.set(.77,1.17)
   m.needsUpdate=true
   return m
  }
@@ -62,7 +64,12 @@ export function wood(T,material){
   if(!live())return release(set)
   material.map?.dispose()
   Object.assign(material,set,{roughness:.92,metalness:0,envMapIntensity:.47,needsUpdate:true})
-  material.normalScale.set(.42,.42)
+  material.normalScale.set(.29,.29)
+  // Satin finish softens the high-frequency grain in the work area.
+  material.onBeforeCompile=shader=>{
+   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
+    '#include <map_fragment>\n diffuseColor.rgb = diffuseColor.rgb * vec3(.67,.89,1.02) + vec3(.052,.042,.032);')
+  }
  }).catch(e=>console.warn('Using fallback worktop',e))
 }
 export function detail(T,g,proxy,key,w,d,h){

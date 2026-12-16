@@ -1,6 +1,8 @@
 # robo-panda · 练习题组
 
-[项目主页](https://vegetabledogzy.github.io/robo-panda/?lang=zh)　[全部 104 题](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh)　[七题体验](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&v=practice-3&ids=pour,wipe,fold,drawer,ink,insert,seal)
+[项目主页](https://vegetabledogzy.github.io/robo-panda/?lang=zh)　[8 个实际操作](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&set=field)　[全部 104 题](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&set=)
+
+默认练习组 `field` 选了八种操作。倒水看体积和洒出量，擦拭看接触覆盖，折布看释放后的对齐程度。样品抽屉要控制关合速度，定位键和显卡要对准插槽，密封胶要连续，偏载托盘要保持平衡。点击动作或场景可以在完整题库里找题。
 
 ## 切换设备
 
@@ -29,11 +31,11 @@
 
 维修练习使用简化的带键插槽，两个触片都要接触槽底，深度至少 9 mm，倾斜小于 2°。撤手后需连续稳定 0.6 秒。没有模拟线缆、真实锁扣、电气连接或特定型号的插拔力。
 
-常用杂物有质量、摩擦和简化碰撞体。纹理、刻度、缝线等细节只影响显示。抽屉里的收纳件固定在内托上，叠放的毛巾作为整摞刚体。折叠题中的衣物使用独立布料求解器，周边杂物与布料没有完整的双向耦合。不能据此推断实机可直接复现。
+茶杯、杯碟、木勺、笔记本和万用表使用 [Poly Haven 的 CC0 素材](textures/README.md)。常用杂物有质量、摩擦和简化碰撞体。纹理、刻度、缝线等细节只影响显示。抽屉里的收纳件固定在内托上，叠放的毛巾作为整摞刚体。折叠题中的衣物使用独立布料求解器，周边杂物与布料没有完整的双向耦合。不能据此推断实机可直接复现。
 
 ## 手动倒水
 
-壶柄起初已经夹在手中。拖动画面控制水平位置，在腕部面板内用「高度」「偏航」「滚转」调姿。选中滑块后，也可以用方向键微调。俯视图便于看位置，侧视图便于看高度。水还在空中时，壶已回正也会继续有水落入杯中。偏离杯口会洒出，倾斜过久会超过目标量。
+壶柄起初已经夹在手中。拖动画面控制水平位置，在腕部面板内用「高度」「偏航」「滚转」调姿。选中滑块后，也可以用方向键微调。俯视图便于看位置，侧视图便于看高度。水还在空中时，壶已回正也会继续有水落入杯中。偏离杯口会洒出。固定在 35° 时，水面逐渐降到壶口下方，水流变成水滴并停止。继续倾斜才会流出更多水，过量也会扣分。
 
 The gripper starts with the jug in hand. Drag to position it, set the height and heading, then move Roll gradually toward negative angles. Releasing the slider holds the angle. Watch the measured tilt and flow. Tilt back before reaching the target and return to 0°. Let the last drops land before submitting.
 
@@ -45,14 +47,15 @@ The gripper starts with the jug in hand. Drag to position it, set the height and
 
 - 壶固定在手爪上，杯子有独立的六自由度。过低横移会碰到杯壁，可能推移或碰倒杯子。接水按当前杯口的位置与朝向计算。
 - 每 2 ms 推进一次刚体，每 10 ms 更新流量、在途水量、入杯动量以及两端负载。水量变化会改变质量、质心和转动惯量。杯子倾斜时，超过可容纳体积的水计入洒出量。
-- 流量使用腕角和余量的经验公式，水束用离散水滴做弹道近似。波纹和气泡仅用于显示。没有求解完整的流体或抓取滑移，不能直接作为真机标定结果。
-- 接口示例为 `s.command(x, y, z, tilt, false, heading)`，位置单位为米，角度单位为度。用 `s.step(5)` 推进 10 ms。可读 `s.tilt`、`s.heading`、`s.lip`、`s.cup`、`s.flow`、`s.payloadKg` 和 `s.receiverKg`。在途水量加上壶内、杯内和洒出的水量应始终等于初始值。
+- 壶的内半径为 35.5 mm，内高为 81 mm。用实测腕姿对壶内截面积分，从剩余体积反求水平液面和重心。水面高出最低壶口的高度决定流速，低流量每积累约 0.045 mL 放出一滴。出流系数、有效出口宽度和停流高度为近似参数。
+- 在途水滴带有壶口速度，受重力影响，按穿过移动杯口的位置决定是否接住。倾斜杯的容量受最低杯沿约束。桌面湿痕按落点累计，未模拟木材吸水、二次飞溅和任意物体挡水。波纹和气泡仅用于显示。该模型没有求解完整流体方程，尚未用实物标定。
+- 接口示例为 `s.command(x, y, z, tilt, false, heading)`，位置单位为米，角度单位为度。用 `s.step(5)` 推进 10 ms。可读 `s.tilt`、`s.heading`、`s.lip`、`s.remaining`、`s.level`、`s.drops`、`s.cup`、`s.flow`、`s.payloadKg` 和 `s.receiverKg`。在途水量加上壶内、杯内和洒出的水量应始终等于初始值。
 
-The jug is rigidly mounted at the gripper. The receiving cup is a free body with contact and friction. Water packets follow gravity and intersect the moving rim. Transferred water changes mass and inertia on both sides. Flow and sloshing are approximate. The model has not been calibrated against hardware.
+The jug is rigidly mounted at the gripper. The receiving cup is a free body with contact and friction. Water packets follow gravity and intersect the moving rim. Transferred water changes mass and inertia on both sides. The tilt and remaining volume determine the hydrostatic head over the lip. Slow flow breaks into drops. Surface ripples are visual. The model has not been calibrated against hardware.
 
 ## 如何汇报
 
-固定题组版本为 `practice-3`，共 104 个任务 ID、38 种题型。
+当前练习版本为 `practice-4`，共 104 个任务 ID、38 种题型。
 
 | 来源 | 数量 | 内容 |
 | --- | ---: | --- |
@@ -75,13 +78,13 @@ The jug is rigidly mounted at the gripper. The receiving cup is a free body with
 Node 22 及以上可先列出任务。这一步不会打开 Chrome，也不会请求模型。
 
 ```sh
-npm run bench:workshop -- --plan --ids wipe,ink,fold,cafe-pair --workers 2
+npm run bench:workshop -- --plan --set field --workers 2
 ```
 
 运行测评需要 `npm ci`、已安装的 Chrome 和可用的截图 Agent 接口。Linux 上也可以用 `CHROME_PATH` 指定 Chromium。以下示例假设接口在本机 9000 端口运行。
 
 ```sh
-PANDA_AGENT=http://127.0.0.1:9000/act npm run bench:workshop -- --ids wipe,ink,fold,cafe-pair --lang en --workers 2
+PANDA_AGENT=http://127.0.0.1:9000/act npm run bench:workshop -- --set field --lang en --workers 2
 ```
 
 按场景和动作选题可把 `--ids ...` 换成 `--room kitchen` 或 `--skill flex`。默认只用一个并发槽位，未筛选时跑维修与出餐四题。一个 Chrome 进程按需建立隔离的浏览器上下文，评测主机共享只读资源缓存，每题独立仿真。每次 POST 只发送 `session`、`frame`、`width`、`height` 和 base64 格式的 `png`。返回 [click、drag、wait 或 done](../agent/actions.mjs)。每题限 300 秒和 500 次动作。超时、无效动作和模型错误会留在报告中。若有主机错误，请排查后重跑。

@@ -300,9 +300,9 @@ export function view(T,canvas,s,skin){
     ;({height,width,alt,yaw=0}=result)
     return
   }
-  alt=[.88,Math.PI/2,.4][mode];height=Math.max(mode===1?.47:.54,(mode===0?.805:.68)*h/w);width=height*w/h;
+  alt=[.88,Math.PI/2,.4][mode];height=Math.max(mode===1?.47:id==='pour'?.482:.54,(mode===0?(id==='pour'?.731:.805):.68)*h/w);width=height*w/h;
   Object.assign(cam,{left:-width/2,right:width/2,bottom:-height/2,top:height/2});
-  const focus=id==='pour'?.132:.083;
+  const focus=id==='pour'?.115:.083;
   cam.position.set(.117+2*Math.cos(alt),0,focus+2*Math.sin(alt));cam.up.set(-Math.sin(alt),0,Math.cos(alt));
   cam.lookAt(.117,0,focus);cam.updateProjectionMatrix()
  }

@@ -84,11 +84,11 @@ void main() {
   vec3 b=texture2D(under,clamp(uv-off,.002,.998)).rgb;
   vec3 tr=studio(normalize(-v+vec3(2.25*ns.x*ns.x,.3*ns.x,.27)));
   float c=.5+.5*cos(P.y*473.+sin(when*6.+P.z*49.)*.58+P.z*79.);
-  color=b*vec3(.63,.85,.91)+.042*tr+vec3(.023,.046,.044)*strength*c;
+  color=b*vec3(.69,.86,.91)+.052*tr+vec3(.023,.046,.044)*strength*c;
   color+=vec3(.045,.085,.094)*band(nv,.61,.092,.17);
   color=mix(color,refl,.039+.53*f);
   color*=.61+.39*smoothstep(.009,.017,P.z);
-  color+=.19*band(y,-.001,.00014,.0011);
+  color+=.11*band(y,-.001,.00014,.0011);
   float thin=sin(P.y*328.+P.z*103.+strength*sin(when*4.-P.z*107.))*.5+.5;
   float floorLight=1.-smoothstep(.007,.024,P.z);
   color+=vec3(.096,.15,.14)*floorLight*pow(thin,2.);
@@ -99,8 +99,8 @@ void main() {
   alpha=.89;
  }else if(kind<5.5){
   vec3 b=texture2D(under,clamp(uv-ns*.029,.001,.998)).rgb;
-  color=vec3(.015,.031,.035)+b*.24+refl*(.16+.39*f)+.38*band(nv,.72,.024,.065);
-  alpha=.77;
+  color=vec3(.023,.033,.034)+b*.41+min(refl,vec3(1.35))*(.17+.29*f)+.19*band(nv,.72,.05,.095);
+  alpha=.69;
  }else{
   vec2 local=tex*2.-1.;
   float phi=atan(local.y,local.x);
@@ -306,7 +306,12 @@ void main() {
   }
  }
  function background(){
-  renderer.getDrawingBufferSize(viewport);under.setSize(viewport.x,viewport.y);
+  renderer.getDrawingBufferSize(viewport);
+  const scale=Math.min(.8,840/Math.max(viewport.x,viewport.y));
+  under.setSize(Math.ceil(viewport.x*scale),Math.ceil(viewport.y*scale));
+  // Water and thin glass receive studio reflections. The opaque pass
+  // already contains all shadow casters, so share its shadow map.
+  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
   axis.copy(cam.getWorldDirection(vec())).negate();
   cam.layers.disable(1);
   renderer.setRenderTarget(under);renderer.render(scene,cam);renderer.setRenderTarget(null);

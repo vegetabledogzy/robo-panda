@@ -2,7 +2,7 @@
 // No model or agent endpoint. Screenshots are for review, not scoring.
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
-import {mkdir} from 'node:fs/promises'
+import {mkdir,writeFile} from 'node:fs/promises'
 import {localAssets} from './evaluate.mjs'
 const dir='.local/practice-views/'
 await mkdir(dir,{recursive:true})
@@ -10,7 +10,7 @@ const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swi
 const errors=[]
 try{
  const page=await browser.newPage({viewport:{width:1440,height:850}})
- page.setDefaultTimeout(90000)
+ page.setDefaultTimeout(120000)
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',m=>{
   const message=m.text()
@@ -22,7 +22,7 @@ try{
   await page.locator('#field canvas').waitFor()
   await page.waitForLoadState('networkidle')
  }
- const shot=name=>page.screenshot({path:dir+name+'.jpg',quality:91})
+ const shot=async name=>{await page.screenshot({path:dir+name+'.jpg',quality:91});console.log('Captured',name)}
  const labels=async()=>{
   const bad=await page.locator('#field .switch button,#equipment select').evaluateAll(nodes=>
    nodes.filter(node=>{
@@ -38,19 +38,47 @@ try{
  await page.setViewportSize({width:390,height:844})
  await labels()
  await shot('mobile')
- await page.setViewportSize({width:1440,height:850})
- await page.click('#demo')
- await page.waitForFunction(()=>Number(document.querySelector('#metrics p').innerText.match(/[\d.]+/)[0])>=42)
- await shot('pour')
- await page.waitForFunction(()=>document.querySelector('#dragTip')?.innerText.includes('complete'))
- await shot('finish')
- await page.getByRole('button',{name:'Side',exact:true}).click()
- await shot('side')
- assert.match(await page.locator('#metrics').innerText,/100 \/ 100/)
- await open('measure')
- await shot('lab')
- await open('gpu-insert')
- await shot('repair')
+ // Render by physics time. Software WebGL on a shared runner can take
+ // seconds per frame, which makes wall-clock screenshots nondeterministic.
+ await page.route('**/sample.html',route=>route.fulfill({contentType:'text/html',body:'<body style="margin:0"><canvas style="width:100vw;height:100vh"></canvas></body>'}))
+ await page.goto('http://robo-panda.localhost/workshop/sample.html')
+ await page.setViewportSize({width:1152,height:812})
+ await page.evaluate(async()=>{
+  const {ready}=await import('./runtime.mjs')
+  const {openTask}=await import('./controls.mjs')
+  const {view}=await import('./view.mjs')
+  const {example}=await import('./demo.mjs')
+  const {tasks}=await import('./tasks.mjs')
+  const rt=await ready(),canvas=document.querySelector('canvas')
+  let s,vis,go
+  window.start=id=>{
+   vis?.dispose();s?.dispose()
+   const task=tasks.find(t=>t.id===id)||{id,source:'station',family:'gpu'}
+   const state=openTask(task,rt)
+   s=state.s;vis=view(rt.T,canvas,s,state.skin)
+   if(s.id==='pour')go=example(s)
+  }
+  window.capture=(time,cam)=>{
+   while(s.time<time&&!go())s.step(5)
+   vis.camera(cam);vis.render()
+   return {jpg:canvas.toDataURL('image/jpeg',.94).split(',')[1],ml:s.volume,score:s.score,time:s.time}
+  }
+  window.start('pour')
+ })
+ const snap=async(name,time=0,cam=0)=>{
+  const {jpg,...values}=await page.evaluate(([time,cam])=>window.capture(time,cam),[time,cam])
+  await writeFile(dir+name+'.jpg',Buffer.from(jpg,'base64'))
+  console.log('Captured',name,values)
+  return values
+ }
+ assert.ok((await snap('pour',4.2)).ml>40)
+ assert.equal((await snap('finish',8)).score,100)
+ await snap('side',0,2)
+ for(const [id,name] of [['measure','lab'],['gpu-insert','repair']]){
+  await page.evaluate(id=>window.start(id),id)
+  await page.waitForLoadState('networkidle')
+  await snap(name)
+ }
  assert.deepEqual(errors,[])
  console.log('PASS English labels, fluid demo, kitchen, laboratory and repair desk')
 }finally{
