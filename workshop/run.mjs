@@ -1,7 +1,7 @@
 import {explain} from './feedback.mjs'
 import {ready} from './runtime.mjs'
 import {pickerFor,prepareScene,readHardware} from './robots.mjs'
-import {library,resolve,version,summary,pretty,csv,copy,runURL} from './library.mjs';
+import {library,resolve,version,acceptsVersion,summary,pretty,csv,copy,runURL} from './library.mjs';
 import {rooms,skills} from './tasks.mjs';
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),all=library(catalog,en);
 const list=resolve(all,params.get('ids')??params.get('task')??'pour,wipe,fold,drawer,ink,insert,seal');
@@ -133,7 +133,7 @@ pickerFor($('equipment'),hw,bi,()=>{
  retry()
 },agent).catch(e=>console.warn('Could not load equipment list',e))
 $('retry').onclick=retry;$('skip').onclick=()=>record('skipped');$('report').onclick=()=>showReport(true);
-if(list.length&&(!params.has('v')||['practice-1','practice-2','practice-3','practice-4',version].includes(params.get('v')))){save();load()}
+if(list.length&&acceptsVersion(params.get('v'))){save();load()}
 else{
  root.className='empty';root.textContent=bi('题组链接已失效，请返回任务库重新选题。','Unknown tasks or version. Pick a new set in Tasks.');
  for(const key of ['skip','retry','report'])$(key).hidden=true

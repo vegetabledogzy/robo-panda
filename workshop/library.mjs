@@ -1,6 +1,9 @@
 import {jobs} from './industry.mjs';
 import {tasks,classify,rooms,skills} from './tasks.mjs';
 export const version='practice-5.2';
+// Share links keep the ordered task selection. Local scores use the
+// current version and hardware key, even for links from a prior release.
+export const acceptsVersion=v=>v==null||['practice-1','practice-2','practice-3','practice-4','practice-5','practice-5.0','practice-5.1',version].includes(v);
 export const fieldTasks=Object.freeze(['vise-clamp','valve-turn','spring-test','pour','wipe','fold','cabinet','insert','seal','gpu-insert','cafe-offset']);
 export function library(base,english=false){
  const tr=(a,b)=>english?b:a;

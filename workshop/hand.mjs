@@ -125,7 +125,7 @@ export function mount(element,c,bi,surface,delta,mapAt){
   const buttons=Array.from({length:c.count},(_,j)=>btn(selector,names[j]||String(j+1),()=>finger=j))
   fingers.push(()=>{
    r.hidden=detail.hidden=!c.enabled()
-   title.textContent=c.enabled()?bi('逐指与关节','Fingers & joints'):bi('右臂装有灵巧手','Dexterous hand on right')
+   title.textContent=bi('逐指与关节','Fingers & joints')
    pressed(buttons,finger)
   })
   for(const tip of [false,true]){

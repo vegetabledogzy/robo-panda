@@ -5,11 +5,13 @@ import {spawn} from './engine.mjs';
 import {tasks,rooms,skills} from './tasks.mjs';
 import {cupState,jugState,vessels,depthFor} from './pour.mjs';
 import {example} from './demo.mjs';
-import {library,resolve,subsets,summary,csv,runURL} from './library.mjs';
+import {library,acceptsVersion,resolve,subsets,summary,csv,runURL} from './library.mjs';
 
 const {mj,catalog,dispose}=await simulator();
 const all=library(catalog);
 assert.equal(all.length,107);
+for(const v of [null,'practice-1','practice-5.1',new URL(runURL(all,'zh')).searchParams.get('v')])assert(acceptsVersion(v))
+assert(!acceptsVersion('practice-unknown'))
 const field=subsets(all,{set:'field'});
 assert.equal(field.length,11);
 assert.deepEqual(subsets(all,{set:'industrial'}).map(t=>t.id),['vise-clamp','valve-turn','spring-test']);

@@ -99,6 +99,29 @@ try{
     assert(Math.abs(s.tcp[0][2]-z-.01)<.001&&!s.history.peak,label+' clear approach')
    }finally{s.dispose()}
   }
+  if(hand==='dex3'){
+   const {s,c}=openTask({source:'station',id:'gpu-insert',family:'gpu'},{mj,modelSource})
+   try{
+    // A long finger can hit the card before the wrist reaches its
+    // setpoint. The history must survive both release and withdrawal.
+    c.jog(2,-.04);s.step(450)
+    assert(s.history.stops&&s.history.fault&&!s.passed)
+    const stop=s.tcp[0][2]
+    c.grip(0);c.jog(2,.045);s.step(410)
+    assert(s.tcp[0][2]>stop+.04&&s.rig.released(0)&&s.history.fault)
+    s.reset()
+    // Start from a new approach. Use the exact 5° increments of the GUI.
+    c.jog(1,.01);s.step(200);c.jog(2,-.014);s.step(450)
+    c.grip(1);s.step(350)
+    for(const name of ['thumb2','index1','middle1']){
+     const j=c.axes().findIndex(a=>a.name===name)
+     for(let i=0;i<2;i++){c.joint(j,(name==='thumb2'?1:-1)*Math.PI/36);s.step(120)}
+    }
+    c.jog(2,.06);s.step(500)
+    assert(s.frame.held&&s.frame.raised&&!s.history.fault&&!s.passed)
+    console.log('PASS',key,'card contact, retreat and fingertip lift')
+   }finally{s.dispose()}
+  }
   if(hand!=='parallel'){
    const fixed=key+'-tool'
    const {s,c}=openTask({source:'motion',id:'wipe',kind:'wipe'},{mj,modelSource:register(fixed,rigs[fixed])})

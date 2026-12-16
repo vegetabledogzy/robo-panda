@@ -62,7 +62,7 @@ try{
  await page.setViewportSize({width:390,height:844})
  await labels()
  await shot('mobile')
- await page.setViewportSize({width:1440,height:850})
+ await page.setViewportSize({width:1152,height:760})
  await open('gpu-insert')
  await labels()
  // Switch the view via normal DOM click handlers. Avoid waiting for
@@ -172,7 +172,7 @@ try{
   await snap(hand)
  }
  requests.length=0
- await page.goto('http://robo-panda.localhost/workshop/index.html?lang=en&ids=lift')
+ await page.goto('http://robo-panda.localhost/workshop/index.html?lang=en&v=practice-5.1&ids=lift')
  await page.frameLocator('iframe').locator('.hc-jogs').first().waitFor()
  assert(requests.some(p=>p.endsWith('/shell-v1.gz')))
  assert(!requests.some(p=>p.endsWith('/sim.html')))
