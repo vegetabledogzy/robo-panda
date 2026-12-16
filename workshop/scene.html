@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>robo-panda</title>
+<style>body{background:#f8f8f3;color:#1c303a;font:15px system-ui;margin:12vh auto;text-align:center}progress{accent-color:#196959}</style>
+<p id="status">MuJoCo…</p><progress id="bar"></progress>
+<script type="module">
+import {scenePage} from '../src/loader.js';
+const params=new URLSearchParams(location.search);
+const status=document.querySelector('#status'),bar=document.querySelector('#bar'),id=params.get('id'),zh=params.get('lang')==='zh';
+async function launch(){
+ const page=await scenePage(status,bar,zh);
+ const node=page.querySelector('script[type=module]'),script=document.createElement('script');
+ const hooks={id};let name=id;
+ if(id.startsWith('desk-')){
+  Object.assign(hooks,await import('../extra/desk.mjs'),await import('../practice/materials.js'),{attach:await (await import('../extra/scans.mjs')).loadScans()});
+ }else if(id.startsWith('table-')){
+  Object.assign(hooks,await import('../tabletop/scene.mjs'));name=id.slice(6)
+ }else{
+  Object.assign(hooks,await import('./materials.js'));await (await import('./scans.js')).loadCeramics()
+ }
+ // Reproducible practice layouts only. Leave all original blind entry points untouched.
+ const query=new URLSearchParams({task:name,practice:1,lang:zh?'zh':'en',start:1});
+ script.type='module';script.id='adapter';script.hooks=hooks;
+ const entry=node.textContent;
+ if(!entry.includes('main().catch(failed)'))throw Error('Simulator version');
+ script.textContent=entry.replace(/const runQuery=.*?;/,()=> 'const runQuery='+JSON.stringify(query.toString())+';')
+ .replace('crypto.getRandomValues(new Uint32Array(1))[0]/4294967296','nextPractice()')
+ .replace('main().catch(failed)',()=>`
+  const host=document.getElementById('adapter').hooks;
+  let practiceSeed=Array.from(host.id).reduce((n,c)=>Math.imul(n,31)+c.charCodeAt(0),713);
+  function nextPractice(){practiceSeed=(Math.imul(practiceSeed,1664525)+1013904223)>>>0;return practiceSeed/4294967296}
+  const buildBase=rebuild,renderBase=render,observeBase=observeLite,goalBase=objective;
+  let finish,room;
+  if(host.desk){
+   const kit=host.desk(bi,rand,shuffled);
+   kit.cases.forEach((c,i)=>{catalog[4+i]={...c,suite:3};tasks[4+i]=[c.title,'Art desk','',''];taskIds[4+i]=c.id});
+   objective=kit.objective;liteLayout=kit.layout;liteSpecs=kit.specs;
+   observeLite=()=>kit.observe(trial,stats,items,d);
+   judgeLite=()=>kit.judge(trial,stats)
+  }else if(host.install){
+   room=host.install({bi,rand,shuffled,pantry,layout:liteLayout,specs:liteSpecs,taskIds,catalog});
+   liteLayout=room.layout;liteSpecs=room.specs;
+   observeLite=(hits,x)=>{observeBase(hits,x);room.observe(trial,stats)};
+   objective=t=>goalBase(t)+bi(' 周边杂物留在原位。',' Leave the surrounding groceries in place.')
+  }
+  render=()=>{finish?.shade(d);renderBase()};
+  rebuild=()=>{
+   buildBase();
+   finish??=room?room.decorate(T,scene,table):host.studio(T,scene,table,pantry);
+   finish(items,m,parts,trial);host.attach?.(T,items,m,parts)
+  };
+  $('nav').hidden=true;
+  save=r=>{
+   const seconds=Math.round((performance.now()-stats.begin)/1000);
+   parent.postMessage({type:'robo-result',id:host.id,score:r.score,seconds,panel:panelMode},location.origin);
+   return {seconds}
+  };
+  // This practice runner keeps one result per selection and does not log to the blind protocol.
+  $('finish').textContent=bi('提交本题','Submit task');
+  $('finish').onclick=()=>{
+   if(mode!=='live'||drag)return;
+   const result=verdict();mode='done';save(result)
+  };
+  main().catch(failed);
+ `);
+ node.remove();document.documentElement.replaceWith(document.adoptNode(page.documentElement));document.body.append(script)
+}
+launch().catch(e=>{bar.hidden=true;status.textContent=(zh?'加载失败，点重试。':'Could not load. Retry. ')+e.message})
+</script></html>

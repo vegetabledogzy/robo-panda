@@ -27,6 +27,9 @@
 #mac .quick a{display:inline-flex;align-items:center}
 #mac .steps article a{display:inline-block;margin-top:10px}
 @media(max-width:500px){#start-panel .line>.btn{padding-inline:10px;font-size:13px}#start-panel #launch{gap:5px}}
+#fresh .tile{padding:0 0 12px;overflow:hidden;background:white;border-radius:13px;border:1px solid var(--edge)}
+#fresh .tile>span{background-image:url(workshop/scenes.webp);background-size:100% 700%;aspect-ratio:600/345;margin-bottom:11px}
+#fresh .tile strong,#fresh .tile small{padding:0 13px}
 </style></head>
 <body>
 <header><nav class="wrap">
@@ -40,7 +43,7 @@
 <div class="eyebrow">MuJoCo &nbsp; / &nbsp; Browser benchmark</div>
 <h1 lang="en">Robotic Tasks for <strong>Computer Use Agents</strong></h1>
 <p id="introCopy">在浏览器里用鼠标控制机械臂。可以自己练习，也可以把任务交给 GUI Agent。</p>
-<div class="quick"><a class="btn primary" href="#start-panel">开始盲测 ↓</a><a class="btn" id="learn" href="tabletop/learn.html">跟着练一次 →</a></div>
+<div class="quick"><a class="btn primary" href="#start-panel">开始盲测 ↓</a><a id="browse" class="btn" href="tasks.html">按场景选题 · 100 题 →</a><a class="btn" id="learn" href="tabletop/learn.html">跟着练一次 →</a></div>
 </div>
 <section id="watch" aria-label="Agent 练习实录">
  <div class="reel-bar">
@@ -81,8 +84,8 @@
 <details id="agentInfo"><summary>查看给 Agent 的指令</summary><p id="prompt">仅操作当前 robo-panda 仿真窗口。只看画面和任务目标，用鼠标左键拖动机械臂末端，点击或拖动控件，等待物件稳定。禁止访问源码、DOM、网络、终端、调试工具和历史记录，不暂停、不复位、不刷新、不重开。完成后提交本题，直到看到最终报告。</p><div class="separate"><button id="copyPrompt">复制盲测指令</button><button id="copy">复制链接</button></div></details>
 </section>
 <section class="research" id="fresh">
-<div class="eyebrow">Practice &nbsp; / &nbsp; New</div>
-<div class="row"><h2>六个日常挑战</h2><a href="tasks.html?set=everyday">查看新任务 →</a></div>
+<div class="eyebrow">Practice &nbsp; / &nbsp; Scenes</div>
+<div class="row"><h2 id="pickTasks">按场景练习</h2><a id="seeAll" href="tasks.html">查看全部 100 题 →</a></div>
 <div class="tiles" id="tiles"></div>
 </section>
 </main>
@@ -98,7 +101,7 @@
 </section>
 <section class="wrap research" id="sources">
 <div class="eyebrow">02　/　Sources</div>
-<div class="row"><h2>任务与数据来源</h2><a href="tasks.html">浏览 48 条任务指令 ↗</a></div>
+<div class="row"><h2>任务与数据来源</h2><a href="tasks.html?pool=core">浏览 48 条任务指令 ↗</a></div>
 <p>48 条指令共用 28 种任务模板。我们参考了以下公开任务描述，在浏览器里重新搭建场景、控制器和裁判。没有导入上游训练数据、示范轨迹、策略权重或官方评测集。成绩仅适用于 robo-panda 的本地协议。</p>
 <div class="sources">
 <article><span>10</span><b>RoboDojo</b><p>参考操作目标与技能分类，重建推移、记忆、装配与按键等场景。</p><a href="https://robodojo-benchmark.com/doc/sim-tasks/">任务目录 ↗</a><a href="https://arxiv.org/abs/2607.04434">论文 ↗</a></article>
@@ -133,6 +136,7 @@ function label(id,c,e,url){
 }
 const guide='tabletop/guide.html?lang='+locale;
 label('tour','上手指南','Get started',guide);
+label('browse','按场景选题 · 100 题 →','Browse 100 tasks →','tasks.html?lang='+locale);
 label('learn','跟着练一次 →','Try a guided lift →','tabletop/learn.html?lang='+locale);
 label('introCopy','在浏览器里用鼠标控制机械臂。可以自己练习，也可以把任务交给 GUI Agent。','Control robot arms with your mouse in the browser. Try a guided lift or give the tasks to a GUI agent.');
 label('share','复制给 Agent','Copy for agent');
@@ -148,13 +152,16 @@ label('agentText','选择 Agent，点「复制给 Agent」，把链接和指令�
 label('localRun','本地或 Linux 测评','Run locally or on Linux');
 label('localText','先试跑一组，再接入模型、切换机械臂或添加外部任务。','Check your setup, connect a model, switch arms or add external tasks.');
 label('localGuide','查看运行命令 ↗','View commands ↗',guide+'#local');
-for(const [id,zh,title] of [
- ['breakfast','早餐备餐','Pack breakfast'],['condiments','调料归位','Sort the sauces'],
- ['place-setting','摆好餐具','Set the table'],['tea-clear','收拾茶杯','Clear the cups'],
- ['shape-sort','按形状分拣','Sort by shape'],['shelf','罐头陈列','Stock the shelf']]){
- const a=document.createElement('a');a.className='tile';a.href='sim.html#lang='+locale+'&practice=1&task='+id;
- taskIcon(a,id);const b=document.createElement('strong'),label=document.createElement('small');
- b.textContent=bi(zh,title);label.textContent=bi('进入练习 ↗','Practice ↗');a.append(b,label);$('tiles').append(a);
+label('pickTasks','按场景练习','Practice by scene');
+label('seeAll','查看全部 100 题 →','Browse all 100 tasks →','tasks.html?lang='+locale);
+for(const [id,zh,title,room,roomEn,picture] of [
+ ['pour','倒一杯水','Pour water','厨房','Kitchen',0],['wipe','擦掉咖啡渍','Wipe up coffee','起居室','Living room',1],
+ ['fold','对折短袖','Fold a T-shirt','洗衣房','Laundry',2],['ink','毛笔描圆','Brush circle','画室','Studio',4],
+ ['gauge','量规入槽','Fit a gauge','实验室','Lab',5],['seal','法兰点胶','Seal a flange','工厂','Factory',6]]){
+ const a=document.createElement('a');a.className='tile';a.href='workshop/?lang='+locale+'&ids='+id;
+ const visual=document.createElement('span'),b=document.createElement('strong'),tag=document.createElement('small');
+ visual.style.backgroundPosition='50% '+(picture*100/6)+'%';
+ b.textContent=bi(zh,title);tag.textContent=bi(room,roomEn)+' ↗';a.append(visual,b,tag);$('tiles').append(a);
 }
 const chosen=id=>$(id).querySelector('[aria-pressed=true]').dataset.v;
 const dragPrompt=$('prompt').textContent;
@@ -214,3 +221,4 @@ function listRuns(){
 }
 window.addEventListener('pageshow',listRuns);window.addEventListener('storage',listRuns);
 </script></body></html>
+

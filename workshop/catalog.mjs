@@ -1,0 +1,70 @@
+import {rooms,skills,tasks} from './tasks.mjs';
+import {library,resolve,subsets,runURL,pretty,copy} from './library.mjs';
+const all=library(catalog,en),u=new URL(location.href),p=u.searchParams,$=id=>document.getElementById(id),group=$('group'),q=$('search');
+const pick=new Set(resolve(all,p.get('pick')||''));
+let shown=[];
+const filters={room:Object.hasOwn(rooms,p.get('room'))?p.get('room'):'',skill:Object.hasOwn(skills,p.get('skill'))?p.get('skill'):''};
+function add(parent,tag,value,cls=''){
+ const el=document.createElement(tag);el.textContent=value||'';el.className=cls;parent.append(el);return el
+}
+$('intro').textContent=bi('选动作或场景就能开始。也可以勾选几题，把同一组发给别人。','Choose a skill or a room to start. Check individual tasks to share a custom set.');
+$('sample').textContent=bi('先试 7 题 →','Try 7 tasks →');$('sample').href=runURL(subsets(all,{set:'sampler'}),locale);
+$('formal').textContent=bi('正式盲测 ↗','Blind test ↗');
+$('reset').textContent=bi('重置筛选','Reset filters');
+$('link').textContent=bi('复制题组链接','Copy set link');
+$('all').textContent=bi('全选当前','Select all shown');
+$('clear').textContent=bi('清空已选','Clear selection');
+for(const [key,title] of [['',bi('全部题目','All tasks')],['sampler',bi('快速体验 · 7 题','Sampler · 7')],...Object.entries(pretty).map(([k,v])=>[k,bi(...v)+' · '+all.filter(t=>t.source===k).length]),['everyday',bi('日常挑战 · 6','Everyday · 6')],...suites.map((s,i)=>[String(i),s+(i===3?'':' Lite')])])group.add(new Option(title,key));
+group.value=p.get('set')||p.get('pool')||'';if(group.selectedIndex<0)group.selectedIndex=0;
+q.value=p.get('q')||'';
+for(const [name,values] of [['skill',skills],['room',rooms]]){
+ add($(name),'span',name==='skill'?bi('动作','Skill'):bi('场景','Room'));
+ for(const [k,v] of [['',['全部','All']],...Object.entries(values)]){
+  const b=add($(name),'button',bi(...v)+(k==='pnp'?' · PnP':''));
+  b.value=k;b.onclick=()=>{filters[name]=filters[name]===k?'':k;render()}
+ }
+}
+function selected(){return pick.size?[...pick]:shown}
+function refresh(){
+ const rows=selected();
+ const families=new Set(rows.map(t=>t.family)).size;
+ $('count').textContent=(pick.size?bi('已选 '+pick.size+' 题','Selected '+pick.size):bi('共 '+shown.length+' 题',shown.length+' tasks'))+' · '+families+bi(' 种题型',families===1?' type':' types');
+ $('start').textContent=bi('开始 '+rows.length+' 题 →','Start '+rows.length+' →');
+ $('start').setAttribute('aria-disabled',String(!rows.length));$('start').href=runURL(rows,locale);
+ $('link').disabled=!rows.length;$('all').disabled=!shown.length;$('clear').hidden=!pick.size;
+ for(const [k,v] of Object.entries({...filters,pick:[...pick].map(t=>t.id).join(',')}))if(v)p.set(k,v);else p.delete(k);
+ history.replaceState(null,'',u)
+}
+function render(){
+ for(const k of ['skill','room'])for(const b of $(k).querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.value===filters[k]));
+ const set=['everyday','sampler'].includes(group.value)?group.value:'';
+ Object.assign(filters,{q:q.value,set,pool:set?'':group.value});
+ const cards=$('cards');cards.replaceChildren();shown=subsets(all,filters);
+ if(!shown.length)add(cards,'p',bi('这组条件下没有任务，试试重置筛选。','No matches. Try resetting the filters.'),'empty');
+ for(const t of shown){
+  const card=add(cards,'article','','task'),url=runURL([t],locale);
+  if(t.source==='motion'&&!t.variant||['desk-select','table-breakfast'].includes(t.id)){
+   const link=add(card,'a','','still');link.href=url;link.setAttribute('aria-label',t.title);
+   if(t.source==='motion'){
+    link.style.backgroundImage='url(workshop/scenes.webp)';link.style.backgroundPosition='center '+(tasks.findIndex(c=>c.id===t.id)*100/6)+'%'
+   }else{const img=add(link,'img');img.alt='';img.src=t.source==='table'?'tabletop/breakfast.jpg':'extra/desk.jpg'}
+  }
+  const meta=add(card,'div','','row meta'),choice=add(meta,'label'),check=add(choice,'input');
+  check.type='checkbox';check.setAttribute('aria-label',bi('选择 ','Select ')+t.title);check.checked=pick.has(t);
+  check.onchange=()=>{check.checked?pick.add(t):pick.delete(t);refresh()};
+  add(choice,'span',bi(...rooms[t.room]));
+  add(meta,'span',t.skills.map(k=>bi(...skills[k])).join(' · '));
+  add(add(card,'h2',null),'a',t.title).href=url;
+  add(card,'p',t.rule);
+  const foot=add(card,'div','','links row');
+  add(foot,'small',(t.source==='core'?suites[t.suite]:bi(...pretty[t.source]))+' / '+t.id);
+  add(foot,'a',bi('练习 →','Practice →')).href=url
+ }
+ refresh()
+}
+q.oninput=group.onchange=render;
+$('link').onclick=e=>copy(e.currentTarget,runURL(selected(),locale));
+$('all').onclick=()=>{shown.forEach(t=>pick.add(t));render()};
+$('clear').onclick=()=>{pick.clear();render()};
+$('reset').onclick=()=>{filters.skill=filters.room=group.value=q.value='';render()};
+render()

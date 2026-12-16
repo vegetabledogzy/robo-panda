@@ -1,0 +1,53 @@
+[hidden]{display:none!important}
+body{--rail:57px}
+#rail{min-height:var(--rail);padding:9px 2.6vw;border-bottom:1px solid var(--edge);background:white;font-size:14px}
+#rail b{font-variant-numeric:tabular-nums}#back,#report,#share{color:var(--teal);font-weight:600}
+#last{font-size:13px;color:var(--sub)}
+#report{padding:6px 12px;background:#edf5f1;border-radius:8px}
+#stage{display:flex;height:calc(100svh - var(--rail));min-height:480px}
+#stage.empty{align-items:center;justify-content:center;min-height:160px}
+iframe{border:0;width:100%;height:100%;background:var(--paper)}
+#field{flex:1;position:relative;min-width:0;overflow:hidden;background:#dedad0}
+#field canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#field canvas:active{cursor:grabbing}
+#field .switch{position:absolute;top:16px;left:16px;display:flex;padding:4px;background:#fafaf6f2;border:1px solid #d3d8d4;border-radius:12px;box-shadow:0 4px 20px #38251112}
+.switch button{border-radius:8px;padding:6px 15px;font-size:14px}
+.switch button[aria-pressed=true]{color:white;background:#233942}
+#dragTip{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:#1e323cce;pointer-events:none;color:white;font-size:13px;white-space:nowrap;padding:7px 14px;border-radius:9px}
+#panel{width:clamp(305px,29vw,405px);background:#fff;padding:22px 24px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+#panel h1{font-size:25px;letter-spacing:-.02em;margin:3px 0 7px}
+#panel small,#panel p{font-size:14px;line-height:1.6}
+#panel small{color:var(--teal)}#panel p.guide{margin:0;background:var(--paper);padding:11px 13px;border-radius:10px}
+#metrics{background:#ebf3ef;padding:13px;border-radius:12px;color:#23554a}
+#metrics .row{font-size:14px;gap:5px}#metrics b{font-variant-numeric:tabular-nums}
+#metrics progress{display:block;width:100%;margin:9px 0;height:7px;accent-color:var(--teal)}
+#metrics p{font-size:13px;color:#274f45;font-variant-numeric:tabular-nums}
+#controls{display:grid;gap:10px;font-size:14px}
+#controls .row{gap:8px}#controls .btn{flex:1;touch-action:none;user-select:none;padding:9px 10px}
+#controls .btn[aria-pressed=true]{background:#243c42;color:white}#controls input{padding:0;border:0;box-shadow:none;width:100%;accent-color:var(--teal);cursor:ew-resize}
+#submit{margin-top:auto;width:100%}#panel button:disabled{opacity:.43;cursor:default}#demo{font-size:14px;color:var(--teal)}
+#results{width:min(1000px,93%);margin:38px auto 75px}#results h1{margin:7px 0 10px;font-size:36px}
+#breakdown{padding:22px 0;display:grid;gap:12px}
+#breakdown div{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#breakdown span{background:#e8efeb;padding:6px 10px;border-radius:8px;font-size:14px}#breakdown b{min-width:70px}
+#results h2{font-size:19px}
+#results table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
+.scroll{overflow-x:auto;border:1px solid var(--edge);border-radius:12px;margin:12px 0 20px}
+td,th{text-align:left;border-bottom:1px solid var(--edge);padding:12px;white-space:nowrap}
+td.good{color:#176553;font-weight:600}th{background:#eff2ef}#note{font-size:13px}
+@media(max-width:620px){
+ #rail{padding:7px 10px;gap:5px}#rail .row{gap:8px}#rail #last{display:none}#rail button,#rail a{font-size:13px}
+ #stage:not(.empty){flex-direction:column;height:auto}
+ #stage iframe{height:calc(100svh - 54px);min-height:540px}
+ #field{flex:none;height:47svh;min-height:260px}
+ #panel{width:100%;display:grid;padding:16px 5vw;gap:12px;overflow:visible}
+ #panel h1{font-size:20px}#panel p.guide{padding:8px 10px}
+ #dragTip{bottom:7px;font-size:12px}
+ #results{margin-top:22px}
+}
+@media(max-height:730px) and (min-width:621px), (min-width:621px) and (max-width:880px){#panel{padding:13px 18px;gap:10px}#panel h1{font-size:21px}}
+#controls .row:last-child{gap:5px}#controls .row:last-child .btn{min-width:0}
+#controls .row:last-child .btn:first-child{flex:1.75}
+@media(min-width:621px) and (max-width:880px){#panel{width:266px;padding:13px 14px;gap:12px}#controls .row:last-child{font-size:13px}#controls .row:last-child button{padding:7px 4px}#panel p{font-size:13px}#field .switch{left:8px;top:8px}.switch button{padding:5px 9px}}
+@media(max-width:620px){#panel{padding:12px 4vw;gap:9px}#field{height:39svh}#panel small{display:none}#panel p{font-size:13px}#panel p.guide{display:block;margin:0}#controls{gap:7px}#controls .btn{padding:7px 10px}#metrics{padding:8px 10px}#metrics progress{margin:5px 0}#rail .row{gap:8px}}
+

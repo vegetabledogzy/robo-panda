@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>robo-panda · Practice</title>
+<link rel="icon" href="../media/mark.svg"><link rel="stylesheet" href="../src/web.css"><link rel="stylesheet" href="run.css">
+</head><body>
+<div id="rail" class="row">
+ <div class="row"><a id="back" href="../tasks.html">← 任务库</a><b id="where"></b><span id="last" role="status"></span></div>
+ <div class="row"><button id="retry"></button><button id="skip"></button><button id="report"></button></div>
+</div>
+<main id="stage"></main>
+<div id="results" hidden>
+ <div class="row"><div><p id="protocol"></p><h1 id="total"></h1><p id="details"></p></div>
+ <div class="row"><button class="btn" id="copy"></button><button class="btn" id="csv"></button><button class="btn primary" id="resume"></button></div></div>
+ <div id="breakdown"></div>
+ <div class="row"><h2 id="breakTitle"></h2><button id="share"></button></div>
+ <div class="scroll"><table><thead id="cols"></thead><tbody id="rows"></tbody></table></div>
+ <p id="note"></p>
+</div>
+<script src="../src/lang.js"></script><script src="../src/catalog.js"></script><script src="../src/task-en.js"></script>
+<script type="module" src="./run.mjs"></script>
+</body></html>
