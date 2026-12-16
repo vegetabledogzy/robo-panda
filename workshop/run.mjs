@@ -1,6 +1,5 @@
 import {explain} from './feedback.mjs'
 import {ready} from './runtime.mjs'
-import {prime} from './surfaces.mjs'
 import {pickerFor,prepareScene,readHardware} from './robots.mjs'
 import {library,resolve,version,summary,pretty,csv,copy,runURL} from './library.mjs';
 import {rooms,skills} from './tasks.mjs';
@@ -112,8 +111,7 @@ async function load(){
  }
  try{
   const init=ready(update)
-  prime(t)
-  const [{setup},runtime]=await Promise.all([import('./controls.mjs'),init.then(rt=>prepareScene(rt,t,hw))])
+  const [{setup},runtime]=await Promise.all([import('./controls.mjs'),prepareScene(init,t,hw)])
   if(epoch!==token)return;
   current=setup(root,t,runtime,(score,seconds,panel,sensors)=>record('submitted',score,seconds,panel,sensors),retry);
   if(root.hidden)current.pause(true)

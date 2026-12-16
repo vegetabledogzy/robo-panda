@@ -1,3 +1,4 @@
+import {wristCamera} from './wrist.mjs'
 import {roomSet} from './room.mjs'
 import {drawRobot} from './robots.mjs'
 import {organizer} from './props.mjs'
@@ -291,10 +292,15 @@ export function view(T,canvas,s,skin){
  guide.name='tool-reticle';guide.castShadow=guide.receiveShadow=false
  guide.visible=['ink','seal','insert'].includes(id)
  guide.renderOrder=1 // above the translucent path texture, still depth-tested
- let background
+ let background,screenW=600,screenH=500,windows=[]
+ const eyes=[]
+ function wrists(rectangles){
+  windows=rectangles
+  for(const r of windows)eyes[r.side]??=wristCamera(T)
+ }
  function camera(v=mode){
   mode=v;const w=canvas.clientWidth||600,h=canvas.clientHeight||500;
-  renderer.setSize(w,h,false);
+  screenW=w;screenH=h;renderer.setSize(w,h,false);
   if(background)background.visible=mode===3
   if(mode===3){
    background??=roomSet(T,scene,t.room)
@@ -343,10 +349,41 @@ export function view(T,canvas,s,skin){
     m[0],m[1],m[2],0,m[3],m[4],m[5],0,m[6],m[7],m[8],0,0,0,0,1))
   }
   for(const update of listeners)update();
-  waterPass?.background();
-  renderer.render(scene,cam)
+  if(!windows[0]?.full){
+   waterPass?.background()
+   renderer.render(scene,cam)
+  }
+  if(!windows.length)return
+  // All views use one context and one shadow pass, without stepping MuJoCo.
+  const shadows=renderer.shadowMap
+  const auto=shadows.autoUpdate
+  try{
+   if(!windows[0].full)shadows.autoUpdate=false
+   for(const r of windows){
+    const eye=eyes[r.side].follow(d,r.side,r.w,r.h,r.oblique)
+    waterPass?.background(eye,r)
+    renderer.setViewport(r.x,r.y,r.w,r.h)
+    renderer.setScissor(r.x,r.y,r.w,r.h)
+    renderer.setScissorTest(true)
+    renderer.render(scene,eye)
+    renderer.setScissorTest(false)
+   }
+  }finally{
+   renderer.setScissorTest(false);renderer.setViewport(0,0,screenW,screenH)
+   shadows.autoUpdate=auto
+  }
  }
- return {render,camera,delta(dx,dy){const u=dx*width/canvas.clientWidth,v=dy*height/canvas.clientHeight/Math.sin(alt)
+ return {render,camera,wrists,size:()=>({width:screenW,height:screenH}),
+ dragAt(x,y){
+  const r=windows.find(r=>x>=r.x&&x<=r.x+r.w&&screenH-y>=r.y&&screenH-y<=r.y+r.h)
+  if(r){
+   const eye=eyes[r.side]
+   eye.follow(d,r.side,r.w,r.h,r.oblique)
+   return eye.delta
+  }
+  return this.delta
+ },
+ delta(dx,dy){const u=dx*width/canvas.clientWidth,v=dy*height/canvas.clientHeight/Math.sin(alt)
  return [v*Math.cos(yaw)-u*Math.sin(yaw),v*Math.sin(yaw)+u*Math.cos(yaw)]},
  dispose(){
   waterPass?.dispose();ro.disconnect();scene.traverse(o=>{if(o.isInstancedMesh)o.dispose?.();if(o.geometry)o.geometry.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});

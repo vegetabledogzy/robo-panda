@@ -1,4 +1,3 @@
-import {prime} from '../surfaces.mjs'
 import {trial} from '../specimen.mjs'
 import {pickerFor,prepareScene,readHardware} from '../robots.mjs'
 import {ready} from '../runtime.mjs'
@@ -30,8 +29,7 @@ async function show(){
   const init=ready((bytes,total)=>{
    if(token===n)field.textContent=bytes?'MuJoCo · '+(bytes/1e6).toFixed(1)+(total?' / '+(total/1e6).toFixed(1):'')+' MB':bi('正在初始化场景…','Preparing the scene…')
   })
-  prime(t)
-  const runtime=await prepareScene(await init,t,hw)
+  const runtime=await prepareScene(init,t,hw)
   if(n!==token)return
   controller=setup(field,t,runtime,(score,seconds)=>{
     controller.pause(true)

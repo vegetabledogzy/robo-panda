@@ -14,6 +14,7 @@ import {adapt} from './surround.mjs'
 import {unpack,assemblyGeometry} from './surfaces.mjs'
 import {gunzipSync} from 'node:zlib'
 import {view} from './view.mjs'
+import {wristCamera,wristLayout} from './wrist.mjs'
 
 const list=selectTasks({lang:'en',pool:'station'})
 assert.deepEqual(list.map(t=>t.id),['vise-clamp','valve-turn','spring-test','gpu-insert','gpu-remove','cafe-pair','cafe-offset'])
@@ -53,6 +54,19 @@ assert(patched.includes('await host.prepare(mj,')&&patched.includes('host.drawRo
 compile(patched.replace('main().catch(failed)',()=>injection))
 console.log('PASS embedded practice adapter and simulator syntax')
 
+const origins=JSON.parse(read('workshop/textures/sources.json')).assets
+const {readdirSync}=await import('node:fs')
+assert.deepEqual(origins.flatMap(a=>a.files).sort(),readdirSync(new URL('workshop/textures/',root)).filter(n=>/\.(webp|gz|jpg)$/.test(n)).sort())
+for(const a of origins){
+ if(a.origin==='third-party'){
+  assert.equal(a.license,'CC0-1.0')
+  assert.match(a.source,/^https:\/\/polyhaven\.com\/a\//)
+ }else{
+  assert.equal(a.author,'robo-panda')
+  assert(read('workshop/fabrication/assembly.py').includes('part("card")'))
+ }
+}
+console.log('PASS provenance for all',origins.flatMap(a=>a.files).length,'workshop texture files')
 const three=new URL('.local/practice-three.mjs',root)
 writeFileSync(three,archive().files.three)
 const lib=await import(three)
@@ -111,6 +125,8 @@ let meshes=0,world
 class Renderer{
  shadowMap={}
  setSize(){} setPixelRatio(){} dispose(){} setRenderTarget(){}
+ getPixelRatio(){return 1}
+ setViewport(){} setScissorTest(){} setScissor(){}
  getDrawingBufferSize(v){return v.set(900,640)}
  render(scene,camera){
   world=scene;camera.updateMatrixWorld();scene.updateMatrixWorld()
@@ -129,6 +145,30 @@ const T={...lib,WebGLRenderer:Renderer,PMREMGenerator:class{
  fromScene(){return {texture:new T.Texture(),dispose(){}}}
  dispose(){}
 }}
+// Simulated wrist is driven exclusively by the measured pose. A stale
+// controller goal cannot change the view. Check both drag axes after yaw.
+for(const side of [0,1])for(const a of [0,.4,-1.1]){
+ const c=Math.cos(a),k=Math.sin(a)
+ const d={site_xpos:[.12,-.1,.15,.13,.08,.09],site_xmat:Array(18).fill(0)}
+ d.site_xmat.splice(9*side,9,c,k,0,k,-c,0,0,0,-1)
+ const eye=wristCamera(T),cam=eye.follow(d,side,216,160)
+ const tip=new T.Vector3().fromArray(d.site_xpos,3*side)
+ assert(Math.abs(cam.position.z-tip.z-.037)<1e-9)
+ const xy=tip.clone().project(cam)
+ assert(Math.hypot(xy.x,xy.y)<1e-8)
+ for(const oblique of [false,true]){
+  eye.follow(d,side,216,160,oblique)
+  const [dx,dy]=eye.delta(7,-3),start=tip.clone().project(cam)
+  const to=tip.clone().add(new T.Vector3(dx,dy,0)).project(cam)
+  assert(Math.hypot((to.x-start.x)*108-7,(to.y-start.y)*80-3)<1e-6)
+ }
+}
+for(const [w,h] of [[315,260],[390,330],[1090,810]]){
+ const [l,r]=wristLayout(w,h,2,null)
+ assert(l.x+l.w<r.x&&r.x+r.w<w&&l.y+l.h<h)
+ assert.equal(wristLayout(w,h,1,0)[0].side,1)
+}
+console.log('PASS measured wrist position, yaw, drag, offset angle and dual layout')
 const sim=await simulator()
 loadAssets(sim.mj)
 const motions=selectTasks({lang:'en',pool:'motion'}).filter(t=>!t.variant)
@@ -152,6 +192,16 @@ try{
     if(i===1)assert(Math.abs(vis.delta(3,0)[0])<1e-10)
    }
    assert(meshes>count)
+   const before=s.d.qpos.slice()
+   for(const paired of [0,1,2]){
+    const inset=wristLayout(900,640,paired,null)
+    vis.wrists(inset);vis.render()
+    const rect=inset[0]
+    assert(vis.dragAt(rect.x+20,640-rect.y-30)(3,2).every(Number.isFinite))
+    vis.wrists([{...wristLayout(900,640,paired,1)[0],oblique:true}]);vis.render()
+   }
+   vis.wrists([]);vis.render()
+   assert.deepEqual(s.d.qpos,before,'a camera changed the physics')
    assert(c.bounds(2)&&[0,1,2,3,4,5,6].every(j=>Number.isFinite(c.read(c.active,j))))
    if(['seal','ink','insert'].includes(t.id)){
     const ring=world.getObjectByName('tool-reticle')

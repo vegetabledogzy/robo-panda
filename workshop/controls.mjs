@@ -1,3 +1,4 @@
+import {wristPanel} from './wrist.mjs'
 import {feedback,explain} from './feedback.mjs'
 import {minSealHeight} from './dispenser.mjs'
 import {industrialStation,jobs} from './industry.mjs'
@@ -74,9 +75,10 @@ export function setup(root,t,{mj,T,modelSource,hardware},submit,retry){
  const vis=view(T,canvas,s,skin);
  const tabs=add(field,'div','','switch');
  function camera(i){
-  vis.camera(i);Array.from(tabs.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+  vis.camera(i);wrist.restore();Array.from(tabs.children).slice(0,4).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
  }
  ;[bi('斜视','Oblique'),bi('俯视','Top'),bi('侧视','Side'),bi('全景','Room')].forEach((label,i)=>button(tabs,label,()=>camera(i),''));
+ const wrist=wristPanel(field,tabs,bi,c,vis,add,button)
  camera(0);
  const tip=add(field,'div',bi('在画面上拖动，移动机械臂','Drag anywhere to move the arm'));tip.id='dragTip';
  const panel=add(root,'section');panel.id='panel';
@@ -94,7 +96,7 @@ export function setup(root,t,{mj,T,modelSource,hardware},submit,retry){
  notice.hidden=true;notice.setAttribute('role','status')
  const controls=add(panel,'div')
  let playing=false,go,done=false,frame=0,paused=false
- const update=mount(controls,c,bi,canvas,(dx,dy)=>vis.delta(dx,dy))
+ const update=mount(controls,c,bi,canvas,vis.delta,(x,y)=>vis.dragAt(x,y))
  canvas.addEventListener('pointerdown',()=>{if(!playing)tip.hidden=true})
  const help=add(panel,'details');help.className='tips'
  add(help,'summary',bi('操作提示','Tips'));add(help,'p',bi(...t.hint),'guide')
@@ -140,7 +142,7 @@ export function setup(root,t,{mj,T,modelSource,hardware},submit,retry){
     remaining.textContent=bi('壶内 ','In jug ')+ml(s.remaining)+(air>.049?' · '+bi('空中 ','In flight ')+ml(air):'')
     live.textContent=pourReading(s)
    }
-   update.measure?.();vis.render();drawn=now
+   update.measure?.();wrist.sync();vis.render();drawn=now
   }
   if(!done)frame=requestAnimationFrame(tick)
  }

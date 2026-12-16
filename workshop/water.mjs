@@ -2,16 +2,16 @@ import {depthFor,vessels} from './pour.mjs';
 // Rendering only. Volumes, hits, tool poses and spill still come from the task.
 export function liquid({T,s,renderer,scene,cam,tool,put,r,x,y}){
  const vec=(...a)=>new T.Vector3(...a), tau=Math.PI*2;
- const under=new T.WebGLRenderTarget(4,4,{depthBuffer:true}),viewport=new T.Vector2();
+ const under=new T.WebGLRenderTarget(4,4,{depthBuffer:true}),viewport=new T.Vector2(),windowOrigin=new T.Vector2();
  const axis=vec(),center=vec(x,y,.009),clock={value:0},drive={value:0};
  const materials=Array.from({length:7},(_,k)=>new T.ShaderMaterial({
-  uniforms:{under:{value:under.texture},viewport:{value:viewport},kind:{value:k},axis:{value:axis},center:{value:center},when:clock,strength:drive},
+  uniforms:{under:{value:under.texture},viewport:{value:viewport},windowOrigin:{value:windowOrigin},kind:{value:k},axis:{value:axis},center:{value:center},when:clock,strength:drive},
   depthWrite:k===2,transparent:true,side:T.DoubleSide,
   vertexShader:`varying vec3 N,P;varying vec2 tex;
     void main(){vec4 p=modelMatrix*vec4(position,1.);P=p.xyz;N=mat3(modelMatrix)*normal;
     tex=uv;gl_Position=projectionMatrix*viewMatrix*p;}`,
   fragmentShader:`uniform sampler2D under;
-uniform vec2 viewport;
+uniform vec2 viewport,windowOrigin;
 uniform float kind;
 uniform float when;
 uniform float strength;
@@ -37,7 +37,7 @@ vec3 studio(vec3 r) {
 void main() {
  vec3 v=normalize(axis), n=normalize(N);
  if(dot(n,v)<0.) n=-n;
- vec2 uv=gl_FragCoord.xy/viewport;
+ vec2 uv=(gl_FragCoord.xy-windowOrigin)/viewport;
  vec2 ns=(viewMatrix*vec4(n,0.)).xy;
  float nv=clamp(dot(n,v),.0,1.);
  float f=pow(1.-nv,4.);
@@ -305,17 +305,25 @@ void main() {
    o.position.set(bx,by,h-(1-life)*Math.min(.018,H*.68));o.visible=true
   }
  }
- function background(){
-  renderer.getDrawingBufferSize(viewport);
-  const scale=Math.min(.8,840/Math.max(viewport.x,viewport.y));
-  under.setSize(Math.ceil(viewport.x*scale),Math.ceil(viewport.y*scale));
-  // Water and thin glass receive studio reflections. The opaque pass
-  // already contains all shadow casters, so share its shadow map.
-  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
-  axis.copy(cam.getWorldDirection(vec())).negate();
-  cam.layers.disable(1);
-  renderer.setRenderTarget(under);renderer.render(scene,cam);renderer.setRenderTarget(null);
-  cam.layers.enable(1)
+ let inset
+ function background(camera=cam,rect){
+  renderer.getDrawingBufferSize(viewport)
+  windowOrigin.set(0,0)
+  if(rect){
+   const ratio=renderer.getPixelRatio()
+   windowOrigin.set(Math.floor(rect.x*ratio),Math.floor(rect.y*ratio))
+   viewport.set(Math.floor(rect.w*ratio),Math.floor(rect.h*ratio))
+  }
+  const scale=Math.min(.8,840/Math.max(viewport.x,viewport.y))
+  const target=rect&&!rect.full?(inset??=new T.WebGLRenderTarget(4,4,{depthBuffer:true})):under
+  for(const mat of materials)mat.uniforms.under.value=target.texture
+  target.setSize(Math.ceil(viewport.x*scale),Math.ceil(viewport.y*scale))
+  renderer.shadowMap.autoUpdate=false
+  renderer.shadowMap.needsUpdate=!rect||rect.full
+  axis.copy(camera.getWorldDirection(vec())).negate()
+  camera.layers.disable(1)
+  renderer.setRenderTarget(target);renderer.render(scene,camera);renderer.setRenderTarget(null)
+  camera.layers.enable(1)
  }
- return {update,background,dispose:()=>under.dispose()}
+ return {update,background,dispose(){under.dispose();inset?.dispose()}}
 }

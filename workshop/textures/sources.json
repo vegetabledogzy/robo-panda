@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "assembly",
+      "origin": "project",
+      "author": "robo-panda",
+      "license": "Apache-2.0",
+      "source": "../fabrication/assembly.py",
+      "bake": "../fabrication/studio.py",
+      "cad": "../fabrication/robo-panda-card-cad.zip",
+      "files": [
+        "assembly-v1.gz"
+      ]
+    },
+    {
+      "id": "oak",
+      "origin": "third-party",
+      "provider": "Poly Haven",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/wood_table_001",
+      "files": [
+        "oak_Diffuse.webp",
+        "oak_arm.webp",
+        "oak_nor_gl.webp",
+        "oak_Diffuse.jpg",
+        "oak_arm.jpg",
+        "oak_nor_gl.jpg"
+      ]
+    },
+    {
+      "id": "tea",
+      "origin": "third-party",
+      "provider": "Poly Haven",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/tea_set_01",
+      "files": [
+        "tea_arm.webp",
+        "tea_diff.webp",
+        "tea_nor_gl.webp",
+        "tea_arm.jpg",
+        "tea_diff.jpg",
+        "tea_nor_gl.jpg",
+        "mug.mesh.gz",
+        "saucer.mesh.gz"
+      ]
+    },
+    {
+      "id": "spoon",
+      "origin": "third-party",
+      "provider": "Poly Haven",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/wooden_spoon",
+      "files": [
+        "spoon_arm.webp",
+        "spoon_diff.webp",
+        "spoon_nor_gl.webp",
+        "spoon_arm.jpg",
+        "spoon_diff.jpg",
+        "spoon_nor_gl.jpg",
+        "spoon.mesh.gz"
+      ]
+    },
+    {
+      "id": "binder",
+      "origin": "third-party",
+      "provider": "Poly Haven",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/binder_notebook",
+      "files": [
+        "binder_arm.webp",
+        "binder_diff.webp",
+        "binder_nor_gl.webp",
+        "binder_arm.jpg",
+        "binder_diff.jpg",
+        "binder_nor_gl.jpg",
+        "book.mesh.gz",
+        "journal.mesh.gz"
+      ]
+    },
+    {
+      "id": "meter",
+      "origin": "third-party",
+      "provider": "Poly Haven",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/retro_multimeter",
+      "files": [
+        "meter_arm.webp",
+        "meter_diff.webp",
+        "meter_nor_gl.webp",
+        "meter_arm.jpg",
+        "meter_diff.jpg",
+        "meter_nor_gl.jpg",
+        "meter.mesh.gz"
+      ]
+    },
+    {
+      "id": "vise",
+      "origin": "third-party",
+      "provider": "Poly Haven",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/bench_vice_01",
+      "files": [
+        "vise_arm.webp",
+        "vise_diff.webp",
+        "vise_nor_gl.webp",
+        "vise_arm.jpg",
+        "vise_diff.jpg",
+        "vise_nor_gl.jpg",
+        "viseBar.mesh.gz",
+        "viseBoss.mesh.gz",
+        "viseFrame.mesh.gz",
+        "viseJaw.mesh.gz"
+      ]
+    },
+    {
+      "id": "wrench",
+      "origin": "third-party",
+      "provider": "Poly Haven",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/combination_wrench",
+      "files": [
+        "wrench_arm.webp",
+        "wrench_diff.webp",
+        "wrench_nor_gl.webp",
+        "wrench_arm.jpg",
+        "wrench_diff.jpg",
+        "wrench_nor_gl.jpg",
+        "wrench.mesh.gz"
+      ]
+    },
+    {
+      "id": "spanner",
+      "origin": "third-party",
+      "provider": "Poly Haven",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/adjustable_wrench",
+      "files": [
+        "spanner_arm.webp",
+        "spanner_diff.webp",
+        "spanner_nor_gl.webp",
+        "spanner_arm.jpg",
+        "spanner_diff.jpg",
+        "spanner_nor_gl.jpg",
+        "spanner.mesh.gz"
+      ]
+    },
+    {
+      "id": "ratchet",
+      "origin": "third-party",
+      "provider": "Poly Haven",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/ratchet_wrench",
+      "files": [
+        "ratchet_arm.webp",
+        "ratchet_diff.webp",
+        "ratchet_nor_gl.webp",
+        "ratchet_arm.jpg",
+        "ratchet_diff.jpg",
+        "ratchet_nor_gl.jpg",
+        "ratchet.mesh.gz"
+      ]
+    },
+    {
+      "id": "driver",
+      "origin": "third-party",
+      "provider": "Poly Haven",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/screwdriver",
+      "files": [
+        "driver_arm.webp",
+        "driver_diff.webp",
+        "driver_nor_gl.webp",
+        "driver_arm.jpg",
+        "driver_diff.jpg",
+        "driver_nor_gl.jpg",
+        "driver.mesh.gz"
+      ]
+    },
+    {
+      "id": "board",
+      "origin": "third-party",
+      "provider": "Poly Haven",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/circuit_board",
+      "files": [
+        "board_arm.webp",
+        "board_diff.webp",
+        "board_nor_gl.webp",
+        "board_arm.jpg",
+        "board_diff.jpg",
+        "board_nor_gl.jpg",
+        "board.mesh.gz"
+      ]
+    },
+    {
+      "id": "bench",
+      "origin": "third-party",
+      "provider": "Poly Haven",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/blue_metal_plate",
+      "files": [
+        "bench_Diffuse.webp",
+        "bench_arm.webp",
+        "bench_nor_gl.webp",
+        "bench_Diffuse.jpg",
+        "bench_arm.jpg",
+        "bench_nor_gl.jpg"
+      ]
+    }
+  ]
+}

@@ -100,11 +100,64 @@ if(process.argv.includes('--check')){
  writeFileSync(shell,gzipSync(page,{level:9}))
  console.log('Practice runtime',compact.length,'bytes',digest(compact))
 }
-// Content-addressed pieces and preload hints must always change together.
-const payload=readFileSync(out),build=digest(payload).slice(0,8)
+// Keep the full archive for offline use and recovery. Only the web parts
+// omit the optional symbol table and DWARF metadata. Retain every code,
+// data, relocation and licensing section byte for byte.
+function webWasm(bytes){
+ const parts=[bytes.subarray(0,8)]
+ let i=8
+ function varint(){
+  let n=0,shift=0,c
+  do{c=bytes[i++];n|=(c&127)<<shift;shift+=7}while(c&128)
+  return n
+ }
+ while(i<bytes.length){
+  const start=i,id=bytes[i++],size=varint(),end=i+size
+  assert(end<=bytes.length)
+  const length=id?0:varint(),name=bytes.toString('utf8',i,i+length)
+  if(name!=='name'&&!name.startsWith('.debug_'))parts.push(bytes.subarray(start,end))
+  i=end
+ }
+ const wasm=Buffer.concat(parts)
+ assert(WebAssembly.validate(wasm))
+ return wasm
+}
+// Group like float bytes before DEFLATE. First-use vertex ordering lets
+// zero introduce a vertex and small distances refer to recent vertices.
+function webMesh(bytes){
+ const count=bytes.readUInt32LE(0),n=bytes.readUInt32LE(4)
+ const first=12+12*count+4*bytes.readUInt32LE(8)
+ const out=Buffer.from(bytes),order=new Map()
+ for(let i=0;i<n;i++){
+  const src=bytes.readUInt16LE(first+2*i)
+  let code=0
+  if(order.has(src))code=order.size-order.get(src)
+  else{
+   for(let j=0;j<12;j++)out[12+j*count+order.size]=bytes[12+src*12+j]
+   order.set(src,order.size)
+  }
+  out[first+i]=code&255;out[first+n+i]=code>>>8
+ }
+ assert.equal(order.size,count)
+ return out
+}
+const fast=Object.entries(bundle).map(([name,data])=>name.endsWith('.msh')?
+ [name+'2',webMesh(data)]:[name,name==='wasm'?webWasm(data):data])
+const names=Buffer.from(JSON.stringify(fast.map(([name,data])=>[name,data.length])))
+const prefix=Buffer.alloc(4);prefix.writeUInt32LE(names.length)
+const stream=Buffer.concat([prefix,names,...fast.map(item=>item[1])])
+// Audit checked-in bytes without depending on the local zlib version.
+const config=read('workshop/runtime.mjs').match(/const build='([0-9a-f]{8})'/)[1]
+const part=(id,i)=>new URL('workshop/start-'+id+'-'+i+'.bin',root)
+const payload=process.argv.includes('--check')?
+ Buffer.concat(Array.from({length:5},(_,i)=>readFileSync(part(config,i)))):gzipSync(stream,{level:9})
+assert(gunzipSync(payload).equals(stream))
+assert(payload.length<2800000,'Network budget exceeded')
+console.log('Practice on the wire',payload.length,'bytes')
+const build=digest(payload).slice(0,8)
 const offset=i=>Math.floor(i*payload.length/5)
 for(let i=0;i<5;i++){
- const dst=new URL('workshop/start-'+build+'-'+i+'.bin',root)
+ const dst=part(build,i)
  const piece=payload.subarray(offset(i),offset(i+1))
  if(process.argv.includes('--check'))assert(readFileSync(dst).equals(piece))
  else writeFileSync(dst,piece)

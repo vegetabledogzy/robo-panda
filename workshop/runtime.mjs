@@ -14,13 +14,24 @@ export function base64(s){
 }
 // Expand packed, indexed drawing vertices into MuJoCo's native MSH layout.
 // The binary model keeps one normal per corner so hard edges remain sharp.
-function mesh(data){
+function mesh(data,web=false){
  const buf=data.slice().buffer
  const [count,n,extras]=new Uint32Array(buf,0,3)
  const start=12+count*12+extras*4
  if(n%3||start+2*n+n/3!==buf.byteLength)throw Error('Invalid drawing mesh')
  const v=new Float32Array(buf,12,count*3),extra=new Float32Array(buf,12+count*12,extras)
  const idx=new Uint16Array(buf,start,n),flags=new Uint8Array(buf,start+2*n)
+ if(web){
+  const flat=new Uint8Array(buf,12,count*12)
+  for(let j=0;j<12;j++)for(let i=0;i<count;i++)flat[i*12+j]=data[12+j*count+i]
+  let used=0
+  for(let i=0;i<n;i++){
+   const code=data[start+i]|(data[start+n+i]<<8)
+   if(code>used)throw Error('Invalid drawing index')
+   idx[i]=code?used-code:used++
+  }
+  if(used!==count)throw Error('Incomplete drawing vertices')
+ }
  const out=new ArrayBuffer(16+28*n)
  new Int32Array(out,0,4).set([n,n,0,n/3])
  const p=new Float32Array(out,16,3*n),normal=new Float32Array(out,16+12*n,3*n)
@@ -51,7 +62,8 @@ export function unpack(raw){
  let pos=4+n
  for(const [name,len] of JSON.parse(new TextDecoder().decode(new Uint8Array(raw,4,n)))){
   const data=new Uint8Array(raw,pos,len)
-  files[name]=name.endsWith('.msh')?mesh(data):data
+  if(name.endsWith('.msh2'))files[name.slice(0,-1)]=mesh(data,true)
+  else files[name]=name.endsWith('.msh')?mesh(data):data
   pos+=len
  }
  if(pos!==raw.byteLength||!files.wasm||!files.engine)throw Error('Incomplete practice runtime')
@@ -71,7 +83,7 @@ async function binary(file,progress){
 }
 // Ordinary immutable files work on static hosts without Range support.
 // A failed request falls back to the original archive. Offline pages skip I/O.
-const build='0db0e2c2',packedBytes=3887953,partCount=5
+const build='31912137',packedBytes=2611401,partCount=5
 async function parallelPack(progress){
  const stop=new AbortController(),packed=new Uint8Array(packedBytes)
  const offset=i=>Math.floor(packedBytes*i/partCount)
@@ -101,11 +113,11 @@ async function parallelPack(progress){
    if(cursor!==end)throw Error('Truncated part')
   }))
   if(packed[0]!==31||packed[1]!==139)throw Error('Invalid practice archive')
-  return await unzip(packed.buffer)
+  return unpack(await unzip(packed.buffer))
  }catch(error){
   stop.abort()
   console.warn('Using single practice archive',error.message)
-  return binary('./start-v1.gz',progress)
+  return unpack(await binary('./start-v1.gz',progress))
  }
 }
 export async function practiceShell(){
@@ -113,9 +125,9 @@ export async function practiceShell(){
 }
 export async function practicePack(progress){
  const embedded=document.getElementById('pack')
- const raw=embedded?await unzip(base64(embedded.textContent.trim()).buffer):await parallelPack(progress)
+ const files=embedded?unpack(await unzip(base64(embedded.textContent.trim()).buffer)):await parallelPack(progress)
  progress?.(0,0)
- return unpack(raw)
+ return files
 }
 async function load(bytes){
  const url=URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}))

@@ -1,6 +1,5 @@
 // CC0 asset sources and axis conversions are listed in textures/README.md.
 // Decode once per document. Each view owns its own GPU objects.
-import {propsFor,organizer} from './props.mjs'
 const cache=new Map()
 const atlas={board:'board',viseFrame:'vise',viseBar:'vise',viseBoss:'vise',viseJaw:'vise',wrench:'wrench',spanner:'spanner',ratchet:'ratchet',driver:'driver',mug:'tea',saucer:'tea',meter:'meter',journal:'binder',book:'binder',spoon:'spoon'}
 function load(name){
@@ -29,25 +28,9 @@ function load(name){
  }
  return cache.get(name)
 }
-// Start this layout's assets alongside the simulator download. Image errors
-// leave the matching proxy visible, without interrupting the control loop.
+// The view requests only the materials it creates. None of the decorative
+// requests can race the high-priority physics pack on the first visit.
 const slots=key=>[['oak','bench'].includes(key)?'Diffuse':'diff','nor_gl','arm'].map(field=>key+'_'+field+'.webp')
-export function prime(t){
- if(typeof Image==='undefined')return
- const kind=t.kind||(t.family==='carry'?'carry':t.id)
- const list=propsFor(t.room,kind,t)
- if(kind==='drawer')list.push(...organizer(t.room))
- if(t.family==='gpu')list.push({key:'board'})
- if(t.id==='vise-clamp')for(const key of ['viseFrame','viseJaw','viseBoss','viseBar'])list.push({key})
- const paths=new Set(['vise-clamp','valve-turn','spring-test','gpu-insert','gpu-remove'].includes(t.id)?slots('bench'):[])
- if(t.family==='gpu')paths.add('assembly-v1.gz')
- if(['kitchen','home'].includes(t.room))for(const file of slots('oak'))paths.add(file)
- for(const {key} of list)if(Object.hasOwn(atlas,key)){
-  paths.add(key+'.mesh.gz')
-  for(const file of slots(atlas[key]))paths.add(file)
- }
- return Promise.allSettled([...paths].map(load))
-}
 export async function materialsReady(){
  await Promise.all([...cache.values()])
  await new Promise(resolve=>requestAnimationFrame(resolve))

@@ -45,14 +45,14 @@ Choose a Panda or UR5e and fit a parallel gripper, Allegro Hand V3 or LEAP Hand.
 
 <p align="center">
   <a href="https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&amp;ids=gpu-insert"><img src="media/readme/assembly.webp" width="780" alt="A two-fan training card, pickup saddle and keyed motherboard slot"></a><br>
-  <a href="https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&amp;ids=gpu-insert"><b>Install a graphics card</b></a> · <a href="workshop/fabrication/">Build the CAD assets</a><br>
-  <sub>Blender Cycles render of the practice fixture. Open the task for the live robot view.</sub>
+  <a href="https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&amp;ids=gpu-insert"><b>Install a graphics card</b></a> · <a href="workshop/fabrication/">Build the CAD assets</a> · <a href="workshop/fabrication/robo-panda-card-cad.zip">Download STEP</a> · <a href="workshop/textures/">Asset credits</a><br>
+  <sub>Project-modeled card, connector, base and tray. Motherboard and worktop from Poly Haven (CC0). Blender Cycles render.</sub>
 </p>
 
 | Practice set | What the operator controls |
 | --- | --- |
 | [Serve tea and carry an uneven tray](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=cafe-pair,cafe-offset) | Grip both handles, lift over the rail and set the tray down. |
-| [Remove and install a graphics card](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=gpu-remove,gpu-insert) | Lift the card vertically, align its edge and seat it in the slot. |
+| [Remove and install a graphics card](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=gpu-remove,gpu-insert) | Open **Wrist** to align the grip. Use **Tilt** to see the edge while seating the card. |
 | [Pour, wipe and fold](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=pour,wipe,fold) | Control wrist tilt, maintain contact with the surface or move the two cloth corners together. |
 
 The [industrial subset](workshop/README.md#industrial) measures retained clamp force, valve rotation and the load and return of a spring plunger. Each fixture is driven by physical contact in MuJoCo using the same arm controls.

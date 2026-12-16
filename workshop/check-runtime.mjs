@@ -46,9 +46,32 @@ for(const [path,data] of Object.entries(files)){
 }
 assert.equal(faces,133902)
 console.log('PASS',faces,'visual triangles, original collision assets and WASM')
+// The web version may only remove the DWARF and name sections. Check
+// the bytes independent of the build script, then exercise this engine.
+function executable(bytes){
+ const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+ let offset=8
+ function read(){
+  let out=0,bit=0,x
+  do{x=dv.getUint8(offset++);out|=(x&127)<<bit;bit+=7}while(x>=128)
+  return out
+ }
+ const keep=[bytes.subarray(0,8)]
+ while(offset<bytes.byteLength){
+  const start=offset,tag=dv.getUint8(offset++),size=read(),end=offset+size
+  const length=tag?0:read()
+  const label=new TextDecoder().decode(bytes.subarray(offset,offset+length))
+  if(!/^(name$|[.]debug_)/.test(label))keep.push(bytes.subarray(start,end))
+  offset=end
+ }
+ return Buffer.concat(keep)
+}
+let online
+const webBytes=Number(read('workshop/runtime.mjs').match(/packedBytes=(\d+)/)[1])
+assert(webBytes<bytes.length*.7)
 const savedFetch=globalThis.fetch
 globalThis.document={getElementById:()=>null}
-for(const mode of ['parallel','truncated','unavailable']){
+for(const mode of ['parallel','truncated','unavailable','corrupt']){
  let calls=0,fallback=0,last=0
  globalThis.fetch=async url=>{
   if(url.pathname.endsWith('start-v1.gz')){fallback++;return new Response(bytes)}
@@ -56,26 +79,33 @@ for(const mode of ['parallel','truncated','unavailable']){
   calls++
   await new Promise(r=>setTimeout(r,10-2*i))
   const data=readFileSync(url)
+  if(i===2&&mode==='corrupt')data[17]^=1
   if(i===0&&mode==='unavailable')return new Response('',{status:404})
   return new Response(i===1&&mode==='truncated'?data.subarray(0,13):data)
  }
  const delivered=await practicePack((n,total)=>{
-  if(mode==='parallel'&&n){assert(n>=last&&n<=total&&total===bytes.length);last=n}
+  if(mode==='parallel'&&n){assert(n>=last&&n<=total&&total===webBytes);last=n}
  })
  assert.equal(calls,5)
  assert.equal(fallback,mode==='parallel'?0:1)
- if(!fallback)assert.equal(last,bytes.length)
- assert.deepEqual(delivered.wasm,files.wasm)
- assert.deepEqual(delivered['assets/hand_1.msh'],files['assets/hand_1.msh'])
+ if(!fallback){
+  online=delivered
+  assert.equal(last,webBytes)
+  assert(executable(files.wasm).equals(delivered.wasm))
+  assert(WebAssembly.validate(delivered.wasm))
+  for(const [key,data] of Object.entries(files)){
+   if(key!=='wasm')assert(Buffer.from(data).equals(delivered[key]),key)
+  }
+ }else assert.deepEqual(delivered.wasm,files.wasm)
 }
 globalThis.fetch=savedFetch
-console.log('PASS out-of-order delivery and whole-pack fallback')
+console.log('PASS web bytes',webBytes,'vs full',bytes.length,'with identical executable and expanded meshes, out-of-order and corrupt-part fallback')
 const ref=await simulator()
 const url=new URL('.local/start-engine.mjs',root)
 writeFileSync(url,files.engine)
-const mj=await (await import(url)).default({wasmBinary:files.wasm}),fs=mj.FS
+const mj=await (await import(url)).default({wasmBinary:online.wasm}),fs=mj.FS
 fs.mkdir('/working');fs.mount(mj.MEMFS,{root:'.'},'/working');fs.mkdir('/working/assets')
-for(const [key,value] of Object.entries(files))if(key.startsWith('assets/'))fs.writeFile('/working/'+key,value)
+for(const [key,value] of Object.entries(online))if(key.startsWith('assets/'))fs.writeFile('/working/'+key,value)
 const t={id:'vise-clamp',source:'station',family:'vise'}
 const a=openTask(t,{mj:ref.mj,modelSource:read('src/panda.xml.in')}).s
 const b=openTask(t,{mj,modelSource}).s

@@ -6,6 +6,8 @@ The training assembly has a 168 × 28 × 74 mm cooler, a 24 mm wide pickup saddl
 
 [![Blender Cycles view of the pickup saddle, two fans and keyed slot](../../media/readme/assembly.webp)](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=gpu-insert)
 
+[Download the CAD source archive](robo-panda-card-cad.zip) for the four independent STEP models. The package excludes third-party assets and uses millimetres. The assembly drawing renders additional procedural details such as the fan blades.
+
 ## Rebuild locally
 
 The runtime already includes the compressed output. Only asset authors need Python and Blender. From the project root, use a Python 3.11 environment and Blender 5.3.1 with Cycles. On macOS, the Blender binary is inside the application at `Contents/MacOS/Blender`.
@@ -20,7 +22,7 @@ node workshop/check-ui.mjs
 
 1. CadQuery generates the solids in millimetres and tessellates the machined surfaces. The curved blade sweeps are visual meshes. Use `--step` for the solid parts in `.local/machining/`.
 2. Blender reads the web geometry and samples nearby surfaces in 40 directions at each vertex. The bake belongs to each rigid assembly so the shadows between fins travel with the card. Lights, robot shadows and contacts with the table remain dynamic. The `--bake` flag updates `workshop/textures/assembly-v1.gz`. Add `--draft` for a smaller test image.
-3. The full render goes to `.local/machining/assembly.webp`. Review it before copying it into `media/readme/`. The optional `--save` flag writes an editable scene with packed textures. Keep the .blend and STEP files local.
+3. The full render goes to `.local/machining/assembly.webp`. Review it before copying it into `media/readme/`. The optional `--save` flag writes an editable scene with packed textures. Keep the .blend local. The published ZIP holds the STEP models only, with their README and license. CAD tessellators can split planar faces differently across rebuilds. For comparable evaluations use the checked-in web pack.
 4. Run `npm run test:workshop` before publishing. Use `node workshop/service/offline.mjs` to rebuild the single-file practice page.
 
 ## Runtime contract

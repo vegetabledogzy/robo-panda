@@ -144,8 +144,14 @@ export function drawRobot(T,m,scene,parts){
  }
 }
 
-export async function prepareScene(runtime,t,config){
+export async function prepareScene(initializing,t,selection){
+ const config=hardware(selection)
  const fixed=t.source==='motion'&&t.kind!=='fold'
+ // Overlap only the selected rig's optional parts with the main download.
+ const id=rigID(config,fixed)
+ const parts=id==='panda-parallel'?null:resource('rigs').then(({rigs})=>
+  Promise.all((rigs[id]?.parts||[]).map(resource)))
+ const [runtime]=await Promise.all([initializing,parts])
  const modelSource=await prepareRig(runtime.mj,runtime.modelSource,config,fixed)
  return {...runtime,modelSource}
 }

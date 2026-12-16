@@ -40,7 +40,13 @@ The 2 ms MuJoCo model uses an ideal 8 mm/rev lead constraint with friction, a pa
 
 [装入显卡](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=gpu-insert) 和 [取出显卡](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=gpu-remove) 都可以切到侧视。观察两指的黑色垫片，让它们对准显卡顶部的夹块。夹稳再提起，确认已入槽再松开。
 
-[显卡模型与渲染脚本](fabrication/)可在本地重建零件、导出 STEP 和 Blender 场景。网页练习和 Linux 测评直接读取已打包的模型，运行时无需安装建模软件。
+**精细对位**　在画面左上点「腕部」。小窗跟随实际手腕，双臂模式同时显示两边。正看可以对齐指尖，夹住后点「斜看」能看到夹爪下方。点 ↗ 放大，点 ↙ 返回。小窗内拖动沿桌面移动，转腕后拖动方向会跟着画面变化。选择双臂时拖动仍控制双臂。十字只表示指尖中心，不吸附目标。
+
+[下载四件 STEP 模型](fabrication/robo-panda-card-cad.zip) · [生成和渲染脚本](fabrication/) · [材质和模型来源](textures/README.md)
+
+The **Wrist** button opens a live inset for the selected arm. Both arms get an inset in paired mode. Use **Tilt** to look past the fingers and **↗** to enlarge the feed. Dragging moves the selected arm or pair in the table plane. The crosshair marks the tool axis. These are virtual orthographic cameras derived from measured MuJoCo tool poses.
+
+网页练习和 Linux 测评直接使用已打包的模型，不需要安装 CAD 软件。
 
 | 看到的情况 | 可以做什么 |
 | --- | --- |
@@ -105,13 +111,13 @@ The jug is rigidly mounted at the gripper. The receiving cup is a free body with
 
 ## 首次加载与离线使用
 
-网页把约 3.89 MB 的仿真包分成五段并行加载，同时准备当前场景。分段下载中断时自动改用完整包。换题会继续用已加载的引擎。希望完全离线时，在项目根目录运行 `node workshop/service/offline.mjs`，打开 `.local/counter-serve/robo-panda-dev.html`。它包含操作工位、连续操作和试件练习。
+网页把约 2.61 MB 的启动包分成五段并行加载。当前场景的精细模型和材质随后按需加载。分段下载中断或损坏时自动改用 3.89 MB 的完整包。以上数字只计算启动包，不包含贴图、界面或可选机械手。换题会继续用已加载的引擎。希望完全离线时，在项目根目录运行 `node workshop/service/offline.mjs`，打开 `.local/counter-serve/robo-panda-dev.html`。它包含操作工位、连续操作和试件练习。
 
 ### Practice runtime
 
-The blind benchmark remains in `sim.html`. The practice build extracts its unchanged WebAssembly, Three.js, collision files, source notices and licenses. Only the render-only Panda OBJ files are repacked. Positions and face order are retained. The decoder computes flat normals when the difference from the authored vector is less than 0.001. Material maps use [full-size WebP copies](textures/README.md).
+The blind benchmark stays in `sim.html`. The web parts exclude WebAssembly names and DWARF debug metadata. All executable sections, collision files, source notices and licenses are retained. The Panda drawing meshes preserve position values and face order. The decoder groups float bytes and resolves references to recently used vertices before expanding each mesh. It computes flat normals where the difference from the authored vector is less than 0.001.
 
-The browser fetches five cacheable parts concurrently. If any part is missing or incomplete it falls back to the complete archive. The offline build embeds the archive directly.
+The browser requests five content-addressed parts and overlaps any selected robot package. A missing, truncated or corrupt part falls back to the full archive. Offline practice embeds the complete archive directly. The renderer requests only the materials it uses. Neither the CAD source download nor the [asset ledger](textures/sources.json) is on the startup path.
 
 After rebuilding the standalone app, run `node workshop/build-runtime.mjs` to refresh `start-v1.gz` and `shell-v1.gz`. Run `node workshop/build-runtime.mjs --check` and `node workshop/check-runtime.mjs` to compare the shipped data and a contact trajectory against the original engine. The builder also updates the content hash in the part filenames, loader and preload hints. Commit the corresponding files together.
 

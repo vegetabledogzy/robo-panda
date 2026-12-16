@@ -86,7 +86,7 @@ export function controller(config){
    }}
  return c
 }
-export function mount(element,c,bi,surface,delta){
+export function mount(element,c,bi,surface,delta,mapAt){
  const el=(parent,tag,txt='')=>{const n=document.createElement(tag);n.textContent=txt;parent.append(n);return n}
  const row=(cls='')=>{const r=el(element,'div');r.className=cls;return r}
  const btn=(r,name,act)=>{const b=el(r,'button',name);b.type='button';b.onclick=()=>{act();update()};return b}
@@ -203,14 +203,15 @@ export function mount(element,c,bi,surface,delta){
    for(const sync of fingers)sync()
    heights()
  }
- let drag
+ let drag,project=delta
  surface.onpointerdown=e=>{
    if(e.button!==0||!e.isPrimary||drag||element.hidden)return
+   project=mapAt?.(e.offsetX,e.offsetY)??delta
    e.preventDefault();surface.setPointerCapture(e.pointerId);drag=[e.pointerId,e.clientX,e.clientY]
  }
  surface.onpointermove=e=>{
    if(!drag||e.pointerId!==drag[0]||element.hidden)return
-   c.drag(...delta(e.clientX-drag[1],e.clientY-drag[2]))
+   c.drag(...project(e.clientX-drag[1],e.clientY-drag[2]))
    drag=[e.pointerId,e.clientX,e.clientY];update()
  }
  surface.onpointerup=surface.onlostpointercapture=surface.onpointercancel=e=>{if(drag?.[0]===e.pointerId)drag=null}
