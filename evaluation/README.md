@@ -2,7 +2,7 @@
 
 [中文教程](README.zh-CN.md) · [Illustrated walkthrough](https://vegetabledogzy.github.io/robo-panda/tabletop/guide.html?lang=en) · [Project home](../README.md)
 
-**[Start Tabletop in your browser](https://vegetabledogzy.github.io/robo-panda/tabletop/?lang=en&panel=xyz)**. The first visit downloads about 11 MB. No account, API key or Python installation is required.
+**[Try a guided lift](https://vegetabledogzy.github.io/robo-panda/tabletop/learn.html?lang=en)**. Follow the highlighted buttons to pick up a red block. Practice has no timer or score. The browser downloads about 11 MB on first use. No sign-in or installation required. Then try [six Tabletop tasks](https://vegetabledogzy.github.io/robo-panda/tabletop/?lang=en&panel=xyz), five minutes each. For evaluation, give a fresh agent only the blind link and instructions below.
 
 [![Tabletop in Chrome with task, wrist views and XYZ controls](../tabletop/breakfast.jpg)](https://vegetabledogzy.github.io/robo-panda/tabletop/?lang=en&panel=xyz)
 

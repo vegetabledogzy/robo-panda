@@ -2,9 +2,9 @@
 
 [English](README.md) · [网页图解](https://vegetabledogzy.github.io/robo-panda/tabletop/guide.html?lang=zh) · [回到项目](../README.md)
 
-**想先试用，直接点 [中文桌面 · 按钮控制](https://vegetabledogzy.github.io/robo-panda/tabletop/?lang=zh&panel=xyz)。** 浏览器打开就开始，不用账号、密钥或 Python。第一次要加载约 11 MB 的仿真程序。
+**[先练一次抓取](https://vegetabledogzy.github.io/robo-panda/tabletop/learn.html?lang=zh)**。跟着高亮按钮夹起红色积木，练习不限时、不计分。第一次加载约 11 MB，无需账号或安装。熟悉后进入[日常桌面 6 题](https://vegetabledogzy.github.io/robo-panda/tabletop/?lang=zh&panel=xyz)，每题 5 分钟。正式测评请用新会话，只发下方盲测链接和指令。
 
-[![双臂、任务目标、指尖小窗和 XYZ 面板的真实操作截图](../tabletop/breakfast.jpg)](https://vegetabledogzy.github.io/robo-panda/tabletop/?lang=zh&panel=xyz)
+[![双臂、任务目标、指尖小窗和 XYZ 面板的真实操作截图](../tabletop/breakfast-zh.jpg)](https://vegetabledogzy.github.io/robo-panda/tabletop/?lang=zh&panel=xyz)
 
 ## 第一次怎么夹
 

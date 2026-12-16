@@ -15,11 +15,23 @@
 #start-panel .method b{font-size:13px;font-weight:550;color:var(--sub)}
 #controller{height:40px}#controller button{padding:3px 15px;font-size:13px}
 #controller svg{width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.65;margin-right:6px}
+#start-panel #share{height:46px}
+#start-panel .separate{margin-top:12px;gap:12px 18px;display:flex;align-items:center;flex-wrap:wrap}
+#start-panel .separate #copy{padding:0;height:auto;color:var(--teal);border:none;background:none}
+#start-panel .separate button:hover{color:var(--hot)}
+#start-panel #share[hidden],#start-panel #agentInfo[hidden],#start-panel #humanLink[hidden]{display:none}
+#start-panel .line{flex-wrap:wrap}
+#start-panel #humanLink{height:46px}
+#start-panel .foot{max-width:500px}
+#mac .quick{gap:14px 24px}
+#mac .quick a{display:inline-flex;align-items:center}
+#mac .steps article a{display:inline-block;margin-top:10px}
+@media(max-width:500px){#start-panel .line>.btn{padding-inline:10px;font-size:13px}#start-panel #launch{gap:5px}}
 </style></head>
 <body>
 <header><nav class="wrap">
 <a class="brand" href="bench.html" aria-current="page"><img width="39" height="36" src="media/mark.svg" alt="">robo-panda</a>
-<div class="line"><a href="bench.html" aria-current="page">盲测大厅</a><a href="tasks.html">任务库</a><a href="#watch">实录</a><a href="#sources">来源</a><a href="#citation">引用</a></div>
+<div class="line"><a href="bench.html" aria-current="page">盲测大厅</a><a href="tabletop/guide.html" id="tour">上手指南</a><a href="tasks.html">任务库</a><a href="#watch">实录</a></div>
 <div class="tools"><a href="https://github.com/vegetabledogzy/robo-panda" target="_blank" rel="noopener">GitHub ↗</a><button data-language>English</button></div>
 </nav></header>
 <main class="wrap">
@@ -27,8 +39,8 @@
 <div>
 <div class="eyebrow">MuJoCo &nbsp; / &nbsp; Browser benchmark</div>
 <h1 lang="en">Robotic Tasks for <strong>Computer Use Agents</strong></h1>
-<p>只看屏幕，用鼠标左键拖动机械臂末端。从夹起一块积木到双臂准备早餐，全程在浏览器里完成。</p>
-<div class="quick"><a class="btn primary" href="#start-panel">开始盲测 ↓</a><a class="download" href="sim.html" download="robo-panda.html"><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>单文件约 11 MB</a></div>
+<p id="introCopy">在浏览器里用鼠标控制机械臂。可以自己练习，也可以把任务交给 GUI Agent。</p>
+<div class="quick"><a class="btn primary" href="#start-panel">开始盲测 ↓</a><a class="btn" id="learn" href="tabletop/learn.html">跟着练一次 →</a></div>
 </div>
 <section id="watch" aria-label="Agent 练习实录">
  <div class="reel-bar">
@@ -61,12 +73,12 @@
 <div><label for="pool">任务范围</label><select id="pool"><option value="-1">混合抽题</option><option value="0">RoboDojo Lite</option><option value="1">LIBERO Lite</option><option value="2">robosuite Lite</option><option value="3">robo-panda 原创</option></select></div>
 <div><label for="limit">每题限时</label><select id="limit"><option value="0">不限时</option><option value="60">60 秒</option><option value="120">120 秒</option><option value="300">300 秒</option></select></div></div>
 <div class="actions">
-<div><div class="handoff"><button id="copyPrompt">复制盲测指令</button><a href="#mac">在 Mac 上用 Skydive ↗</a><a id="parallel" href="parallel.html">并行体验 ↗</a></div>
+<div><div class="handoff"><a href="#mac" id="help">其他测评方式</a><a id="parallel" href="parallel.html">并行体验 ↗</a></div>
 <small class="foot" id="hint" aria-live="polite"></small></div>
-<div class="line"><button id="copy">复制链接</button><a class="btn primary" id="launch"  href="sim.html#blind=1&amp;n=3&amp;by=agent"><span id="start">开始盲测</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<div class="line"><button class="btn" id="share">复制给 Agent</button><button class="btn" id="humanLink" hidden>复制链接</button><a class="btn primary" id="launch"  href="sim.html#blind=1&amp;n=3&amp;by=agent"><span id="start">开始盲测</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
 </div>
 <div id="saves" aria-live="polite"></div>
-<details><summary>查看给 Agent 的指令</summary><p id="prompt">仅操作当前 robo-panda 仿真窗口。只看画面和任务目标，用鼠标左键拖动机械臂末端，点击或拖动控件，等待物件稳定。禁止访问源码、DOM、网络、终端、调试工具和历史记录，不暂停、不复位、不刷新、不重开。完成后提交本题，直到看到最终报告。</p></details>
+<details id="agentInfo"><summary>查看给 Agent 的指令</summary><p id="prompt">仅操作当前 robo-panda 仿真窗口。只看画面和任务目标，用鼠标左键拖动机械臂末端，点击或拖动控件，等待物件稳定。禁止访问源码、DOM、网络、终端、调试工具和历史记录，不暂停、不复位、不刷新、不重开。完成后提交本题，直到看到最终报告。</p><div class="separate"><button id="copyPrompt">复制盲测指令</button><button id="copy">复制链接</button></div></details>
 </section>
 <section class="research" id="fresh">
 <div class="eyebrow">Practice &nbsp; / &nbsp; New</div>
@@ -76,13 +88,13 @@
 </main>
 <section class="wrap research" id="mac">
 <div class="eyebrow">01　/　Quick start</div>
-<div class="row"><h2>从浏览器到夹爪，只需要鼠标</h2><a href="platform.html#stack">看抓取演示 ↗</a></div>
+<div class="row"><h2 id="paths">其他测评方式</h2><a id="openTour" href="tabletop/guide.html">查看操作图解 ↗</a></div>
 <div class="steps">
-<article><b>01　打开网页</b><p>在 Mac 的桌面浏览器打开盲测。引擎和双臂模型都在网页里运行，无需安装 MuJoCo 或启动后端。</p></article>
-<article><b>02　让 Agent 接手</b><p>选择 Computer Use Agent，复制通用指令，开始盲测。在已开通 Skydive 的 Mac 版 ChatGPT 里粘贴指令，让它操作当前仿真窗口。</p><a href="https://learn.chatgpt.com/docs/features/skydive" rel="noopener" target="_blank">Skydive 使用说明 ↗</a></article>
-<article><b>03　看它怎么抓</b><p>选「拖动」可在画面上平移末端，用竖条升降。选「XYZ 点动」可按毫米步长移动。两种面板都能拖动滑条转腕。整组盲测使用同一面板。</p></article>
+<article><b id="moreTasks"></b><p id="moreText"></p><a id="daily" href="tabletop/"></a>　<a id="craft" href="extra/run.html"></a></article>
+<article><b id="letAgent"></b><p id="agentText"></p><a href="https://learn.chatgpt.com/docs/features/skydive" rel="noopener" target="_blank">Skydive 使用说明 ↗</a></article>
+<article><b id="localRun"></b><p id="localText"></p><a id="localGuide" href="tabletop/guide.html#local"></a></article>
 </div>
-<p class="aside">也可使用其他支持看屏和鼠标拖动的 Agent。网页不调用 Skydive API，不接收模型密钥。正式盲测请另开新会话，只给 Agent 任务链接和通用指令，不展示练习录像。</p>
+<div class="quick"><a class="download" href="sim.html" download="robo-panda.html"><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>单文件约 11 MB</a><a href="platform.html#stack">看抓取演示 ↗</a></div>
 </section>
 <section class="wrap research" id="sources">
 <div class="eyebrow">02　/　Sources</div>
@@ -110,12 +122,32 @@
 }</pre>
 <div class="row"><a href="https://github.com/vegetabledogzy/robo-panda/blob/main/CITATION.cff">CITATION.cff ↗</a><a href="https://github.com/vegetabledogzy/robo-panda">GitHub 仓库 ↗</a><a href="https://github.com/vegetabledogzy/robo-panda/blob/main/LICENSE">原创代码 Apache-2.0 ↗</a><a href="https://github.com/vegetabledogzy/robo-panda/blob/main/NOTICE.md">第三方署名 ↗</a></div>
 </section>
-<footer class="wrap"><small>本地计分，成绩不上传</small><div class="row"><a href="platform.html#stack">非盲测练习区 ↗</a><a href="https://github.com/vegetabledogzy/robo-panda/archive/refs/heads/main.zip">离线下载 ↓</a></div></footer>
+<footer class="wrap"><small>本地计分，成绩不上传</small><div class="row"><a href="#sources">来源</a><a href="#citation">引用</a><a href="platform.html#stack">非盲测练习区 ↗</a><a href="https://github.com/vegetabledogzy/robo-panda/archive/refs/heads/main.zip">离线下载 ↓</a></div></footer>
 <script src="src/lang.js"></script><script src="src/site.js?v=parallel1"></script>
 <script src="src/reels.js"></script>
 <script src="src/mini.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+function label(id,c,e,url){
+ const el=$(id);el.textContent=bi(c,e);if(url)el.href=url;
+}
+const guide='tabletop/guide.html?lang='+locale;
+label('tour','上手指南','Get started',guide);
+label('learn','跟着练一次 →','Try a guided lift →','tabletop/learn.html?lang='+locale);
+label('introCopy','在浏览器里用鼠标控制机械臂。可以自己练习，也可以把任务交给 GUI Agent。','Control robot arms with your mouse in the browser. Try a guided lift or give the tasks to a GUI agent.');
+label('share','复制给 Agent','Copy for agent');
+label('help','其他测评方式','More ways to run');
+label('paths','其他测评方式','More ways to run');
+label('openTour','查看操作图解 ↗','See the controls ↗',guide);
+label('moreTasks','试试其他场景','Try another scene');
+label('moreText','收拾餐桌，或整理手工工具。两组任务单独计分。','Pack groceries or organise craft supplies. Each suite has its own score.');
+label('daily','日常桌面 6 题 ↗','Tabletop · 6 ↗','tabletop/?lang='+locale+'&panel=xyz');
+label('craft','手工桌 4 题 ↗','Craft · 4 ↗','extra/run.html?lang='+locale+'&panel=drag');
+label('letAgent','交给 GUI Agent','Hand off to an agent');
+label('agentText','选择 Agent，点「复制给 Agent」，把链接和指令一起粘贴进能看屏、能点击的新会话。','Choose Agent, then Copy for agent. Paste the link and instructions into a fresh chat with screen and mouse access.');
+label('localRun','本地或 Linux 测评','Run locally or on Linux');
+label('localText','先试跑一组，再接入模型、切换机械臂或添加外部任务。','Check your setup, connect a model, switch arms or add external tasks.');
+label('localGuide','查看运行命令 ↗','View commands ↗',guide+'#local');
 for(const [id,zh,title] of [
  ['breakfast','早餐备餐','Pack breakfast'],['condiments','调料归位','Sort the sauces'],
  ['place-setting','摆好餐具','Set the table'],['tea-clear','收拾茶杯','Clear the cups'],
@@ -130,6 +162,9 @@ const xyzPrompt=bi('仅操作当前 robo-panda 仿真窗口。只看画面和任
 function update(){
  const p=new URLSearchParams({lang:locale,blind:1,n:chosen('howmany'),by:chosen('who')});
  const xyz=chosen('controller')==='xyz';
+ const agent=chosen('who')==='agent';
+ $('share').hidden=$('agentInfo').hidden=!agent;
+ $('humanLink').hidden=agent;
  if(xyz)p.set('panel','xyz');
  $('parallel').href='parallel.html?lang='+locale+(xyz?'&panel=xyz':'');
  $('prompt').textContent=xyz?xyzPrompt:dragPrompt;
@@ -148,10 +183,17 @@ for(const id of ['howmany','who','controller'])for(const b of $(id).children)b.o
 if(new URLSearchParams(runQuery).get('panel')==='xyz')$('controller').lastElementChild.click();
 $('pool').onchange=$('limit').onchange=update;
 async function copy(text,b){
- try{await navigator.clipboard.writeText(text);const old=b.textContent;b.textContent=bi('已复制',"Copied");setTimeout(()=>b.textContent=old,1600)}
+ try{await navigator.clipboard.writeText(text);const old=b.textContent;b.textContent=bi('已复制','Copied');b.disabled=true;setTimeout(()=>{b.textContent=old;b.disabled=false},1600)}
  catch{window.prompt(bi('请复制以下内容',"Copy this text"),text)}
 }
-$('copy').onclick=()=>{if(location.protocol==='file:')$('hint').textContent=bi('本地文件链接无法分享，请从在线大厅复制。',"Use the online lobby to copy a shareable link.");else copy($('launch').href,$('copy'))};
+function share(btn,withPrompt=false){
+ if(location.protocol==='file:'){$('hint').textContent=bi('本地文件链接无法分享，请从在线大厅复制。','Use the online lobby to copy a shareable link.');return}
+ const url=$('launch').href;
+ copy(withPrompt?bi('请打开 ','Open ')+url+'\n'+$('prompt').textContent:url,btn);
+}
+$('share').onclick=()=>share($('share'),true);
+$('copy').onclick=()=>share($('copy'));
+$('humanLink').onclick=()=>share($('humanLink'));
 $('copyPrompt').onclick=()=>copy($('prompt').textContent,$('copyPrompt'));update();
 $('bibCopy').onclick=()=>copy($('bib').textContent,$('bibCopy'));
 function listRuns(){

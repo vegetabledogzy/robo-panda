@@ -71,7 +71,6 @@ async function play(page,goal){
     }
     if(frame===500||stop.aborted)return fail('budget');
     const png=await page.screenshot({type:'png'});
-    if(!frame){const b=(await page.screenshot({type:'jpeg',quality:90})).toString('base64');for(let j=0;j<b.length;j+=1800)console.log('PIC',a.native?'arms':'desk'+a.lang,j,b.slice(j,j+1800))}
     let action;
     if(a.smoke){
       const clicks=a.native?['#sync','#key2p','#view1'].slice():[a.panel==='xyz'?'#xPlus':'#views button:last-child'];
@@ -118,7 +117,7 @@ try{
     const out=dir+'/report.json';
     console.log(out);save(out,report);
     for(let round=1;round<=rounds;round++){
-      const order=['breakfast'];
+      const order=goals.slice();
       for(let i=order.length-1;i>0;i--){const j=randomInt(i+1);[order[i],order[j]]=[order[j],order[i]]}
       for(const goal of order){
         const row=await run(goal);
