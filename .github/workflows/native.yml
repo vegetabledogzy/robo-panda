@@ -17,50 +17,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-python@v5
         with:
-          node-version: 22
-      - run: npm ci --ignore-scripts
-      - run: |
-          mkdir -p .local
-          cat > .local/view.mjs <<'JS'
-          // End-to-end browser checks for the public launchers, independent of GitHub Pages.
-          import {chromium} from 'playwright-core';
-          import assert from 'node:assert/strict';
-          import {readFile} from 'node:fs/promises';
-          import {root} from '../tools/runtime.mjs';
-          const origin='https://panda.invalid';
-          const browser=await chromium.launch({channel:'chrome'});
-          try{
-            const page=await browser.newPage({viewport:{width:1440,height:900}});
-            page.setDefaultTimeout(50000);
-            const errors=[];
-            page.on('pageerror',error=>{errors.push(error.message);console.error(error.message)});
-            await page.route('**/*',async route=>{
-              const url=new URL(route.request().url());
-              if(url.origin!==origin)return route.abort();
-              const file=url.pathname.slice(1)+(url.pathname.endsWith('/')?'index.html':'');
-              const contentType={html:'text/html; charset=utf-8',js:'text/javascript',mjs:'text/javascript',
-                jpg:'image/jpeg',gz:'application/octet-stream',svg:'image/svg+xml'}[file.split('.').pop()];
-              if(!contentType)return route.abort();
-              const data=await readFile(new URL(file,root));
-              // A harmless local edit used to prevent all three launchers from running.
-              const body=file==='sim.html'?Buffer.concat([data,Buffer.from('\n<!-- rebuilt -->')]):data;
-              return route.fulfill({body,contentType});
-            });
-            page.on('console',m=>{if(m.type()==='error')console.error(m.text())});
-            await page.goto(origin+'/tabletop/?lang=zh&by=agent');
-            await page.waitForSelector('#finish');
-            for(let i=1;i<=6;i++){
-              await page.locator('#loading').waitFor({state:'hidden'});
-              console.log(await page.innerText('#rule'));
-              await page.waitForTimeout(600);
-              if(i<3){const b=(await page.screenshot({type:'jpeg',quality:80})).toString('base64');for(let j=0;j<b.length;j+=1800)console.log('PIC room'+i,j,b.slice(j,j+1800))}
-              await page.click('#finish');await page.waitForTimeout(260);
-            }
-            await page.waitForSelector('#report[open]');
-            console.log(await page.innerText('#scores'));
-            assert.deepEqual(errors,[]);
-          }finally{await browser.close()}
-          JS
-          node .local/view.mjs
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: evaluation/requirements.txt
+      - run: sudo apt-get update -qq && sudo apt-get install -y libosmesa6 libgl1 libglib2.0-0
+      - run: python -m pip install -q -r evaluation/requirements.txt
+      - run: python -u -m evaluation.check
