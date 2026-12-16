@@ -11,7 +11,7 @@ import {rigs,loadAssets} from '../robots/node.mjs'
 import {trial} from './specimen.mjs'
 import {openTask} from './controls.mjs'
 import {adapt} from './surround.mjs'
-import {unpack} from './surfaces.mjs'
+import {unpack,assemblyGeometry} from './surfaces.mjs'
 import {gunzipSync} from 'node:zlib'
 import {view} from './view.mjs'
 
@@ -56,6 +56,33 @@ console.log('PASS embedded practice adapter and simulator syntax')
 const three=new URL('.local/practice-three.mjs',root)
 writeFileSync(three,archive().files.three)
 const lib=await import(three)
+{
+ const bytes=await asset('workshop/textures/assembly-v1.gz')
+ assert(bytes.byteLength<256*1024)
+ const buf=gunzipSync(bytes)
+ const {meshes,material}=assemblyGeometry(lib,buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength))
+ for(const [name,bounds] of Object.entries({
+  card:[-84,-14,-10,84,14,108],tray:[-46,-32,0,46,32,23],dock:[-121,-76,0,121,76,12],socket:[-58,-14,12,58,14,28]
+ })){
+  const geo=meshes[name]
+  const {position:p,color,normal,uv}=geo.attributes
+  geo.computeBoundingBox()
+  assert([...geo.boundingBox.min.toArray(),...geo.boundingBox.max.toArray()].every((x,i)=>Math.abs(x*1000-bounds[i])<.06))
+  assert(geo.index.array.every(i=>i<p.count))
+  assert(uv.array.every(x=>x>0&&x<=1))
+  assert(normal.array.every(Number.isFinite))
+  assert(color.array.some(x=>x<.87)&&color.array.every(x=>x>0&&x<=1))
+  for(let i=0;i<p.count;i++){
+   const x=p.getX(i)*1000,y=p.getY(i)*1000,z=p.getZ(i)*1000
+   if(name==='card'&&z>74.001)assert(Math.abs(x)<=32.01&&Math.abs(y)<=12.01)
+   if(name==='socket'&&z>18.001&&Math.abs(x)<51.99&&Math.abs(x+23)>1.501)
+    assert(Math.abs(y)>=3.699,'part intrudes into insertion channel')
+  }
+  geo.dispose()
+ }
+ material.map.dispose();material.dispose()
+ console.log('PASS machined assembly, grip and slot dimensions, palette and ambient occlusion')
+}
 for(const name of ['board','mug','saucer','meter','journal','book','spoon','wrench','driver','ratchet','spanner','viseFrame','viseJaw','viseBar','viseBoss']){
  const bytes=gunzipSync(await asset('workshop/textures/'+name+'.mesh.gz'))
  const geo=unpack(lib,bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength))

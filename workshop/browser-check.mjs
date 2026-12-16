@@ -32,6 +32,7 @@ try{
   assert(!requests.some(p=>p.endsWith('/start-v1.gz')))
   assert(!requests.some(p=>p.endsWith('/sim.html')||p.endsWith('.jpg')))
   assert(requests.some(p=>p.endsWith('.webp')))
+  assert.equal(requests.filter(p=>p.endsWith('/assembly-v1.gz')).length,id==='gpu-insert'?1:0)
   const size=await page.evaluate(()=>performance.getEntriesByType('resource').reduce((n,r)=>n+r.encodedBodySize,0))
   console.log('Initial resources',id,size,'bytes')
  }

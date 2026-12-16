@@ -43,6 +43,12 @@ In **robo-panda**, an agent sees the same screen as a human operator. It moves t
 
 Choose a Panda or UR5e and fit a parallel gripper, Allegro Hand V3 or LEAP Hand. Switching hardware resets the same scene. On the [48 g sample](https://vegetabledogzy.github.io/robo-panda/workshop/service/desktop.html?lang=en), lower the left hand to 50 mm, close it, then raise it to 120 mm. Compare contact and slip with a different hand.
 
+<p align="center">
+  <a href="https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&amp;ids=gpu-insert"><img src="media/readme/assembly.webp" width="780" alt="A two-fan training card, pickup saddle and keyed motherboard slot"></a><br>
+  <a href="https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&amp;ids=gpu-insert"><b>Install a graphics card</b></a> · <a href="workshop/fabrication/">Build the CAD assets</a><br>
+  <sub>Blender Cycles render of the practice fixture. Open the task for the live robot view.</sub>
+</p>
+
 | Practice set | What the operator controls |
 | --- | --- |
 | [Serve tea and carry an uneven tray](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=cafe-pair,cafe-offset) | Grip both handles, lift over the rail and set the tray down. |

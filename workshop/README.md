@@ -40,6 +40,8 @@ The 2 ms MuJoCo model uses an ideal 8 mm/rev lead constraint with friction, a pa
 
 [装入显卡](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=gpu-insert) 和 [取出显卡](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=gpu-remove) 都可以切到侧视。观察两指的黑色垫片，让它们对准显卡顶部的夹块。夹稳再提起，确认已入槽再松开。
 
+[显卡模型与渲染脚本](fabrication/)可在本地重建零件、导出 STEP 和 Blender 场景。网页练习和 Linux 测评直接读取已打包的模型，运行时无需安装建模软件。
+
 | 看到的情况 | 可以做什么 |
 | --- | --- |
 | 下降受阻 | 看实际高度，按 Z+ 退回。用小步长重新对准。单臂受阻时，另一只手仍可操作。 |

@@ -40,6 +40,7 @@ export function prime(t){
  if(t.family==='gpu')list.push({key:'board'})
  if(t.id==='vise-clamp')for(const key of ['viseFrame','viseJaw','viseBoss','viseBar'])list.push({key})
  const paths=new Set(['vise-clamp','valve-turn','spring-test','gpu-insert','gpu-remove'].includes(t.id)?slots('bench'):[])
+ if(t.family==='gpu')paths.add('assembly-v1.gz')
  if(['kitchen','home'].includes(t.room))for(const file of slots('oak'))paths.add(file)
  for(const {key} of list)if(Object.hasOwn(atlas,key)){
   paths.add(key+'.mesh.gz')
@@ -124,9 +125,66 @@ export function detail(T,g,proxy,key,w,d,h,shared){
   if(!live())return release(set)
   mesh.geometry.dispose()
   mesh.geometry=unpack(T,bytes)
+  // The red channel of each packed ARM map stores baked ambient occlusion.
+  // Reuse the existing buffer and texture across the scanned props.
+  mesh.geometry.setAttribute('uv2',mesh.geometry.getAttribute('uv'))
+  mat.aoMap=set.roughnessMap
+  mat.aoMapIntensity=key==='board'?.76:.54
   Object.assign(mat,set,{needsUpdate:true})
   mesh.scale.set(w,d,h)
   mesh.name=key+'-detail'
   mesh.visible=true;proxy.visible=false
  }).catch(e=>console.warn('Using fallback '+key,e))
+}
+
+// One optional request, shared by both card tasks. The original controller
+// and body transforms remain in use while the CAD meshes stream in.
+export function assemblyGeometry(T,buffer){
+ const dv=new DataView(buffer),length=dv.getUint32(0,true)
+ const {parts,finishes}=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,4,length)))
+ const meshes={}
+ let offset=4+length
+ for(const name of parts){
+  const n=dv.getUint32(offset,true),size=dv.getUint32(offset+4,true)
+  const end=offset+8+32*n+2*size
+  const geo=unpack(T,buffer.slice(offset,end))
+  const uv=geo.getAttribute('uv'),rgb=new Float32Array(3*n)
+  // V carries the Blender visibility bake in the part's own frame.
+  for(let i=0;i<n;i++)rgb.fill(uv.getY(i),i*3,i*3+3)
+  geo.setAttribute('color',new T.BufferAttribute(rgb,3))
+  meshes[name]=geo
+  offset=end
+ }
+ if(offset!==buffer.byteLength||!meshes.card||!meshes.socket||!meshes.dock||!meshes.tray)throw Error('Invalid assembly')
+ const palette=Object.values(finishes)
+ function swatch(values){
+  const tex=new T.DataTexture(new Uint8Array(values.flat()),palette.length,1,T.RGBAFormat)
+  tex.minFilter=tex.magFilter=T.NearestFilter
+  tex.needsUpdate=true
+  return tex
+ }
+ const map=swatch(palette.map(([hex])=>[...hex.match(/../g).map(v=>parseInt(v,16)),255]))
+ map.encoding=T.sRGBEncoding
+ const pbr=swatch(palette.map(([,r,m])=>[255,Math.round(255*r),Math.round(255*m),255]))
+ const material=new T.MeshStandardMaterial({map,roughnessMap:pbr,metalnessMap:pbr,
+   vertexColors:true,metalness:1,roughness:1,envMapIntensity:.91,side:T.DoubleSide})
+ material.addEventListener('dispose',()=>pbr.dispose())
+ return {meshes,material}
+}
+export function fitAssembly(T,targets,lifetime){
+ if(typeof Image==='undefined')return
+ let live=true
+ lifetime.addEventListener('dispose',()=>{live=false})
+ load('assembly-v1.gz').then(buffer=>{
+  if(!live)return
+  const {meshes,material}=assemblyGeometry(T,buffer)
+  for(const [name,proxy] of targets){
+   const mesh=new T.Mesh(meshes[name],material)
+   mesh.name='cad-'+name
+   mesh.castShadow=mesh.receiveShadow=true
+   mesh.position.copy(proxy.position)
+   proxy.parent.add(mesh)
+   proxy.visible=false
+  }
+ }).catch(e=>console.warn('Using fallback assembly',e))
 }

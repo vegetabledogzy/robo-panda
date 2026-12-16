@@ -187,6 +187,7 @@ export function drawProps({T,scene,put,box,mat,sheet,metal,rubber,brass,dark,lis
    block(-32,0,22,33,48,1,mat('#9ca895'));disc(12,0,22,17,1,dark);block(12,0,23,26,7,2,rubber).rotation.z=.68
    for(const y of [-14,14])disc(45,y,22,5,2,y<0?orange:metal)
   }else if(key==='parts'){
+   model.name='fastener-tray'
    block(0,0,9,92,64,18,metal);block(0,0,18,88,60,2,rubber)
    for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){
     disc(j*28,k*19,20,5,3,(j+k)%2?brass:al);block(j*28,k*19,21.6,7,1.2,.5,dark).rotation.z=k+j
