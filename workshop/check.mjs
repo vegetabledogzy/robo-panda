@@ -31,6 +31,10 @@ const source=read('src/panda.xml.in');
 for(const t of tasks){
  const s=spawn(mj,source,t.id);
  try{
+  if(t.kind==='pour'){
+   assert(s.cup.tilt<.2&&Math.hypot(s.cup.base[0]-(t.cx??.13),s.cup.base[1]-(t.cy??.104))<.001,t.id+' cup moved during initialization');
+   assert(Math.abs(s.payloadKg-.458)<1e-6&&Math.abs(s.receiverKg-.116)<1e-6)
+  }
   s.step(250);
   assert(!s.passed,t.id+' passed on idle');
   const play=example(s);
@@ -44,8 +48,41 @@ for(const t of tasks){
   if(t.kind==='wipe')assert(s.clean>=.95);
   if(!t.variant){
    s.reset();assert(!s.passed);
-   if(t.kind==='pour')s.command(.025,-.18,.193,74);
-   if(t.kind==='fold')s.release();
+   if(t.kind==='pour'){
+    // A low sweep collides with the receiver. Releasing the jug's
+    // pressure does not teleport the receiver to its original location.
+    s.command(.045,-.03,.12);s.step(475);s.command(.045,.13,.12);s.step(650);
+    s.command(.045,.13,.20);s.step(650);
+    assert(s.cup.tilt>30&&s.cup.base[1]>.128&&!s.passed,'cup not responding to impact');
+    s.reset();assert(s.cup.tilt<.2);
+    // Position alone does not turn the wrist or meter any water.
+    s.command(.045,.02,.193);s.step(650);
+    assert.equal(s.volume+s.spill+s.drops.length,0);
+    assert.equal(s.passed,false);
+    s.command(.045,.02,.193,24);s.step(500);
+    assert(Math.abs(s.tilt-24)<2&&s.flow===0&&s.volume===0);
+    s.command(.045,.02,.193,70);s.step(850);
+    assert(s.flow>0&&s.volume>0&&s.tilt>60&&!s.passed);
+    assert(Math.abs(s.m.body_mass[s.fluid.payload]-s.remaining*.001)<1e-6);
+    assert(Math.abs(s.m.body_mass[s.fluid.fill]-s.volume*.001)<1e-6);
+    assert(Math.abs(s.volume+s.remaining+s.spill+s.drops.reduce((sum,p)=>sum+p.ml,0)-240)<1e-6);
+    const before=s.volume;
+    s.step(100);assert(s.volume>before&&s.flow>0,'tilt must persist until commanded back');
+    s.command(.045,.02,.193,0);s.step(800);
+    assert(s.tilt<1&&!s.drops.length&&s.flow===0);
+    s.reset();s.command(.045,.02,.193,0,false,38);s.step(650);
+    assert(Math.abs(s.heading-38)<2);
+    s.command(.045,.02,.193,68,false,38);s.step(1200);
+    assert(s.spill>5&&!s.passed,'turning away must miss the cup');
+    s.reset();s.command(.045,.02,.193);s.step(500);
+    s.command(.045,.02,.193,77);s.step(2500);
+    assert(!s.passed&&s.volume>132&&s.tilt>70,'no automatic cutoff or return');
+    s.reset();s.command(.025,-.18,.193,74)
+   }
+   if(t.kind==='fold'){
+    const heights=s.arms.map(a=>a.goal[2]);s.release();
+    assert.deepEqual(s.arms.map(a=>a.goal[2]),heights,'opening the grippers must not move the arms')
+   }
    if(t.kind==='seal')s.command(.124,0,.057,0,true);
    if(t.kind==='insert')s.command(.134,.055,.093,-36);
    if(t.kind==='wipe')s.command(.20,.05,.13);

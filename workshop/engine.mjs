@@ -1,3 +1,4 @@
+import {pourScene,pouring,vessels} from './pour.mjs';
 import {tasks} from './tasks.mjs';
 import {makeShirt} from './cloth.mjs';
 export const clamp=(v,l,h)=>Math.max(l,Math.min(h,v)),deg=Math.PI/180;
@@ -34,6 +35,7 @@ export function track(kind,task={}){
 }
 export function sceneXML(source,id,task={}){
  let tool='',fixture='';
+ if(id==='pour')({tool,fixture}=pourScene(task));
  if(id==='drawer'){
   fixture='<body name="drawer" pos="0 '+(task.shift||0)+' 0"><joint name="slide" type="slide" axis="1 0 0" damping="3.6" frictionloss="1.15" range="0 .155" solreflimit=".005 1"/>'+box([.071,0,.057],[.009,.175,.052],'mass=".48" friction=".65 .001 .0001"')+'</body>';
   tool=box([0,0,.125],[.022,.023,.016]);
@@ -80,10 +82,13 @@ function stepMotion(){
 
  const tips=()=>[Array.from(d.site_xpos.slice(0,3)),Array.from(d.site_xpos.slice(3,6))];
  const drawer=id==='drawer'?m.jnt_qposadr[mj.mj_name2id(m,3,'slide')]:-1;
- const s={id,m,d,task,arms,dispose(){d.delete();m.delete()},tips};
+ const fluid=id==='pour'?pouring(mj,m,d,task):null;
+ const s={id,m,d,task,arms,fluid,dispose(){fluid?.dispose();d.delete();m.delete()},tips};
  const main=arms[0];
  function reset(){
-  mj.mj_resetData(m,d);
+  fluid?.reset();mj.mj_resetData(m,d);
+  // Park the vessel outside the workspace during the arm homing sequence.
+  if(fluid)d.qpos[fluid.cupQpos]=1.2;
   for(let j=0;j<2;j++){
    const a=arms[j];a.now=L(.191104787488,j?.243:-.243,.03747977135);a.goal=L(.04,j?.343:-.277,.222);a.grip=id==='fold'?.96:.57
   }
@@ -96,7 +101,14 @@ function stepMotion(){
   main.goal[2]=task.start[2];if(id==='fold')arms[1].goal[2]=task.start[2];
   if(drawer>=0)d.qpos[drawer]=task.opening||.149;
   for(let i=0;i<590;i++)stepMotion();
-  Object.assign(s,{ticks:0,time:0,passed:false,stable:0,score:0,spill:0,volume:0,remaining:240,drops:[],splats:[],valve:false,tilt:0,flow:0,carry:0,
+  if(fluid){
+   const q=fluid.cupQpos,v=m.jnt_dofadr[m.body_jntadr[fluid.cup]];
+   d.qpos.set(m.qpos0.slice(q,q+7),q);d.qvel.fill(0,v,v+6);
+   d.qacc_warmstart.fill(0,v,v+6);
+   mj.mj_forward(m,d);
+   for(let k=0;k<100;k++)stepMotion()
+  }
+  Object.assign(s,{ticks:0,time:0,passed:false,stable:0,score:0,spill:0,volume:0,remaining:vessels.initialMl,drops:[],splats:[],valve:false,tilt:0,heading:0,flow:0,carry:0,
     marks:[],outside:0,inTrack:0,total:0,gap:0,coverage:0,prev:null,peak:0,smear:0,contact:false,depth:0,angle:36,cloth:id==='fold'?makeShirt(task):null});
   if(id==='ink'||id==='seal'){
    s.path=track(id,task);s.visited=new Uint8Array(s.path.length)
@@ -125,28 +137,14 @@ function stepMotion(){
   s.tcp=tcp;s.contact=false;
   const c=d.contact;
   for(let k=0;k<d.ncon;k++){
-    const h=c.get(k),isTool=m.geom_group[h.geom1]===4||m.geom_group[h.geom2]===4;
+    const h=c.get(k),isTool=fluid?(m.geom_bodyid[h.geom1]===fluid.jug||m.geom_bodyid[h.geom2]===fluid.jug):(m.geom_group[h.geom1]===4||m.geom_group[h.geom2]===4);
     if(isTool&&h.efc_address>=0&&d.efc_force[h.efc_address]>.001)s.contact=true;
     h.delete()
   }c.delete();
   let complete=false,v=0;
   if(id==='pour'){
-   const a=Math.max(0,Math.atan2(mat[7],-mat[8])),C=Math.cos(a),S=Math.sin(a);s.tilt=a/deg;
-   const px=x+.085,py=y+.049*C+.025*S,pz=z+.025*C-.049*S;
-   const threshold=33+(240-s.remaining)*.105;
-   s.flow=Math.min(s.remaining*100,Math.max(0,Math.sin((s.tilt-threshold)*deg))*105);
-   if(s.flow>0){
-    const ml=s.flow*.01;s.remaining-=ml;
-    s.drops.push({x:px,y:py,z:pz,vy:.34+.11*S,vz:-.062,ml});
-   }
-   for(let i=s.drops.length-1;i>=0;i--){
-    const p=s.drops[i],old=p.z;p.vz-=.0981;p.z+=p.vz*.01;p.y+=p.vy*.01;
-    if(old>=.098&&p.z<.098&&dist(p.x-(task.cx||.13),p.y-(task.cy||.104))<(task.rim||.037)){
-     const inCup=Math.min(180-s.volume,p.ml);s.volume+=inCup;s.spill+=p.ml-inCup;s.drops.splice(i,1)
-    }else if(p.z<.002){s.spill+=p.ml;if(s.splats.length<500)s.splats.push([p.x,p.y]);s.drops.splice(i,1)}
-   }
-   const miss=Math.abs((task.ml||120)-s.volume);v=1-miss/(task.ml||120)-s.spill/65;
-   complete=miss<=(task.tol||12)&&s.spill<=5&&a<.08&&!s.drops.length
+   const result=fluid.step(s);
+   v=result.value;complete=result.complete&&Math.abs(main.goal[5])<.08
   }else if(id==='wipe'){
    if(s.contact&&z<.043&&s.prev){
     const move=dist(x-s.prev[0],y-s.prev[1]);
@@ -200,12 +198,16 @@ function stepMotion(){
   s.stable=complete?s.stable+1:0;
   s.passed=s.stable>=30;s.score=s.passed?100:clamp(Math.floor(100*v),0,99)
  }
- function release(){if(!s.cloth)return;for(let i=0;i<2;i++){s.cloth.held[i]=false;arms[i].grip=0;arms[i].goal[2]=.15}}
- function command(x,y,z,angle=0,valve=false){
-   main.goal=[x,y,z,id==='insert'?angle*deg:0,0,id==='pour'?-angle*deg:0];
-   if(id==='fold'&&s.cloth.held[0])arms[1].goal=L(x,y+(task.width||.105)*2,z);
+ function release(){if(!s.cloth)return;for(let i=0;i<2;i++){s.cloth.held[i]=false;arms[i].grip=0}}
+ function command(x,y,z,angle=0,valve=false,heading=0){
+   // Manual setpoints persist until a new command. Limit the same workspace
+   // for demos, the GUI and external callers. No aim, dose or return macro.
+   if(id==='pour'){
+    z=clamp(z,.095,.25);angle=clamp(angle,0,85);heading=clamp(heading,-60,60)
+   }
+   main.goal=[x,y,z,id==='insert'?angle*deg:id==='pour'?heading*deg:0,0,id==='pour'?-angle*deg:0];
+   if(id==='fold')arms[1].goal=L(x,y+(task.width||.105)*2,z);
    s.valve=valve
  }
  Object.assign(s,{step,reset,release,command});return reset()
 }
-

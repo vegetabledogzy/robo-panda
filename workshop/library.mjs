@@ -1,5 +1,5 @@
 import {tasks,classify,rooms,skills} from './tasks.mjs';
-export const version='practice-1';
+export const version='practice-2';
 export function library(base,english=false){
  const tr=(a,b)=>english?b:a;
  const core=base.map(c=>({...classify(c),source:'core',family:c.type==='classic'?c.id:c.type}));

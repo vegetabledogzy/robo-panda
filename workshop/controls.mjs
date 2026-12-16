@@ -3,6 +3,9 @@ import {view} from './view.mjs';
 import {spawn,clamp} from './engine.mjs';
 import {rooms,skills} from './tasks.mjs';
 const mm=v=>Math.round(v*1000)+' mm',pct=v=>(v*100).toFixed(1)+'%',ml=v=>v.toFixed(1)+' mL';
+function pourReading(s){
+ return bi('实际腕角 ','Actual tilt ')+Math.round(s.tilt)+'°  ·  '+bi('流量 ','Flow ')+ml(s.flow)+'/s'
+}
 function metrics(s){
  const t=s.task,a=s.cloth;
  switch(s.id){
@@ -43,14 +46,14 @@ export function setup(root,t,{mj,T,modelSource},submit,retry){
  const reading=add(meter,'p');add(panel,'p',bi(...t.hint),'guide');
  const controls=add(panel,'div');controls.id='controls';
  const row=()=>add(controls,'div','','row');
- let [x,y,z]=t.start,angle=id==='insert'?(t.yaw??-36):0,valve=false,drag,slow=false,playing=false,go,done=false,frame=0,paused=false;
- const act=()=>{if(!playing&&!released())s.command(x,y,z,angle,valve)};
- function released(){return s.cloth&&!s.cloth.held[0]}
+ let [x,y,z]=t.start,headingAngle=0,angle=id==='insert'?(t.yaw??-36):0,valve=false,drag,slow=false,playing=false,go,done=false,frame=0,paused=false;
+ const act=()=>{if(!playing)s.command(x,y,z,angle,valve,headingAngle)};
  function slider(title,min,max,initial,unit,change){
-  const line=row();add(line,'span',title);const value=add(line,'b');
+  const line=row();const label=add(line,'label',title);const value=add(line,'output');
   const range=add(controls,'input');range.type='range';range.setAttribute('aria-label',title);
+  range.id='axis-'+controls.querySelectorAll('input').length;label.htmlFor=range.id;
   range.min=min;range.max=max;range.step=1;
-  const set=n=>{range.value=n;value.textContent=n+unit};
+  const set=n=>{range.value=n;value.textContent=n+unit;range.setAttribute("aria-valuetext",value.textContent)};
   set(initial);range.oninput=()=>{set(+range.value);change(+range.value);act()};
   return set
  }
@@ -59,46 +62,38 @@ export function setup(root,t,{mj,T,modelSource},submit,retry){
   y=id==='fold'?t.start[1]:clamp(y+dy,-.272,.277);act()
  }
  canvas.onpointerdown=e=>{
-  if(playing||released())return;
+  if(playing)return;
   canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,e.pointerId];tip.hidden=true
  };
  canvas.onpointermove=e=>{
-  if(!drag||drag[2]!==e.pointerId||playing||released())return;
+  if(!drag||drag[2]!==e.pointerId||playing)return;
   const f=slow?.2:1;
   move(...vis.delta((e.clientX-drag[0])*f,(e.clientY-drag[1])*f));
   drag=[e.clientX,e.clientY,e.pointerId]
  };
  canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=()=>drag=null;
- const low={wipe:33,ink:32,seal:50,insert:92,fold:20}[id];
- let height;
- if(low){
-  height=slider(bi('高度','Height'),low,220,Math.round(z*1000),' mm',n=>z=n/1000);
-  const buttons=row();
-  for(const [label,h] of [[id==='ink'?bi('落笔','Brush down'):id==='fold'?bi('放低','Lower'):id==='seal'?bi('降至槽口','To groove'):bi('压下','Press'),({wipe:33,ink:36,seal:57,insert:93,fold:24})[id]],[bi('抬起','Lift'),id==='fold'?Math.round((t.half||.15)*1000):id==='insert'?180:107]]){
-   button(buttons,label,()=>{height(h);z=h/1000;act()})
-  }
- }
+ const low={pour:95,wipe:33,ink:32,seal:50,insert:92,fold:20}[id];
+ if(low)slider(bi('高度','Height'),low,id==='pour'?250:220,Math.round(z*1000),' mm',n=>z=n/1000);
+ let live;
  if(id==='pour'){
-  const line=row(),hold=button(line,bi('按住倾倒','Hold to pour'),null);
-  hold.style.touchAction='none';hold.oncontextmenu=e=>e.preventDefault();
-  function pour(a){angle=a;act();hold.setAttribute('aria-pressed',String(a>0))}
-  hold.onpointerdown=e=>{hold.setPointerCapture(e.pointerId);pour(74)};
-  hold.onlostpointercapture=hold.onpointerup=hold.onpointercancel=()=>pour(0);
-  hold.onkeydown=e=>{if([' ','Enter'].includes(e.key))pour(74)};hold.onkeyup=hold.onblur=()=>pour(0);
-  button(line,bi('扶正','Upright'),()=>pour(0))
+  slider(bi('壶口朝向','Heading'),-60,60,0,'°',n=>headingAngle=n);
+  slider(bi('手腕倾角','Wrist tilt'),0,85,0,'°',n=>angle=n);
+  live=add(meter,'p');live.id='pourState'
  }
  if(id==='insert')slider(bi('手腕角度','Wrist'),-90,90,angle,'°',n=>angle=n);
  if(id==='seal'){
   const flow=button(row(),bi('打开出胶','Open valve'),()=>{valve=!valve;flow.setAttribute('aria-pressed',String(valve));flow.textContent=valve?bi('停止出胶','Close valve'):bi('打开出胶','Open valve');act()})
  }
- if(id==='fold')button(row(),bi('松开两角','Release corners'),()=>{s.release();for(const c of controls.querySelectorAll('button,input'))c.disabled=true});
+ if(id==='fold'){
+  const release=button(row(),bi('松开夹爪','Open grippers'),()=>{s.release();release.disabled=true})
+ }
  const line=row(),fine=button(line,bi('微调 ×0.2','Fine ×0.2'),()=>{slow=!slow;fine.setAttribute('aria-pressed',String(slow))});
  for(const [sign,dx,dy] of [['←',0,-1],['↑',-1,0],['↓',1,0],['→',0,1]]){
   if(id==='fold'&&dy)continue;
   const b=button(line,sign,()=>{const step=slow?.001:.01;move(dx*step,dy*step)});
   b.style.padding='8px 5px';b.title=bi('点动 10 mm，微调 1 mm','Jog 10 mm or 1 mm in fine mode')
  }
- const finish=button(panel,bi('提交本题','Submit task'),()=>{if(playing)retry();else submit(s.score,Math.round((performance.now()-begin)/1000),'drag')},'btn primary');finish.id='submit';
+ const finish=button(panel,bi('提交本题','Submit task'),()=>{if(playing)retry();else submit(s.score,Math.round((performance.now()-begin)/1000),id==='pour'?'wrist':'drag')},'btn primary');finish.id='submit';
  const demo=button(panel,bi('看演示（不计分）','Watch demo · unscored'),()=>{
   if(playing){retry();return}
   playing=true;s.reset();go=example(s);controls.hidden=true;tip.hidden=false;
@@ -115,6 +110,7 @@ export function setup(root,t,{mj,T,modelSource},submit,retry){
   }
   status.textContent=playing?bi('演示','Demo'):s.passed?bi('已达到目标','Goal reached'):bi('进度','Progress');
   reading.textContent=metrics(s);score.textContent=s.score+' / 100';bar.value=s.score;
+  if(live)live.textContent=pourReading(s);
   vis.render();if(!done)frame=requestAnimationFrame(tick)
  }
  frame=requestAnimationFrame(tick);

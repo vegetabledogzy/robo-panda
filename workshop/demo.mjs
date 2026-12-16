@@ -4,12 +4,19 @@ export function example(s){
  const points=[],key=(dt,...a)=>points.push([(points.at(-1)?.[0]||0)+dt,...a]);
  key(0,...t.start,t.yaw??-36);
  if(s.id==='pour'){
-  const x=(t.cx||.13)-.085,y=(t.cy||.104)-.084;
-  let end=0;
+  // Example only. This position/angle sequence is excluded from submission.
+  const heading=t.variant?0:10,rad=heading*Math.PI/180;
+  const x=(t.cx||.13)-.085*Math.cos(rad)+.084*Math.sin(rad);
+  const y=(t.cy||.104)-.085*Math.sin(rad)-.084*Math.cos(rad);
+  let returning=null;
   return ()=>{
-   if(!end&&s.volume>=(t.ml||120)-(27-.082*(t.ml||120)))end=s.time;
-   s.command(x,y,.193,s.time>1.4&&!end?74:0);
-   return end&&s.time>end+1.7||s.time>10
+   const f=(a,b)=>{const u=Math.max(0,Math.min(1,(s.time-a)/(b-a)));return u*u*(3-2*u)};
+   const u=f(.10,.81),target=t.ml||120;
+   if(returning===null&&s.volume>=target*1.08-31.5)returning=s.time;
+   const tilt=Math.round(76*f(1.81,2.41)*(returning===null?1:1-f(returning,returning+.46)));
+   const height=Math.round(219-26*f(.96,1.23))/1000;
+   s.command(t.start[0]+u*(x-t.start[0]),t.start[1]+u*(y-t.start[1]),height,tilt,false,Math.round(heading*f(1.37,1.58)));
+   return (returning!==null&&s.time>returning+1.8)||s.time>10
   }
  }
  if(s.id==='fold'){
@@ -40,7 +47,10 @@ export function example(s){
  return ()=>{
   while(i+1<points.length&&s.time>=points[i+1][0])i++;
   const p=points[i],q=points[i+1]||p,f=(s.time-p[0])/(q[0]-p[0]||1);
-  if(s.id==='fold'&&s.time>3.32){if(s.cloth.held[0])s.release()}
+  if(s.id==='fold'&&s.time>3.32){
+   if(s.cloth.held[0])s.release();
+   if(s.time>3.52)s.command(p[1],p[2],.15)
+  }
   else s.command(...[1,2,3,4].map(k=>(p[k]||0)*(1-f)+(q[k]||0)*f),!!p[5]);
   return s.time>points.at(-1)[0]+1.45
  }

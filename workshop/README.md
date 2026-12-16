@@ -1,17 +1,36 @@
 # robo-panda · 练习题组
 
-[全部任务](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh)　[七题体验](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&v=practice-1&ids=pour,wipe,fold,drawer,ink,insert,seal)　[English](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en)
+[全部任务](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh)　[七题体验](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&v=practice-2&ids=pour,wipe,fold,drawer,ink,insert,seal)　[English](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en)
 
 ## 两分钟上手
 
 1. 在任务库里点一个动作或场景。比如选「柔性操作」可以看到六种衣物和布料，再选「工厂」就只剩无尘布。点「练习」单独做一道。
 2. 想跑一组，用「开始」就能按顺序做完当前筛选。也可以跨场景勾选题目，按勾选顺序开始。「复制题组链接」只分享任务和顺序，不带成绩。刷新可继续当前标签页已提交的进度，正在操作的一题会重新开始。
-3. 在画面中拖动机械臂。倒水时把橙圈拖到杯口中央，按住倾倒，留出松手后最后一段水流。擦拭要先压下，再来回拖动。折叠时两臂已经夹住近侧两角，先抬起，再向远端送。看完示范，点「自己试试」从初始状态开始。
+3. 在画面中拖动机械臂。倒水时先把壶移近杯子，调高度和壶口朝向，再慢慢增加手腕倾角。松开滑块后手腕会保持当前角度。观察流量和杯内水量，提前往回转，最后调回 0°。擦拭时先降低高度到擦垫接触桌面，再来回拖动。折叠时两臂已经夹住近侧两角，先抬起，再向远端送。看完示范，点「自己试试」从初始状态开始。
 4. 完成后点「提交本题」，自动进入下一题。可以随时「看结果」或「继续」。查看逐题表，点「复制汇报」或「下载 CSV」。结果留在浏览器中。
+
+## 手动倒水
+
+壶柄起初已经夹在手中。拖动画面控制水平位置，三个滑块分别控制高度、朝向和倾角。选中滑块后，也可以用方向键微调。俯视图便于看位置，侧视图便于看高度。水还在空中时，壶已回正也会继续有水落入杯中。偏离杯口会洒出，倾斜过久会超过目标量。
+
+The gripper starts with the jug in hand. Drag to position it, set the height and heading, then ease the wrist forward. Releasing the slider holds the angle. Watch the measured tilt and flow. Tilt back before reaching the target and return to 0°. Let the last drops land before submitting.
+
+旧版题组链接仍可打开同一组任务。新版使用独立的进度和结果版本。跨版本比较请标明所用的控制方式。评分不要求固定轨迹。
+
+## 物理参数与复现
+
+倒水的默认参数和碰撞形状见 [pour.mjs](pour.mjs)。壶的空重为 218 g，杯子的空重为 116 g，初始装水 240 mL，水的密度按 1 g/mL 估算。杯壁和杯垫的滑动摩擦系数分别为 0.48 和 0.73。这些是仿真设置，实际器材需要另行测量。
+
+- 壶固定在手爪上，杯子有独立的六自由度。过低横移会碰到杯壁，可能推移或碰倒杯子。接水按当前杯口的位置与朝向计算。
+- 每 2 ms 推进一次刚体，每 10 ms 更新流量、在途水量、入杯动量以及两端负载。水量变化会改变质量、质心和转动惯量。杯子倾斜时，超过可容纳体积的水计入洒出量。
+- 流量使用腕角和余量的经验公式，水束用离散水滴做弹道近似。波纹和气泡仅用于显示。没有求解完整的流体或抓取滑移，不能直接作为真机标定结果。
+- 接口示例为 `s.command(x, y, z, tilt, false, heading)`，位置单位为米，角度单位为度。用 `s.step(5)` 推进 10 ms。可读 `s.tilt`、`s.heading`、`s.lip`、`s.cup`、`s.flow`、`s.payloadKg` 和 `s.receiverKg`。在途水量加上壶内、杯内和洒出的水量应始终等于初始值。
+
+The jug is rigidly mounted at the gripper. The receiving cup is a free body with contact and friction. Water packets follow gravity and intersect the moving rim. Transferred water changes mass and inertia on both sides. Flow and sloshing are approximate. The model has not been calibrated against hardware.
 
 ## 如何汇报
 
-本页提供公开可练习的固定题组，版本为 `practice-1`。共 100 个任务 ID，按动作机制归为 36 种题型。
+本页提供公开可练习的固定题组，版本为 `practice-2`。共 100 个任务 ID，按动作机制归为 36 种题型。
 
 | 来源 | 数量 | 内容 |
 | --- | ---: | --- |

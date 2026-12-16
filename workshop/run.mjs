@@ -103,7 +103,7 @@ window.addEventListener('message',e=>{
  if(Number.isFinite(m.score)&&Number.isFinite(m.seconds))record('submitted',m.score,m.seconds,m.panel==='xyz'?'xyz':'drag')
 });
 $('retry').onclick=retry;$('skip').onclick=()=>record('skipped');$('report').onclick=()=>showReport(true);
-if(list.length&&(!params.has('v')||params.get('v')===version)){save();load()}
+if(list.length&&(!params.has('v')||['practice-1',version].includes(params.get('v')))){save();load()}
 else{
  root.className='empty';root.textContent=bi('题组链接已失效，请返回任务库重新选题。','Unknown tasks or version. Pick a new set in Tasks.');
  for(const key of ['skip','retry','report'])$(key).hidden=true

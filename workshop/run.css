@@ -50,4 +50,15 @@ td.good{color:#176553;font-weight:600}th{background:#eff2ef}#note{font-size:13px
 #controls .row:last-child .btn:first-child{flex:1.75}
 @media(min-width:621px) and (max-width:880px){#panel{width:266px;padding:13px 14px;gap:12px}#controls .row:last-child{font-size:13px}#controls .row:last-child button{padding:7px 4px}#panel p{font-size:13px}#field .switch{left:8px;top:8px}.switch button{padding:5px 9px}}
 @media(max-width:620px){#panel{padding:12px 4vw;gap:9px}#field{height:39svh}#panel small{display:none}#panel p{font-size:13px}#panel p.guide{display:block;margin:0}#controls{gap:7px}#controls .btn{padding:7px 10px}#metrics{padding:8px 10px}#metrics progress{margin:5px 0}#rail .row{gap:8px}}
-
+#controls output{font-weight:600;font-variant-numeric:tabular-nums;color:#234840}
+#controls input[type=range]{margin:0;min-height:20px;touch-action:pan-y}
+#panel:has(#pourState){gap:11px}
+#panel:has(#pourState) #controls{gap:6px}
+#metrics #pourState{margin:2px 0 0;font-size:13px}
+@media(max-height:750px) and (min-width:621px){
+ #panel:has(#pourState){padding:11px 18px;gap:8px}
+ #panel:has(#pourState) p{line-height:1.4}
+ #panel:has(#pourState) #metrics{padding:8px 12px}
+ #panel:has(#pourState) .guide{padding:7px 10px}
+ #panel:has(#pourState) #controls{gap:4px}
+}

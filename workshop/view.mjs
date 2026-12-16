@@ -1,3 +1,4 @@
+import {liquid} from './water.mjs';
 // Rendering follows measured bodies and tool sites in metres, Z up.
 export function view(T,canvas,s){
  const {m,d,id,task:t}=s,parts=[],listeners=[];
@@ -45,7 +46,7 @@ export function view(T,canvas,s){
   return new T.MeshStandardMaterial({color:new T.Color(color).convertSRGBToLinear(),roughness,metalness,envMapIntensity:.48,...opt})
  }
  const metal=mat('#a8b3b7',.31,.76),rubber=mat('#20272b'),brass=mat('#d3a354',.27,.62),white=mat('#e6e4da',.29),dark=mat('#354347',.4,.47);
- const tool=new T.Group();scene.add(tool);
+ const wristFrame=new T.Matrix4(),tool=new T.Group();scene.add(tool);
  const box=(x,y,z,w,h,b,c,g)=>put(new T.BoxGeometry(w,h,b),c,x,y,z,g);
  function disk(x,y,z,r,b,c,g,top=r){return put(new T.CylinderGeometry(top,r,b,64).rotateX(Math.PI/2),c,x,y,z,g)}
  const ring=(x,y,z,r,b,c,g)=>put(new T.TorusGeometry(r,b,8,60),c,x,y,z,g);
@@ -135,31 +136,22 @@ export function view(T,canvas,s){
   const shirt=put(geo,mat('#ffffff',.95,0,{map,side:T.DoubleSide}));shirt.frustumCulled=false;
   listeners.push(()=>{for(const q of s.cloth.vertices)pos.setXYZ(q.n,q.x,q.y,q.z);pos.needsUpdate=true;geo.computeVertexNormals()})
  }
+ let waterPass;
  if(id==='pour'){
   const r=t.rim||.037,x=t.cx||.13,y=t.cy||.104;
-  const glass=mat('#a6e0ec',.12,.08,{transparent:true,opacity:.23,side:T.DoubleSide,depthWrite:false});
-  const clear=mat('#d6eff5',.16,.19,{transparent:true,opacity:.78}),water=mat('#468aa4',.2,.15,{transparent:true,opacity:.7});
-  disk(x,y,.002,r+.016,.004,industrial?rubber:grain('#51483d'));
-  const cup=put(new T.CylinderGeometry(r,r*.86,.093,72,1,true).rotateX(Math.PI/2),glass,x,y,.0515);
-  cup.castShadow=false;cup.renderOrder=3;
-  ring(x,y,.098,r,.0018,clear);ring(x,y,.007,r*.86,.0023,clear);
-  for(let i=1;i<=9;i++)box(x+.86*r+.014*r*i,y,.008+i*.009,.001,i%3?.007:.015,.001,dark);
-  const fill=disk(x,y,.009,.85*r,1,water,scene,r*.96);
-  const body=mat('#e9e6dc',.21,.09);
+  disk(x,y,.002,r+.016,.004,industrial?rubber:grain('#554437'));
+  ring(x,y,.004,r+.0135,.00045,brass);
+  const body=mat('#f1ede5',.21,.09);
   const shape=[[0,-.062],[.035,-.062],[.043,-.058],[.049,-.038],[.047,.014],[.049,.025],[.046,.025],[.043,.014],[.045,-.04],[.036,-.056],[0,-.056]];
   const jug=put(new T.LatheGeometry(shape.map(p=>new T.Vector2(...p)),72).rotateX(Math.PI/2),body,.085,0,0,tool);
   jug.material.side=T.DoubleSide;
   ring(.085,0,.025,.0475,.0016,brass,tool);
   const handle=new T.CatmullRomCurve3([[.05,0,.017],[.005,0,.018],[0,0,-.018],[.012,0,-.045],[.046,0,-.04]].map(v=>new T.Vector3(...v)));
   put(new T.TubeGeometry(handle,38,.006,10),body,0,0,0,tool);
-  const level=disk(.085,0,0,.042,.004,water,tool);
-  const drops=Array.from({length:33},()=>put(new T.SphereGeometry(1,10,8),water));
-  const spill=disk(0,0,.0007,.001,.001,water);
+  waterPass=liquid({T,s,renderer,scene,cam,tool,put,r,x,y});
+  const spill=disk(0,0,.0007,.001,.001,mat('#85b3bf',.15,.07,{transparent:true,opacity:.46}));
   listeners.push(()=>{
-   const h=.00042*s.volume;fill.visible=h>0;fill.scale.z=h;fill.position.z=.009+h/2;
-   level.position.z=-.046+.056*s.remaining/240;level.rotation.x=s.tilt*Math.PI/180;
-   level.visible=s.remaining>0;level.scale.y=1-.67*Math.sin(s.tilt*Math.PI/180);
-   drops.forEach((o,i)=>{const a=s.drops[i];o.visible=!!a;if(a){o.position.set(a.x,a.y,a.z);let w=.001+Math.cbrt(a.ml)*.004;o.scale.set(w,w,.006)}});
+   waterPass.update();
    spill.visible=s.spill>0;if(s.splats.length){spill.position.set(...s.splats.at(-1),.0007);spill.scale.x=8*Math.sqrt(s.spill);spill.scale.y=5*Math.sqrt(s.spill)}
   })
  }
@@ -220,7 +212,7 @@ export function view(T,canvas,s){
  }
  let height=1,width=1,mode=0,alt=0;
  const guide=ring(0,0,.002,id==='insert'?.019:.01,.0012,mat('#e87929'));
- guide.visible=['ink','seal','insert','pour'].includes(id);guide.castShadow=false;guide.material.depthTest=false;guide.renderOrder=6;
+ guide.visible=['ink','seal','insert'].includes(id);guide.castShadow=false;guide.material.depthTest=false;guide.renderOrder=6;
  function camera(v=mode){
   mode=v;const w=canvas.clientWidth||600,h=canvas.clientHeight||500;
   renderer.setSize(w,h,false);
@@ -242,14 +234,18 @@ export function view(T,canvas,s){
   const [a,b,h]=s.tcp[0];tool.position.set(a,b,h);
   tool.rotation.set(-s.tilt*Math.PI/180,0,id==='insert'?Math.atan2(d.site_xmat[3],d.site_xmat[0]):0);
   guide.position.set(a,b,h-.043);if(id==='insert')guide.position.z=h-.077;
-  if(id==='pour')guide.position.set(a+.085,b+.084,.099);
+  if(id==='pour'){
+   const m=d.site_xmat;
+   tool.quaternion.setFromRotationMatrix(wristFrame.set(
+    m[0],-m[1],-m[2],0,m[3],-m[4],-m[5],0,m[6],-m[7],-m[8],0,0,0,0,1))
+  }
   for(const update of listeners)update();
+  waterPass?.background();
   renderer.render(scene,cam)
  }
  return {render,camera,delta(dx,dy){return[dy*height/canvas.clientHeight/Math.sin(alt),dx*width/canvas.clientWidth]},
  dispose(){
-  ro.disconnect();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});
+  waterPass?.dispose();ro.disconnect();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});
   scene.environment.dispose();renderer.dispose()
  }}
 }
-
