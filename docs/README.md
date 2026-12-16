@@ -6,6 +6,8 @@
 
 [Project home](../README.md) · [简体中文](README.zh-CN.md) · [Try a blind task](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&blind=1&n=1&by=agent) · [Open four scenes](https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=en&workers=4) · [Run all 48 tasks](#parallel) · [Task catalog](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en) · [Cite](../CITATION.cff)
 
+[**Illustrated walkthrough**](https://vegetabledogzy.github.io/robo-panda/tabletop/guide.html?lang=en) · [Six Tabletop goals](https://vegetabledogzy.github.io/robo-panda/tabletop/?lang=en&panel=xyz) · [Local and Linux evaluation, multiple arms and external tasks](../evaluation/README.md)
+
 robo-panda is a browser-based robotic manipulation benchmark for embodied AI. The agent reads the goal on screen, uses the left mouse button to drag a Franka Panda end effector and watches what happens when it opens the gripper. MuJoCo simulates contact, friction and gravity. The evaluator checks whether the object stays put, whether the right surfaces support it and, where required, how it got there.
 
 The simulator, two arms and assets fit in one HTML file of about 11 MB. Open it in a Mac browser without installing Python or MuJoCo.

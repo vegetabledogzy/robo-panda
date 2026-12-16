@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../media/mark.svg">
+<title>robo-panda · GUI field guide</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f4f8f7;--mid:#aac0cb;--line:#30434e;--accent:#69e9be}
+body{background:#101b24;color:var(--ink);margin:0;font:16px/1.55 system-ui,sans-serif}
+main,header,footer{width:min(94%,1370px);margin:auto}
+header,nav,.bar,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding:18px 0;border-bottom:1px solid var(--line)}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+.logo{display:flex;align-items:center;gap:9px;color:var(--ink);font-size:20px;font-weight:800}
+.logo img{width:32px}
+nav{font-size:14px}
+h1,h2{letter-spacing:-.03em;line-height:1.18;margin:0}
+h1{font-size:clamp(32px,3.5vw,50px)}
+h2{font-size:clamp(25px,2.6vw,34px)}
+p{color:var(--mid);margin:10px 0}
+.bar{margin:32px 0 22px}
+.cta,button{font:inherit;cursor:pointer;border-radius:8px;font-weight:650}
+.cta{background:var(--accent);color:#10251f;display:inline-block;padding:13px 20px}
+.cta:hover{background:#a4f5dc;text-decoration:none}
+.guide,.local{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(310px,1fr);gap:24px;align-items:start}
+figure{margin:0;position:relative}
+figure img{width:100%;display:block;border-radius:13px;border:1px solid #455d6b}
+#focus{position:absolute;border-radius:9px;outline:3px solid #ffbe4e;box-shadow:0 0 0 3px #41280080;pointer-events:none;transition:all .18s}
+#steps{display:grid;gap:8px}
+button{display:flex;gap:13px;background:#192831;border:1px solid var(--line);text-align:left;padding:13px 15px;color:var(--ink)}
+button:hover,button[aria-pressed=true]{border-color:var(--accent)}
+button[aria-pressed=true]{background:#1a3838}
+button b{font:600 14px/1.75 ui-monospace,monospace;color:var(--accent)}
+button small{display:block;margin-top:3px;line-height:1.5;color:#c4d5db;font-size:14px;font-weight:400}
+.sub{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin:15px 0 32px}
+.local{padding:30px 0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0;padding:16px;background:#091218;border-radius:9px;color:#d3f6ec;font:14px/1.65 ui-monospace,monospace}
+footer{padding:18px 0 32px;border-top:1px solid var(--line);color:var(--mid);font-size:14px}
+@media(max-width:930px){.guide,.local{grid-template-columns:1fr}#steps{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:580px){#steps{grid-template-columns:1fr}.bar{margin-top:22px}nav{gap:10px}header{padding:12px 0}.sub{gap:12px}p{font-size:15px}}
+@media(prefers-reduced-motion:reduce){#focus{transition:none}}
+</style>
+<header>
+ <a class="logo" href="../"><img src="../media/mark.svg" alt="">robo-panda</a>
+ <nav><a id="manual"></a><a id="lang"></a></nav>
+</header>
+<main>
+ <div class="bar">
+   <div><h1 id="title"></h1><p id="intro"></p></div>
+   <a class="cta" id="launch"></a>
+ </div>
+ <div class="guide">
+   <figure><img src="breakfast.jpg" width="1440" height="900" style="height:auto" alt="Tabletop · XYZ"><span id="focus"></span></figure>
+   <div id="steps"></div>
+ </div>
+ <div class="sub"><a id="drag"></a><a id="agent"></a><a id="core"></a></div>
+ <section class="local">
+   <div>
+     <h2 id="auto"></h2><p id="install"></p>
+     <pre>git clone https://github.com/vegetabledogzy/robo-panda.git
+cd robo-panda
+npm ci --ignore-scripts
+npm run bench:tabletop -- --smoke --panel xyz</pre>
+     <p id="smoke"></p><a id="how"></a>
+   </div>
+   <div>
+     <h2 id="robots"></h2><p id="info"></p>
+     <figure><img src="arms.jpg" width="1440" height="900" style="height:auto" alt="Panda + Sawyer · TwoArmLift"></figure>
+     <pre id="run"></pre>
+     <a id="setup"></a>
+   </div>
+ </section>
+</main>
+<footer><span id="note"></span><a href="https://github.com/vegetabledogzy/robo-panda">GitHub ↗</a></footer>
+<script>
+const $=id=>document.getElementById(id);
+const zh=(new URLSearchParams(location.search).get('lang')||navigator.language).startsWith('zh');
+const lang=zh?'zh':'en',bi=(cn,en)=>zh?cn:en;
+document.documentElement.lang=lang;
+const docs='https://github.com/vegetabledogzy/robo-panda/blob/main/evaluation/README'+(zh?'.zh-CN':'')+'.md';
+const url='./?lang='+lang;
+function title(id,cn,en,href){
+  $(id).textContent=bi(cn,en);
+  if(href)$(id).href=href;
+}
+title('lang','English','简体中文','?lang='+bi('en','zh'));
+title('manual','完整教程 ↗','Full guide ↗',docs);
+title('title','第一次用鼠标操控双臂','Your first pick with a mouse');
+title('intro','点击步骤，在截图中找到对应控件。准备好再进入六题盲测。','Select a step to locate its controls. Start the six tasks when ready.');
+title('launch','打开操作台  →','Start Tabletop  →',url+'&panel=xyz');
+const steps=[
+  ['读任务，找目标','Read the goal','先看要搬什么、放到哪里、哪些东西不能碰。每轮的题目顺序和摆放会变化。','Identify the targets, destinations and items to leave alone. Layouts and order change.',[75.6,9.5,23.4,14]],
+  ['选机械臂，俯视对准','Choose an arm','点左臂或右臂，切到俯视。看指尖小窗，让目标落在两指中间。','Select an arm. Use Top and the wrist views to centre the item between the fingers.',[75.8,26,23,23.7]],
+  ['点动，夹紧，抬起','Move, close and lift','X+ 向下，Y+ 向右。用侧视看高度，点 Z− 下降，夹紧后点 Z+ 试抬。','In Top, X+ is down and Y+ is right. Check Side, lower with Z−, close, then lift with Z+.',[75.8,51,23.2,30]],
+  ['放稳再提交','Release and submit','越过盘沿后降低，张开、抬手。检查物体放稳后提交。最后一题可导出报告。','Clear the rim, lower, open and lift away. Let the objects settle. Submit and export after the final goal.',[89.7,1,9.7,5.4]]
+];
+steps.forEach(([cn,en,c,e,rect],i)=>{
+  const el=document.createElement('button');
+  const index=document.createElement('b'),copy=document.createElement('span'),small=document.createElement('small');
+  index.textContent='0'+(i+1);copy.textContent=bi(cn,en);small.textContent=bi(c,e);
+  copy.append(small);el.append(index,copy);$('steps').append(el);
+  el.onclick=()=>{
+    for(const node of $('steps').children)node.setAttribute('aria-pressed',String(node===el));
+    ['left','top','width','height'].forEach((key,j)=>$('focus').style[key]=rect[j]+'%');
+  };
+});
+$('steps').firstChild.click();
+title('drag','使用拖动面板 ↗','Use drag controls ↗',url+'&panel=drag');
+title('agent','给 Agent 的直接入口 ↗','Direct GUI agent link ↗',url+'&panel=xyz&by=agent');
+title('core','标准 48 题 ↗','Core 48 ↗','../bench.html?lang='+lang);
+title('auto','本地与 Linux 试跑','Run on desktop or Linux');
+title('install','装好 Git、Node.js 22+ 和 Chrome。在终端粘贴以下命令，试跑无需模型。','Install Git, Node.js 22+ and Chrome. Paste these commands into a terminal. No model needed.');
+title('smoke','试跑只点动一次就提交，显示 0% 属于正常现象。接模型时只发送网页截图，每次接收一个鼠标动作。','The smoke test submits after one move, so 0% is expected. Connect a model to receive one screenshot and send one action at a time.');
+title('how','查看模型接入与报告示例 ↗','Connect an agent and read results ↗',docs);
+title('robots','更换仿真机械臂','Switch simulated arms');
+title('info','装好 Python 仿真环境后，在本机网页控制 Panda、Sawyer、UR5e、IIWA 或混合双臂。','Install the Python environment to operate Panda, Sawyer, UR5e, IIWA or a mixed pair through a local webpage.');
+$('run').textContent='python -m evaluation --task TwoArmLift --lang '+lang;
+title('setup','安装步骤与外部任务接入 ↗','Installation and external tasks ↗',docs+'#native');
+title('note','图中为实际测评画面。各组成绩分别统计。','Actual evaluation screenshots. Each suite is scored separately.');
+</script>
+</html>

@@ -6,6 +6,7 @@
   <a href="https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&amp;blind=1&amp;n=1&amp;by=agent"><b>Try a blind task</b></a>　·　
   <a href="https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=en&amp;workers=4"><b>Open four scenes</b></a>　·　
   <a href="https://vegetabledogzy.github.io/robo-panda/extra/run.html?lang=en"><b>Try the art desk</b></a>　·　
+  <a href="https://vegetabledogzy.github.io/robo-panda/tabletop/guide.html?lang=en"><b>GUI walkthrough</b></a>　·　
   <a href="#parallel"><b>Run all 48 tasks</b></a>　·　
   <a href="https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en">Task catalog</a>　·　
   <a href="docs/README.md">Guide</a>　·　
@@ -26,6 +27,17 @@
 </table>
 
 *Browser practice recordings. Select a clip or watch the full run through scoring. Use a fresh agent session for blind evaluation.*
+
+## Tabletop and multi-arm evaluation
+
+[**Start six household tasks**](https://vegetabledogzy.github.io/robo-panda/tabletop/?lang=en&panel=xyz)　·　[**Local and Linux tutorial**](evaluation/README.md)　·　[**中文图解**](https://vegetabledogzy.github.io/robo-panda/tabletop/guide.html?lang=zh)　·　[**中文安装教程**](evaluation/README.zh-CN.md)
+
+| [Tabletop in Chrome](https://vegetabledogzy.github.io/robo-panda/tabletop/?lang=en&panel=xyz) | [Local MuJoCo console](evaluation/README.md#native) |
+| --- | --- |
+| [![Tabletop with printed packages and wrist views](tabletop/breakfast.jpg)](https://vegetabledogzy.github.io/robo-panda/tabletop/?lang=en&panel=xyz) | [![Panda and Sawyer lifting task](tabletop/arms.jpg)](evaluation/README.md#native) |
+| Try different surfaces, lighting and movable groceries. | Switch between Panda, Sawyer, UR5e, IIWA or a mixed pair. |
+
+Both use full-page screenshots and mouse actions. Run `npm run bench:tabletop -- --smoke` after the Node setup below. See the [adapter example](evaluation/example.py) for external simulation tasks. Report these runs separately from the standard 48.
 
 <a id="parallel"></a>
 

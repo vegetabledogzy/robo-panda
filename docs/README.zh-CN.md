@@ -6,6 +6,8 @@
 
 [English homepage](../README.md) · [English guide](README.md) · [在线盲测](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh) · [四路体验](https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=zh&workers=4) · [并行跑完整 48 题](#parallel) · [任务库](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh) · [引用](../CITATION.cff)
 
+[**网页图解**](https://vegetabledogzy.github.io/robo-panda/tabletop/guide.html?lang=zh) · [日常桌面 6 题](https://vegetabledogzy.github.io/robo-panda/tabletop/?lang=zh&panel=xyz) · [本地和 Linux 测评、换机械臂、接入外部任务](../evaluation/README.zh-CN.md)
+
 robo-panda 用双臂操作任务评测 GUI Agent 和 Computer Use Agent（CUA）的视觉决策与连续控制能力。Agent **只看截图，用鼠标左键拖动 Franka Panda 机械臂末端**。物体有没有被夹住、松手后能否站稳，由 MuJoCo 仿真中的接触和运动状态决定。
 
 仿真引擎和双臂模型都在一个约 11 MB 的 HTML 文件里。在 Mac 上打开浏览器就能试，不用安装 Python 或 MuJoCo。
