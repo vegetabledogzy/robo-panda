@@ -1,0 +1,40 @@
+import {simulator,read} from '../tools/runtime.mjs'
+import vm from 'node:vm'
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+const html=readFileSync('.local/counter-serve/robo-panda-dev.html','utf8')
+assert(!html.includes('<script src='))
+const code=Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g),m=>m[1])
+const {imports}=JSON.parse(html.match(/<script type="importmap">(.*?)<\/script>/s)[1])
+const entry=html.match(/<script type="module">import "(.*?)"/)[1]
+for(const lang of ['zh','en']){
+ const nodes={},labels=[],gear=[]
+ for(const [,id,textContent] of html.matchAll(/id="(robot-[\w-]+)">([^<]+)<\/script>/g))nodes[id]={textContent}
+ nodes.equipment={append(o){gear.push(o)}}
+ const document={documentElement:{},getElementById:id=>nodes[id]??={add(){},querySelector(){},querySelectorAll:()=>[]},
+  createElement:()=>({add(){},setAttribute(){},append(o){labels.push(o.value)}})}
+ const context=vm.createContext({Blob,Response,DecompressionStream,atob,URL,URLSearchParams,location:{search:'?lang='+lang},document,Option:class{constructor(text,value){this.value=value}},console})
+ for(const js of code)vm.runInContext(js,context)
+ const modules={}
+ for(const [id,path] of Object.entries(imports)){
+  const source=Buffer.from(path.split(',')[1],'base64').toString('utf8')
+  const script=new vm.SourceTextModule(source,{context,identifier:id})
+  modules[id]=script
+ }
+ let tried=false
+ modules['panda/workshop/runtime.mjs']=new vm.SyntheticModule(['ready'],function(){this.setExport('ready',()=>{tried=true;return new Promise(()=>{})})},{context})
+ await modules[entry].link(id=>modules[id])
+ await modules[entry].evaluate()
+ assert.equal(labels.length,47);assert.equal(new Set(labels).size,47)
+ assert.equal(nodes.task.value,'grasp-check');assert.deepEqual(gear.map(x=>x.value),['panda','leap']);assert(tried)
+ const sim=await simulator()
+ try{
+  const {prepareRig}=modules['panda/workshop/robots.mjs'].namespace
+  const modelSource=await prepareRig(sim.mj,read('src/panda.xml.in'),lang==='zh'?{robot:'panda',hand:'leap'}:{robot:'ur5e',hand:'allegro'})
+  const t=modules['panda/workshop/specimen.mjs'].namespace.trial((a,b)=>b)
+  const {s,c}=modules['panda/workshop/controls.mjs'].namespace.openTask(t,{mj:sim.mj,modelSource})
+  try{assert(c.dex&&c.enabled());c.digit(1,.25);s.step(80);assert(c.axes().length===16&&!s.passed)}finally{s.dispose()}
+ }finally{sim.dispose()}
+ console.log('PASS offline module links & startup menu',lang,labels.length,document.title)
+}
+

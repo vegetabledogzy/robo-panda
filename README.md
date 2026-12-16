@@ -1,19 +1,28 @@
+<h1 align="center"><a href="https://vegetabledogzy.github.io/robo-panda/?lang=en"><img src="media/readme/title.svg" alt="robo-panda"></a></h1>
+
+<h3 align="center">A Robotic Manipulation Benchmark for GUI Agents in MuJoCo</h3>
+
 <p align="center">
-  <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en"><img src="media/readme/overview.svg" width="100%" alt="robo-panda · Parallel GUI Agent Benchmark · 48 tasks · 28 templates · 1–16 workers"></a>
+  <a href="https://vegetabledogzy.github.io/robo-panda/?lang=en"><img src="media/readme/homepage.svg" alt="Project Homepage"></a>
+  <a href="https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&amp;blind=1&amp;n=1&amp;by=agent"><img src="media/readme/blind.svg" alt="Blind test 48 tasks"></a>
+  <a href="https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en"><img src="media/readme/catalog.svg" alt="Practice 104 layouts"></a>
+  <a href="docs/MUJOCO.md"><img src="media/readme/engine.svg" alt="Physics MuJoCo"></a>
+  <a href="LICENSE"><img src="media/readme/license.svg" alt="Code Apache 2.0"></a>
 </p>
 
 <p align="center">
-  <a href="https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&amp;blind=1&amp;n=1&amp;by=agent"><b>Try a blind task</b></a>　·　
-  <a href="https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=en&amp;workers=4"><b>Open four scenes</b></a>　·　
-  <a href="https://vegetabledogzy.github.io/robo-panda/extra/run.html?lang=en"><b>Try the art desk</b></a>　·　
-  <a href="https://vegetabledogzy.github.io/robo-panda/tabletop/guide.html?lang=en"><b>GUI walkthrough</b></a>　·　
-  <a href="#parallel"><b>Run all 48 tasks</b></a>　·　
-  <a href="https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en">Task catalog</a>　·　
-  <a href="docs/README.md">Guide</a>　·　
-  <a href="docs/README.zh-CN.md">中文</a>
+  <a href="https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&amp;blind=1&amp;n=1&amp;by=agent"><b>Try a blind task</b></a> &nbsp;·&nbsp;
+  <a href="https://vegetabledogzy.github.io/robo-panda/workshop/service/desktop.html?lang=en">Robot hands</a> &nbsp;·&nbsp;
+  <a href="#parallel">Evaluation</a> &nbsp;·&nbsp;
+  <a href="evaluation/README.md">Local setup</a> &nbsp;·&nbsp;
+  <a href="docs/README.md">English</a> &nbsp;·&nbsp;
+  <a href="docs/README.zh-CN.md">简体中文</a> &nbsp;·&nbsp;
+  <a href="#citation">Citation</a>
 </p>
 
-**robo-panda** is a browser-based MuJoCo benchmark for **GUI agents and computer use agents**. Control two Franka Panda arms using only screenshots and mouse actions. Evaluate all **48 manipulation tasks** across **up to 16 parallel browser environments**.
+---
+
+In **robo-panda**, an agent sees the same screen as a human operator. It moves the arms, turns the wrists and closes the fingers with mouse actions. MuJoCo tracks what the objects actually do, including whether a bowl stays on its plate after the hand lets go.
 
 <table>
   <tr>
@@ -27,6 +36,20 @@
 </table>
 
 *Browser practice recordings. Select a clip or watch the full run through scoring. Use a fresh agent session for blind evaluation.*
+
+## Practice across robots
+
+[**Open the hand test ↗**](https://vegetabledogzy.github.io/robo-panda/workshop/service/desktop.html?lang=en) · [Browse 104 layouts](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en) · [Robot models and limits](robots/README.md#developer-quick-start) · [Practice guide](workshop/README.md)
+
+Choose a Panda or UR5e and fit a parallel gripper, Allegro Hand V3 or LEAP Hand. Switching hardware resets the same scene. On the [48 g sample](https://vegetabledogzy.github.io/robo-panda/workshop/service/desktop.html?lang=en), lower the left hand to 50 mm, close it, then raise it to 120 mm. Compare contact and slip with a different hand.
+
+| Practice set | What the operator controls |
+| --- | --- |
+| [Serve tea and carry an uneven tray](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=cafe-pair,cafe-offset) | Grip both handles, lift over the rail and set the tray down. |
+| [Remove and install a graphics card](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=gpu-remove,gpu-insert) | Lift the card vertically, align its edge and seat it in the slot. |
+| [Pour, wipe and fold](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=pour,wipe,fold) | Control wrist tilt, maintain contact with the surface or move the two cloth corners together. |
+
+The **48 blind tasks** use a fixed pair of Panda arms. The **104 practice layouts** include practice versions of those tasks. Report practice scores separately with the task IDs and hardware configuration. Fixed-tool exercises keep the tool on the left arm. The [grasp measurements](robots/grasp-results.json) come from simulation only.
 
 ## Tabletop and multi-arm evaluation
 
@@ -151,8 +174,10 @@ Can a GUI agent distinguish two nearly identical crayon boxes and put both away 
 
 [Open Extra](https://vegetabledogzy.github.io/robo-panda/extra/?lang=en) · [Direct agent view](https://vegetabledogzy.github.io/robo-panda/extra/run.html?lang=en&by=agent) · [Scoring, parallel runs and credits](extra/README.md)
 
+<a id="citation"></a>
+
 ## Run locally and cite
 
 A **single HTML file** (about 11 MB) contains MuJoCo WebAssembly, Three.js and the arm models. Download it from the [lobby](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en) and open it in a desktop browser, including on Mac. The parallel preview requires HTTPS or localhost.
 
-[English guide](docs/README.md) · [简体中文](docs/README.zh-CN.md) · [Cite robo-panda](CITATION.cff) · [Copy BibTeX](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en#citation) · [Apache-2.0](LICENSE) · [Third-party notices](NOTICE.md)
+[English guide](docs/README.md) · [简体中文](docs/README.zh-CN.md) · [Cite robo-panda](CITATION.cff) · [Copy BibTeX](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en#citation) · [Apache-2.0](LICENSE) · [Third-party notices](NOTICE.md) · [Robot licenses](robots/NOTICE.md)

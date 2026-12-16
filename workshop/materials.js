@@ -1,11 +1,10 @@
-import {ceramics} from './scans.js';
 import {prints} from './prints.js';
 
 
 // Decorative meshes use millimetres. Their parents get the live MuJoCo geom
 // transforms. Original meshes stay in the picking list and the physics is untouched.
-export function studio(T,scene,table,pantry){
- const asset=ceramics(T),tex=prints(T),steel='#c2c9ce',cream='#fff8e9';
+export function studio(T,scene,table,pantry,ceramics,room){
+ const asset=ceramics?.(T),tex=prints(T,room),steel='#c2c9ce',cream='#fff8e9';
  function draw(parent,geometry,finish,x=0,y=0,z=0){
   const opt=typeof finish==='string'?{color:finish}:finish;
   const mat=new T.MeshStandardMaterial({roughness:.42,metalness:.015,envMapIntensity:.45,...opt});
@@ -124,7 +123,7 @@ export function studio(T,scene,table,pantry){
  }
  function china(parent,b){
   const kind=b.kind,cup=kind==='bowl'&&b.g[0].size[0]<.026;
-  if(cup||kind==='plate'||kind==='ramekin'){
+  if(asset&&(cup||kind==='plate'||kind==='ramekin')){
    const wood=kind==='ramekin',{geo,map}=asset(cup?'cup':wood?'wood':'plate');
    draw(parent,geo,{map,color:cup&&b.color==='#ffc92f'?'#ffcc69':'#ffffff',roughness:wood?.49:.225,envMapIntensity:wood?.33:.57});
    return;

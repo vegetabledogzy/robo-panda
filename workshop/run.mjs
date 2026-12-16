@@ -1,8 +1,12 @@
+import {pickerFor,prepareScene,readHardware} from './robots.mjs'
 import {library,resolve,version,summary,pretty,csv,copy,runURL} from './library.mjs';
 import {rooms,skills} from './tasks.mjs';
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),all=library(catalog,en);
 const list=resolve(all,params.get('ids')??params.get('task')??'pour,wipe,fold,drawer,ink,insert,seal');
-const root=$('stage'),results=$('results'),link=runURL(list,locale),key='robo-panda:'+link;
+const agent=params.get('agent')==='1'
+const root=$('stage'),results=$('results'),hw=readHardware(params)
+const shareURL=()=>runURL(list,locale)+'&'+new URLSearchParams(hw)
+let link=shareURL(),key='robo-panda:'+link
 let current,iframe,epoch=0,records=[],resets=0;
 document.documentElement.lang=en?'en':'zh-CN';
 const set=(id,zh,english)=>$(id).textContent=bi(zh,english);
@@ -10,6 +14,9 @@ set('back','← 任务库','← Tasks');set('skip','跳过','Skip');set('report'
 set('csv','下载 CSV','Download CSV');set('copy','复制汇报','Copy results');set('share','复制题组链接','Copy set link');set('breakTitle','逐题结果','Task results');
 set('note','练习结果仅保存在当前浏览器。按全部选题计算通过率，跳过和待做都不算通过。动作标签可能重叠。演示不计分，正式盲测另计。','Practice only. Results stay in this browser. All selected tasks count in the denominator. Skipped and pending tasks do not pass. Skills may overlap. Demos and blind tests are separate.');
 $('back').href='../tasks.html?lang='+locale;
+if(agent){
+ for(const key of ['back','skip','retry','report'])$(key).hidden=true
+}
 if(document.referrer){
  const u=new URL(document.referrer);
  if(u.origin===location.origin&&u.pathname===new URL('../tasks.html',location.href).pathname)$('back').href=u.href
@@ -25,21 +32,23 @@ try{
 function record(status,score='',seconds='',panel=''){
  if(records.length>=list.length||status==='submitted'&&current?.demo)return;
  const t=list[records.length];
- records.push({status,score,seconds,resets,panel});
+ records.push({status,score,seconds,resets,panel,...hw});
  $('last').textContent=t.title+' · '+(status==='skipped'?bi('跳过','Skipped'):score===100?bi('通过','Passed'):bi('未通过','Failed'));
  resets=0;save();load()
 }
 function retry(){if(!current?.demo)resets++;save();load()}
 function dispose(){++epoch;current?.dispose();current=null;iframe=null;root.replaceChildren()}
 function showReport(visible){
+ $('equipment').hidden=visible
  root.hidden=visible;results.hidden=!visible;
- for(const key of ['skip','report','retry'])$(key).hidden=visible;
+ for(const key of ['skip','report','retry'])$(key).hidden=agent||visible;
  current?.pause(visible);
  if(!visible)return;
  window.scrollTo(0,0);
  const r=summary(list,records),percent=(100*r.passed/list.length).toFixed(1)+'%',end=records.length===list.length;
  $('where').textContent=bi('练习结果','Practice results');
- $('protocol').textContent='robo-panda / '+version+' / '+locale;
+ const configurations=[...new Set(records.map(t=>t.robot+' + '+t.hand))]
+ $('protocol').textContent=['robo-panda',version,locale,...configurations].join(' / ');
  $('total').textContent=bi('通过 ','Passed ')+r.passed+' / '+list.length+'　'+percent;
  const desc=bi('已提交 '+r.submitted+'　跳过 '+r.skipped+'　待做 '+r.pending,'Submitted '+r.submitted+' · Skipped '+r.skipped+' · Pending '+r.pending);
  $('details').textContent=desc;
@@ -61,15 +70,15 @@ function showReport(visible){
  $('copy').onclick=()=>copy($('copy'),text);
  $('csv').onclick=()=>{
   const a=document.createElement('a');
-  const url=URL.createObjectURL(new Blob([csv(r.rows.map(t=>({...t,language:locale,link})))],{type:'text/csv;charset=utf-8;'}));
+  const url=URL.createObjectURL(new Blob([csv(r.rows.map(t=>({...t,language:locale,link:t.robot?runURL(list,locale)+'&'+new URLSearchParams({robot:t.robot,hand:t.hand}):link})))],{type:'text/csv;charset=utf-8;'}));
   a.href=url;a.download='robo-panda-'+version+'-'+r.rows.length+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)
  };
  $('cols').replaceChildren();$('rows').replaceChildren();const h=element($('cols'),'tr','');
- for(const v of ['#',bi('任务','Task'),'ID',bi('结果','Status'),bi('得分','Score'),bi('耗时','Time'),bi('重试','Retries')])element(h,'th',v);
+ for(const v of ['#',bi('任务','Task'),'ID',bi('结果','Status'),bi('得分','Score'),bi('耗时','Time'),bi('重试','Retries'),bi('设备','Hardware')])element(h,'th',v);
  for(const t of r.rows){
   const tr=element($('rows'),'tr',''),pass=t.score===100;
   const state=t.status==='pending'?bi('待做','Pending'):t.status==='skipped'?bi('跳过','Skipped'):pass?bi('通过','Passed'):bi('未通过','Failed');
-  for(const v of [t.order,t.title,t.id,state,t.score===''?'—':t.score,t.seconds===''?'—':t.seconds+' s',t.resets])element(tr,'td',v);
+  for(const v of [t.order,t.title,t.id,state,t.score===''?'—':t.score,t.seconds===''?'—':t.seconds+' s',t.resets,t.robot?t.robot+' / '+t.hand:'—'])element(tr,'td',v);
   if(pass)tr.children[3].className='good'
  }
 }
@@ -80,15 +89,15 @@ async function load(){
  const token=epoch,t=list[records.length];
  showReport(false);$('where').textContent=counter();document.title=t.title+' · robo-panda';
  root.className='';window.scrollTo(0,0);
- if(t.source!=='motion'){
+ if(t.source!=='motion'&&t.source!=='station'){ 
   const f=document.createElement('iframe');
-  f.title=t.title;f.src='scene.html?lang='+locale+'&id='+encodeURIComponent(t.id);iframe=f;root.append(f);return
+  f.title=t.title;f.src='scene.html?lang='+locale+'&id='+encodeURIComponent(t.id)+'&'+new URLSearchParams(hw)+(agent?'&agent=1':'');iframe=f;root.append(f);return
  }
  root.className='empty';
  const status=element(root,'p',bi('正在准备机械臂…','Loading the arms…'));
  try{
   const [{ready},{setup}]=await Promise.all([import('./runtime.mjs'),import('./controls.mjs')]);
-  const runtime=await ready(n=>status.textContent='MuJoCo　'+(n/1e6).toFixed(1)+' MB');
+  const runtime=await prepareScene(await ready(n=>status.textContent='MuJoCo　'+(n/1e6).toFixed(1)+' MB'),t,hw);
   if(epoch!==token)return;
   current=setup(root,t,runtime,(score,seconds,panel)=>record('submitted',score,seconds,panel),retry);
   if(root.hidden)current.pause(true)
@@ -100,10 +109,17 @@ async function load(){
 window.addEventListener('message',e=>{
  const m=e.data;
  if(e.origin!==location.origin||!iframe||e.source!==iframe.contentWindow||m?.type!=='robo-result'||m.id!==list[records.length]?.id)return;
- if(Number.isFinite(m.score)&&Number.isFinite(m.seconds))record('submitted',m.score,m.seconds,m.panel==='xyz'?'xyz':'drag')
+ if(Number.isFinite(m.score)&&Number.isFinite(m.seconds))record('submitted',m.score,m.seconds,'universal')
 });
+await pickerFor($('equipment'),hw,bi,()=>{
+ const url=new URL(location.href)
+ for(const [k,v] of Object.entries(hw))url.searchParams.set(k,v)
+ history.replaceState(null,'',url)
+ link=shareURL();key='robo-panda:'+link
+ retry()
+},agent)
 $('retry').onclick=retry;$('skip').onclick=()=>record('skipped');$('report').onclick=()=>showReport(true);
-if(list.length&&(!params.has('v')||['practice-1',version].includes(params.get('v')))){save();load()}
+if(list.length&&(!params.has('v')||['practice-1','practice-2',version].includes(params.get('v')))){save();load()}
 else{
  root.className='empty';root.textContent=bi('题组链接已失效，请返回任务库重新选题。','Unknown tasks or version. Pick a new set in Tasks.');
  for(const key of ['skip','retry','report'])$(key).hidden=true

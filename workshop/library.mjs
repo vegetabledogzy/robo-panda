@@ -1,9 +1,23 @@
 import {tasks,classify,rooms,skills} from './tasks.mjs';
-export const version='practice-2';
+export const version='practice-3';
 export function library(base,english=false){
  const tr=(a,b)=>english?b:a;
  const core=base.map(c=>({...classify(c),source:'core',family:c.type==='classic'?c.id:c.type}));
  const extended=tasks.map(c=>({...c,source:'motion',family:c.kind,title:tr(...c.title),rule:tr(...c.goal)}));
+ const station=[
+  ['gpu-insert','bench','fit','gpu','装入显卡','Install a graphics card',
+   '把左侧支架上的显卡插进右侧主板，松爪后抬手。','Move the card from the left rack to the motherboard on the right. Release and lift away.'],
+  ['gpu-remove','bench','fit','gpu','取出显卡','Remove a graphics card',
+   '从右侧主板垂直拔出显卡，放稳在左侧支架上。','Lift the card out of the motherboard on the right and seat it in the rack on the left.'],
+  ['cafe-pair','kitchen','pair','carry','端两杯茶','Serve two cups of tea',
+   '双手端稳托盘，越过挡条，放到前面的垫子上再松手抬起。','Carry both cups over the rail. Set the tray on the front mat, release and lift away.'],
+  ['cafe-offset','kitchen','pair','carry','端一盘偏重的茶','Carry an uneven load',
+   '分别对准两个把手，端起偏重的托盘。越过挡条，放稳再松手抬起。','Line up both hands with the handles. Lift the uneven load over the rail, set it on the mat and withdraw.']
+ ].map(([id,room,skill,family,zh,en,a,b])=>({
+  id,source:'station',room,skills:[skill],family,title:tr(zh,en),rule:tr(a,b),
+  hint:family==='gpu'?['断电练习台，螺丝和锁扣已解除。夹住顶部黑色夹块，先竖直提起。侧视看深度。','Power off, fasteners released. Grip the black top block. Lift straight up. Check depth from the side.']:
+   ['夹住两侧把手后选双臂，两手会一起移动。','Grip both handles. Select Both to move the hands together.']
+ }));
  const table=['breakfast','condiments','place-setting','tea-clear','shelf','space-cookie'].map(id=>{
   const c=core.find(t=>t.id===id);
   return {...c,source:'table',id:'table-'+id,room:'kitchen',title:c.title+tr(' · 有干扰物',' · Clutter'),rule:c.rule+tr(' 周围杂物留在原位。',' Leave other items in place.')}
@@ -14,7 +28,7 @@ export function library(base,english=false){
   ['exchange','调换陈列','Exchange boxes','交换两个托盘中的蜡笔盒，校车留在原位。','Swap the boxes without moving the bus.'],
   ['cleanup','收好手工桌','Clear the desk','先将校车停在中盘，再按顺序收好蜡笔盒。','Park the bus in the middle before filing the boxes in order.']
  ].map(([id,a,b,c,d])=>({source:'desk',id:'desk-'+id,title:tr(a,b),rule:tr(c,d),room:'art',skills:['pnp'],family:'desk'}));
- return [...extended.slice(0,7),...table.slice(0,1),...desk.slice(0,1),...extended.slice(7),...table.slice(1),...desk.slice(1),...core]
+ return [...extended.slice(0,7),...station,...table.slice(0,1),...desk.slice(0,1),...extended.slice(7),...table.slice(1),...desk.slice(1),...core]
 }
 export function resolve(all,ids){
  const map=new Map(all.map(c=>[c.id,c]));
@@ -38,7 +52,7 @@ export async function copy(btn,value){
  btn.textContent=bi('已复制','Copied');
  setTimeout(()=>{if(btn.textContent===bi('已复制','Copied'))btn.textContent=old},1600)
 }
-export const pretty={motion:['连续操作','Manipulation'],core:['标准题练习','Core practice'],table:['餐桌','Tabletop'],desk:['手工桌','Art desk']};
+export const pretty={station:['维修与出餐','Repair & service'],motion:['连续操作','Manipulation'],core:['标准题练习','Core practice'],table:['餐桌','Tabletop'],desk:['手工桌','Art desk']};
 export function summary(list,records){
  const count=(r)=>({total:r.length,submitted:r.filter(x=>x.status==='submitted').length,passed:r.filter(x=>x.status==='submitted'&&x.score===100).length,skipped:r.filter(x=>x.status==='skipped').length,pending:r.filter(x=>x.status==='pending').length});
  const rows=list.map((t,i)=>({order:i+1,version,source:t.source,id:t.id,room:t.room,skills:t.skills.join('|'),family:t.family,title:t.title,status:'pending',score:'',seconds:'',resets:0,...records[i]}));

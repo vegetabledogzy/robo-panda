@@ -8,12 +8,12 @@ import {library,resolve,subsets,summary,csv,runURL} from './library.mjs';
 
 const {mj,catalog,dispose}=await simulator();
 const all=library(catalog);
-assert.equal(all.length,100);
-assert.equal(new Set(all.map(t=>t.id)).size,100);
+assert.equal(all.length,104);
+assert.equal(new Set(all.map(t=>t.id)).size,104);
 for(const t of all){
  assert(rooms[t.room]&&t.skills.every(k=>skills[k])&&t.family&&t.rule&&t.title,t.id)
 }
-assert.deepEqual(['core','motion','table','desk'].map(pool=>subsets(all,{pool}).length),[48,42,6,4]);
+assert.deepEqual(['core','motion','table','desk','station'].map(pool=>subsets(all,{pool}).length),[48,42,6,4,4]);
 assert.equal(subsets(all,{set:'everyday'}).length,6);
 assert.equal(subsets(all,{set:'sampler'}).length,7);
 assert.equal(subsets(all,{skill:'flex'}).length,6);
@@ -36,6 +36,10 @@ for(const t of tasks){
    assert(Math.abs(s.payloadKg-.458)<1e-6&&Math.abs(s.receiverKg-.116)<1e-6)
   }
   s.step(250);
+  for(const p of s.props){
+   const [x,y,z]=s.d.xpos.subarray(3*p.id,3*p.id+3)
+   assert(Math.hypot(x-p.x,y-p.y,z-p.z)<.003,t.id+' '+p.key+' moved before controls')
+  }
   assert(!s.passed,t.id+' passed on idle');
   const play=example(s);
   for(let i=0;i<2400&&!play();i++)s.step(5);
@@ -46,6 +50,14 @@ for(const t of tasks){
   if(t.kind==='seal'||t.kind==='ink')assert(s.marks.length>20);
   if(t.kind==='insert')assert(s.depth>=.044);
   if(t.kind==='wipe')assert(s.clean>=.95);
+  if(t.id==='wipe'){
+   const mug=s.props.find(p=>p.key==='mug')
+   const offset=()=>Math.hypot(s.d.xpos[3*mug.id]-mug.x,s.d.xpos[3*mug.id+1]-mug.y)
+   assert(offset()<.003,'Demo hit the mug')
+   s.reset();s.command(.08,-.188,.043);s.step(450);s.command(.247,-.188,.043);s.step(700)
+   assert(offset()>.025&&!s.passed,'Cup must move when hit by the cleaning pad')
+   console.log('PASS cup stayed put during cleaning, moved',Math.round(offset()*1000),'mm on contact')
+  }
   if(!t.variant){
    s.reset();assert(!s.passed);
    if(t.kind==='pour'){

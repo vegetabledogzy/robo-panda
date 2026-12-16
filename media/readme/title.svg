@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="328" height="66" viewBox="0 0 328 66" role="img" aria-label="robo-panda">
+<title>robo-panda</title>
+<style>.title{fill:#172b34}@media(prefers-color-scheme:dark){.title{fill:#f0f5f6}}</style>
+<g transform="translate(5 11) scale(1.1)"><g fill="#20313b"><circle cx="8" cy="10" r="7"/><circle cx="36" cy="10" r="7"/>
+ <path d="M3 24C3 12 12 6 22 6s19 6 19 18c0 10-9 13-19 13S3 34 3 24Z" stroke="#20313b" stroke-width="2.5" fill="#fff"/>
+ <ellipse cx="14" cy="22" rx="5.6" ry="7" transform="rotate(30 14 22)"/><ellipse cx="30" cy="22" rx="5.6" ry="7" transform="rotate(-30 30 22)"/>
+ <circle cx="15" cy="21" r="2" fill="white"/><circle cx="29" cy="21" r="2" fill="white"/>
+ <path d="M19 27q3-2 6 0l-3 3z"/></g><rect x="18" y="2" width="8" height="8" rx="2.5" fill="#ec6935"/>
+</g>
+<text class="title" x="65" y="49" font-family="Inter,Arial,Helvetica,sans-serif" font-size="47" font-weight="700" letter-spacing="-1.6">robo-panda</text>
+</svg>

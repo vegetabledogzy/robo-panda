@@ -1,3 +1,4 @@
+import {actuate} from './robots.mjs'
 import {pourScene,pouring,vessels} from './pour.mjs';
 import {tasks} from './tasks.mjs';
 import {makeShirt} from './cloth.mjs';
@@ -33,11 +34,16 @@ export function track(kind,task={}){
  }
  return points
 }
+import {propsFor,propXML,bindProps,drawerInsert} from './props.mjs'
 export function sceneXML(source,id,task={}){
  let tool='',fixture='';
  if(id==='pour')({tool,fixture}=pourScene(task));
  if(id==='drawer'){
   fixture='<body name="drawer" pos="0 '+(task.shift||0)+' 0"><joint name="slide" type="slide" axis="1 0 0" damping="3.6" frictionloss="1.15" range="0 .155" solreflimit=".005 1"/>'+box([.071,0,.057],[.009,.175,.052],'mass=".48" friction=".65 .001 .0001"')+'</body>';
+  fixture=fixture.replace('</body>',drawerInsert(task.room)+'</body>')
+  const shift=task.shift||0
+  fixture+='<geom type="box" pos="-.082 '+shift+' .116" size=".14 .1925 .007"/>'
+  for(const sign of [-1,1])fixture+='<geom type="box" pos="-.085 '+(shift+sign*.184)+' .055" size=".1415 .006 .055"/>'
   tool=box([0,0,.125],[.022,.023,.016]);
  }
  if(id==='insert'){
@@ -52,13 +58,14 @@ export function sceneXML(source,id,task={}){
  if(id==='wipe')tool=box([0,0,.135],[.035,.053,.008],'friction=".23 .001 .0001"');
  if(id==='seal'||id==='ink')tool='<geom type="sphere" name="nib" pos="0 0 .142" size=".003" group="4" friction=".12 .001 .0001"/>';
  if(id==='seal')fixture+=box([.124,0,.005],[.126,.2,.005]);
- return source.replace('<site name="LTCP"',tool+'<site name="LTCP"').replace('_SCENE_',fixture)
+ return source.replace('<site name="LTCP"',tool+'<site name="LTCP"').replace('_SCENE_',fixture+propXML(propsFor(task.room,id,task)))
 }
 export function spawn(mj,source,key){
  const task=tasks.find(t=>t.id===key),id=task?.kind;
  if(!task)throw Error('Unknown scene');
  mj.FS.writeFile('/working/workshop.xml',sceneXML(source,id,task));
  const m=mj.MjModel.loadFromXML('/working/workshop.xml'),d=new mj.MjData(m);
+ const rig=actuate(mj,m,d,source)
  const arms=[0,1].map(i=>({now:L(.191104787488,i?.243:-.243,.03747977135),goal:L(.077,i?.304:-.304,.224),grip:.57}));
  function mocap(i,a){
  const p=a.now,cz=Math.cos(p[3]/2),sz=Math.sin(p[3]/2),cy=Math.cos(p[4]/2),sy=Math.sin(p[4]/2),cx=Math.cos(p[5]/2),sx=Math.sin(p[5]/2);
@@ -66,7 +73,7 @@ export function spawn(mj,source,key){
  const q=d.mocap_quat,l=i*4;q[l]=w;q[l+1]=x;q[l+2]=y;q[l+3]=z;
  const u=d.mocap_pos,r=i*3;
  u[r]=p[0]+.206*(x*z+w*y);u[r+1]=p[1]+.206*(y*z-w*x);u[r+2]=p[2]+.103*(1-2*(x*x+y*y));
- d.ctrl[i*4]=a.grip
+ rig.drive(i,a)
 }
 function stepMotion(){
  for(let i=0;i<2;i++){
@@ -82,15 +89,18 @@ function stepMotion(){
 
  const tips=()=>[Array.from(d.site_xpos.slice(0,3)),Array.from(d.site_xpos.slice(3,6))];
  const drawer=id==='drawer'?m.jnt_qposadr[mj.mj_name2id(m,3,'slide')]:-1;
+ const toolBody=mj.mj_name2id(m,1,'Lhand')
  const fluid=id==='pour'?pouring(mj,m,d,task):null;
- const s={id,m,d,task,arms,fluid,dispose(){fluid?.dispose();d.delete();m.delete()},tips};
+ const drawerSpeed=drawer<0?-1:m.jnt_dofadr[mj.mj_name2id(m,3,'slide')];
+ const s={id,m,d,task,arms,rig,fluid,props:bindProps(mj,m,propsFor(task.room,id,task)),dispose(){fluid?.dispose();d.delete();m.delete()},tips};
  const main=arms[0];
  function reset(){
-  fluid?.reset();mj.mj_resetData(m,d);
+  fluid?.reset();mj.mj_resetData(m,d);rig.reset();
   // Park the vessel outside the workspace during the arm homing sequence.
   if(fluid)d.qpos[fluid.cupQpos]=1.2;
+  for(const p of s.props)d.qpos[m.jnt_qposadr[m.body_jntadr[p.id]]]+=1
   for(let j=0;j<2;j++){
-   const a=arms[j];a.now=L(.191104787488,j?.243:-.243,.03747977135);a.goal=L(.04,j?.343:-.277,.222);a.grip=id==='fold'?.96:.57
+   const a=arms[j];a.digits=a.curls=a.angles=null;a.now=L(.191104787488,j?.243:-.243,.03747977135);a.goal=L(.04,j?.343:-.277,.222);a.grip=id==='fold'?.96:(j&&rig.dex?0:.57)
   }
   mj.mj_forward(m,d);
   for(let i=0;i<810;i++)stepMotion();
@@ -101,6 +111,10 @@ function stepMotion(){
   main.goal[2]=task.start[2];if(id==='fold')arms[1].goal[2]=task.start[2];
   if(drawer>=0)d.qpos[drawer]=task.opening||.149;
   for(let i=0;i<590;i++)stepMotion();
+  for(const p of s.props){
+   const j=m.body_jntadr[p.id],q=m.jnt_qposadr[j],v=m.jnt_dofadr[j]
+   d.qpos.set(m.qpos0.subarray(q,q+7),q);d.qvel.fill(0,v,v+6);d.qacc_warmstart.fill(0,v,v+6)
+  }
   if(fluid){
    const q=fluid.cupQpos,v=m.jnt_dofadr[m.body_jntadr[fluid.cup]];
    d.qpos.set(m.qpos0.slice(q,q+7),q);d.qvel.fill(0,v,v+6);
@@ -137,8 +151,9 @@ function stepMotion(){
   s.tcp=tcp;s.contact=false;
   const c=d.contact;
   for(let k=0;k<d.ncon;k++){
-    const h=c.get(k),isTool=fluid?(m.geom_bodyid[h.geom1]===fluid.jug||m.geom_bodyid[h.geom2]===fluid.jug):(m.geom_group[h.geom1]===4||m.geom_group[h.geom2]===4);
-    if(isTool&&h.efc_address>=0&&d.efc_force[h.efc_address]>.001)s.contact=true;
+    const h=c.get(k),isTool=fluid?(m.geom_bodyid[h.geom1]===fluid.jug||m.geom_bodyid[h.geom2]===fluid.jug):((m.geom_group[h.geom1]===4&&m.geom_bodyid[h.geom1]===toolBody)||(m.geom_group[h.geom2]===4&&m.geom_bodyid[h.geom2]===toolBody));
+    const tableContact=h.geom1===0||h.geom2===0
+    if(isTool&&(!['wipe','ink'].includes(id)||tableContact)&&h.efc_address>=0&&d.efc_force[h.efc_address]>.001)s.contact=true;
     h.delete()
   }c.delete();
   let complete=false,v=0;
@@ -159,7 +174,7 @@ function stepMotion(){
    v=.35*a.coverage+.35*clamp(1-a.error/.30,0,1)+.2*clamp(a.lift/.12,0,1)+(!a.held.some(Boolean)?.1:0);
    complete=a.crossed&&a.lift>.065&&!a.held.some(Boolean)&&a.error<.03&&a.flat<.038&&a.diff<.0006&&a.coverage>.87
   }else if(id==='drawer'){
-   s.open=Math.max(0,d.qpos[drawer]);s.speed=Math.max(0,-d.qvel[d.qvel.length-1]);
+   s.open=Math.max(0,d.qpos[drawer]);s.speed=Math.max(0,-d.qvel[drawerSpeed]);
    if(s.open<.027)s.peak=Math.max(s.peak,s.speed);
    v=1-s.open/(task.opening||.149)-(s.peak>(task.maxSpeed||.24)?.35:0);complete=s.open<.004&&s.peak<=(task.maxSpeed||.24)&&x>.142&&!s.contact
   }else if(id==='insert'){

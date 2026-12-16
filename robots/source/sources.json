@@ -1,0 +1,307 @@
+{
+  "wonik_allegro/allegro_hand_description_right.urdf": {
+    "repo": "simlabrobotics/allegro_hand_ros",
+    "path": "allegro_hand_description/allegro_hand_description_right.urdf",
+    "blob": "130f621a985850f794954dcfe2103b8cc8bad3fe"
+  },
+  "wonik_allegro/allegro_hand_description_left.urdf": {
+    "repo": "simlabrobotics/allegro_hand_ros",
+    "path": "allegro_hand_description/allegro_hand_description_left.urdf",
+    "blob": "327dca47239051ce0518ee044656b0b4be6a4896"
+  },
+  "leap_hand/leap_hand_right.urdf": {
+    "repo": "dexsuite/dex-urdf",
+    "path": "robots/hands/leap_hand/leap_hand_right.urdf",
+    "blob": "ec75cfa143e6223c02335a8cb3707033c84286e7"
+  },
+  "leap_hand/leap_hand_left.urdf": {
+    "repo": "dexsuite/dex-urdf",
+    "path": "robots/hands/leap_hand/leap_hand_left.urdf",
+    "blob": "f2c3907969605ec187623fe18a516db757d0cf74"
+  },
+  "leap_hand/LICENSE.urdf": {
+    "repo": "dexsuite/dex-urdf",
+    "path": "LICENSE",
+    "blob": "71f32157a042e9c0c94de4477be2cc44e3e32636"
+  },
+  "wonik_allegro/LICENSE": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "wonik_allegro/LICENSE",
+    "blob": "1aa9eea357069baee3a2e2a4b73ee9f1290d2f9b"
+  },
+  "wonik_allegro/README.md": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "wonik_allegro/README.md",
+    "blob": "b15d683f9855c9ccee02efa9e39e3b3068933dd0"
+  },
+  "wonik_allegro/left_hand.xml": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "wonik_allegro/left_hand.xml",
+    "blob": "ac418606e5e51f6b2a68cd04c52c9ba794e8096b"
+  },
+  "wonik_allegro/right_hand.xml": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "wonik_allegro/right_hand.xml",
+    "blob": "1bea754b24a6f10117672bebc1a50b026682ecc4"
+  },
+  "leap_hand/LICENSE": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "leap_hand/LICENSE",
+    "blob": "8017908f3c54f4560cf5ce9995d2ccc27bebfa7b"
+  },
+  "leap_hand/README.md": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "leap_hand/README.md",
+    "blob": "4d88455d6e618dcaf4bdd59f20da837b5a0ee6db"
+  },
+  "leap_hand/left_hand.xml": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "leap_hand/left_hand.xml",
+    "blob": "575673a53294fd3c7e303c57f548694dbb4b6c1a"
+  },
+  "leap_hand/right_hand.xml": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "leap_hand/right_hand.xml",
+    "blob": "e848e01f44a5f5cac6cbb728ec7874e5d0c13e01"
+  },
+  "universal_robots_ur5e/LICENSE": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "universal_robots_ur5e/LICENSE",
+    "blob": "f24e07cb6524f2a5e42a466c27c655a9ceb674a6"
+  },
+  "universal_robots_ur5e/README.md": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "universal_robots_ur5e/README.md",
+    "blob": "d73bd4ef1b74ad3ead04535a7d7a48a9fb0161fc"
+  },
+  "universal_robots_ur5e/ur5e.xml": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "universal_robots_ur5e/ur5e.xml",
+    "blob": "7d85a5ca615a7231b772e2deb1f42cf4ba5af878"
+  },
+  "wonik_allegro/assets/base_link_left.stl": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "wonik_allegro/assets/base_link_left.stl",
+    "blob": "365d7e7f7b850eb9b6013923f32274c6e1626d5a"
+  },
+  "wonik_allegro/assets/link_0.0.stl": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "wonik_allegro/assets/link_0.0.stl",
+    "blob": "6db5cdb1c282b4b15ea9cd3150125d690645139e"
+  },
+  "wonik_allegro/assets/link_1.0.stl": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "wonik_allegro/assets/link_1.0.stl",
+    "blob": "84e43514e81e4ea99335b5dd774e07d2df7ee710"
+  },
+  "wonik_allegro/assets/link_2.0.stl": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "wonik_allegro/assets/link_2.0.stl",
+    "blob": "20a911a43123732bdc2d0b2da14744c9efd05564"
+  },
+  "wonik_allegro/assets/link_3.0.stl": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "wonik_allegro/assets/link_3.0.stl",
+    "blob": "a1fffee0c2511b34305f56d4a28bff6d2f3ba45c"
+  },
+  "wonik_allegro/assets/link_3.0_tip.stl": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "wonik_allegro/assets/link_3.0_tip.stl",
+    "blob": "b7d9be8a70b79fab78c057dceb8ccb7d5123a26d"
+  },
+  "wonik_allegro/assets/link_12.0_left.stl": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "wonik_allegro/assets/link_12.0_left.stl",
+    "blob": "aeaa37a195840df8149f0872866671a159529fbc"
+  },
+  "wonik_allegro/assets/link_13.0.stl": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "wonik_allegro/assets/link_13.0.stl",
+    "blob": "3ca4ec3652b9814cc10aa01305cdef78035e2504"
+  },
+  "wonik_allegro/assets/link_14.0.stl": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "wonik_allegro/assets/link_14.0.stl",
+    "blob": "73d6f6957e2b51c34a2c5133f9456cec0f041aee"
+  },
+  "wonik_allegro/assets/link_15.0.stl": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "wonik_allegro/assets/link_15.0.stl",
+    "blob": "e16bff457e800f1b7eab2e7cfc20d8b68970c7b3"
+  },
+  "wonik_allegro/assets/link_15.0_tip.stl": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "wonik_allegro/assets/link_15.0_tip.stl",
+    "blob": "9b1d8119c052f6ca3bf39a23c9f93a75c586b7c7"
+  },
+  "wonik_allegro/assets/base_link.stl": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "wonik_allegro/assets/base_link.stl",
+    "blob": "5901473f09f0cfad82e41fcd36d03782108c4eb2"
+  },
+  "wonik_allegro/assets/link_12.0_right.stl": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "wonik_allegro/assets/link_12.0_right.stl",
+    "blob": "7eecece57038320ffdc83558af35f57bc3f71772"
+  },
+  "leap_hand/assets/palm_left.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "leap_hand/assets/palm_left.obj",
+    "blob": "0f9875ef905d830fd39df1a48e39c1ef14d5403d"
+  },
+  "leap_hand/assets/base.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "leap_hand/assets/base.obj",
+    "blob": "09b7fb891846897c8ce9acf42c0218cee1212baa"
+  },
+  "leap_hand/assets/proximal.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "leap_hand/assets/proximal.obj",
+    "blob": "80d38cefcc278f6725b353ddfc32d0e52545fd6f"
+  },
+  "leap_hand/assets/medial.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "leap_hand/assets/medial.obj",
+    "blob": "6427894ea17c9705750aaa7a0634dd95fe4507fd"
+  },
+  "leap_hand/assets/distal.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "leap_hand/assets/distal.obj",
+    "blob": "574658fcfb36722fa155396cb362c9b3b08dc482"
+  },
+  "leap_hand/assets/tip.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "leap_hand/assets/tip.obj",
+    "blob": "7765ae2547cc7f64eb366c24abe9c7b600e78d88"
+  },
+  "leap_hand/assets/thumb_mp_left.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "leap_hand/assets/thumb_mp_left.obj",
+    "blob": "bd52bffaa1d56b7704a8ac45dbfb980b286f6145"
+  },
+  "leap_hand/assets/thumb_base.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "leap_hand/assets/thumb_base.obj",
+    "blob": "848d28d67d0df396f0649f2bdc3d025043c0ad84"
+  },
+  "leap_hand/assets/thumb_proximal.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "leap_hand/assets/thumb_proximal.obj",
+    "blob": "274710cffa39f108def635429c0cb77cc11b803b"
+  },
+  "leap_hand/assets/thumb_distal.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "leap_hand/assets/thumb_distal.obj",
+    "blob": "f6ffd1fa46f48b3cfe536bf3e4988f709f993a0c"
+  },
+  "leap_hand/assets/thumb_tip.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "leap_hand/assets/thumb_tip.obj",
+    "blob": "671bc91b52d04c722baed82d66ad3847d49848e4"
+  },
+  "leap_hand/assets/palm_right.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "leap_hand/assets/palm_right.obj",
+    "blob": "76c12d4b6f4f7579440cba59b96dbd54607d6618"
+  },
+  "universal_robots_ur5e/assets/base_0.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "universal_robots_ur5e/assets/base_0.obj",
+    "blob": "25107a3de8af5d2441e6c580e689feb0d99e41c6"
+  },
+  "universal_robots_ur5e/assets/base_1.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "universal_robots_ur5e/assets/base_1.obj",
+    "blob": "5459fa5805d822ecec64ab62a7766aeda54ea0a3"
+  },
+  "universal_robots_ur5e/assets/shoulder_0.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "universal_robots_ur5e/assets/shoulder_0.obj",
+    "blob": "614ed810dde95952e568bf861934a3884e723446"
+  },
+  "universal_robots_ur5e/assets/shoulder_1.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "universal_robots_ur5e/assets/shoulder_1.obj",
+    "blob": "02689aeb311772b90e6b8eeb084535dea2d5f992"
+  },
+  "universal_robots_ur5e/assets/shoulder_2.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "universal_robots_ur5e/assets/shoulder_2.obj",
+    "blob": "bd1b208f22c7f079a168562824ed42c44cf5b856"
+  },
+  "universal_robots_ur5e/assets/upperarm_0.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "universal_robots_ur5e/assets/upperarm_0.obj",
+    "blob": "e0aaef2544745cfd7f45a96978ed2581bac83af4"
+  },
+  "universal_robots_ur5e/assets/upperarm_1.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "universal_robots_ur5e/assets/upperarm_1.obj",
+    "blob": "a7a93fbf51b1b8ca19316d5445e075286490ac26"
+  },
+  "universal_robots_ur5e/assets/upperarm_2.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "universal_robots_ur5e/assets/upperarm_2.obj",
+    "blob": "785a1c471e0eafb1a00e1d21dae5a48b1e8a4e07"
+  },
+  "universal_robots_ur5e/assets/upperarm_3.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "universal_robots_ur5e/assets/upperarm_3.obj",
+    "blob": "ec1021c45f4d89079d0b98b90755b09fddca196a"
+  },
+  "universal_robots_ur5e/assets/forearm_0.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "universal_robots_ur5e/assets/forearm_0.obj",
+    "blob": "22505187a49a0e828da529f8f69f15c6a2f1ca9c"
+  },
+  "universal_robots_ur5e/assets/forearm_1.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "universal_robots_ur5e/assets/forearm_1.obj",
+    "blob": "ddc95e33bd6fb941c22318a8a17518dfb3b7c1e6"
+  },
+  "universal_robots_ur5e/assets/forearm_2.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "universal_robots_ur5e/assets/forearm_2.obj",
+    "blob": "dc71f88f985cfb2cba78215681a7b4d1f4157a71"
+  },
+  "universal_robots_ur5e/assets/forearm_3.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "universal_robots_ur5e/assets/forearm_3.obj",
+    "blob": "bade6fe9cc1875135c7f2336da6031e3d9bb0bed"
+  },
+  "universal_robots_ur5e/assets/wrist1_0.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "universal_robots_ur5e/assets/wrist1_0.obj",
+    "blob": "f3576facd2c19623352ee7aa700eb919394ae1d3"
+  },
+  "universal_robots_ur5e/assets/wrist1_1.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "universal_robots_ur5e/assets/wrist1_1.obj",
+    "blob": "d84fc9d4d9bdad6f14485820852e6f231cf4d803"
+  },
+  "universal_robots_ur5e/assets/wrist1_2.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "universal_robots_ur5e/assets/wrist1_2.obj",
+    "blob": "a44022198eacae682556fb14031e8c1f5f91d94d"
+  },
+  "universal_robots_ur5e/assets/wrist2_0.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "universal_robots_ur5e/assets/wrist2_0.obj",
+    "blob": "068f5c00c047a021321427f25eea79a5689bfeac"
+  },
+  "universal_robots_ur5e/assets/wrist2_1.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "universal_robots_ur5e/assets/wrist2_1.obj",
+    "blob": "236cd7be295b0cf37114a4c875727c6ec9d2294c"
+  },
+  "universal_robots_ur5e/assets/wrist2_2.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "universal_robots_ur5e/assets/wrist2_2.obj",
+    "blob": "66872002fd7d3dd87ed680b6b9eff6eaf88b91af"
+  },
+  "universal_robots_ur5e/assets/wrist3.obj": {
+    "repo": "google-deepmind/mujoco_menagerie",
+    "path": "universal_robots_ur5e/assets/wrist3.obj",
+    "blob": "8159d7d1d75cfe690cc666c641ecf8f2a19f87cd"
+  }
+}

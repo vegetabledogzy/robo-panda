@@ -43,7 +43,7 @@
 <div class="eyebrow">MuJoCo &nbsp; / &nbsp; Browser benchmark</div>
 <h1 lang="en">Robotic Tasks for <strong>Computer Use Agents</strong></h1>
 <p id="introCopy">在浏览器里用鼠标控制机械臂。可以自己练习，也可以把任务交给 GUI Agent。</p>
-<div class="quick"><a class="btn primary" href="#start-panel">开始盲测 ↓</a><a id="browse" class="btn" href="tasks.html">按场景选题 · 100 题 →</a><a class="btn" id="learn" href="tabletop/learn.html">跟着练一次 →</a></div>
+<div class="quick"><a class="btn primary" href="#start-panel">开始盲测 ↓</a><a id="browse" class="btn" href="tasks.html">按场景选题 · 104 题 →</a><a class="btn" id="learn" href="tabletop/learn.html">跟着练一次 →</a></div>
 </div>
 <section id="watch" aria-label="Agent 练习实录">
  <div class="reel-bar">
@@ -85,7 +85,7 @@
 </section>
 <section class="research" id="fresh">
 <div class="eyebrow">Practice &nbsp; / &nbsp; Scenes</div>
-<div class="row"><h2 id="pickTasks">按场景练习</h2><a id="seeAll" href="tasks.html">查看全部 100 题 →</a></div>
+<div class="row"><h2 id="pickTasks">按场景练习</h2><div class="row"><a id="tryHand" href="workshop/service/desktop.html">试用灵巧手 ↗</a><a id="seeAll" href="tasks.html">查看全部 104 题 →</a></div></div>
 <div class="tiles" id="tiles"></div>
 </section>
 </main>
@@ -136,7 +136,7 @@ function label(id,c,e,url){
 }
 const guide='tabletop/guide.html?lang='+locale;
 label('tour','上手指南','Get started',guide);
-label('browse','按场景选题 · 100 题 →','Browse 100 tasks →','tasks.html?lang='+locale);
+label('browse','按场景选题 · 104 题 →','Browse 104 tasks →','tasks.html?lang='+locale);
 label('learn','跟着练一次 →','Try a guided lift →','tabletop/learn.html?lang='+locale);
 label('introCopy','在浏览器里用鼠标控制机械臂。可以自己练习，也可以把任务交给 GUI Agent。','Control robot arms with your mouse in the browser. Try a guided lift or give the tasks to a GUI agent.');
 label('share','复制给 Agent','Copy for agent');
@@ -152,8 +152,9 @@ label('agentText','选择 Agent，点「复制给 Agent」，把链接和指令�
 label('localRun','本地或 Linux 测评','Run locally or on Linux');
 label('localText','先试跑一组，再接入模型、切换机械臂或添加外部任务。','Check your setup, connect a model, switch arms or add external tasks.');
 label('localGuide','查看运行命令 ↗','View commands ↗',guide+'#local');
+label('tryHand','试用灵巧手 ↗','Try a robot hand ↗','workshop/service/desktop.html?lang='+locale);
 label('pickTasks','按场景练习','Practice by scene');
-label('seeAll','查看全部 100 题 →','Browse all 100 tasks →','tasks.html?lang='+locale);
+label('seeAll','查看全部 104 题 →','Browse all 104 tasks →','tasks.html?lang='+locale);
 for(const [id,zh,title,room,roomEn,picture] of [
  ['pour','倒一杯水','Pour water','厨房','Kitchen',0],['wipe','擦掉咖啡渍','Wipe up coffee','起居室','Living room',1],
  ['fold','对折短袖','Fold a T-shirt','洗衣房','Laundry',2],['ink','毛笔描圆','Brush circle','画室','Studio',4],

@@ -1,0 +1,33 @@
+.hands{display:grid;grid-template-columns:1fr;gap:10px;min-width:0;font-size:14px;color:#243e3a}
+.hands>div,.hands label{display:flex;align-items:center;gap:5px}
+.hands button,.hands summary{font:500 14px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#203b37;cursor:pointer}
+.hands button{padding:8px 3px;min-height:35px;flex:1;background:#fff;border:1px solid #d5dfdc;border-radius:8px;text-align:center;white-space:nowrap;touch-action:manipulation}
+.hands button:hover{background:#e2efea}.hands button:disabled,.hands input:disabled{opacity:.44;cursor:default}
+.hands button[aria-pressed=true]{background:#185849;color:#fff;border-color:#185849}
+.hands .hc-steps span{margin-right:5px;font-size:13px}
+.hands .hc-jogs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.hands .hc-jogs button:nth-child(n+5){background:#ebf2ee;border-color:#c6d8d0}
+.hands .hc-grip button:last-child{color:#a94b24}
+.hands summary{padding:5px 0}.hands details{padding:5px 0;border-block:1px solid #d9e1dd}
+.hands label{font-size:13px;margin-block:9px}
+.hands input{accent-color:#185849;width:0;flex:1;min-width:0;padding:0}
+.hands output{min-width:65px;text-align:right;font-variant-numeric:tabular-nums}
+.hands details button{width:100%}.hands small{color:#526561;font-size:13px}
+.hands[hidden]{display:none!important}
+
+#panel:has(.hands){overflow-y:auto}
+#panel:has(.hands)>.eyes{flex-shrink:0}
+#panel:has(.hands)>[hidden]{display:none!important}
+#panel .hands button{line-height:1.3}
+#panel .hands input[type=range]{min-height:20px;border:0;box-shadow:none;margin:0}
+.hands .hc-chips{display:flex;gap:3px;margin-top:7px}
+.hands .hc-digits label span{flex:1;min-width:60px}
+.hands .hc-digits label button{flex:none;width:42px;min-height:30px}
+.hands .hc-digits label output{min-width:76px;font-size:12px;text-align:center}
+@media(max-width:690px){#field .switch button{padding:5px 9px}#rail #equipment{gap:3px}#rail #equipment select{max-width:36vw}}
+@media(max-width:920px){#rail>.row{flex-wrap:wrap}}
+.hands .hc-digits input{min-width:45px}
+#equipment[hidden]{display:none}#equipment{display:flex;align-items:center;gap:6px}
+#rail #equipment select{background:#f7f9f8;border:1px solid #d5dfdc;padding:6px;color:#254339;border-radius:7px;font:500 14px/1.4 system-ui}
+#equipment select:disabled{opacity:1;appearance:none}
+@media(max-width:920px){#rail{flex-wrap:wrap;gap:5px}#rail #last{display:none}#rail #equipment select{font-size:13px;padding:5px}}

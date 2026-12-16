@@ -1,9 +1,14 @@
+import {roomSet} from './room.mjs'
+import {drawRobot} from './robots.mjs'
+import {organizer} from './props.mjs'
+import {drawProps} from './objects.mjs'
 import {liquid} from './water.mjs';
 // Rendering follows measured bodies and tool sites in metres, Z up.
-export function view(T,canvas,s){
+export function view(T,canvas,s,skin){
  const {m,d,id,task:t}=s,parts=[],listeners=[];
  const renderer=new T.WebGLRenderer({canvas,antialias:true});
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+ const lean=new URLSearchParams(location.search).get('agent')==='1'
+ renderer.setPixelRatio(Math.min(devicePixelRatio,lean?1:1.25));
  renderer.outputEncoding=T.sRGBEncoding;
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.69;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -13,7 +18,8 @@ export function view(T,canvas,s){
  for(const [x,y,z,w,h,v] of [[1,-3,3,3,2,3],[-3,1,2,.9,4,4],[3,2,1,2,4,1.5],[0,0,4,3,3,2]]){
   let panel=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(v,v,v),side:T.DoubleSide}));panel.position.set(x,y,z);panel.lookAt(0,0,0);room.add(panel)
  }
- const env=new T.PMREMGenerator(renderer);scene.environment=env.fromScene(room,.04).texture;env.dispose();
+ const env=new T.PMREMGenerator(renderer);const lighting=env.fromScene(room,.04);scene.environment=lighting.texture;env.dispose();
+ room.children.forEach(o=>{o.geometry.dispose();o.material.dispose()})
  let light=new T.DirectionalLight(0xfff7ea,1.55);light.position.set(.9,-.6,2.6);light.castShadow=true;light.shadow.mapSize.set(1024,1024);Object.assign(light.shadow.camera,{left:-1,right:1,bottom:-1,top:1,near:.1,far:5});light.shadow.camera.updateProjectionMatrix();light.shadow.normalBias=.0006;light.shadow.bias=-.0001;scene.add(light);
  const rim=new T.DirectionalLight(0xb9e1ff,1.03);rim.position.set(-1,2,2);scene.add(rim);
 
@@ -42,6 +48,7 @@ export function view(T,canvas,s){
   }
  }
 
+ drawRobot(T,m,scene,parts)
  function mat(color,roughness=.58,metalness=.03,opt={}){
   return new T.MeshStandardMaterial({color:new T.Color(color).convertSRGBToLinear(),roughness,metalness,envMapIntensity:.48,...opt})
  }
@@ -68,15 +75,64 @@ export function view(T,canvas,s){
   if(wood)for(let i=0;i<7;i++){c.globalAlpha=.16;c.fillStyle='#503a20';c.fillRect(0,111*i,768,1)}
   return mat('#ffffff',wood?.57:.83,.03,{map})
  }
- const industrial=['insert','seal'].includes(id)||['factory','lab'].includes(t.room);
- const top=industrial?grain('#627776'):grain(t.room==='laundry'?'#d5c9b6':'#c19973',true);
- box(.035,0,-.028,1.14,1.73,.056,top);
- for(const y of [-.243,.243])disk(-.315,y,.001,.099,.005,dark);
- if(industrial){
-  for(let i=-4;i<=6;i++)for(let j=-10;j<=10;j++){
-   if(i>-2&&i<6&&Math.abs(j)<6)continue;
-   disk(i*.065,j*.065,.00041,.004,.0008,rubber)
+ const industrial=['bench','factory','lab'].includes(t.room)
+ const underlay=({lab:'#829d9c',bench:'#4e6667',factory:'#657171',art:'#ad8967',home:'#ae805d',laundry:'#c8bfae',kitchen:'#be936b'})[t.room]||'#b89771'
+ function worktop(){
+  const {map,c}=sheet()
+  c.fillStyle=underlay;c.fillRect(0,0,768,768)
+  if(industrial||t.room==='laundry'){
+   for(let i=0;i<11500;i++){
+    c.fillStyle=i%2?'#222725':'#ffffff';c.globalAlpha=.01+rand()*.08
+    c.fillRect(rand()*768,rand()*768,1+rand()*3,1.25)
+   }
+   c.lineWidth=.7
+   for(let i=0;i<140;i++){
+    const x=rand()*768,y=rand()*768
+    c.globalAlpha=rand()*.14;c.strokeStyle=i%2?'#f0efea':'#17231f'
+    c.beginPath();c.moveTo(x,y);c.lineTo(x+rand()*52,y+14*rand()-7);c.stroke()
+   }
+  }else{
+   // Anisotropic oak grain and staggered board joints. Avoid per-frame noise.
+   for(let j=0;j<10;j++){
+    const y0=j*79,phase=rand()*6.28
+    c.fillStyle=j%2?'#874b28':'#ecdab4';c.globalAlpha=rand()*.13;c.fillRect(0,y0,768,79)
+    for(let i=0;i<176;i++){
+     const y=y0+rand()*79,x=rand()*880-112
+     c.strokeStyle=rand()>.45?'#59341b':'#ffedc9';c.globalAlpha=.028+rand()*.12;c.lineWidth=.28+rand()*1.2
+     c.beginPath()
+     const span=40+rand()*332
+     for(let k=x;k<x+span;k+=12){
+      const v=y+Math.sin(phase+k*.022+y*.036)*1.4+2.1*Math.sin(phase+.013*k-.014*y)
+      if(k===x)c.moveTo(k,v);else c.lineTo(k,v)
+     }
+     c.stroke()
+    }
+    c.globalAlpha=.21;c.fillStyle='#452611';c.fillRect(0,y0,768,.82)
+   }
   }
+  if(t.room==='art'){
+   // Pigment marks on the backing table, clear of the paper.
+   for(let k=0;k<14;k++){
+    const x=214+rand()*332,y=(k%2?158:515)+rand()*70
+    c.fillStyle=['#805126','#285558','#783926','#dcc9a6'][k%4]
+    for(let i=0;i<26;i++){
+     c.globalAlpha=rand()*.47
+     c.beginPath();c.arc(x+rand()*23,y+rand()*15,rand()*1.7+.23,0,Math.PI*2);c.fill()
+    }
+   }
+  }
+  return mat('#ffffff',industrial?.68:.59,industrial?.12:.02,{map})
+ }
+ box(.035,0,-.028,1.14,1.73,.056,worktop())
+ for(const y of [-.243,.243])disk(-.315,y,.001,.099,.005,dark)
+ if(t.room==='factory'){
+  const holes=[]
+  for(let i=-4;i<=6;i++)for(let j=-10;j<=10;j++){
+   if(i>-2&&i<6&&Math.abs(j)<6)continue
+   holes.push(new T.Matrix4().makeTranslation(i*.065,j*.065,.00041))
+  }
+  const sockets=new T.InstancedMesh(new T.CircleGeometry(.004,16),rubber,holes.length)
+  holes.forEach((m,i)=>sockets.setMatrixAt(i,m));scene.add(sockets)
  }
  const x0=t.ix??.131,y0=t.iy??.052;
  if(id==='insert'){
@@ -114,6 +170,7 @@ export function view(T,canvas,s){
   box(.0804,0,.085,.001,.115,.018,rubber,g);
   box(.081,0,.092,.002,.116,.004,metal,g);
   box(0,0,-.022,.044,.046,.032,rubber,tool);box(0,0,-.003,.027,.026,.014,metal,tool);
+  drawProps({T,scene:g,put,box,mat,sheet,metal,rubber,brass,dark,listeners},{props:organizer(t.room)})
   listeners.push(()=>g.position.x=s.open)
  }
  if(id==='fold'){
@@ -123,12 +180,20 @@ export function view(T,canvas,s){
   const dye=['#2e5068','#b79569','#537571','#b66d53','#375474','#777f83'][t.variant];
   c.fillStyle=dye;c.fillRect(0,0,512,512);c.fillStyle='#f6efdc';
   for(let x=0;x<512;x+=3){c.globalAlpha=.12;c.fillRect(x,0,1,512);c.fillRect(0,x,512,1)}
-  c.globalAlpha=.81;
-  for(let k of [10,16,495,501])c.fillRect(0,k,512,2);
+  for(let i=0;i<4200;i++){
+   c.fillStyle=i%2?'#fff7dc':'#161b18';c.globalAlpha=.04+rand()*.07
+   c.fillRect(rand()*512,rand()*512,rand()*8,rand()*3)
+  }
+  c.globalAlpha=.72;c.fillStyle='#f4eedf'
+  for(let k of [10,16,495,501])c.fillRect(0,k,512,2)
+  c.strokeStyle='#e2ded4';c.setLineDash([3,2]);c.lineWidth=1.3
+  c.strokeRect(114,6,284,497);c.setLineDash([])
   if(t.half){for(let k of [119,126,385,392])c.fillRect(k,0,3,512)}
   else{
    c.strokeStyle='#e5e7de';c.lineWidth=9;c.beginPath();c.arc(256,0,47,0,Math.PI);c.stroke();
-   c.lineWidth=2;c.strokeRect(318,101,53,65)
+   c.lineWidth=2.5;c.beginPath();c.arc(256,0,57,0,Math.PI);c.stroke()
+   c.beginPath();c.moveTo(311,102);c.lineTo(371,102);c.lineTo(369,154);c.lineTo(341,168);c.lineTo(313,154);c.closePath();c.stroke()
+   c.fillStyle='#d9ddd9';c.fillRect(312,107,58,2)
   }
   const {vertices,triangles}=s.cloth,geo=new T.BufferGeometry();
   const pos=new T.BufferAttribute(new Float32Array(vertices.length*3),3);
@@ -141,11 +206,20 @@ export function view(T,canvas,s){
   const r=t.rim||.037,x=t.cx||.13,y=t.cy||.104;
   disk(x,y,.002,r+.016,.004,industrial?rubber:grain('#554437'));
   ring(x,y,.004,r+.0135,.00045,brass);
-  const body=mat('#f1ede5',.21,.09);
+  const glaze=sheet(384)
+  glaze.c.fillStyle=t.room==='lab'?'#e4e8e5':'#e5dece';glaze.c.fillRect(0,0,384,384)
+  glaze.c.fillStyle='#5b4831'
+  for(let i=0;i<1300;i++){
+   glaze.c.globalAlpha=.08+rand()*.29
+   glaze.c.fillRect(rand()*384,rand()*384,.3+rand(),.4+rand())
+  }
+  const body=mat('#ffffff',.235,.06,{map:glaze.map});
   const shape=[[0,-.062],[.035,-.062],[.043,-.058],[.049,-.038],[.047,.014],[.049,.025],[.046,.025],[.043,.014],[.045,-.04],[.036,-.056],[0,-.056]];
   const jug=put(new T.LatheGeometry(shape.map(p=>new T.Vector2(...p)),72).rotateX(Math.PI/2),body,.085,0,0,tool);
   jug.material.side=T.DoubleSide;
-  ring(.085,0,.025,.0475,.0016,brass,tool);
+  ring(.085,0,.025,.0475,.0016,mat('#9a7552',.28,.18),tool)
+  ring(.085,0,.017,.04765,.00064,mat('#465b61',.26),tool)
+  ring(.085,0,-.060,.039,.0018,mat('#b39776',.79),tool)
   const handle=new T.CatmullRomCurve3([[.05,0,.017],[.005,0,.018],[0,0,-.018],[.012,0,-.045],[.046,0,-.04]].map(v=>new T.Vector3(...v)));
   put(new T.TubeGeometry(handle,38,.006,10),body,0,0,0,tool);
   waterPass=liquid({T,s,renderer,scene,cam,tool,put,r,x,y});
@@ -210,13 +284,33 @@ export function view(T,canvas,s){
    })
   }
  }
- let height=1,width=1,mode=0,alt=0;
+ // Optional fixtures use measured body transforms, with no control access.
+ const kit={T,scene,renderer,cam,light,rim,put,box,ring,disk,plane,mat,sheet,rand,grain,metal,rubber,brass,dark,listeners}
+ drawProps(kit,s)
+ const settings=skin?.(kit)
+ if(lean)light.shadow.mapSize.set(512,512)
+ let height=1,width=1,mode=0,alt=0,yaw=0;
  const guide=ring(0,0,.002,id==='insert'?.019:.01,.0012,mat('#e87929'));
  guide.visible=['ink','seal','insert'].includes(id);guide.castShadow=false;guide.material.depthTest=false;guide.renderOrder=6;
+ let background
  function camera(v=mode){
   mode=v;const w=canvas.clientWidth||600,h=canvas.clientHeight||500;
   renderer.setSize(w,h,false);
-  alt=[.88,Math.PI/2,.4][mode];height=Math.max(mode===1?.47:.54,.715*h/w);width=height*w/h;
+  if(background)background.visible=mode===3
+  if(mode===3){
+   background??=roomSet(T,scene,t.room)
+   alt=.487;yaw=-.225;height=Math.max(1.27,1.98*h/w);width=height*w/h
+   Object.assign(cam,{left:-width/2,right:width/2,bottom:-height/2,top:height/2})
+   cam.position.set(-.09+3*Math.cos(alt)*Math.cos(yaw),3*Math.cos(alt)*Math.sin(yaw),.245+3*Math.sin(alt))
+   cam.up.set(0,0,1);cam.lookAt(-.09,0,.245);cam.updateProjectionMatrix();return
+  }
+  yaw=0
+  if(settings){
+    const result=settings.camera(mode,w,h)
+    ;({height,width,alt,yaw=0}=result)
+    return
+  }
+  alt=[.88,Math.PI/2,.4][mode];height=Math.max(mode===1?.47:.54,(mode===0?.805:.68)*h/w);width=height*w/h;
   Object.assign(cam,{left:-width/2,right:width/2,bottom:-height/2,top:height/2});
   const focus=id==='pour'?.132:.083;
   cam.position.set(.117+2*Math.cos(alt),0,focus+2*Math.sin(alt));cam.up.set(-Math.sin(alt),0,Math.cos(alt));
@@ -243,9 +337,10 @@ export function view(T,canvas,s){
   waterPass?.background();
   renderer.render(scene,cam)
  }
- return {render,camera,delta(dx,dy){return[dy*height/canvas.clientHeight/Math.sin(alt),dx*width/canvas.clientWidth]},
+ return {render,camera,delta(dx,dy){const u=dx*width/canvas.clientWidth,v=dy*height/canvas.clientHeight/Math.sin(alt)
+ return [v*Math.cos(yaw)-u*Math.sin(yaw),v*Math.sin(yaw)+u*Math.cos(yaw)]},
  dispose(){
-  waterPass?.dispose();ro.disconnect();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});
-  scene.environment.dispose();renderer.dispose()
+  waterPass?.dispose();ro.disconnect();scene.traverse(o=>{if(o.isInstancedMesh)o.dispose?.();if(o.geometry)o.geometry.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});
+  lighting.dispose();light.shadow.map?.dispose();renderer.dispose()
  }}
 }

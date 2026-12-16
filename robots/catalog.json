@@ -1,0 +1,393 @@
+{
+  "version": "dev-1",
+  "arms": {
+    "panda": {
+      "label": "Franka Panda",
+      "builtin": true,
+      "validation": "simulation-only"
+    },
+    "ur5e": {
+      "label": "UR5e",
+      "folder": "universal_robots_ur5e",
+      "model": "ur5e.xml",
+      "baseQuat": "1 0 0 0",
+      "home": [
+        -0.267962606358,
+        -1.190659445189,
+        2.133338886933,
+        -2.513475768539,
+        -1.570796326795,
+        -1.838758933153
+      ],
+      "damping": [
+        3.5,
+        3.5,
+        3,
+        1,
+        1,
+        1
+      ],
+      "flange": "attachment_site",
+      "validation": "simulation-only"
+    }
+  },
+  "hands": {
+    "parallel": {
+      "label": "平行夹爪",
+      "en": "Parallel",
+      "builtin": true
+    },
+    "allegro": {
+      "label": "Allegro V3",
+      "folder": "wonik_allegro",
+      "models": [
+        "left_hand.xml",
+        "right_hand.xml"
+      ],
+      "urdf": [
+        "allegro_hand_description_left.urdf",
+        "allegro_hand_description_right.urdf"
+      ],
+      "riser": 0.044,
+      "effort": null,
+      "velocity": null,
+      "commandRate": 2.4,
+      "mount": [
+        {
+          "pos": "0 0.0321486431488274 0.028385647826487365",
+          "quat": "0.751805729140895 0.6593846719714731 -0.6593846719714731 0.751805729140895"
+        },
+        {
+          "pos": "0 0.0321486431488274 0.028385647826487365",
+          "quat": "0.751805729140895 0.6593846719714731 -0.6593846719714731 0.751805729140895"
+        }
+      ],
+      "digits": [
+        {
+          "name": "thumb",
+          "joints": [
+            "thj0",
+            "thj1",
+            "thj2",
+            "thj3"
+          ],
+          "pads": [
+            "th_distal",
+            "th_tip"
+          ],
+          "open": [
+            1.28,
+            0.18,
+            1.04,
+            0.08
+          ],
+          "closed": [
+            1.3328,
+            0.1512,
+            1.1408,
+            0.104
+          ],
+          "urdfJoints": [
+            "joint_12.0",
+            "joint_13.0",
+            "joint_14.0",
+            "joint_15.0"
+          ]
+        },
+        {
+          "name": "index",
+          "joints": [
+            "ffj0",
+            "ffj1",
+            "ffj2",
+            "ffj3"
+          ],
+          "pads": [
+            "ff_distal",
+            "ff_tip"
+          ],
+          "open": [
+            0,
+            0.44,
+            0.41,
+            0.22
+          ],
+          "closed": [
+            0.0,
+            0.728,
+            0.7988,
+            0.4936
+          ],
+          "urdfJoints": [
+            "joint_0.0",
+            "joint_1.0",
+            "joint_2.0",
+            "joint_3.0"
+          ]
+        },
+        {
+          "name": "middle",
+          "joints": [
+            "mfj0",
+            "mfj1",
+            "mfj2",
+            "mfj3"
+          ],
+          "pads": [
+            "mf_distal",
+            "mf_tip"
+          ],
+          "open": [
+            0,
+            0.44,
+            0.41,
+            0.22
+          ],
+          "closed": [
+            0.0,
+            0.728,
+            0.7988,
+            0.4936
+          ],
+          "urdfJoints": [
+            "joint_4.0",
+            "joint_5.0",
+            "joint_6.0",
+            "joint_7.0"
+          ]
+        },
+        {
+          "name": "ring",
+          "joints": [
+            "rfj0",
+            "rfj1",
+            "rfj2",
+            "rfj3"
+          ],
+          "pads": [
+            "rf_distal",
+            "rf_tip"
+          ],
+          "open": [
+            0,
+            0.44,
+            0.41,
+            0.22
+          ],
+          "closed": [
+            0.0,
+            0.728,
+            0.7988,
+            0.4936
+          ],
+          "urdfJoints": [
+            "joint_8.0",
+            "joint_9.0",
+            "joint_10.0",
+            "joint_11.0"
+          ]
+        }
+      ],
+      "validation": "simulation-only",
+      "urdfAssets": {
+        "link_2.0.STL": "link_2.0.stl",
+        "link_0.0.STL": "link_0.0.stl",
+        "link_3.0_tip.STL": "link_3.0_tip.stl",
+        "link_1.0.STL": "link_1.0.stl",
+        "base_link_left.STL": "base_link_left.stl",
+        "link_3.0.STL": "link_3.0.stl",
+        "link_15.0_tip.STL": "link_15.0_tip.stl",
+        "link_12.0_right.STL": "link_12.0_right.stl",
+        "link_14.0.STL": "link_14.0.stl",
+        "link_13.0.STL": "link_13.0.stl",
+        "base_link.STL": "base_link.stl",
+        "link_12.0_left.STL": "link_12.0_left.stl",
+        "link_15.0.STL": "link_15.0.stl"
+      }
+    },
+    "leap": {
+      "label": "LEAP Hand",
+      "folder": "leap_hand",
+      "models": [
+        "left_hand.xml",
+        "right_hand.xml"
+      ],
+      "urdf": [
+        "leap_hand_left.urdf",
+        "leap_hand_right.urdf"
+      ],
+      "riser": 0.065,
+      "effort": 0.95,
+      "velocity": 8.48,
+      "commandRate": 2.4,
+      "mount": [
+        {
+          "pos": ".055 .079 .02",
+          "quat": "0 1 1 0",
+          "reverse": [
+            "th_cmc"
+          ],
+          "posture": {
+            "th_cmc": [
+              1.997,
+              1.83992
+            ],
+            "th_axl": [
+              0.43,
+              0.209
+            ],
+            "th_mcp": [
+              1.36,
+              1.12064
+            ],
+            "th_ipl": [
+              -0.971,
+              -0.3284
+            ]
+          }
+        },
+        {
+          "pos": ".037 .003 -.007",
+          "quat": "0 1 1 0"
+        }
+      ],
+      "digits": [
+        {
+          "name": "thumb",
+          "joints": [
+            "th_cmc",
+            "th_axl",
+            "th_mcp",
+            "th_ipl"
+          ],
+          "pads": [
+            "th_ds"
+          ],
+          "open": [
+            1.22,
+            0.625,
+            0.547,
+            0.807
+          ],
+          "closed": [
+            1.4988,
+            0.29044,
+            0.80268,
+            0.28884
+          ],
+          "urdfJoints": [
+            "12",
+            "13",
+            "14",
+            "15"
+          ]
+        },
+        {
+          "name": "index",
+          "joints": [
+            "if_mcp",
+            "if_rot",
+            "if_pip",
+            "if_dip"
+          ],
+          "pads": [
+            "if_ds"
+          ],
+          "open": [
+            0.55,
+            0,
+            0.46,
+            0.26
+          ],
+          "closed": [
+            0.8356,
+            0.0,
+            0.7524,
+            0.4164
+          ],
+          "urdfJoints": [
+            "1",
+            "0",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "name": "middle",
+          "joints": [
+            "mf_mcp",
+            "mf_rot",
+            "mf_pip",
+            "mf_dip"
+          ],
+          "pads": [
+            "mf_ds"
+          ],
+          "open": [
+            0.55,
+            0,
+            0.46,
+            0.26
+          ],
+          "closed": [
+            0.8356,
+            0.0,
+            0.7524,
+            0.4164
+          ],
+          "urdfJoints": [
+            "5",
+            "4",
+            "6",
+            "7"
+          ]
+        },
+        {
+          "name": "ring",
+          "joints": [
+            "rf_mcp",
+            "rf_rot",
+            "rf_pip",
+            "rf_dip"
+          ],
+          "pads": [
+            "rf_ds"
+          ],
+          "open": [
+            0.55,
+            0,
+            0.46,
+            0.26
+          ],
+          "closed": [
+            0.8356,
+            0.0,
+            0.7524,
+            0.4164
+          ],
+          "urdfJoints": [
+            "9",
+            "8",
+            "10",
+            "11"
+          ]
+        }
+      ],
+      "validation": "simulation-only",
+      "urdfAssets": {
+        "palm_lower.obj": "palm_right.obj",
+        "palm_lower_left.obj": "palm_left.obj",
+        "mcp_joint.obj": "base.obj",
+        "pip.obj": "proximal.obj",
+        "dip.obj": "medial.obj",
+        "fingertip.obj": "distal.obj",
+        "white_tip.obj": "tip.obj",
+        "pip_left.obj": "thumb_mp_left.obj",
+        "thumb_pip.obj": "thumb_base.obj",
+        "thumb_dip.obj": "thumb_proximal.obj",
+        "thumb_fingertip.obj": "thumb_distal.obj",
+        "white_tip_thumb.obj": "thumb_tip.obj"
+      }
+    }
+  }
+}

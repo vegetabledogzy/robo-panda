@@ -1,0 +1,95 @@
+{
+  "model": "simulation-only",
+  "fixture": "grasp-check",
+  "massGrams": 48,
+  "stepSeconds": 0.002,
+  "cycle": [
+    [
+      "zMm",
+      -110,
+      800
+    ],
+    [
+      "close",
+      1,
+      350
+    ],
+    [
+      "zMm",
+      70,
+      600
+    ],
+    [
+      "hold",
+      1,
+      650
+    ],
+    [
+      "open",
+      0,
+      700
+    ]
+  ],
+  "measurements": [
+    {
+      "robot": "panda",
+      "hand": "parallel",
+      "peakSpeedRadS": 0.2967,
+      "maxTravelExcessRad": 0,
+      "liftMm": 68.6,
+      "xyShiftMm": 8.2,
+      "held": true,
+      "released": true
+    },
+    {
+      "robot": "panda",
+      "hand": "allegro",
+      "peakSpeedRadS": 1.9514,
+      "maxTravelExcessRad": 0,
+      "liftMm": 69.2,
+      "xyShiftMm": 5.6,
+      "held": true,
+      "released": true
+    },
+    {
+      "robot": "panda",
+      "hand": "leap",
+      "peakSpeedRadS": 6.8776,
+      "maxTravelExcessRad": 0,
+      "liftMm": 66.4,
+      "xyShiftMm": 3.6,
+      "held": true,
+      "released": true
+    },
+    {
+      "robot": "ur5e",
+      "hand": "parallel",
+      "peakSpeedRadS": 0.3091,
+      "maxTravelExcessRad": 0,
+      "liftMm": 68.6,
+      "xyShiftMm": 8.2,
+      "held": true,
+      "released": true
+    },
+    {
+      "robot": "ur5e",
+      "hand": "allegro",
+      "peakSpeedRadS": 1.9515,
+      "maxTravelExcessRad": 0,
+      "liftMm": 69.4,
+      "xyShiftMm": 5.5,
+      "held": true,
+      "released": true
+    },
+    {
+      "robot": "ur5e",
+      "hand": "leap",
+      "peakSpeedRadS": 6.7278,
+      "maxTravelExcessRad": 0,
+      "liftMm": 66.5,
+      "xyShiftMm": 3.6,
+      "held": true,
+      "released": true
+    }
+  ]
+}

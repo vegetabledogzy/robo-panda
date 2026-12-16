@@ -1,0 +1,10 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>robo-panda · Practice</title>
+<a href="../?ids=cafe-pair">出餐台 · Serve tea</a>
+<script>
+ const p=new URLSearchParams(location.search)
+ p.set('ids',p.get('load')==='offset'?'cafe-offset':'cafe-pair')
+ p.delete('load')
+ location.replace('../?'+p)
+</script>

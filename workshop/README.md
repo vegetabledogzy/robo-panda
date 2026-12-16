@@ -1,19 +1,41 @@
 # robo-panda · 练习题组
 
-[全部任务](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh)　[七题体验](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&v=practice-2&ids=pour,wipe,fold,drawer,ink,insert,seal)　[English](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en)
+[项目主页](https://vegetabledogzy.github.io/robo-panda/?lang=zh)　[全部 104 题](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh)　[七题体验](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&v=practice-3&ids=pour,wipe,fold,drawer,ink,insert,seal)
+
+## 切换设备
+
+在练习页顶部选择机械臂和末端。换设备会把本题恢复到初始布局，已提交题目仍保留使用的设备名称。需要先熟悉手指时，可以打开[试件练习](https://vegetabledogzy.github.io/robo-panda/workshop/service/desktop.html?lang=zh)。[模型、限位、测评和扩展说明](../robots/README.md)。
 
 ## 两分钟上手
 
+选左臂、右臂或双臂。画面内拖动可以平移，点 X、Y、Z 可以按步长移动。40 mm 适合长距离移动，2 mm 和 0.5 mm 也会降低拖动灵敏度。双臂模式保持左右目标的相对距离，遇到阻挡时实际位置可能有偏差。展开「高度、腕部和夹爪」可以转腕。安装固定工具时，对应的夹爪或腕轴会置灰。
+
 1. 在任务库里点一个动作或场景。比如选「柔性操作」可以看到六种衣物和布料，再选「工厂」就只剩无尘布。点「练习」单独做一道。
 2. 想跑一组，用「开始」就能按顺序做完当前筛选。也可以跨场景勾选题目，按勾选顺序开始。「复制题组链接」只分享任务和顺序，不带成绩。刷新可继续当前标签页已提交的进度，正在操作的一题会重新开始。
-3. 在画面中拖动机械臂。倒水时先把壶移近杯子，调高度和壶口朝向，再慢慢增加手腕倾角。松开滑块后手腕会保持当前角度。观察流量和杯内水量，提前往回转，最后调回 0°。擦拭时先降低高度到擦垫接触桌面，再来回拖动。折叠时两臂已经夹住近侧两角，先抬起，再向远端送。看完示范，点「自己试试」从初始状态开始。
+3. 在画面中拖动机械臂。倒水时先把壶移近杯子，打开「高度、腕部和夹爪」，用偏航对准杯口，再慢慢把滚转调成负角度。松开滑块后手腕会保持当前角度。观察流量和杯内水量，提前往回转，最后调回 0°。擦拭时先降低高度到擦垫接触桌面，再来回拖动。折叠时两臂已经夹住近侧两角，先抬起，再向远端送。看完示范，点「自己试试」从初始状态开始。
 4. 完成后点「提交本题」，自动进入下一题。可以随时「看结果」或「继续」。查看逐题表，点「复制汇报」或「下载 CSV」。结果留在浏览器中。
+
+## 桌面上还有别的东西
+
+同一题的摆放可复现。桌面物件先避开任务的起点、落点和夹爪空间，再在附近找位置。桌上有些物件会被碰动，题目没有要求时无需收拾它们。餐桌题仍要把原有的指定干扰物留在原位。
+
+| 从这题试起 | 实际操作 |
+| --- | --- |
+| 擦咖啡渍 `wipe` | 用俯视图看杯子和书的位置，降低擦垫，分区来回擦。靠近杯子时留出夹爪的宽度。 |
+| 画室 `ink` | 把笔移到纸上的淡线，下降到接触纸面。提笔再移动，避免在纸上留下连线。 |
+| 洗衣台 `fold` | 两手已经捏住衣摆。选双臂，一起提起、平移、放平，再松开。 |
+| 茶盘 `cafe-pair` | 两侧都夹牢后一起抬起，越过挡条，等托盘放稳再松手。[分步演示](service/README.md) |
+| 拆装练习 `gpu-insert`、`gpu-remove` | 断电、已解锁的练习夹具。夹住顶部黑色夹块，竖直提起。俯视对准缺口，侧视检查深度，再松爪撤手。 |
+
+维修练习使用简化的带键插槽，两个触片都要接触槽底，深度至少 9 mm，倾斜小于 2°。撤手后需连续稳定 0.6 秒。没有模拟线缆、真实锁扣、电气连接或特定型号的插拔力。
+
+常用杂物有质量、摩擦和简化碰撞体。纹理、刻度、缝线等细节只影响显示。抽屉里的收纳件固定在内托上，叠放的毛巾作为整摞刚体。折叠题中的衣物使用独立布料求解器，周边杂物与布料没有完整的双向耦合。不能据此推断实机可直接复现。
 
 ## 手动倒水
 
-壶柄起初已经夹在手中。拖动画面控制水平位置，三个滑块分别控制高度、朝向和倾角。选中滑块后，也可以用方向键微调。俯视图便于看位置，侧视图便于看高度。水还在空中时，壶已回正也会继续有水落入杯中。偏离杯口会洒出，倾斜过久会超过目标量。
+壶柄起初已经夹在手中。拖动画面控制水平位置，在腕部面板内用「高度」「偏航」「滚转」调姿。选中滑块后，也可以用方向键微调。俯视图便于看位置，侧视图便于看高度。水还在空中时，壶已回正也会继续有水落入杯中。偏离杯口会洒出，倾斜过久会超过目标量。
 
-The gripper starts with the jug in hand. Drag to position it, set the height and heading, then ease the wrist forward. Releasing the slider holds the angle. Watch the measured tilt and flow. Tilt back before reaching the target and return to 0°. Let the last drops land before submitting.
+The gripper starts with the jug in hand. Drag to position it, set the height and heading, then move Roll gradually toward negative angles. Releasing the slider holds the angle. Watch the measured tilt and flow. Tilt back before reaching the target and return to 0°. Let the last drops land before submitting.
 
 旧版题组链接仍可打开同一组任务。新版使用独立的进度和结果版本。跨版本比较请标明所用的控制方式。评分不要求固定轨迹。
 
@@ -30,26 +52,44 @@ The jug is rigidly mounted at the gripper. The receiving cup is a free body with
 
 ## 如何汇报
 
-本页提供公开可练习的固定题组，版本为 `practice-2`。共 100 个任务 ID，按动作机制归为 36 种题型。
+固定题组版本为 `practice-3`，共 104 个任务 ID、38 种题型。
 
 | 来源 | 数量 | 内容 |
 | --- | ---: | --- |
 | motion | 42 | 倾倒、擦拭、双臂对折、推抽屉、运笔、插装、沿槽点胶，每类 6 种条件 |
-| core | 48 | 原标准题目的固定布局练习 |
+| station | 4 | 显卡装入和拔出、双杯及偏载端茶 |
+| core | 48 | 原标准题目的练习副本，带房间杂物 |
 | table | 6 | 有额外干扰物的餐桌版本，ID 带 table- 前缀 |
 | desk | 4 | 手工桌的选取、排序、交换和收纳 |
 
 建议写明题组链接、操作者或模型版本、语言、是否看过示范、重试次数、通过数与选题总数。成绩按提交时状态记录。只有 100 分通过，未提交和跳过保留在分母中。多动作任务会出现在多个动作分组里，总数只算一次。CSV 逐行记录任务 ID、来源、动作、场景、状态、得分、时间、重试次数与链接。示范不生成测评记录。练习支持反复尝试，不作为正式盲测成绩。正式报告请使用[原始盲测](../README.md)、[餐桌](../tabletop/)或[手工桌](../extra/README.md)各自的协议。
 
-## 本地及 Linux
+## 在 Mac 或 Linux 上运行
 
-在项目根目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`，用支持 WebGL 和 WebAssembly 的浏览器打开 [任务库](http://127.0.0.1:8000/tasks.html?lang=zh)。分享给其他人时使用上面的在线地址。在本地从题组链接复制问号后的参数即可复用顺序。
+在项目根目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`。用支持 WebGL 和 WebAssembly 的浏览器打开[全部 104 题](http://127.0.0.1:8000/tasks.html?lang=zh)或[先试三题](http://127.0.0.1:8000/workshop/?lang=zh&ids=wipe,ink,fold)。要发给同事，请使用对方能访问的服务器地址。
 
-Node 22 及以上可从项目根目录运行 `node workshop/check.mjs` 做离线回归测试。它检查任务 ID、筛选、分母、CSV 和 42 条示范轨迹，不会调用模型或产出 Agent 成绩。已有并行盲测命令的题库范围保持不变。
+只想离线试用时，运行 `npm run build:desktop`，双击 `.local/counter-serve/robo-panda-dev.html`。这个单文件含 42 道连续操作和 4 道维修与出餐题，另有一个不计入题库的试件，默认打开这项测试。完整题库、题组链接和成绩导出在上面的本地服务中。
+
+### 并行测评
+
+Node 22 及以上可先列出任务。这一步不会打开 Chrome，也不会请求模型。
+
+```sh
+npm run bench:workshop -- --plan --ids wipe,ink,fold,cafe-pair --workers 2
+```
+
+运行测评需要 `npm ci`、已安装的 Chrome 和可用的截图 Agent 接口。Linux 上也可以用 `CHROME_PATH` 指定 Chromium。以下示例假设接口在本机 9000 端口运行。
+
+```sh
+PANDA_AGENT=http://127.0.0.1:9000/act npm run bench:workshop -- --ids wipe,ink,fold,cafe-pair --lang en --workers 2
+```
+
+按场景和动作选题可把 `--ids ...` 换成 `--room kitchen` 或 `--skill flex`。默认只用一个并发槽位，未筛选时跑维修与出餐四题。一个 Chrome 进程按需建立隔离的浏览器上下文，评测主机共享只读资源缓存，每题独立仿真。每次 POST 只发送 `session`、`frame`、`width`、`height` 和 base64 格式的 `png`。返回 [click、drag、wait 或 done](../agent/actions.mjs)。每题限 300 秒和 500 次动作。超时、无效动作和模型错误会留在报告中。若有主机错误，请排查后重跑。
+
+结果保存在 `.local/workshop/<运行编号>/` 下的 `results.json` 和 `results.csv`。这是固定布局练习，不能合并到 48 题正式盲测。运行 `npm run test:workshop` 可在无浏览器、无模型的环境下复查布局、控制、物理、场景构建、任务队列和汇报。
 
 ## 物理和扩展
 
 - MuJoCo 推进双臂关节、刚体碰撞、滑轨和工具接触。新题从已夹住工具或衣角的状态开始，主要考察持续控制。倾倒根据实际腕角、余量、液滴轨迹和杯口相交计量。布料用带固定远端和接触平面的粒子约束网格，近端跟随两个实际夹爪位置。污渍和轨迹按表面覆盖估算。这些是简化模型，不用于流体力学、布料参数或工业工艺标定。
 - 装配间隙、容器尺寸、目标量、布料尺寸和污渍分布见 [tasks.mjs](tasks.mjs)。同类型新布局需设置唯一 ID、动作和场景。新机制在 [engine.mjs](engine.mjs) 增加物理与判分，在 [view.mjs](view.mjs) 和 [controls.mjs](controls.mjs) 接入视图和控件，并在 [demo.mjs](demo.mjs) 添加普通控制指令轨迹。变更评分或已发布的布局时更新 [library.mjs](library.mjs) 中的版本及回归用例。
 - 复用原有任务时，[scene.html](scene.html) 只在当前练习窗口装载对应的布局和判分。原有单文件、盲测页面和历史记录不参与写入。杯、盘、碗的可视网格和纹理由 Poly Haven 的 [Tea Set 01](https://polyhaven.com/a/tea_set_01) 和 [Wooden Bowl 02](https://polyhaven.com/a/wooden_bowl_02) 适配，许可 CC0。渲染网格不改变原始碰撞形状。其余来源见 [NOTICE](../NOTICE.md)。
-

@@ -4,24 +4,36 @@
 <style>body{background:#f8f8f3;color:#1c303a;font:15px system-ui;margin:12vh auto;text-align:center}progress{accent-color:#196959}</style>
 <p id="status">MuJoCo…</p><progress id="bar"></progress>
 <script type="module">
+import {prepareRig,readHardware,drawRobot} from './robots.mjs'
+import {workspace,adapt} from './surround.mjs'
+import * as hand from './hand.mjs'
 import {scenePage} from '../src/loader.js';
 const params=new URLSearchParams(location.search);
 const status=document.querySelector('#status'),bar=document.querySelector('#bar'),id=params.get('id'),zh=params.get('lang')==='zh';
 async function launch(){
  const page=await scenePage(status,bar,zh);
  const node=page.querySelector('script[type=module]'),script=document.createElement('script');
- const hooks={id};let name=id;
+ const css=page.createElement('link')
+ css.rel='stylesheet';css.href=new URL('./hand.css',import.meta.url).href;page.head.append(css)
+ const hooks={id,hand,drawRobot,prepare:(mj,s)=>prepareRig(mj,s,readHardware(params)),surface:workspace(id),lean:params.get('agent')==='1'};let name=id;
  if(id.startsWith('desk-')){
-  Object.assign(hooks,await import('../extra/desk.mjs'),await import('../practice/materials.js'),{attach:await (await import('../extra/scans.mjs')).loadScans()});
+  Object.assign(hooks,await import('../extra/desk.mjs'),await import('./materials.js'),{attach:await (await import('../extra/scans.mjs')).loadScans()});
  }else if(id.startsWith('table-')){
   Object.assign(hooks,await import('../tabletop/scene.mjs'));name=id.slice(6)
  }else{
-  Object.assign(hooks,await import('./materials.js'));await (await import('./scans.js')).loadCeramics()
+  Object.assign(hooks,await import('./materials.js'))
+  if(id.startsWith('space-')||['bowl-plate','place-setting','tea-clear','cups'].includes(id)){
+   const scans=await import('./scans.js')
+   await scans.loadCeramics();hooks.ceramics=scans.ceramics
+  }
  }
  // Reproducible practice layouts only. Leave all original blind entry points untouched.
  const query=new URLSearchParams({task:name,practice:1,lang:zh?'zh':'en',start:1});
  script.type='module';script.id='adapter';script.hooks=hooks;
- const entry=node.textContent;
+ const entry=adapt(node.textContent)
+ .replace("modelSource=new TextDecoder().decode(pack['model.xml']);","modelSource=await host.prepare(mj,new TextDecoder().decode(pack['model.xml']));")
+ .replace("armParts=parts.length;","host.drawRobot(T,m,scene,parts);armParts=parts.length;")
+ .replace('if(armParts<100)','if(!armParts)');
  if(!entry.includes('main().catch(failed)'))throw Error('Simulator version');
  script.textContent=entry.replace(/const runQuery=.*?;/,()=> 'const runQuery='+JSON.stringify(query.toString())+';')
  .replace('crypto.getRandomValues(new Uint32Array(1))[0]/4294967296','nextPractice()')
@@ -43,16 +55,22 @@ async function launch(){
    observeLite=(hits,x)=>{observeBase(hits,x);room.observe(trial,stats)};
    objective=t=>goalBase(t)+bi(' 周边杂物留在原位。',' Leave the surrounding groceries in place.')
   }
-  render=()=>{finish?.shade(d);renderBase()};
+  let previousDraw=-Infinity,measureHand
+  render=()=>{
+   const now=performance.now()
+   if(host.lean&&mode==='live'&&now-previousDraw<60)return
+   previousDraw=now;measureHand?.();host.surface.update();finish?.shade(d);renderBase()
+  };
   rebuild=()=>{
    buildBase();
-   finish??=room?room.decorate(T,scene,table):host.studio(T,scene,table,pantry);
+   if(!finish)host.surface.attach(T,scene,d)
+   finish??=room?room.decorate(T,scene,table):host.studio(T,scene,table,pantry,host.ceramics,host.surface.room);
    finish(items,m,parts,trial);host.attach?.(T,items,m,parts)
   };
   $('nav').hidden=true;
   save=r=>{
    const seconds=Math.round((performance.now()-stats.begin)/1000);
-   parent.postMessage({type:'robo-result',id:host.id,score:r.score,seconds,panel:panelMode},location.origin);
+   parent.postMessage({type:'robo-result',id:host.id,score:r.score,seconds,panel:"universal"},location.origin);
    return {seconds}
   };
   // This practice runner keeps one result per selection and does not log to the blind protocol.
@@ -61,7 +79,57 @@ async function launch(){
    if(mode!=='live'||drag)return;
    const result=verdict();mode='done';save(result)
   };
-  main().catch(failed);
+  main().then(()=>{
+   if(mode!=='live')return
+   const panel=$('panel'),pad=document.createElement('div')
+   for(const node of Array.from(panel.children)){
+    if(node.id!=='infoBox'&&!node.classList.contains('eyes'))node.hidden=true
+   }
+   panel.prepend($('infoBox'));panel.append(pad)
+   $('rise').hidden=$('panelSwitch').hidden=$('instructions').hidden=true
+   const controller=host.hand.controller({arms,rig:host.surface.rig,changed:()=>{countMove();bars()},
+    limits:(i,j)=>j<3?workspaceBounds[j]:j===6?[0,1]:host.hand.wristBounds[j-3],
+    select(i){
+     selectArm(i===1?1:0)
+     if(i===2){
+      $('eye1').classList.add('active')
+      $('mode').textContent=bi('双臂','Both arms')
+     }
+     $('hint').textContent=trial.k<4?bi('完成后双爪张开，抬回圆环上方','Finish with open hands above the rings'):
+      bi('拖动画面平移，或用右侧按钮点动','Drag to move or use the jog buttons')
+    }
+   })
+   const delta=(u,v)=>[-Math.sin(yaw)*u+Math.cos(yaw)*v,Math.cos(yaw)*u+Math.sin(yaw)*v]
+   const refresh=host.hand.mount(pad,controller,bi,field,(dx,dy)=>delta(dx*trial.gain[0]/scale,dy*trial.gain[1]/(scale*Math.sin(angle))))
+   for(let i=0;i<2;i++){
+    const eye=$('eye'+i)
+    let pointer
+    eye.onpointerdown=e=>{
+     if(e.button!==0||!e.isPrimary)return
+     controller.select(i);refresh();e.preventDefault();eye.setPointerCapture(e.pointerId)
+     pointer=[e.pointerId,e.clientX,e.clientY]
+    }
+    eye.onpointermove=e=>{
+     if(pointer?.[0]!==e.pointerId)return
+     const k=.216/Math.max(eye.clientWidth,1)
+     controller.drag(...delta((e.clientX-pointer[1])*k*trial.gain[0],(e.clientY-pointer[2])*k*trial.gain[1]))
+     pointer=[e.pointerId,e.clientX,e.clientY];refresh()
+    }
+    eye.onpointerup=eye.onpointercancel=eye.onlostpointercapture=()=>{pointer=null}
+   }
+   measureHand=refresh.measure
+   controller.select(0)
+   if(host.lean){
+    renderer.setPixelRatio(1)
+    for(const o of scene.children)if(o.isDirectionalLight&&o.castShadow){
+     o.shadow.map?.dispose();o.shadow.map=null;o.shadow.mapSize.set(512,512)
+    }
+   }
+   const schedule=()=>{resizeScene();render()}
+   panel.addEventListener('scroll',schedule,{passive:true})
+   new ResizeObserver(schedule).observe(pad)
+   schedule()
+  }).catch(failed);
  `);
  node.remove();document.documentElement.replaceWith(document.adoptNode(page.documentElement));document.body.append(script)
 }

@@ -1,5 +1,5 @@
 // Original print artwork and tileable surface finishes. All dimensions here are pixels.
-export function prints(T){
+export function prints(T,room='bench'){
  const cache=new Map();
  function paint(key,w,h,draw,repeat=false){
   if(cache.has(key))return cache.get(key);
@@ -111,7 +111,20 @@ export function prints(T){
   }
  },true);
  const mat=paint('mat',1536,1152,(c,w,h)=>{
-  c.fillStyle='#3a5260';c.fillRect(0,0,w,h);
+  const cloth=room==='kitchen'||room==='home'
+  c.fillStyle=({kitchen:'#ada68e',home:'#8f9f96',art:'#526957',lab:'#668486',factory:'#506369'})[room]||'#405560'
+  c.fillRect(0,0,w,h)
+  if(cloth){
+   c.globalAlpha=.105
+   for(let x=0;x<w;x+=4){
+    c.fillStyle=x%8?'#fffae8':'#3d3726';c.fillRect(x,0,2,h);c.fillRect(0,x,w,1.5)
+   }
+   c.globalAlpha=1
+   c.strokeStyle='#d8d5ba';c.lineWidth=4
+   for(const x of [55,67,w-55,w-67]){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}
+   c.setLineDash([7,5]);c.lineWidth=2;c.strokeRect(14,14,w-28,h-28)
+   return
+  }
   const pixels=c.getImageData(0,0,w,h);
   for(let i=0;i<pixels.data.length;i+=4){
    const n=(noise()-.5)*11;
@@ -127,7 +140,11 @@ export function prints(T){
   for(let j=-62;j<=62;j++)for(const s of [-1,1]){
    c.fillStyle=j%5?'#81919a':'#bbccce';c.fillRect(10*j,s*510,1.4,s*(j%5?8:16));
   }
-  type(c,'r o b o   /   p a n d a',0,542,18,'#bed0ce');
+  for(let k=0;k<68;k++){
+   const x=noise()*w-w*.5,y=noise()*h-h*.5
+   c.lineWidth=.65;c.strokeStyle=k%2?'#ffffff32':'#15252135'
+   c.beginPath();c.moveTo(x,y);c.lineTo(x+noise()*120,y+noise()*41-20);c.stroke()
+  }
  });
  const soft=paint('contact',128,128,c=>{
   const g=c.createRadialGradient(64,64,0,64,64,64);

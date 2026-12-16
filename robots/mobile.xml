@@ -1,0 +1,25 @@
+<mujoco model="differential-drive-example">
+  <compiler angle="radian"/>
+  <option timestep=".002" cone="elliptic" integrator="implicitfast"/>
+  <worldbody>
+    <geom type="plane" size="3 3 .05" friction=".85 .003 .0001"/>
+    <body name="chassis" pos="0 0 .061">
+      <freejoint/>
+      <geom type="box" size=".165 .105 .032" pos="0 0 .038" mass="3.2"/>
+      <geom type="sphere" size=".021" pos="-.132 0 -.039" mass=".12" friction=".008 .0001 .00001" priority="2"/>
+      <geom type="sphere" size=".021" pos=".132 0 -.039" mass=".12" friction=".008 .0001 .00001" priority="2"/>
+      <body name="wheel_l" pos="0 .126 0">
+        <joint name="axle_l" axis="0 1 0" damping=".009" armature=".002"/>
+        <geom type="cylinder" size=".06 .018" quat="1 1 0 0" mass=".28" friction="1 .003 .0001"/>
+      </body>
+      <body name="wheel_r" pos="0 -.126 0">
+        <joint name="axle_r" axis="0 1 0" damping=".009" armature=".002"/>
+        <geom type="cylinder" size=".06 .018" quat="1 1 0 0" mass=".28" friction="1 .003 .0001"/>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <velocity name="left" joint="axle_l" kv=".45" ctrlrange="-9 9" forcerange="-.68 .68"/>
+    <velocity name="right" joint="axle_r" kv=".45" ctrlrange="-9 9" forcerange="-.68 .68"/>
+  </actuator>
+</mujoco>

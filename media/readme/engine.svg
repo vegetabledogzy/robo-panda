@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="155" height="32" viewBox="0 0 155 32" role="img" aria-label="Physics MuJoCo">
+<title>Physics MuJoCo</title>
+<rect width="155" height="32" rx="6" fill="#6a5996"/>
+<path d="M6 0H76V32H6Q0 32 0 26V6Q0 0 6 0" fill="#35424c"/>
+<g fill="white" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="600" font-size="14">
+<text x="38" y="21">Physics</text><text x="115.5" y="21">MuJoCo</text>
+</g>
+</svg>

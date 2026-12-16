@@ -1,0 +1,1162 @@
+{
+  "allegro_hand_description_left.urdf": {
+    "joint_12.0": {
+      "joint": "thj0",
+      "direction": 1,
+      "urdf": [
+        0.263,
+        1.396
+      ],
+      "mjcf": [
+        0.263,
+        1.396
+      ],
+      "command": [
+        0.263,
+        1.396
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_13.0": {
+      "joint": "thj1",
+      "direction": 1,
+      "urdf": [
+        -0.105,
+        1.163
+      ],
+      "mjcf": [
+        -0.105,
+        1.163
+      ],
+      "command": [
+        -0.105,
+        1.163
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_14.0": {
+      "joint": "thj2",
+      "direction": 1,
+      "urdf": [
+        -0.189,
+        1.644
+      ],
+      "mjcf": [
+        -0.189,
+        1.644
+      ],
+      "command": [
+        -0.189,
+        1.644
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_15.0": {
+      "joint": "thj3",
+      "direction": 1,
+      "urdf": [
+        -0.162,
+        1.719
+      ],
+      "mjcf": [
+        -0.162,
+        1.719
+      ],
+      "command": [
+        -0.162,
+        1.719
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_0.0": {
+      "joint": "ffj0",
+      "direction": 1,
+      "urdf": [
+        -0.47,
+        0.47
+      ],
+      "mjcf": [
+        -0.47,
+        0.47
+      ],
+      "command": [
+        -0.47,
+        0.47
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_1.0": {
+      "joint": "ffj1",
+      "direction": 1,
+      "urdf": [
+        -0.196,
+        1.61
+      ],
+      "mjcf": [
+        -0.196,
+        1.61
+      ],
+      "command": [
+        -0.196,
+        1.61
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_2.0": {
+      "joint": "ffj2",
+      "direction": 1,
+      "urdf": [
+        -0.174,
+        1.709
+      ],
+      "mjcf": [
+        -0.174,
+        1.709
+      ],
+      "command": [
+        -0.174,
+        1.709
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_3.0": {
+      "joint": "ffj3",
+      "direction": 1,
+      "urdf": [
+        -0.227,
+        1.618
+      ],
+      "mjcf": [
+        -0.227,
+        1.618
+      ],
+      "command": [
+        -0.227,
+        1.618
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_4.0": {
+      "joint": "mfj0",
+      "direction": 1,
+      "urdf": [
+        -0.47,
+        0.47
+      ],
+      "mjcf": [
+        -0.47,
+        0.47
+      ],
+      "command": [
+        -0.47,
+        0.47
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_5.0": {
+      "joint": "mfj1",
+      "direction": 1,
+      "urdf": [
+        -0.196,
+        1.61
+      ],
+      "mjcf": [
+        -0.196,
+        1.61
+      ],
+      "command": [
+        -0.196,
+        1.61
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_6.0": {
+      "joint": "mfj2",
+      "direction": 1,
+      "urdf": [
+        -0.174,
+        1.709
+      ],
+      "mjcf": [
+        -0.174,
+        1.709
+      ],
+      "command": [
+        -0.174,
+        1.709
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_7.0": {
+      "joint": "mfj3",
+      "direction": 1,
+      "urdf": [
+        -0.227,
+        1.618
+      ],
+      "mjcf": [
+        -0.227,
+        1.618
+      ],
+      "command": [
+        -0.227,
+        1.618
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_8.0": {
+      "joint": "rfj0",
+      "direction": 1,
+      "urdf": [
+        -0.47,
+        0.47
+      ],
+      "mjcf": [
+        -0.47,
+        0.47
+      ],
+      "command": [
+        -0.47,
+        0.47
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_9.0": {
+      "joint": "rfj1",
+      "direction": 1,
+      "urdf": [
+        -0.196,
+        1.61
+      ],
+      "mjcf": [
+        -0.196,
+        1.61
+      ],
+      "command": [
+        -0.196,
+        1.61
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_10.0": {
+      "joint": "rfj2",
+      "direction": 1,
+      "urdf": [
+        -0.174,
+        1.709
+      ],
+      "mjcf": [
+        -0.174,
+        1.709
+      ],
+      "command": [
+        -0.174,
+        1.709
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_11.0": {
+      "joint": "rfj3",
+      "direction": 1,
+      "urdf": [
+        -0.227,
+        1.618
+      ],
+      "mjcf": [
+        -0.227,
+        1.618
+      ],
+      "command": [
+        -0.227,
+        1.618
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    }
+  },
+  "allegro_hand_description_right.urdf": {
+    "joint_12.0": {
+      "joint": "thj0",
+      "direction": 1,
+      "urdf": [
+        0.263,
+        1.396
+      ],
+      "mjcf": [
+        0.263,
+        1.396
+      ],
+      "command": [
+        0.263,
+        1.396
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_13.0": {
+      "joint": "thj1",
+      "direction": 1,
+      "urdf": [
+        -0.105,
+        1.163
+      ],
+      "mjcf": [
+        -0.105,
+        1.163
+      ],
+      "command": [
+        -0.105,
+        1.163
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_14.0": {
+      "joint": "thj2",
+      "direction": 1,
+      "urdf": [
+        -0.189,
+        1.644
+      ],
+      "mjcf": [
+        -0.189,
+        1.644
+      ],
+      "command": [
+        -0.189,
+        1.644
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_15.0": {
+      "joint": "thj3",
+      "direction": 1,
+      "urdf": [
+        -0.162,
+        1.719
+      ],
+      "mjcf": [
+        -0.162,
+        1.719
+      ],
+      "command": [
+        -0.162,
+        1.719
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_0.0": {
+      "joint": "ffj0",
+      "direction": 1,
+      "urdf": [
+        -0.47,
+        0.47
+      ],
+      "mjcf": [
+        -0.47,
+        0.47
+      ],
+      "command": [
+        -0.47,
+        0.47
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_1.0": {
+      "joint": "ffj1",
+      "direction": 1,
+      "urdf": [
+        -0.196,
+        1.61
+      ],
+      "mjcf": [
+        -0.196,
+        1.61
+      ],
+      "command": [
+        -0.196,
+        1.61
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_2.0": {
+      "joint": "ffj2",
+      "direction": 1,
+      "urdf": [
+        -0.174,
+        1.709
+      ],
+      "mjcf": [
+        -0.174,
+        1.709
+      ],
+      "command": [
+        -0.174,
+        1.709
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_3.0": {
+      "joint": "ffj3",
+      "direction": 1,
+      "urdf": [
+        -0.227,
+        1.618
+      ],
+      "mjcf": [
+        -0.227,
+        1.618
+      ],
+      "command": [
+        -0.227,
+        1.618
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_4.0": {
+      "joint": "mfj0",
+      "direction": 1,
+      "urdf": [
+        -0.47,
+        0.47
+      ],
+      "mjcf": [
+        -0.47,
+        0.47
+      ],
+      "command": [
+        -0.47,
+        0.47
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_5.0": {
+      "joint": "mfj1",
+      "direction": 1,
+      "urdf": [
+        -0.196,
+        1.61
+      ],
+      "mjcf": [
+        -0.196,
+        1.61
+      ],
+      "command": [
+        -0.196,
+        1.61
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_6.0": {
+      "joint": "mfj2",
+      "direction": 1,
+      "urdf": [
+        -0.174,
+        1.709
+      ],
+      "mjcf": [
+        -0.174,
+        1.709
+      ],
+      "command": [
+        -0.174,
+        1.709
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_7.0": {
+      "joint": "mfj3",
+      "direction": 1,
+      "urdf": [
+        -0.227,
+        1.618
+      ],
+      "mjcf": [
+        -0.227,
+        1.618
+      ],
+      "command": [
+        -0.227,
+        1.618
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_8.0": {
+      "joint": "rfj0",
+      "direction": 1,
+      "urdf": [
+        -0.47,
+        0.47
+      ],
+      "mjcf": [
+        -0.47,
+        0.47
+      ],
+      "command": [
+        -0.47,
+        0.47
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_9.0": {
+      "joint": "rfj1",
+      "direction": 1,
+      "urdf": [
+        -0.196,
+        1.61
+      ],
+      "mjcf": [
+        -0.196,
+        1.61
+      ],
+      "command": [
+        -0.196,
+        1.61
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_10.0": {
+      "joint": "rfj2",
+      "direction": 1,
+      "urdf": [
+        -0.174,
+        1.709
+      ],
+      "mjcf": [
+        -0.174,
+        1.709
+      ],
+      "command": [
+        -0.174,
+        1.709
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "joint_11.0": {
+      "joint": "rfj3",
+      "direction": 1,
+      "urdf": [
+        -0.227,
+        1.618
+      ],
+      "mjcf": [
+        -0.227,
+        1.618
+      ],
+      "command": [
+        -0.227,
+        1.618
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    }
+  },
+  "leap_hand_left.urdf": {
+    "12": {
+      "joint": "th_cmc",
+      "direction": -1,
+      "urdf": [
+        -0.349,
+        2.094
+      ],
+      "mjcf": [
+        -0.349,
+        2.094
+      ],
+      "command": [
+        -0.349,
+        2.094
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "13": {
+      "joint": "th_axl",
+      "direction": 1,
+      "urdf": [
+        -2.443,
+        0.47
+      ],
+      "mjcf": [
+        -0.349,
+        2.094
+      ],
+      "command": [
+        -0.349,
+        0.47
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "14": {
+      "joint": "th_mcp",
+      "direction": 1,
+      "urdf": [
+        -1.2,
+        1.9
+      ],
+      "mjcf": [
+        -0.47,
+        2.443
+      ],
+      "command": [
+        -0.47,
+        1.9
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "15": {
+      "joint": "th_ipl",
+      "direction": 1,
+      "urdf": [
+        -1.34,
+        1.88
+      ],
+      "mjcf": [
+        -1.34,
+        1.88
+      ],
+      "command": [
+        -1.34,
+        1.88
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "1": {
+      "joint": "if_mcp",
+      "direction": 1,
+      "urdf": [
+        -0.314,
+        2.23
+      ],
+      "mjcf": [
+        -0.314,
+        2.23
+      ],
+      "command": [
+        -0.314,
+        2.23
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "0": {
+      "joint": "if_rot",
+      "direction": 1,
+      "urdf": [
+        -1.047,
+        1.047
+      ],
+      "mjcf": [
+        -1.047,
+        1.047
+      ],
+      "command": [
+        -1.047,
+        1.047
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "2": {
+      "joint": "if_pip",
+      "direction": 1,
+      "urdf": [
+        -0.506,
+        1.885
+      ],
+      "mjcf": [
+        -0.506,
+        1.885
+      ],
+      "command": [
+        -0.506,
+        1.885
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "3": {
+      "joint": "if_dip",
+      "direction": 1,
+      "urdf": [
+        -0.366,
+        2.042
+      ],
+      "mjcf": [
+        -0.366,
+        2.042
+      ],
+      "command": [
+        -0.366,
+        2.042
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "5": {
+      "joint": "mf_mcp",
+      "direction": 1,
+      "urdf": [
+        -0.314,
+        2.23
+      ],
+      "mjcf": [
+        -0.314,
+        2.23
+      ],
+      "command": [
+        -0.314,
+        2.23
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "4": {
+      "joint": "mf_rot",
+      "direction": 1,
+      "urdf": [
+        -1.047,
+        1.047
+      ],
+      "mjcf": [
+        -1.047,
+        1.047
+      ],
+      "command": [
+        -1.047,
+        1.047
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "6": {
+      "joint": "mf_pip",
+      "direction": 1,
+      "urdf": [
+        -0.506,
+        1.885
+      ],
+      "mjcf": [
+        -0.506,
+        1.885
+      ],
+      "command": [
+        -0.506,
+        1.885
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "7": {
+      "joint": "mf_dip",
+      "direction": 1,
+      "urdf": [
+        -0.366,
+        2.042
+      ],
+      "mjcf": [
+        -0.366,
+        2.042
+      ],
+      "command": [
+        -0.366,
+        2.042
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "9": {
+      "joint": "rf_mcp",
+      "direction": 1,
+      "urdf": [
+        -0.314,
+        2.23
+      ],
+      "mjcf": [
+        -0.314,
+        2.23
+      ],
+      "command": [
+        -0.314,
+        2.23
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "8": {
+      "joint": "rf_rot",
+      "direction": 1,
+      "urdf": [
+        -1.047,
+        1.047
+      ],
+      "mjcf": [
+        -1.047,
+        1.047
+      ],
+      "command": [
+        -1.047,
+        1.047
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "10": {
+      "joint": "rf_pip",
+      "direction": 1,
+      "urdf": [
+        -0.506,
+        1.885
+      ],
+      "mjcf": [
+        -0.506,
+        1.885
+      ],
+      "command": [
+        -0.506,
+        1.885
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "11": {
+      "joint": "rf_dip",
+      "direction": 1,
+      "urdf": [
+        -0.366,
+        2.042
+      ],
+      "mjcf": [
+        -0.366,
+        2.042
+      ],
+      "command": [
+        -0.366,
+        2.042
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    }
+  },
+  "leap_hand_right.urdf": {
+    "12": {
+      "joint": "th_cmc",
+      "direction": 1,
+      "urdf": [
+        -0.349,
+        2.094
+      ],
+      "mjcf": [
+        -0.349,
+        2.094
+      ],
+      "command": [
+        -0.349,
+        2.094
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "13": {
+      "joint": "th_axl",
+      "direction": 1,
+      "urdf": [
+        -0.47,
+        2.443
+      ],
+      "mjcf": [
+        -0.349,
+        2.094
+      ],
+      "command": [
+        -0.349,
+        2.094
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "14": {
+      "joint": "th_mcp",
+      "direction": 1,
+      "urdf": [
+        -1.2,
+        1.9
+      ],
+      "mjcf": [
+        -0.47,
+        2.443
+      ],
+      "command": [
+        -0.47,
+        1.9
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "15": {
+      "joint": "th_ipl",
+      "direction": 1,
+      "urdf": [
+        -1.34,
+        1.88
+      ],
+      "mjcf": [
+        -1.34,
+        1.88
+      ],
+      "command": [
+        -1.34,
+        1.88
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "1": {
+      "joint": "if_mcp",
+      "direction": 1,
+      "urdf": [
+        -0.314,
+        2.23
+      ],
+      "mjcf": [
+        -0.314,
+        2.23
+      ],
+      "command": [
+        -0.314,
+        2.23
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "0": {
+      "joint": "if_rot",
+      "direction": 1,
+      "urdf": [
+        -1.047,
+        1.047
+      ],
+      "mjcf": [
+        -1.047,
+        1.047
+      ],
+      "command": [
+        -1.047,
+        1.047
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "2": {
+      "joint": "if_pip",
+      "direction": 1,
+      "urdf": [
+        -0.506,
+        1.885
+      ],
+      "mjcf": [
+        -0.506,
+        1.885
+      ],
+      "command": [
+        -0.506,
+        1.885
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "3": {
+      "joint": "if_dip",
+      "direction": 1,
+      "urdf": [
+        -0.366,
+        2.042
+      ],
+      "mjcf": [
+        -0.366,
+        2.042
+      ],
+      "command": [
+        -0.366,
+        2.042
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "5": {
+      "joint": "mf_mcp",
+      "direction": 1,
+      "urdf": [
+        -0.314,
+        2.23
+      ],
+      "mjcf": [
+        -0.314,
+        2.23
+      ],
+      "command": [
+        -0.314,
+        2.23
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "4": {
+      "joint": "mf_rot",
+      "direction": 1,
+      "urdf": [
+        -1.047,
+        1.047
+      ],
+      "mjcf": [
+        -1.047,
+        1.047
+      ],
+      "command": [
+        -1.047,
+        1.047
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "6": {
+      "joint": "mf_pip",
+      "direction": 1,
+      "urdf": [
+        -0.506,
+        1.885
+      ],
+      "mjcf": [
+        -0.506,
+        1.885
+      ],
+      "command": [
+        -0.506,
+        1.885
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "7": {
+      "joint": "mf_dip",
+      "direction": 1,
+      "urdf": [
+        -0.366,
+        2.042
+      ],
+      "mjcf": [
+        -0.366,
+        2.042
+      ],
+      "command": [
+        -0.366,
+        2.042
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "9": {
+      "joint": "rf_mcp",
+      "direction": 1,
+      "urdf": [
+        -0.314,
+        2.23
+      ],
+      "mjcf": [
+        -0.314,
+        2.23
+      ],
+      "command": [
+        -0.314,
+        2.23
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "8": {
+      "joint": "rf_rot",
+      "direction": 1,
+      "urdf": [
+        -1.047,
+        1.047
+      ],
+      "mjcf": [
+        -1.047,
+        1.047
+      ],
+      "command": [
+        -1.047,
+        1.047
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "10": {
+      "joint": "rf_pip",
+      "direction": 1,
+      "urdf": [
+        -0.506,
+        1.885
+      ],
+      "mjcf": [
+        -0.506,
+        1.885
+      ],
+      "command": [
+        -0.506,
+        1.885
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    },
+    "11": {
+      "joint": "rf_dip",
+      "direction": 1,
+      "urdf": [
+        -0.366,
+        2.042
+      ],
+      "mjcf": [
+        -0.366,
+        2.042
+      ],
+      "command": [
+        -0.366,
+        2.042
+      ],
+      "effortNm": 0.95,
+      "velocityRadS": 8.48
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "unranked": true,
+  "archived": [
+    {
+      "model": "retired experimental three-finger prototype",
+      "trial": "gpu-insert",
+      "steps": [
+        "Z -40 mm",
+        "close",
+        "Z +40 mm",
+        "Y +200 mm",
+        "Z -40 mm",
+        "open",
+        "Z +40 mm"
+      ],
+      "observation": "Roughly 9 mm of drift prevented seating. This prototype was removed. This is a historical observation, not a result for either imported hand."
+    }
+  ],
+  "current": [
+    {
+      "test": "check.mjs",
+      "condition": "Reject more than 12 mm of lateral drift in the 48 g sample test. Tight insertion needs its own tolerances."
+    }
+  ]
+}

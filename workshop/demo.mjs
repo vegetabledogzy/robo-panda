@@ -32,7 +32,8 @@ export function example(s){
   key(.62,.002,-.22,.10);key(.42,.002,-.22,.033);
   let y=-.22;
   for(let x of [.002,.058,.114,.17,.226,.27]){
-   key(.28,x,y,.033);y=-y;key(2.28,x,y,.033);
+   const low=t.id==='wipe'&&x>.12?-.024:-.22,high=t.id==='wipe'?.157:.22
+   key(.28,x,y<0?low:high,.033);y=y<0?high:low;key(2.28,x,y,.033);
   }
   key(.3,.27,y,.10)
  }else{

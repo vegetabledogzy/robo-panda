@@ -1,0 +1,28 @@
+name: Robot model checks
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'robots/**'
+      - 'workshop/**'
+      - 'src/panda.xml.in'
+      - 'sim.html'
+      - '.github/workflows/robots.yml'
+permissions:
+  contents: read
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run build:robots
+      - run: npm run test:robots
+      - run: npm run test:workshop
+      - run: node workshop/check-rooms.mjs ur5e-allegro
+      - run: node workshop/check-rooms.mjs panda-leap

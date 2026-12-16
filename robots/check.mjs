@@ -1,0 +1,95 @@
+import {writeFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import {simulator,read} from '../tools/runtime.mjs'
+import {register,rigID} from '../workshop/robots.mjs'
+import {trial} from '../workshop/specimen.mjs'
+import {openTask} from '../workshop/controls.mjs'
+import {loadAssets,rigs,manifest} from './node.mjs'
+const sim=await simulator(),{mj}=sim
+loadAssets(mj)
+const mm=x=>Math.round(x*10000)/10
+const measurements=[]
+const sourceLimits=JSON.parse(read('robots/limits.json'))
+assert(Object.values(sourceLimits).every(hand=>Object.keys(hand).length>0))
+try{
+ for(const robot of Object.keys(manifest.arms))for(const hand of Object.keys(manifest.hands)){
+  const key=rigID({robot,hand}),modelSource=register(key,rigs[key])
+  const {s,c}=openTask(trial((a,b)=>b),{mj,modelSource})
+  try{
+   const {m,d}=s
+   assert(!s.passed&&!s.frame.held&&Math.abs(s.frame.lift)<.0002)
+   const position=()=>Array.from(d.xpos.subarray(3*s.sample,3*s.sample+3))
+   const origin=position()
+   assert(Math.hypot(...origin.map((x,i)=>x-[.12,-.13,.035][i]))<.0002)
+   assert.equal(s.rig.dex,hand!=='parallel')
+   if(c.dex){
+    const [a,b]=s.rig.groups
+    for(const [i,g] of s.rig.groups.entries()){
+     const limit=sourceLimits[manifest.hands[hand].urdf[i]]
+     for(const axis of g.axes){
+      const x=Object.values(limit).find(u=>u.joint===axis.name)
+      assert.deepEqual([axis.lo,axis.hi],x.command)
+      if(x.effortNm)assert(m.actuator_forcelimited[axis.motor]&&m.actuator_forcerange[2*axis.motor+1]<=x.effortNm)
+     }
+    }
+    for(const ax of [...a.axes,...b.axes])assert(d.qpos[ax.q]>=ax.lo-.01&&d.qpos[ax.q]<=ax.hi+.01)
+    const ix=a.links[1][2],old=d.qpos[ix.q],index=a.axes.indexOf(ix)
+    c.joint(index,100)
+    assert.equal(c.target(index),ix.hi)
+    s.step(1)
+    assert(Math.abs(d.ctrl[ix.motor]-old)<.006)
+    s.step(130)
+    assert(d.qpos[ix.q]-old>.1)
+    assert(Math.abs(d.ctrl[b.axes[index].motor]-b.axes[index].rest)<1e-6)
+    c.joint(index,-100)
+    assert.equal(c.target(index),ix.lo)
+    c.grip(0);s.reset()
+    c.select(2);c.digit(1,.5,true)
+    assert.equal(c.positions(0,true)[1],.5);assert.equal(c.positions(1,true)[1],.5)
+    assert.equal(c.positions(0)[1],0)
+    c.select(0);c.grip(0);s.reset()
+   }
+   // Monitor all hinge joints throughout the motion. Soft constraints
+   // can deviate from commanded bounds, so keep the two values separate.
+   let maxTravelExcessRad=0,peakSpeedRadS=0
+   const joints=Array.from({length:m.njnt},(_,i)=>i).filter(i=>m.jnt_type[i]===3&&m.jnt_limited[i])
+   const indices=joints.map(i=>[m.jnt_qposadr[i],m.jnt_dofadr[i],m.jnt_range[2*i],m.jnt_range[2*i+1]])
+   function advance(n){
+    for(let i=0;i<n;i++){
+     s.step(1)
+     const q=d.qpos,v=d.qvel
+     for(const [pos,vel,lo,hi] of indices){
+      maxTravelExcessRad=Math.max(maxTravelExcessRad,lo-q[pos],q[pos]-hi)
+      peakSpeedRadS=Math.max(peakSpeedRadS,Math.abs(v[vel]))
+     }
+    }
+   }
+   c.jog(2,-.11);advance(800)
+   assert(!s.passed)
+   c.grip(1);advance(350)
+   const before=position()
+   c.jog(2,.07);advance(600)
+   const raised=position(),lift=mm(s.frame.lift),mask=s.frame.mask
+   console.log(key,'lift',lift,'mm, mask',mask,'stops',s.history.stops)
+   assert.equal(s.history.stops,0)
+   assert((mask&3)===3&&!s.frame.support&&lift>40,key+' contact')
+   assert(Math.hypot(raised[0]-origin[0],raised[1]-origin[1])<.012,key+' excessive lateral drift')
+   assert(raised[2]-before[2]>.04,key+' follows tool')
+   advance(650)
+   assert(s.passed&&s.frame.held,key+' hold')
+   c.grip(0);advance(700)
+   assert(!s.frame.held&&s.frame.lift<.002,key+' release')
+   assert([...d.qpos,...d.qvel].every(Number.isFinite))
+   measurements.push({robot,hand,peakSpeedRadS:+peakSpeedRadS.toFixed(4),maxTravelExcessRad:+maxTravelExcessRad.toFixed(6),liftMm:lift,xyShiftMm:mm(Math.hypot(raised[0]-origin[0],raised[1]-origin[1])),held:!!s.passed,released:!s.frame.held})
+  }finally{s.dispose()}
+  if(hand!=='parallel'){
+   const fixed=key+'-tool'
+   const {s,c}=openTask({source:'motion',id:'wipe',kind:'wipe'},{mj,modelSource:register(fixed,rigs[fixed])})
+   try{assert(!c.enabled());c.select(1);assert(c.enabled());s.step(40);assert(!s.passed)}
+   finally{s.dispose()}
+  }
+ }
+ const report={model:'simulation-only',fixture:'grasp-check',massGrams:48,stepSeconds:.002,cycle:[['zMm',-110,800],['close',1,350],['zMm',70,600],['hold',1,650],['open',0,700]],measurements}
+ if(process.argv.includes('--report'))writeFileSync(new URL('grasp-results.json',import.meta.url),JSON.stringify(report,null,2)+'\n')
+ console.log(JSON.stringify(measurements))
+}finally{sim.dispose()}
