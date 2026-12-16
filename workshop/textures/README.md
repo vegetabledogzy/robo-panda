@@ -1,6 +1,6 @@
 # Workshop materials
 
-These eleven assets come from [Poly Haven](https://polyhaven.com/license) under CC0 1.0.
+These twelve assets come from [Poly Haven](https://polyhaven.com/license) under CC0 1.0.
 The JPEGs are the original 1k base colour, OpenGL normal and packed occlusion / roughness / metallic maps.
 The practice page and offline build use full-resolution WebP copies. The JPEGs remain available as an online decoder fallback. To recreate delivery files, install `sharp@0.34.5` in a separate tools directory and point `NODE_PATH` at its `node_modules` when running `node workshop/build-textures.cjs`.
 
@@ -16,6 +16,13 @@ The practice page and offline build use full-resolution WebP copies. The JPEGs r
 | spanner | [Adjustable Wrench](https://polyhaven.com/a/adjustable_wrench) | Rigid assembly |
 | ratchet | [Ratchet Wrench](https://polyhaven.com/a/ratchet_wrench) | Body |
 | driver | [Screwdriver](https://polyhaven.com/a/screwdriver) | Handle and shaft |
+| board | [Circuit Board](https://polyhaven.com/a/circuit_board) | PCB and component meshes, with a clear lane for the training slot |
 | bench | [Blue Metal Plate](https://polyhaven.com/a/blue_metal_plate) | Worktop finish |
 
-Each gzip stream holds two little-endian uint32 counts (vertices and indices), then float32 XYZ positions, XYZ normals, UVs and uint16 triangle indices. The vise parts use Z-up metric coordinates relative to the casting and spindle, rendered at 0.7 scale. Other positions are Z-up, normalized to the collision envelope with the base at zero. The cup handle extends along negative Y. Meshes follow the MuJoCo bodies. The solver uses simplified collisions and nominal masses. The four hand tools use compound collision profiles with separate head and handle mass fractions. The ratchet and adjustable jaw are fixed within each tool. Swapping a render mesh does not calibrate the physical parameters.
+Each gzip stream holds two little-endian uint32 counts (vertices and indices), then float32 XYZ positions, XYZ normals, UVs and uint16 triangle indices. The vise parts use Z-up metric coordinates relative to the casting and spindle, rendered at 0.7 scale. The board uses metre coordinates in the workstation frame. Other positions are Z-up, normalized to the collision envelope with the base at zero. The cup handle extends along negative Y. Meshes follow the MuJoCo bodies. The solver uses simplified collisions and nominal masses. The four hand tools use compound collision profiles with separate head and handle mass fractions. The ratchet and adjustable jaw are fixed within each tool. Swapping a render mesh does not calibrate the physical parameters.
+
+## Assembly station
+
+From the project root, run `python3 workshop/build-board.py /path/to/circuit_board` with NumPy and the Poly Haven 1k glTF unpacked. The converter verifies the input files, preserves UV seams and scales all axes uniformly. It cuts out components in the insertion lane and exports the retained surfaces plus a set of box envelopes for raised components. Run `node workshop/build-textures.cjs` with sharp 0.34.5 to encode the WebP maps. The PCB uses 1024 px colour and 512 px normal and packed maps.
+
+The slotted fixtures, pickup block, fan cowl, blades and cooler are original parametric geometry. The fan assembly is static. The physical card is a compound rigid body with separate edge sections. Small features such as fins, traces, screws and blade gaps are visual details. This is a training jig with a keyed connector and open retainers. Dimensions, mass, friction and thresholds have not been validated against a particular board or card.

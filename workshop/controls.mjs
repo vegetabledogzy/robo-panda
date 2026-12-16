@@ -1,3 +1,4 @@
+import {feedback,explain} from './feedback.mjs'
 import {minSealHeight} from './dispenser.mjs'
 import {industrialStation,jobs} from './industry.mjs'
 import {industrialView} from './machinery.mjs'
@@ -89,6 +90,8 @@ export function setup(root,t,{mj,T,modelSource,hardware},submit,retry){
  const remaining=id==='pour'?add(meter,'p'):null
  const live=id==='pour'||s.industry?add(meter,'p'):null
  if(remaining)live.id='pourState'
+ const notice=add(field,'div','','motion-note')
+ notice.hidden=true;notice.setAttribute('role','status')
  const controls=add(panel,'div')
  let playing=false,go,done=false,frame=0,paused=false
  const update=mount(controls,c,bi,canvas,(dx,dy)=>vis.delta(dx,dy))
@@ -113,9 +116,16 @@ export function setup(root,t,{mj,T,modelSource,hardware},submit,retry){
    s.step(5);budget-=.01
   }
   if(now-drawn>=(agent?64:32)||done){
-   if(s.history?.stops>stops){stops=s.history.stops;update()}
-   const problem=s.history&&(s.history.fault||s.history.lost||s.history.disturbed||s.history.dropped||s.history.strike)
-   status.textContent=playing?bi('演示','Demo'):s.passed?bi('已达到目标','Goal reached'):problem?bi('请重试','Retry'):bi('进度','Progress')
+   if(s.history&&(s.history.stops!==stops||s.arms.some(a=>a.blocked))){stops=s.history.stops;update()}
+   const state=feedback(s)
+   status.textContent=playing?bi('演示','Demo'):s.passed?bi('已达到目标','Goal reached'):
+     state.fault?(agent?bi('已判失败','Failed'):bi('请重试','Retry')):state.blocked?bi('受阻 · 可退回','Blocked · Can retreat'):bi('进度','Progress')
+   const note=playing?'':explain(state.notice,bi)
+   if(note!==notice.textContent){
+    notice.textContent=note;notice.hidden=!note
+    if(note)tip.hidden=true
+   }
+   notice.dataset.level=state.fault?'fault':state.blocked?'blocked':'info'
    reading.textContent=metrics(s);score.textContent=s.score+' / 100';bar.value=s.score
    if(s.industry){
     const h=s.history,f=s.frame
@@ -141,9 +151,12 @@ export function setup(root,t,{mj,T,modelSource,hardware},submit,retry){
 
 // Preserve engineering units when station and non-station trials share a CSV.
 export function readings(s){
- if(!s.industry)return {}
+ const {reason,fault}=feedback(s)
+ const outcome={reason,fault,...(s.history?{stops:s.history.stops}:{})}
+ if(s.card)return {...outcome,depthMm:+(s.frame.depth*1000).toFixed(2),tiltDeg:+s.frame.lean.toFixed(2)}
+ if(!s.industry)return outcome
  const f=s.frame,h=s.history,round=n=>Number(n.toFixed(3))
- const row={peakForceN:round(h.peak),fault:h.fault||''}
+ const row={...outcome,peakForceN:round(h.peak)}
  switch(s.industry.family){
   case 'vise':return {...row,clampN:round(f.press),travelMm:round(1000*f.travel)}
   case 'valve':return {...row,valveDeg:round(f.angle)}

@@ -2,7 +2,7 @@
 // Decode once per document. Each view owns its own GPU objects.
 import {propsFor,organizer} from './props.mjs'
 const cache=new Map()
-const atlas={viseFrame:'vise',viseBar:'vise',viseBoss:'vise',viseJaw:'vise',wrench:'wrench',spanner:'spanner',ratchet:'ratchet',driver:'driver',mug:'tea',saucer:'tea',meter:'meter',journal:'binder',book:'binder',spoon:'spoon'}
+const atlas={board:'board',viseFrame:'vise',viseBar:'vise',viseBoss:'vise',viseJaw:'vise',wrench:'wrench',spanner:'spanner',ratchet:'ratchet',driver:'driver',mug:'tea',saucer:'tea',meter:'meter',journal:'binder',book:'binder',spoon:'spoon'}
 function load(name){
  if(!cache.has(name)){
   const promise=(async()=>{
@@ -37,8 +37,9 @@ export function prime(t){
  const kind=t.kind||(t.family==='carry'?'carry':t.id)
  const list=propsFor(t.room,kind,t)
  if(kind==='drawer')list.push(...organizer(t.room))
+ if(t.family==='gpu')list.push({key:'board'})
  if(t.id==='vise-clamp')for(const key of ['viseFrame','viseJaw','viseBoss','viseBar'])list.push({key})
- const paths=new Set(['vise-clamp','valve-turn','spring-test'].includes(t.id)?slots('bench'):[])
+ const paths=new Set(['vise-clamp','valve-turn','spring-test','gpu-insert','gpu-remove'].includes(t.id)?slots('bench'):[])
  if(['kitchen','home'].includes(t.room))for(const file of slots('oak'))paths.add(file)
  for(const {key} of list)if(Object.hasOwn(atlas,key)){
   paths.add(key+'.mesh.gz')

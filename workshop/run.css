@@ -76,3 +76,8 @@ td.good{color:#176553;font-weight:600}th{background:#eff2ef}#note{font-size:13px
 }
 
 @media(max-width:620px){#field .switch{top:8px;left:8px}#rail #equipment{order:3;width:100%;flex-wrap:wrap}#field .switch button{font-size:13px}}
+
+.motion-note{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);pointer-events:none;width:max-content;max-width:92%;padding:8px 14px;border-radius:9px;color:#fff;background:#1e323cf0;font-size:14px;line-height:1.45}
+.motion-note[data-level=blocked]{background:#714716f5}
+.motion-note[data-level=fault]{background:#8b3528f5}
+.hc-height{font-variant-numeric:tabular-nums}

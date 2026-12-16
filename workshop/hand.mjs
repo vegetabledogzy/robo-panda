@@ -26,6 +26,7 @@ export function controller(config){
    if(!delta)return 0
    for(const i of selected()){
      const a=arms[i]
+     if(a.wrist)a.paired=c.side===2
      if(axis>=3&&a.wrist)a.wrist[axis-3]+=delta
      else a.goal[axis]+=delta
    }
@@ -72,7 +73,7 @@ export function controller(config){
    }
    changed()
  }
- const c={dex:!!rig?.dex,digit,posture,joint,axes,count,enabled,
+ const c={height:config.height,dex:!!rig?.dex,digit,posture,joint,axes,count,enabled,
   actual(j){return rig.actual(axes()[j])},
   target(j){return rig.target(arms[c.active],axes()[j])},
   positions(i,tip=false){return (tip?arms[i].curls:arms[i].digits)||Array(count).fill(arms[i].grip)},side:config.side??0,step:config.step??10,jog,read,grip,bounds,
@@ -183,6 +184,16 @@ export function mount(element,c,bi,surface,delta){
  const tool=btn(detail,bi('工具开关','Tool switch'),()=>c.tool?.toggle())
  tool.disabled=!c.tool
  const info=el(element,'small')
+ info.className='hc-height'
+ const fingersMeasure=update.measure
+ function heights(){
+   const h=c.side===2?[0,1]:[c.side]
+   const mm=fn=>h.map(i=>Math.round(10000*fn(i))/10).join(' / ')
+   const actual=c.height?bi('实际 ','Actual ')+mm(c.height)+' · ':''
+   const line=actual+bi('目标高度 ','Target Z ')+mm(i=>c.read(i,2))+' mm'+(c.step<=2?bi('　慢拖 ×0.2',' · Fine ×0.2'):'')
+   if(info.textContent!==line)info.textContent=line
+ }
+ update.measure=()=>{fingersMeasure?.();if(c.height)heights()}
  function update(){
    pressed(hands,c.side);pressed(choices,sizes.indexOf(c.step))
    dirs.forEach((b,i)=>{const r=c.bounds(i>>1);b.disabled=!r||Math.abs(r[i%2])<1e-8})
@@ -190,8 +201,7 @@ export function mount(element,c,bi,surface,delta){
    if(c.tool)tool.setAttribute('aria-pressed',String(c.tool.on()))
    for(const sync of sliders)sync()
    for(const sync of fingers)sync()
-   const h=c.side===2?[0,1]:[c.side]
-   info.textContent=bi('目标高度 ','Target Z ')+h.map(i=>Math.round(10000*c.read(i,2))/10).join(' / ')+' mm'+(c.step<=2?bi('　慢拖 ×0.2',' · Fine ×0.2'):'')
+   heights()
  }
  let drag
  surface.onpointerdown=e=>{
@@ -214,7 +224,7 @@ export function driver(s,defaults){
  const rotations=defaults.rotation
  const ranges=free?[[-.087,.334],[-.315,s.crossReach],[.024,.235]]:
     [[-.057,.303],[-.272,.277],[defaults.low??.02,defaults.high??.22]]
- return controller({arms:s.arms,rig:s.rig,side:defaults.side,step:defaults.step,stop:s.stop,
+ return controller({arms:s.arms,rig:s.rig,height:free?i=>s.tcp[i][2]:null,side:defaults.side,step:defaults.step,stop:s.stop,
    limits(i,j){
      if(j===6)return fixed&&!i?null:[0,1]
      if(j>=3)return !free&&!i?rotations?.[j-3]:wristBounds[j-3]

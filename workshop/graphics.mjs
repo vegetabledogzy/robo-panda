@@ -1,3 +1,5 @@
+import {boardParts} from './board.mjs'
+import {detail} from './surfaces.mjs'
 import {slot} from './gpu.mjs'
 import {attachBody} from './props.mjs'
 
@@ -34,16 +36,24 @@ export function electronics(s){
    list.get(material).push(new T.Matrix4().makeScale(w,h,d).setPosition(x,y,z))
   }
   const {x,board:y,cradle,halfGap}=slot
+  // Keep controls and contacts available while the CC0 board streams in.
+  // The component proxy and the collision boxes use the same bounds.
+  const fallback=new T.Group();scene.add(fallback)
+  box(x,.153,.00545,.226,.2304,.0109,nylon)
+  box(x,.153,.01146,.225,.2304,.00108,pcb,fallback)
+  plane(x,.153,.01202,.225,.2304,circuit('#1b3f36'),fallback)
+  for(const [x0,y0,x1,y1,z] of boardParts)
+   array(fallback,z>30?cap:nylon,(x0+x1)/2000,(y0+y1)/2000,(z+12)/2000,(x1-x0)/1000,(y1-y0)/1000,(z-12)/1000)
+  detail(T,scene,fallback,'board',1,1,1)
   for(const v of [y,cradle]){
    const board=v===y
-   box(x,v,.006,.242,.152,.012,board?pcb:dark)
-   if(board)plane(x,v,.0121,.241,.151,circuit('#193b37'))
-   else{
+   if(!board){
+    box(x,v,.006,.242,.152,.012,dark)
     plane(x,v,.0121,.229,.14,nylon)
     for(const a of [-1,1])array(scene,cap,x,v+a*.055,.01225,.214,.001,.0002)
    }
    for(const i of [-1,1])for(const j of [-1,1]){
-    const u=x+.111*i,w=v+.066*j
+    const u=x+(board?.106:.111)*i,w=board?.153+.106*j:v+.066*j
     disk(u,w,.0125,.004,.001,metal);array(scene,rubber,u,w,.0131,.005,.001,.0003)
    }
    const socket=board?nylon:blue
@@ -56,16 +66,11 @@ export function electronics(s){
    }
    box(x-.023,v,.022,.003,.008,.008,board?metal:cap)
   }
-  box(.035,.146,.017,.042,.044,.01,nickel)
-  for(let i=0;i<13;i++)array(scene,nickel,.016+i*.00315,.146,.034,.00125,.044,.024)
-  box(.206,.15,.026,.038,.036,.028,metal)
-  for(let i=0;i<3;i++)array(scene,rubber,.2252,.139+.011*i,.026,.0005,.007,.014)
-  for(let i=0;i<6;i++){
-    const u=.032+i*.034
-    array(scene,nylon,u,.054,.0135,.021,.026,.003)
-    array(scene,cap,u,.054,.0151,.015,.018,.0004)
+  // Retainer ears are part of the existing end stops.
+  for(const v of [y,cradle])for(const side of [-1,1]){
+   array(scene,cap,x+.055*side,v,.025,.0058,.0082,.0063)
+   array(scene,nickel,x+.055*side,v,.0282,.003,.006,.0005)
   }
-  for(let i=0;i<8;i++)array(scene,metal,.074+.013*i,.154,.014,.008,.017,.004)
   const g=new T.Group();scene.add(g);listeners.push(attachBody(g,s.d,s.card))
   box(0,-.0128,.037,.168,.0024,.074,edge,g)
   plane(0,-.0141,.037,.166,.072,circuit('#233736'),g).rotation.x=Math.PI/2
@@ -74,25 +79,58 @@ export function electronics(s){
     for(let i=0;i<count;i++)for(const sign of [-1,1])
      array(g,brass,offset-width/2+.001+.002*i,.00103*sign,-.005,.00145,.00012,.0084)
   }
-  box(0,-.004,.037,.166,.015,.074,nylon,g)
-  for(let i=0;i<64;i++)array(g,nickel,-.080+i*.00253,-.003,.037,.00135,.014,.0738)
-  for(const sign of [-1,1]){
-    const u=.041*sign
-    disk(u,.004,.037,.036,.004,rubber,g).rotation.x=Math.PI/2
-    ring(u,.011,.037,.033,.0015,cap,g).rotation.x=Math.PI/2
-    for(let j=0;j<11;j++){
-     const a=j*Math.PI*2/11
-     const blade=put(new T.SphereGeometry(1,12,6),cap,u+.020*Math.cos(a),.009,.037+.020*Math.sin(a),g)
-     blade.scale.set(.013,.002,.004);blade.rotation.y=-a-.32
-    }
-    disk(u,.010,.037,.01,.008,nylon,g).rotation.x=Math.PI/2
-    disk(u,.0141,.037,.005,.00025,metal,g).rotation.x=Math.PI/2
-    box(.082*sign,0,.037,.004,.028,.074,nickel,g)
+  // Extruded dual-fan cowl with clipped corners and open bores. All
+  // dimensions fit the 168 × 28 × 74 mm collision envelope.
+  box(0,-.0094,.037,.165,.004,.073,nylon,g)
+  for(let i=0;i<78;i++)array(g,nickel,-.080+i*.00208,-.002,.037,.00063,.011,.0735)
+  const graphite=mat('#3f4a50',.28,.65),aluminium=mat('#c1c6c6',.29,.82)
+  const shroud=new T.Shape()
+  shroud.moveTo(-.076,.001)
+  for(const [a,b] of [[.076,.001],[.082,.007],[.082,.067],[.076,.073],[-.076,.073],[-.082,.067],[-.082,.007]])shroud.lineTo(a,b)
+  shroud.closePath()
+  for(const u of [-.04,.04]){
+   const hole=new T.Path()
+   hole.absarc(u,.037,.0335,0,2*Math.PI,true)
+   shroud.holes.push(hole)
   }
-  box(0,0,.091,.064,.024,.034,rubber,g)
+  const cowl=new T.ExtrudeGeometry(shroud,{depth:.0082,bevelEnabled:true,bevelSize:.00048,bevelThickness:.00048,bevelSegments:2,curveSegments:36})
+  put(cowl,graphite,0,.01345,0,g).rotation.x=Math.PI/2
+  // Swept impeller blades with changing pitch from hub to outer edge.
+  const vtx=[],tri=[]
+  for(let j=0;j<11;j++)for(let k=0;k<=12;k++){
+   const t=k/12,r=.0087+.0233*t,phi=2*Math.PI*j/11+.55*t*t
+   for(let l=0;l<=3;l++){
+    const a=phi+(l/3-.5)*(.39+.08*t),n=vtx.length/3
+    vtx.push(r*Math.cos(a),.0086+.004*(l/3-.5)*(1.55-t)+.00065*Math.sin(l*Math.PI/3),r*Math.sin(a))
+    if(k&&l)tri.push(n-5,n-1,n,n-5,n,n-4)
+   }
+  }
+  const impeller=new T.BufferGeometry()
+  impeller.setAttribute('position',new T.Float32BufferAttribute(vtx,3))
+  impeller.setIndex(tri);impeller.computeVertexNormals()
+  const blades=mat('#20272e',.33,.27,{side:T.DoubleSide})
   for(const sign of [-1,1]){
-   array(g,blue,.029*sign,0,.091,.005,.0241,.0341)
-   for(let i=0;i<16;i++)array(g,cap,-.0225+.003*i,sign*.012,.091,.001,.00025,.024)
+   const u=.040*sign
+   put(impeller,blades,u,0,.037,g)
+   ring(u,.0132,.037,.034,.00063,nickel,g).rotation.x=Math.PI/2
+   disk(u,.008,.037,.0097,.01,nylon,g).rotation.x=Math.PI/2
+   disk(u,.0131,.037,.008,.0004,graphite,g).rotation.x=Math.PI/2
+   ring(u,.0133,.037,.0065,.00024,aluminium,g).rotation.x=Math.PI/2
+   box(.083*sign,0,.037,.002,.028,.074,nickel,g)
+   for(const z of [.009,.065]){
+    disk(.074*sign,.0137,z,.0021,.00055,aluminium,g).rotation.x=Math.PI/2
+    array(g,nylon,.074*sign,.014,z,.0028,.0001,.0005)
+   }
+  }
+  // Fixed pickup saddle with contrasting edges, grip ribs and recessed bolts.
+  box(0,0,.091,.064,.0228,.034,graphite,g)
+  for(const sign of [-1,1]){
+   array(g,aluminium,.029*sign,0,.091,.005,.024,.034)
+   array(g,rubber,0,sign*.01156,.091,.052,.0004,.031)
+   for(let i=0;i<20;i++)array(g,cap,-.02375+.0025*i,sign*.01186,.091,.00085,.00024,.026)
+   disk(.020*sign,0,.1077,.0039,.00065,aluminium,g)
+   put(new T.CylinderGeometry(.002,.002,.0004,6),nylon,.020*sign,0,.1079,g).rotation.x=Math.PI/2
+   for(const h of [-1,1])array(g,aluminium,0,h*.01186,.091+sign*.012,.018,.00027,.001)
   }
   for(const [parent,types] of repeated)for(const [material,list] of types){
     const mesh=new T.InstancedMesh(new T.BoxGeometry(1,1,1),material,list.length)

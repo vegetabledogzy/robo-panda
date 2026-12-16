@@ -90,6 +90,36 @@ try{
    s.step(300);assert(!s.passed)
    assert.equal(s.props.length,5)
    if(s.card){
+    const side=s.side,arm=s.arms[side],other=1-side
+    const code=()=>readings(s).reason
+    const reset=()=>{s.reset();hit(side?'Right':'Left');hit(40);s.step(300)}
+    // Two full downward clicks used to leave the servo stuck at 88.6 mm.
+    act('Z− Lower',2)
+    assert.equal(code(),side?'blocked-R-Z-neg':'blocked-L-Z-neg')
+    assert(s.history.stops===1&&Math.abs(arm.goal[2]-s.tcp[side][2])<.001)
+    const z=s.tcp[side][2],otherX=s.tcp[other][0]
+    act('Stop')
+    hit(side?'Left':'Right');act('X+ Forward')
+    assert(s.tcp[other][0]-otherX>.038,'other arm cannot be locked by a stale error')
+    hit(side?'Right':'Left');hit(.5);act('Z+ Raise')
+    assert(s.tcp[side][2]>z+.0003&&!arm.blocked,'fine retreat cancelled')
+    hit(40);act('Z− Lower',2);act('Z+ Raise')
+    assert(s.tcp[side][2]>.13&&!arm.blocked&&!s.passed)
+    reset();act('Close');assert.equal(code(),'missed-grip');act('Open')
+    assert.equal(code(),'no-grip')
+    // Queue two jogs before any simulation step, as in rapid mouse input.
+    hit('Z− Lower');hit('Z− Lower');s.step(650)
+    assert(arm.blocked&&!s.history.fault)
+    hit(10);act('Z+ Raise',2);act('Close')
+    assert(s.frame.held)
+    hit(40);act('Z+ Raise')
+    act(side?'Y− Left':'Y+ Right',5);act('Z− Lower')
+    assert(s.frame.inside)
+    act('Open');act('Z+ Raise',1,850)
+    assert(s.passed&&!code()&&readings(s).stops===1)
+    console.log('PASS jam, independent arm, fine retreat, missed grip and same-trial recovery',id)
+    reset()
+
     const across=s.side?'Y− Left':'Y+ Right'
     const lift=()=>{act('Z− Lower');act('Close');assert(s.frame.held);act('Z+ Raise');assert(s.history.cleared)}
     lift();act(across,5);assert(s.history.aligned)
@@ -102,14 +132,29 @@ try{
      const trial={...h};assessCard(trial,{...s.frame,...change});assert(!trial.passed)
     }
     console.log('PASS',id,(s.frame.depth*1000).toFixed(2),'mm',s.frame.lean.toFixed(3),'deg')
-    s.reset();lift()
+    reset();lift()
+    if(!side){
+     // A side load may alternate pad forces. Recover without a reset.
+     act(across,5);hit(10);act('X+ Forward');hit(40);act('Z− Lower')
+     assert(s.frame.rim&&!s.history.lost&&!s.passed)
+     assert.equal(code(),'rim-contact')
+     act('Z+ Raise');hit(10);act('X− Back');hit(40);act('Z− Lower')
+     hit(10);act('Z− Lower')
+     assert(s.history.seated)
+     act('Open');hit(40);act('Z+ Raise',1,850)
+     assert(s.passed)
+     console.log('PASS realign after striking slot edge')
+     reset();lift()
+    }
     if(s.side){
-     act(across,5);act('Open');act('Z+ Raise');assert(s.history.lost&&!s.passed)
+     act(across,5);act('Open');act('Z+ Raise');assert(s.history.lost&&!s.passed);assert.equal(code(),'card-lost')
     }else{
      act(across,5);hit(10);act('X+ Forward');act('Z− Lower',4)
      assert(!s.frame.onTarget&&!s.history.seated)
      act('Open');act('Z+ Raise',4);assert(!s.passed)
     }
+    reset()
+    assert(!s.history.stops&&!arm.blocked&&!readings(s).fault)
    }else{
     if(id==='cafe-offset'){
      hit('Left');hit(10);act('Y+ Right',2);hit('Right');act('Y− Left',2)

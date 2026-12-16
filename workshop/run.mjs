@@ -1,3 +1,4 @@
+import {explain} from './feedback.mjs'
 import {ready} from './runtime.mjs'
 import {prime} from './surfaces.mjs'
 import {pickerFor,prepareScene,readHardware} from './robots.mjs'
@@ -79,10 +80,12 @@ function showReport(visible){
  for(const v of ['#',bi('任务','Task'),'ID',bi('结果','Status'),bi('得分','Score'),bi('耗时','Time'),bi('重试','Retries'),bi('设备','Hardware')])element(h,'th',v);
  for(const t of r.rows){
   const tr=element($('rows'),'tr',''),pass=t.score===100;
-  if(t.peakForceN!==undefined)tr.dataset.sensors=JSON.stringify(Object.fromEntries(Object.entries(t).filter(([k])=>['peakForceN','clampN','travelMm','valveDeg','strokeMm','holdMs','fault'].includes(k))));
+  if(t.reason!==undefined||t.peakForceN!==undefined)tr.dataset.sensors=JSON.stringify(Object.fromEntries(Object.entries(t).filter(([k])=>['peakForceN','clampN','travelMm','valveDeg','strokeMm','holdMs','fault','reason','stops','depthMm','tiltDeg'].includes(k))));
   const state=t.status==='pending'?bi('待做','Pending'):t.status==='skipped'?bi('跳过','Skipped'):pass?bi('通过','Passed'):bi('未通过','Failed');
   for(const v of [t.order,t.title,t.id,state,t.score===''?'—':t.score,t.seconds===''?'—':t.seconds+' s',t.resets,t.robot?t.robot+' / '+t.hand:'—'])element(tr,'td',v);
   if(pass)tr.children[3].className='good'
+  else if(t.reason)element(tr.children[3],'small',' · '+explain(t.reason,bi))
+
  }
 }
 const counter=()=>records.length+1+' / '+list.length;

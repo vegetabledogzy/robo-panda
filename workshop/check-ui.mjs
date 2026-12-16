@@ -56,17 +56,22 @@ console.log('PASS embedded practice adapter and simulator syntax')
 const three=new URL('.local/practice-three.mjs',root)
 writeFileSync(three,archive().files.three)
 const lib=await import(three)
-for(const name of ['mug','saucer','meter','journal','book','spoon','wrench','driver','ratchet','spanner','viseFrame','viseJaw','viseBar','viseBoss']){
+for(const name of ['board','mug','saucer','meter','journal','book','spoon','wrench','driver','ratchet','spanner','viseFrame','viseJaw','viseBar','viseBoss']){
  const bytes=gunzipSync(await asset('workshop/textures/'+name+'.mesh.gz'))
  const geo=unpack(lib,bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength))
  for(const a of Object.values(geo.attributes))assert(a.array.every(Number.isFinite))
  assert(geo.index.array.every(i=>i<geo.attributes.position.count))
  geo.computeBoundingBox()
- if(name.startsWith('vise'))assert(geo.boundingBox.max.z-geo.boundingBox.min.z>.003&&geo.boundingBox.max.z<.5)
+ if(name==='board'){
+  assert(geo.boundingBox.max.z>.052&&geo.boundingBox.max.z<.054)
+  const pos=geo.attributes.position
+  for(let i=0;i<pos.count;i++)if(pos.getZ(i)>.0122&&Math.abs(pos.getX(i)-.12)<.089)
+   assert(Math.abs(pos.getY(i)-.1)>=.020,'connector obstructed by a board component')
+ }else if(name.startsWith('vise'))assert(geo.boundingBox.max.z-geo.boundingBox.min.z>.003&&geo.boundingBox.max.z<.5)
  else assert(Math.abs(geo.boundingBox.min.z)<1e-6&&Math.abs(geo.boundingBox.max.z-1)<1e-6)
  geo.dispose()
 }
-for(const key of ['tea','binder','meter','spoon','oak','bench','vise','driver','wrench','spanner','ratchet']){
+for(const key of ['board','tea','binder','meter','spoon','oak','bench','vise','driver','wrench','spanner','ratchet']){
  for(const slot of ['arm','nor_gl',['oak','bench'].includes(key)?'Diffuse':'diff']){
   const data=await asset('workshop/textures/'+key+'_'+slot+'.jpg')
   assert.equal(data.readUInt16BE(0),0xffd8)
@@ -74,7 +79,7 @@ for(const key of ['tea','binder','meter','spoon','oak','bench','vise','driver','
   assert.equal(webp.toString('ascii',8,12),'WEBP')
  }
 }
-console.log('PASS 14 meshes and 33 material maps')
+console.log('PASS 15 meshes and 36 material maps')
 let meshes=0,world
 class Renderer{
  shadowMap={}

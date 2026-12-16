@@ -36,6 +36,20 @@ The 2 ms MuJoCo model uses an ideal 8 mm/rev lead constraint with friction, a pa
 3. 在画面中拖动机械臂。倒水时先把壶移近杯子，打开「高度、腕部和夹爪」，用偏航对准杯口，再慢慢把滚转调成负角度。松开滑块后手腕会保持当前角度。观察流量和杯内水量，提前往回转，最后调回 0°。擦拭时先降低高度到擦垫接触桌面，再来回拖动。折叠时两臂已经夹住近侧两角，先抬起，再向远端送。看完示范，点「自己试试」从初始状态开始。
 4. 完成后点「提交本题」，自动进入下一题。可以随时「看结果」或「继续」。查看逐题表，点「复制汇报」或「下载 CSV」。结果留在浏览器中。
 
+## 受阻后怎么继续
+
+[装入显卡](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=gpu-insert) 和 [取出显卡](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=gpu-remove) 都可以切到侧视。观察两指的黑色垫片，让它们对准显卡顶部的夹块。夹稳再提起，确认已入槽再松开。
+
+| 看到的情况 | 可以做什么 |
+| --- | --- |
+| 下降受阻 | 看实际高度，按 Z+ 退回。用小步长重新对准。单臂受阻时，另一只手仍可操作。 |
+| 夹空或只有单侧接触 | 松开，调整位置，再夹一次。 |
+| 卡边顶到槽口 | 保持夹持，抬到槽口上方，修正偏移后再下降。 |
+| 已入槽但还没通过 | 确认已经坐稳，松开并撤手，等显卡静止。 |
+| 显示「请重试」 | 本次已触发判负条件。可提交保留记录，或点重试重置场景。 |
+
+练习结果的 CSV 用 `reason` 记录提交时尚未通过的原因，`fault` 记录已触发的判负条件。工位的 `stops` 只统计运动受阻的次数。显卡题还记录 `depthMm` 和 `tiltDeg`。受阻后完成任务仍可得满分。标准 48 题的判分不变。
+
 ## 桌面上还有别的东西
 
 同一题的摆放可复现。桌面物件先避开任务的起点、落点和夹爪空间，再在附近找位置。桌上有些物件会被碰动，题目没有要求时无需收拾它们。餐桌题仍要把原有的指定干扰物留在原位。
@@ -75,7 +89,7 @@ The jug is rigidly mounted at the gripper. The receiving cup is a free body with
 
 ## 如何汇报
 
-当前练习版本为 `practice-5`，共 107 个任务 ID、41 种题型。
+当前练习版本为 `practice-5.1`，共 107 个任务 ID、41 种题型。
 
 | 来源 | 数量 | 内容 |
 | --- | ---: | --- |
@@ -129,3 +143,9 @@ PANDA_AGENT=http://127.0.0.1:9000/act npm run bench:workshop -- --set field --la
 - MuJoCo 推进双臂关节、刚体碰撞、滑轨和工具接触。新题从已夹住工具或衣角的状态开始，主要考察持续控制。倾倒根据实际腕角、余量、液滴轨迹和杯口相交计量。布料用带固定远端和接触平面的粒子约束网格，近端跟随两个实际夹爪位置。污渍和轨迹按表面覆盖估算。这些是简化模型，不用于流体力学、布料参数或工业工艺标定。
 - 装配间隙、容器尺寸、目标量、布料尺寸和污渍分布见 [tasks.mjs](tasks.mjs)。同类型新布局需设置唯一 ID、动作和场景。新机制在 [engine.mjs](engine.mjs) 增加物理与判分，在 [view.mjs](view.mjs) 和 [controls.mjs](controls.mjs) 接入视图和控件，并在 [demo.mjs](demo.mjs) 添加普通控制指令轨迹。变更评分或已发布的布局时更新 [library.mjs](library.mjs) 中的版本及回归用例。
 - 复用原有任务时，[scene.html](scene.html) 只在当前练习窗口装载对应的布局和判分。原有单文件、盲测页面和历史记录不参与写入。杯、盘、碗的可视网格和纹理由 Poly Haven 的 [Tea Set 01](https://polyhaven.com/a/tea_set_01) 和 [Wooden Bowl 02](https://polyhaven.com/a/wooden_bowl_02) 适配，许可 CC0。渲染网格不改变原始碰撞形状。其余来源见 [NOTICE](../NOTICE.md)。
+
+## Recovering after contact
+
+The workstation stops a blocked motion and cancels its queued travel. A paired translation stops both hands. Jog away from the obstruction and realign. A blocked move is recoverable. A recorded fault persists until retry. A submitted attempt can have a reason without a fault, for example `no-grip` or `not-clear`.
+
+Card contacts are sampled every 2 ms. The loss check allows four samples without a bilateral grip, up to 25 while a fixture still bears load and the measured parallel pads enclose the pickup block. Pickup, alignment and seating still require simultaneous contact on both sides of the same hand. A real drop, edge contact by the robot, excessive tilt or a force limit violation invalidates the attempt. The board and fixture approximations are documented in [Workshop materials](textures/README.md).

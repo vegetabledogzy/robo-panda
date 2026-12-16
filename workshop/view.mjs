@@ -124,7 +124,7 @@ export function view(T,canvas,s,skin){
   }
   const surface=mat('#ffffff',industrial?.68:.59,industrial?.12:.02,{map})
   if(['kitchen','home'].includes(t.room))wood(T,surface)
-  if(s.industry)benchFinish(T,surface)
+  if(s.industry||s.card)benchFinish(T,surface)
   return surface
  }
  box(.035,0,-.028,1.14,1.73,.056,worktop())

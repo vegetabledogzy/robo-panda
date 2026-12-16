@@ -1,6 +1,6 @@
 import {jobs} from './industry.mjs';
 import {tasks,classify,rooms,skills} from './tasks.mjs';
-export const version='practice-5';
+export const version='practice-5.1';
 export const fieldTasks=Object.freeze(['vise-clamp','valve-turn','spring-test','pour','wipe','fold','cabinet','insert','seal','gpu-insert','cafe-offset']);
 export function library(base,english=false){
  const tr=(a,b)=>english?b:a;
@@ -17,7 +17,7 @@ export function library(base,english=false){
    '分别对准两个把手，端起偏重的托盘。越过挡条，放稳再松手抬起。','Line up both hands with the handles. Lift the uneven load over the rail, set it on the mat and withdraw.']
  ].map(([id,room,skill,family,zh,en,a,b])=>({
   id,source:'station',room,skills:[skill],family,title:tr(zh,en),rule:tr(a,b),
-  hint:family==='gpu'?['断电练习台，螺丝和锁扣已解除。夹住顶部黑色夹块，先竖直提起。侧视看深度。','Power off, fasteners released. Grip the black top block. Lift straight up. Check depth from the side.']:
+  hint:family==='gpu'?['用侧视图让指尖对准顶部带细纹的夹块，夹稳后竖直提起。碰到槽边时先抬起，再用小步长对齐。','Use Side to center the pads on the ribbed top block. Grip and lift vertically. If the edge catches, lift and realign with smaller steps.']:
    ['夹住两侧把手后选双臂，两手会一起移动。','Grip both handles. Select Both to move the hands together.']
  }));
  for(const [id,t] of Object.entries(jobs)){

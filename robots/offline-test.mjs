@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 const html=readFileSync('.local/counter-serve/robo-panda-dev.html','utf8')
 assert(!html.includes('<script src=')&&!html.includes('rel="preload"'))
 assert(Buffer.from(html.match(/id="pack" type="application\/octet-stream">([^<]+)/)[1],'base64').equals(readFileSync('workshop/start-v1.gz')))
-assert.equal([...html.matchAll(/id="asset-[^"]+\.webp"/g)].length,33)
+assert.equal([...html.matchAll(/id="asset-[^"]+\.webp"/g)].length,36)
 const code=Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g),m=>m[1])
 const {imports}=JSON.parse(html.match(/<script type="importmap">(.*?)<\/script>/s)[1])
 const entry=html.match(/<script type="module">import "(.*?)"/)[1]
