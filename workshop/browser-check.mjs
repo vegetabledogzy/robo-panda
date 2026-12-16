@@ -49,21 +49,23 @@ try{
   const {view}=await import('./view.mjs')
   const {example}=await import('./demo.mjs')
   const {tasks}=await import('./tasks.mjs')
+  const {materialsReady}=await import('./surfaces.mjs')
   const rt=await ready(),canvas=document.querySelector('canvas')
   let s,vis,go
-  window.start=id=>{
+  window.start=async id=>{
    vis?.dispose();s?.dispose()
    const task=tasks.find(t=>t.id===id)||{id,source:'station',family:'gpu'}
    const state=openTask(task,rt)
    s=state.s;vis=view(rt.T,canvas,s,state.skin)
    if(s.id==='pour')go=example(s)
+   await materialsReady()
   }
   window.capture=(time,cam)=>{
    while(s.time<time&&!go())s.step(5)
    vis.camera(cam);vis.render()
    return {jpg:canvas.toDataURL('image/jpeg',.94).split(',')[1],ml:s.volume,score:s.score,time:s.time}
   }
-  window.start('pour')
+  await window.start('pour')
  })
  const snap=async(name,time=0,cam=0)=>{
   const {jpg,...values}=await page.evaluate(([time,cam])=>window.capture(time,cam),[time,cam])

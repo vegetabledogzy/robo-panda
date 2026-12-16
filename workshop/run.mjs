@@ -1,3 +1,4 @@
+import {prime} from './surfaces.mjs'
 import {pickerFor,prepareScene,readHardware} from './robots.mjs'
 import {library,resolve,version,summary,pretty,csv,copy,runURL} from './library.mjs';
 import {rooms,skills} from './tasks.mjs';
@@ -97,6 +98,7 @@ async function load(){
  const status=element(root,'p',bi('正在准备机械臂…','Loading the arms…'));
  try{
   const [{ready},{setup}]=await Promise.all([import('./runtime.mjs'),import('./controls.mjs')]);
+  prime(t)
   const runtime=await prepareScene(await ready(n=>status.textContent='MuJoCo　'+(n/1e6).toFixed(1)+' MB'),t,hw);
   if(epoch!==token)return;
   current=setup(root,t,runtime,(score,seconds,panel)=>record('submitted',score,seconds,panel),retry);

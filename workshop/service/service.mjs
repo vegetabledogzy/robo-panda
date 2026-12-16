@@ -1,3 +1,4 @@
+import {prime} from '../surfaces.mjs'
 import {trial} from '../specimen.mjs'
 import {pickerFor,prepareScene,readHardware} from '../robots.mjs'
 import {ready} from '../runtime.mjs'
@@ -26,6 +27,7 @@ async function show(){
  field.className='empty';field.textContent=bi('正在准备机械臂…','Preparing the robot…')
  $('last').textContent=''
  try{
+  prime(t)
   const runtime=await prepareScene(await ready(),t,hw)
   if(n!==token)return
   controller=setup(field,t,runtime,(score,seconds)=>{

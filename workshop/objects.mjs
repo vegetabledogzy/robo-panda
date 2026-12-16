@@ -140,9 +140,15 @@ export function drawProps({T,scene,put,box,mat,sheet,metal,rubber,brass,dark,lis
     c.globalAlpha=.72;for(const y of [12,20,236,244])c.fillRect(0,y,256,3)
    })
   }else if(key==='samples'){
-   block(0,0,14,108,62,28,green)
+   block(0,0,3,108,62,6,dark)
+   for(const u of [-49,49])block(u,0,14,4,58,24,metal)
+   block(0,0,25,108,62,5,al)
    for(let i=-2;i<=2;i++)for(const j of [-1,1]){
-    disc(20*i,14*j,38,7,20,amber);disc(20*i,14*j,50,8,8,i===-1?orange:paper)
+    const u=20*i,v=14*j
+    disc(u,v,27,7.2,41,amber);disc(u,v,27.6,8.4,1,dark)
+    disc(u,v,36,7.35,11,paper);disc(u,v,44,7.5,2,al)
+    disc(u,v,49.5,7.9,8,i===-1?orange:navy)
+    disc(u,v,53.6,6,.6,al);disc(u,v,54,3.6,.45,rubber)
    }
   }else if(key==='caliper'){
    block(0,7,2,168,14,4,metal)
@@ -197,11 +203,37 @@ export function drawProps({T,scene,put,box,mat,sheet,metal,rubber,brass,dark,lis
    disc(0,0,66,19,2,brass);turn([[0,67],[16,67],[22,73],[23,83],[19,91],[9,96],[0,96]],amber);disc(0,0,99,5,6,brass)
   }else{
    const tin=key==='tin',flask=key==='thermos',r=A-1,end=H-(flask?25:11)
-   turn([[0,0],[r-2,0],[r,3],[r,end-7],[r-(tin?0:4),end],[0,end]],tin?al:flask?green:amber)
-   if(!flask)disc(0,0,end*.49,r+.16,end*.62,paper)
-   disc(0,0,end*.18,r+.25,2,tin?orange:metal);disc(0,0,end,r-3,4,dark)
-   lid(A,end+1,H-end-1,flask?al:tin?navy:rubber)
-   if(tin)disc(0,0,H+.15,18,.3,brass)
+   const wall=tin?al:flask?green:mat('#522e20',.18,.09)
+   turn([[0,1],[r-4,0],[r-2,.3],[r,2],[r,4],[r,end-9],[r-.8,end-6],
+    [r-(tin?0:4),end-3],[r-(tin?0:4),end],[0,end]],wall)
+   if(!flask){
+    const lab=s.task?.room==='lab'
+    const {map,c}=sheet(512)
+    c.fillStyle=tin?'#e7dec9':'#e6e3d8';c.fillRect(0,0,512,512)
+    c.fillStyle=tin?'#263f36':'#433d36'
+    c.fillRect(0,18,512,4);c.fillRect(0,490,512,5)
+    c.textAlign='center';c.font='600 39px Arial'
+    c.fillText(lab?'SAMPLE':tin?'SENCHA':'EARL GREY',256,177)
+    c.font='24px Arial';c.fillText(lab?'LOT   0'+(index+2):tin?'GREEN TEA':'BLACK TEA',256,240)
+    c.fillRect(183,294,146,2)
+    c.font='22px Arial';c.fillText(lab?'100 mL':tin?'60 g':'80 g',256,379)
+    const band=put(new T.CylinderGeometry(r+.12,r+.12,end*.62,64,1,true,.22,2.7).rotateX(Math.PI/2),
+     mat('#ffffff',.81,0,{map}),0,0,end*.49,model)
+    band.castShadow=false
+   }
+   disc(0,0,end,r-3,4,dark)
+   const cap=flask?al:tin?mat('#72716a',.36,.74):mat('#252726',.45,.24)
+   lid(A,end+1,H-end-1,cap)
+   turn([[A-5,H+.15],[A-4,H+.65],[A-3,H+.63],[A-2,H]],cap)
+   if(!flask){
+    const ridges=new T.InstancedMesh(new T.BoxGeometry(.65,.68,H-end-4),cap,84)
+    const matrix=new T.Matrix4()
+    for(let i=0;i<84;i++){
+     const a=i*Math.PI/42
+     ridges.setMatrixAt(i,matrix.makeRotationZ(a).setPosition(A*Math.cos(a),A*Math.sin(a),(end+H)/2))
+    }
+    model.add(ridges)
+   }
   }
  }
 }

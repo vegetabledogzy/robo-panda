@@ -1,5 +1,6 @@
 // CC0 asset sources and axis conversions are listed in textures/README.md.
 // Decode once per document. Each view owns its own GPU objects.
+import {propsFor,organizer} from './props.mjs'
 const cache=new Map()
 const atlas={mug:'tea',saucer:'tea',meter:'meter',journal:'binder',book:'binder',spoon:'spoon'}
 function load(name){
@@ -23,6 +24,26 @@ function load(name){
  }
  return cache.get(name)
 }
+// Start this layout's assets alongside the simulator download. Image errors
+// leave the matching proxy visible, without interrupting the control loop.
+const slots=key=>[key==='oak'?'Diffuse':'diff','nor_gl','arm'].map(field=>key+'_'+field+'.jpg')
+export function prime(t){
+ if(typeof Image==='undefined')return
+ const kind=t.kind||(t.family==='carry'?'carry':t.id)
+ const list=propsFor(t.room,kind,t)
+ if(kind==='drawer')list.push(...organizer(t.room))
+ const paths=new Set()
+ if(['kitchen','home'].includes(t.room))for(const file of slots('oak'))paths.add(file)
+ for(const {key} of list)if(Object.hasOwn(atlas,key)){
+  paths.add(key+'.mesh.gz')
+  for(const file of slots(atlas[key]))paths.add(file)
+ }
+ return Promise.allSettled([...paths].map(load))
+}
+export async function materialsReady(){
+ await Promise.all([...cache.values()])
+ await new Promise(resolve=>requestAnimationFrame(resolve))
+}
 export function unpack(T,bytes){
  const [n,count]=new Uint32Array(bytes,0,2)
  if(8+32*n+2*count!==bytes.byteLength)throw Error('Invalid mesh length')
@@ -35,7 +56,7 @@ export function unpack(T,bytes){
 }
 async function maps(T,key){
  const oak=key==='oak'
- const [d,n,a]=await Promise.all([oak?'Diffuse':'diff','nor_gl','arm'].map(field=>load(key+'_'+field+'.jpg')))
+ const [d,n,a]=await Promise.all(slots(key).map(load))
  const tex=image=>{
   const m=new T.Texture(image)
   m.flipY=oak;m.anisotropy=4;m.wrapS=m.wrapT=T.RepeatWrapping
