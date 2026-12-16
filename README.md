@@ -30,7 +30,7 @@
 
 ## Tabletop and multi-arm evaluation
 
-[**Start six household tasks**](https://vegetabledogzy.github.io/robo-panda/tabletop/?lang=en&panel=xyz)　·　[**Local and Linux tutorial**](evaluation/README.md)　·　[**中文图解**](https://vegetabledogzy.github.io/robo-panda/tabletop/guide.html?lang=zh)　·　[**中文安装教程**](evaluation/README.zh-CN.md)
+[**Guided practice**](https://vegetabledogzy.github.io/robo-panda/tabletop/learn.html?lang=en)　·　[**Six household tasks**](https://vegetabledogzy.github.io/robo-panda/tabletop/?lang=en&panel=xyz)　·　[**Local and Linux tutorial**](evaluation/README.md)　·　[**中文图解**](https://vegetabledogzy.github.io/robo-panda/tabletop/guide.html?lang=zh)　·　[**中文安装教程**](evaluation/README.zh-CN.md)
 
 | [Tabletop in Chrome](https://vegetabledogzy.github.io/robo-panda/tabletop/?lang=en&panel=xyz) | [Local MuJoCo console](evaluation/README.md#native) |
 | --- | --- |

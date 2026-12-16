@@ -4,20 +4,26 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="../media/mark.svg">
 <title>robo-panda · Tabletop</title>
-<style>body{margin:0;background:#14202a;color:#f3faf9;font:16px system-ui}main{height:98vh;display:grid;place-content:center;text-align:center}a{color:#82e1c0;text-underline-offset:4px}h2{margin:0}p{font-size:14px;color:#c5d8de}
-progress{accent-color:#82e1c0;width:100%;height:9px}nav{font-size:13px;display:flex;justify-content:center;gap:20px;margin-top:22px}</style>
+<link id="skin" rel="stylesheet" href="./console.css">
 </head>
-<body>
+<body id="boot">
 <main>
-<h2>robo-panda · Tabletop</h2>
+<h2><img src="../media/mark.svg" width="36" alt="">robo-panda</h2>
 <p id="status">Loading MuJoCo…　正在加载仿真…</p>
 <progress id="download" aria-label="MuJoCo download"></progress>
-<nav><a href="" id="retry">Retry · 重试</a><a href="../bench.html">Back to lobby · 返回大厅</a></nav>
+<nav><a href="" id="retry">Retry · 重试</a><a id="home" href="../bench.html">Back to lobby · 返回大厅</a></nav>
 </main>
 <script type="module">
 const status=document.getElementById('status'),bar=document.getElementById('download');
 const params=new URLSearchParams(location.search||location.hash.slice(1));
 const zh=(params.get('lang')||navigator.language).startsWith('zh');
+const lang=zh?'zh':'en';
+document.documentElement.lang=lang;
+document.getElementById('retry').textContent=zh?'重试':'Retry';
+const home=document.getElementById('home');
+home.textContent=zh?'返回首页':'Home';
+home.href='../bench.html?lang='+lang;
+status.textContent=zh?'准备机械臂…':'Preparing the arms…';
 async function launch(){
  const query=new URLSearchParams({blind:1,n:6,limit:300,lang:zh?'zh':'en',
    by:params.get('by')==='agent'?'agent':'human',panel:params.get('panel')==='xyz'?'xyz':'drag'});
@@ -26,6 +32,10 @@ async function launch(){
  document.getElementById('retry').href=location.href;
  const [{scenePage},{install,goals}]=await Promise.all([import('../src/loader.js'),import('./scene.mjs')]);
  const page=await scenePage(status,bar,zh);
+ page.head.append(document.getElementById('skin').cloneNode());
+ const mark=page.createElement('img');
+ mark.src='../media/mark.svg';mark.alt='';
+ page.querySelector('.brand svg').replaceWith(mark);
  const script=document.createElement('script');
  script.type='module';
  const entry=page.querySelector('script[type=module]');

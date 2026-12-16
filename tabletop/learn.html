@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../media/mark.svg">
+<title>robo-panda · First lift</title>
+<link id="skin" rel="stylesheet" href="./console.css">
+<style id="tutor">
+body header{justify-content:space-between}
+header a{color:var(--teal);font-weight:600;text-decoration:none;font-size:14px}
+header .row{gap:18px}#againLift{border:1px solid var(--line);background:white}
+#nav,#instructions,#history,#finish,.state,.guide,#fine,#arms,#panel .row:has(#zero),#rotations,#helpText,#panel hr,#pinch,#stepKeys button:not(#mm50){display:none!important}
+#infoBox{order:-2;background:none;padding:0}
+#infoBox #brief{display:block;font:600 12px ui-monospace,monospace;letter-spacing:.05em;color:var(--teal);text-transform:uppercase}
+#infoBox #rule{font-size:clamp(18px,1.5vw,24px);line-height:1.28;color:var(--ink);font-weight:650;margin:10px 0;letter-spacing:-.02em}
+#progressBars{display:flex;gap:5px;margin:11px 0}
+#progressBars i{height:4px;border-radius:5px;background:#dfe9e4;flex:1}
+#progressBars i.reached{background:var(--teal)}
+#cue{font-size:14px;min-height:3.2em;line-height:1.55;color:var(--soft)}
+#nextLink{margin:12px 0 3px;background:var(--pine);color:white;text-align:center;padding:12px 10px;border-radius:10px;font-size:15px;text-decoration:none;font-weight:600;display:block}
+body.xyz #panel{padding:clamp(14px,2.2vw,30px);gap:clamp(10px,1.6vh,18px)}
+#panel .eyes{pointer-events:none}
+#panel .eye{height:clamp(94px,15vh,144px)}
+#panel #stepKeys #mm50{background:#edf4ef;color:var(--teal);border:0;opacity:1}
+#panel #jogKeys{grid-template-rows:repeat(3,40px);gap:8px}
+#panel #jawKeys{gap:10px}
+#panel #jawKeys button{padding:10px 14px;font-size:14px}
+#panel button:disabled:not(#mm50){background:#f4f6f5;color:#71817b;border:1px solid #e5ebe8;box-shadow:none;opacity:.78}
+#panel #jogKeys button.next,#panel #jawKeys button.next{background:var(--pine);color:#fff;outline:3px solid #f5ad72;outline-offset:2px;border-color:transparent}
+#panel #grip{padding-top:15px}
+#panel a:focus-visible,header a:focus-visible,#panel button.next:focus-visible{outline:3px solid #ed692d;outline-offset:3px}
+@media(max-height:740px){body.xyz #panel{padding:13px;gap:9px}#panel #jogKeys{grid-template-rows:repeat(3,36px)}}
+@media(max-width:780px){#panel #jogKeys{gap:5px}header .brand span{display:block}header .brand img{width:27px}header .simtag{display:none}header .row{gap:10px}header a{font-size:13px}header #againLift{font-size:13px;padding:7px 9px}}
+@media(max-width:590px){
+ html body.xyz main{min-height:0;grid-template-rows:clamp(200px,34svh,310px) auto;height:auto}
+ #panel #jog{order:-1}#panel #grip{order:-1}#panel #infoBox{padding:0}
+ #panel #cue{min-height:0;font-size:13px}#panel #rule{font-size:18px;margin:5px 0}#progressBars{margin:7px 0}
+ #panel #jogKeys{grid-template-rows:repeat(3,34px)}#panel #grip{padding-top:8px}
+ #panel .eyes{margin-bottom:10px}
+ html body header .brand{display:flex;font-size:17px;gap:5px}html body header{padding-inline:12px}
+}
+@media(max-width:370px){header .brand img{display:none}header .row{gap:5px}}
+</style></head>
+<body id="boot">
+<main>
+<h2><img src="../media/mark.svg" width="36" alt="">robo-panda</h2>
+<p id="status">Loading MuJoCo…　正在加载仿真…</p>
+<progress id="download" aria-label="MuJoCo download"></progress>
+<nav><a href="" id="retry">Retry · 重试</a><a id="home" href="../bench.html">Back to lobby · 返回大厅</a></nav>
+</main>
+<script type="module">
+const status=document.getElementById('status'),bar=document.getElementById('download');
+const params=new URLSearchParams(location.search||location.hash.slice(1));
+const zh=(params.get('lang')||navigator.language).startsWith('zh');
+const lang=zh?'zh':'en';
+document.documentElement.lang=lang;
+document.getElementById('retry').href=location.href;
+document.getElementById('retry').textContent=zh?'重试':'Retry';
+const home=document.getElementById('home');
+home.textContent=zh?'返回首页':'Home';
+home.href='../bench.html?lang='+lang;
+status.textContent=zh?'准备机械臂…':'Preparing the arms…';
+async function launch(){
+ const {scenePage}=await import('../src/loader.js');
+ const page=await scenePage(status,bar,zh);
+ const script=document.createElement('script');
+ script.type='module';
+ const entry=page.querySelector('script[type=module]');
+ page.head.append(document.getElementById('skin').cloneNode());
+ const mark=page.createElement('img');
+ mark.src='../media/mark.svg';mark.alt='';
+ page.querySelector('.brand svg').replaceWith(mark);
+ page.head.append(document.getElementById('tutor').cloneNode(true));
+ if(!entry?.textContent.includes('main().catch(failed)'))throw Error(zh?'仿真版本不兼容':'Incompatible simulator');
+ const title=page.querySelector('title');
+ title.textContent=zh?'第一次抓取 · robo-panda':'First lift · robo-panda';
+ const query=new URLSearchParams({practice:1,task:'lift',panel:'xyz',start:1,lang});
+ // Only this practice page receives the fixed layout and prompts. No record is submitted.
+ script.textContent=entry.textContent
+   .replace(/const runQuery=.*?;/,'const runQuery='+JSON.stringify(query.toString())+';')
+   .replace('main().catch(failed)',`
+     const normal=makeTrial;
+     makeTrial=(...args)=>{
+       const t=normal(...args);
+       t.p[0]=[.066,-.156]; t.yaw=0;
+       return t;
+     };
+     const initScene=main;
+     async function lesson(){
+       jogStep=50;
+       await initScene();
+       document.querySelector('.simtag').textContent=bi('入门练习','GUIDED PRACTICE');
+       const box=$('infoBox');
+       box.setAttribute('aria-live','polite');
+       box.insertAdjacentHTML('afterbegin','<div id="progressBars"><i></i><i></i><i></i><i></i></div>');
+       box.insertAdjacentHTML('beforeend','<p id="cue"></p><a id="nextLink" hidden></a>');
+       const next=$('nextLink');
+       next.href='./?lang='+locale+'&panel=xyz';
+       next.textContent=bi('试试日常桌面 →','Try Tabletop →');
+       const header=document.querySelector('header .row');
+       header.insertAdjacentHTML('beforeend','<button id="againLift"></button><a id="backGuide"></a>');
+       $('backGuide').href='guide.html?lang='+locale;
+       $('backGuide').textContent=bi('上手指南','Guide');
+       $('againLift').textContent=bi('重新练习','Restart');
+       $('againLift').onclick=()=>location.reload();
+       // Use the normal XYZ button handlers, motion limits, contacts and physical verdict.
+       const steps=[
+         ['yPlus',3,bi('移到红块上方','Move over the block'),bi('点 Y+ 向右移动左臂，让红块对准左侧小窗的十字。','Click Y+ to move right. Centre the red block in the left wrist view.')],
+         ['zMinus',4,bi('放低夹爪','Lower the gripper'),bi('点 Z− 向下移动，让两指落在红块两边。','Click Z− to lower the open fingers around the block.')],
+         ['jawClose',1,bi('夹住红块','Close the gripper'),bi('点「夹紧」，等指尖夹住红块。','Click Close and let the fingers grip the block.')],
+         ['zPlus',2,bi('提起红块','Lift the block'),bi('点 Z+ 抬升，保持夹紧，等红块停稳。','Click Z+ to lift. Keep holding until the block is steady.')]
+       ];
+       const keys=[...document.querySelectorAll('#jog button,#jawKeys button')];
+       let stage=0,count=0,waiting=false,after=0,finished=false;
+       function paint(){
+         const step=steps[stage];
+         const selected=finished||waiting?null:step[0];
+         for(const b of keys){b.disabled=b.id!==selected;b.classList.toggle('next',!b.disabled)}
+         Array.from($('progressBars').children).forEach((b,i)=>b.classList.toggle('reached',i<=stage));
+         $('brief').textContent=bi('不计时练习','PRACTICE')+'　'+(stage+1)+' / 4';
+         $('rule').textContent=step[2];
+         $('cue').textContent=waiting?bi('等机械臂停稳…','Waiting for the arm…'):step[3];
+         if(selected&&step[1]>1)$('rule').textContent+=bi(' · 还需 '+(step[1]-count)+' 次',' · '+(step[1]-count)+' left');
+       }
+       function done(ok){
+         finished=true;paint();
+         $('rule').textContent=ok?bi('抓取成功！','You did it!'):bi('再试一次','Try again');
+         $('cue').textContent=ok?bi('红块已经离开桌面并停稳。正式测评时，完成目标后记得提交。','The block is steady above the table. In a test, remember to submit when the goal is met.'):bi('这次没有夹稳。点「重新练习」再试。','The block slipped. Click Restart to try again.');
+         next.hidden=!ok;
+         resizeScene();render();
+       }
+       function check(){
+         if(mode!=='live')return;
+         const waited=tick-after;
+         const settled=stage<=1?arms[0].goal.slice(0,3).every((v,i)=>Math.abs(v-d.site_xpos[i])<.002):
+           stage===2?stats.props[0].held:verdict(true).score===100;
+         if(settled&&waited>=80){
+           if(stage===3)return done(true);
+           stage++;waiting=false;count=0;paint();resizeScene();
+         }else if(waited>1500)done(false);
+         else requestAnimationFrame(check);
+       }
+       for(const [id] of steps){
+         const btn=$(id),move=btn.onclick;
+         btn.onclick=()=>{
+           if(finished||waiting||steps[stage][0]!==id)return;
+           move();
+           if(++count===steps[stage][1]){
+             waiting=true;after=tick;
+             requestAnimationFrame(check);
+           }
+           paint();
+         };
+       }
+       paint();changeView(0);
+     }
+     lesson().catch(failed)
+   `);
+ entry.remove();
+ const icon=page.createElement('link');icon.rel='icon';icon.href='../media/mark.svg';page.head.append(icon);
+ document.documentElement.replaceWith(document.adoptNode(page.documentElement));
+ document.body.append(script);
+}
+launch().catch(error=>{
+ bar.hidden=true;
+ status.textContent=(zh?'加载失败，请重试。':'Could not load. Please retry. ')+error.message;
+});
+</script>
+</body></html>
