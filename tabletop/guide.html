@@ -51,7 +51,7 @@
 <body>
 <header><nav class="wrap">
 <a id="brand" class="brand" href="../bench.html"><img width="39" height="36" src="../media/mark.svg" alt="">robo-panda</a>
-<div class="line"><a id="core" href="../bench.html">盲测大厅</a><a aria-current="page" href="#top">上手指南</a><a id="library" href="../tasks.html">任务库</a></div>
+<div class="line"><a id="core" href="../bench.html">盲测大厅</a><a aria-current="page" href="#top">上手指南</a><a id="library" href="../tasks.html">任务库</a><a id="recordings" href="../bench.html#watch">实录</a></div>
 <div class="tools"><a href="https://github.com/vegetabledogzy/robo-panda" target="_blank" rel="noopener">GitHub ↗</a><button data-language>English</button></div>
 </nav></header>
 <main class="wrap">
@@ -93,7 +93,7 @@ npm run bench:tabletop -- --smoke --panel xyz</pre>
 <script>
 applyLocale({
  '上手指南 · robo-panda':'Getting started · robo-panda',
- '盲测大厅':'Lobby','上手指南':'Get started','任务库':'Tasks',
+ '盲测大厅':'Blind lobby','实录':'Recordings','上手指南':'Get started','任务库':'Tasks',
  '第一次操作机械臂':'Your first lift',
  '跟着亮起的按钮夹起红色积木。练习不限时，也不计分。':'Follow the highlighted buttons to pick up a red block. No timer or score.',
  '开始练习 →':'Start practice →','日常桌面 6 题':'6 Tabletop tasks',
@@ -112,6 +112,7 @@ const home='../bench.html?lang='+locale;
 const url='./?lang='+locale;
 $('core').href=$('brand').href=home;
 $('settings').href=home+'#start-panel';
+$('recordings').href=home+'#watch';
 $('library').href='../tasks.html?lang='+locale;
 $('try').href='./learn.html?lang='+locale;
 $('launch').href=url+'&panel=xyz';

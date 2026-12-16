@@ -38,6 +38,7 @@ body.xyz #panel{padding:clamp(14px,2.2vw,30px);gap:clamp(10px,1.6vh,18px)}
  #panel #jogKeys{grid-template-rows:repeat(3,34px)}#panel #grip{padding-top:8px}
  #panel .eyes{margin-bottom:10px}
 }
+@media(max-width:590px){html body header .brand{display:flex;font-size:17px;gap:5px}html body header{padding-inline:12px}#panel .eyes{order:0}}
 @media(max-width:370px){header .brand img{display:none}header .row{gap:5px}}
 </style></head>
 <body id="boot">
@@ -68,7 +69,7 @@ async function launch(){
  const mark=page.createElement('img');
  mark.src='../media/mark.svg';mark.alt='';
  page.querySelector('.brand svg').replaceWith(mark);
- page.head.append(document.getElementById('tutor').cloneNode());
+ page.head.append(document.getElementById('tutor').cloneNode(true));
  const title=page.querySelector('title');
  title.textContent=zh?'第一次抓取 · robo-panda':'First lift · robo-panda';
  const query=new URLSearchParams({practice:1,task:'lift',panel:'xyz',start:1,lang});
@@ -103,9 +104,9 @@ async function launch(){
        // Use the normal XYZ button handlers, motion limits, contacts and physical verdict.
        const steps=[
          ['yPlus',3,bi('移到红块上方','Move over the block'),bi('点 Y+ 向右移动左臂，让红块对准左侧小窗的十字。','Click Y+ to move right. Centre the red block in the left wrist view.')],
-         ['zMinus',4,bi('降到红块两侧','Lower the gripper'),bi('点 Z− 向下移动，让两指落在红块两边。','Click Z− to lower the open fingers around the block.')],
+         ['zMinus',4,bi('放低夹爪','Lower the gripper'),bi('点 Z− 向下移动，让两指落在红块两边。','Click Z− to lower the open fingers around the block.')],
          ['jawClose',1,bi('夹住红块','Close the gripper'),bi('点「夹紧」，等指尖夹住红块。','Click Close and let the fingers grip the block.')],
-         ['zPlus',2,bi('把红块提起来','Lift the block'),bi('点 Z+ 抬升，保持夹紧，等红块停稳。','Click Z+ to lift. Keep holding until the block is steady.')]
+         ['zPlus',2,bi('提起红块','Lift the block'),bi('点 Z+ 抬升，保持夹紧，等红块停稳。','Click Z+ to lift. Keep holding until the block is steady.')]
        ];
        const keys=[...document.querySelectorAll('#jog button,#jawKeys button')];
        let stage=0,count=0,waiting=false,after=0,finished=false;

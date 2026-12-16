@@ -36,6 +36,11 @@ jobs:
           try{
           await page.locator('#yPlus.next').waitFor({timeout:30000});
           await snap('lesson');
+          assert(await page.isHidden('#finish'));
+          assert.equal(await page.locator('#yPlus').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(24, 63, 57)');
+          await page.setViewportSize({width:390,height:844});await page.waitForTimeout(700);
+          await snap('phone1');
+          await page.setViewportSize({width:1280,height:800});
           for (const [id,n] of [['yPlus',3],['zMinus',4],['jawClose',1],['zPlus',2]]){
           console.log(id,await page.locator('#rule').textContent());
           for(let i=0;i<n;i++)await page.locator('#'+id+'.next').click({timeout:20000});
