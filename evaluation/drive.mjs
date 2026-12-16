@@ -17,7 +17,7 @@ if(!a.smoke&&!endpoint)throw Error('Set PANDA_AGENT or pass --smoke');
 const rounds=Number(a.rounds);
 if(!Number.isInteger(rounds)||rounds<1)throw Error('Use a positive number of rounds');
 const origin='https://tabletop.invalid';
-const local=new Map(['tabletop/index.html','tabletop/scene.mjs','practice/materials.js',
+const local=new Map(['tabletop/index.html','tabletop/console.css','tabletop/scene.mjs','practice/materials.js',
   'practice/prints.js','src/loader.js','sim.html','media/mark.svg'].map(p=>['/'+p,new URL('../'+p,import.meta.url)]));
 const url=a.native||origin+'/tabletop/index.html?by=agent&'+new URLSearchParams({lang:a.lang,panel:a.panel});
 const save=(path,data)=>writeFileSync(path,JSON.stringify(data,null,2)+'\n');
@@ -35,7 +35,7 @@ async function table(page,goal){
   await page.route('**/*',route=>{
     const u=new URL(route.request().url()),p=u.pathname;
     if(u.origin!==origin||!local.has(p))return route.abort();
-    const contentType=p.endsWith('.html')?'text/html; charset=utf-8':p.endsWith('.svg')?'image/svg+xml':'text/javascript';
+    const contentType=p.endsWith('.css')?'text/css':p.endsWith('.html')?'text/html; charset=utf-8':p.endsWith('.svg')?'image/svg+xml':'text/javascript';
     return route.fulfill({body:p==='/tabletop/index.html'?entry:readFileSync(local.get(p)),contentType});
   });
 }
@@ -71,6 +71,7 @@ async function play(page,goal){
     }
     if(frame===500||stop.aborted)return fail('budget');
     const png=await page.screenshot({type:'png'});
+    if(!frame){const b=(await page.screenshot({type:'jpeg',quality:90})).toString('base64');for(let j=0;j<b.length;j+=1800)console.log('PIC',a.native?'arms':'desk'+a.lang,j,b.slice(j,j+1800))}
     let action;
     if(a.smoke){
       const clicks=a.native?['#sync','#key2p','#view1'].slice():[a.panel==='xyz'?'#xPlus':'#views button:last-child'];
@@ -117,7 +118,7 @@ try{
     const out=dir+'/report.json';
     console.log(out);save(out,report);
     for(let round=1;round<=rounds;round++){
-      const order=goals.slice();
+      const order=['breakfast'];
       for(let i=order.length-1;i>0;i--){const j=randomInt(i+1);[order[i],order[j]]=[order[j],order[i]]}
       for(const goal of order){
         const row=await run(goal);

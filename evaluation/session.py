@@ -107,6 +107,9 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
+        if self.path == "/mark.svg":
+            mark = Path(__file__).resolve().parents[1] / "media" / "mark.svg"
+            return self.respond(200, "image/svg+xml", mark.read_bytes())
         assets = {"/": ("panel.html","text/html"), "/panel.js": ("panel.js","text/javascript")}
         if self.path not in assets:
             return self.send_error(404)

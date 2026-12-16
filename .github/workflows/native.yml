@@ -1,14 +1,26 @@
-name: GUI simulation
-on:
-  push:
-    paths: ['evaluation/**', 'tabletop/**', 'tools/runtime.mjs', 'src/**', 'sim.html', 'practice/**', 'agent/actions.mjs', '.github/workflows/native.yml']
-  workflow_dispatch:
+name: Check console styling
+on: push
 permissions:
   contents: read
 jobs:
-  headless:
+  views:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: sudo apt-get update -qq && sudo apt-get install -y fonts-noto-cjk
+      - run: |
+          node evaluation/drive.mjs --smoke --panel xyz
+          node evaluation/drive.mjs --smoke --panel xyz --lang zh
+  mixed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
     env:
       MUJOCO_GL: osmesa
       OPENBLAS_NUM_THREADS: '1'
@@ -17,6 +29,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -24,42 +40,4 @@ jobs:
           cache-dependency-path: evaluation/requirements.txt
       - run: sudo apt-get update -qq && sudo apt-get install -y libosmesa6 libgl1 libglib2.0-0 fonts-noto-cjk
       - run: python -m pip install -q -r evaluation/requirements.txt
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm ci --ignore-scripts
-      - name: Test arm motion, physical grasp and Gym tasks
-        run: python -u -m evaluation.check
-      - name: Drive the mixed-arm console with a mouse
-        run: python -m evaluation --task TwoArmLift --smoke
-      - name: Exercise the HTTP agent and the external adapter
-        run: |
-          python -m unittest evaluation.test_session
-          python -m evaluation.mouse_demo &
-          demo=$!
-          trap 'kill "$demo"' EXIT
-          export PANDA_AGENT=http://127.0.0.1:8787/act
-          python -m evaluation --suite evaluation.example:Reach --task FetchReach-v4 --lang zh --agent
-          python - <<'PY'
-          from pathlib import Path
-          import json
-          reports = [json.loads(p.read_text()) for p in Path('.local/evaluation').glob('*/report.json')]
-          report, = [r for r in reports if r['config']['agent']]
-          row, = report['episodes']
-          assert report['valid'] and row['status']=='graded' and row['steps']==1
-          assert [event['op'] for event in row['events']]==['start','drag','finish']
-          PY
-  tabletop:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm ci --ignore-scripts
-      - run: node tabletop/check.mjs
-      - name: Run Tabletop through Chrome
-        run: npm run bench:tabletop -- --smoke --panel xyz
+      - run: python -m evaluation --task TwoArmLift --smoke

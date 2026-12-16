@@ -10,12 +10,11 @@ function highlight(id,index){
 }
 function init(c){
   config=c;document.documentElement.lang=c.lang;
-  $('task').textContent=bi('任务目标','Task goal');
-  $('armLabel').textContent=bi('控制对象','Active control');
+  $('armLabel').textContent=bi('机械臂','Arm');
   $('gainLabel').textContent=bi('移动幅度','Motion');
-  $('mode').textContent=bi('逐步仿真 · 等待操作时暂停','Stepped simulation · pauses between inputs');
+  $('mode').textContent=bi('等候操作时仿真暂停。','Simulation pauses between actions.');
   $('goal').textContent=c.goal;
-  $('hint').textContent=c.drag?bi('拖动画面平移。主视角下，X+ 朝前景，Y+ 向右，Z+ 抬升。','Drag to translate. In Overview, X+ moves toward you, Y+ right and Z+ up.'):
+  $('hint').textContent=c.drag?bi('拖动画面平移。主视角下，X+ 向前，Y+ 向右，Z+ 抬升。','Drag to translate. In Overview, X+ moves toward you, Y+ right and Z+ up.'):
     bi('点击面板控制。每次操作后观察物体和夹爪。','Use the panel and watch the camera after each action.');
   const titles={agentview:bi('主视角','Overview'),frontview:bi('前方','Front'),
     sideview:bi('侧面','Side'),birdview:bi('俯视','Top')};
@@ -40,10 +39,10 @@ function init(c){
       button('motions',title,()=>send({op:'axis',arm,i,value:sign*(name==='Grip'||c.discrete?1:gain)}),'key'+i+(sign>0?'p':'m'));
     }
   });
-  $('settle').textContent=bi('等待物体停稳','Let objects settle');
+  $('settle').textContent=bi('等待停稳','Let objects settle');
   $('settle').hidden=c.discrete;
   $('settle').onclick=()=>send({op:'settle'});
-  $('finish').textContent=bi('提交并查看结果','Submit & view result');
+  $('finish').textContent=bi('提交结果','Submit result');
   $('finish').onclick=()=>send({op:'finish'});
 }
 function showGrip(){
