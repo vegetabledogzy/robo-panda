@@ -9,7 +9,6 @@ import {prepareRig,readHardware,drawRobot} from './robots.mjs'
 import {workspace,adapt} from './surround.mjs'
 import * as hand from './hand.mjs'
 import {practicePack,practiceShell} from './runtime.mjs'
-import {scenePage} from '../src/loader.js';
 const params=new URLSearchParams(location.search);
 const status=document.querySelector('#status'),bar=document.querySelector('#bar'),id=params.get('id'),zh=params.get('lang')==='zh';
 async function launch(){
@@ -17,7 +16,7 @@ async function launch(){
   if(total){bar.max=total;bar.value=bytes}else bar.removeAttribute('value')
   status.textContent=bytes?'MuJoCo · '+(bytes/1e6).toFixed(1)+' MB':(zh?'正在准备场景…':'Preparing the scene…')
  }),practiceShell()])
- const page=await scenePage(status,bar,zh,html);
+ const page=new DOMParser().parseFromString(html,'text/html');
  const node=page.querySelector('script[type=module]'),script=document.createElement('script');
  const css=page.createElement('link')
  css.rel='stylesheet';css.href=new URL('./hand.css',import.meta.url).href;page.head.append(css)

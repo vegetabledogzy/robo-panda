@@ -83,7 +83,10 @@ const dir=Buffer.from(JSON.stringify(Object.entries(bundle).map(([name,data])=>[
 const header=Buffer.alloc(4)
 header.writeUInt32LE(dir.length)
 const raw=Buffer.concat([header,dir,...Object.values(bundle)])
-const page=read('sim.html').replace(/(<script id="pack"[^>]+>)[A-Za-z0-9+/=]+(<\/script>)/,'$1$2')
+// Reuse the mobile rules at build time. The pinned Extra loader stays intact.
+const mobile=read('src/loader.js').match(/style\.textContent = \`([\s\S]*?)\`;/)?.[1]
+assert(mobile?.includes('@media'))
+const page=read('sim.html').replace('</head>','<style>'+mobile+'</style></head>').replace(/(<script id="pack"[^>]+>)[A-Za-z0-9+/=]+(<\/script>)/,'$1$2')
 assert(page.length<600000)
 const out=new URL('workshop/start-v1.gz',root)
 const shell=new URL('workshop/shell-v1.gz',root)

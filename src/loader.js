@@ -18,9 +18,9 @@ export async function loadSimulator(progress) {
   return parts.join('');
 }
 
-export async function scenePage(status, bar, zh, prepared) {
+export async function scenePage(status, bar, zh) {
   const mb = bytes => (bytes / 1e6).toFixed(1);
-  const html = prepared ?? await loadSimulator((bytes, total) => {
+  const html = await loadSimulator((bytes, total) => {
     const known = total >= bytes;
     if (known) {
       bar.max = total;
