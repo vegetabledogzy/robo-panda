@@ -30,18 +30,22 @@ class Session:
         # A finite impulse, followed by free settling. Latch each gripper independently.
         env, op = self.env, event["op"]
         arm = event.get("arm", 0)
+        targets = range(len(env.arms)) if arm == "all" else [arm]
         cmd = [[0.] * len(env.axes) for _ in env.arms]
         pulse, count = 1, 1
         if op == "axis":
             index, value = event["i"], unit(event["value"])
             if env.axes[index] == "Grip":
-                self.grip[arm] = value
+                for i in targets:
+                    self.grip[i] = value
                 count = getattr(env, "grip_steps", 1)
             else:
-                cmd[arm][index] = value
+                for i in targets:
+                    cmd[i][index] = value
                 pulse, count = getattr(env, "pulse", (1, 1))
         elif op == "drag" and self.public["drag"]:
-            cmd[arm][:2] = [unit(event["x"]), unit(event["y"])]
+            for i in targets:
+                cmd[i][:2] = [unit(event["x"]), unit(event["y"])]
             pulse, count = getattr(env, "pulse", (1, 1))
         elif op == "settle" and not self.discrete:
             count = getattr(env, "settle_steps", 1)

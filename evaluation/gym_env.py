@@ -34,6 +34,9 @@ class Gym:
                 self.axes = ["A" + str(i) for i in range(s.low.size)]
                 if suite in ("fetch", "metaworld") and len(self.axes) == 4:
                     self.axes = ["X", "Y", "Z", "Grip"]
+                self.locked = self.fetch and name.startswith("FetchReach")
+                if self.locked:
+                    self.axes = self.axes[:3]
             else:
                 raise ValueError("Use a custom adapter for this action space")
             self.env.reset(seed=spec.seed)
@@ -52,6 +55,8 @@ class Gym:
         if self.discrete:
             action = int(cmd.argmax() + s.start)
         else:
+            if self.locked:
+                cmd = np.append(cmd, 0.)
             if "Grip" in self.axes and self.fetch:
                 cmd[-1] *= -1  # Fetch opens on positive commands.
             action = (s.low + (cmd.reshape(s.shape) + 1.) * .5 * (s.high - s.low)).astype(s.dtype)

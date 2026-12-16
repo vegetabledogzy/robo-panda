@@ -36,6 +36,14 @@ class Tests(unittest.TestCase):
         self.assertNotIn("secret",s.public)
         self.assertNotIn("success",s.public)
 
+    def test_synchronized_translation(self):
+        s = start("final", 8)
+        s.advance(dict(op="axis",arm=0,i=3,value=1))
+        s.advance(dict(op="axis",arm="all",i=2,value=.25))
+        self.assertEqual(s.env.actions[1],[[0.,0.,.25,1],[0.,0.,.25,-1]])
+        s.advance(dict(op="axis",arm="all",i=3,value=-1))
+        self.assertEqual(s.grip,[-1,-1])
+
     def test_metrics(self):
         for metric, expected in [("any",True),("final",False),("return",None)]:
             s = start(metric)

@@ -15,7 +15,7 @@ function init(c){
   $('gainLabel').textContent=bi('移动幅度','Motion');
   $('mode').textContent=bi('逐步仿真 · 等待操作时暂停','Stepped simulation · pauses between inputs');
   $('goal').textContent=c.goal;
-  $('hint').textContent=c.drag?bi('拖动画面平移。主视角下，X+ 朝前景，Y+ 向右，Z+ 抬升。','Drag to translate. In agentview, X+ moves toward you, Y+ right and Z+ up.'):
+  $('hint').textContent=c.drag?bi('拖动画面平移。主视角下，X+ 朝前景，Y+ 向右，Z+ 抬升。','Drag to translate. In Overview, X+ moves toward you, Y+ right and Z+ up.'):
     bi('点击面板控制。每次操作后观察物体和夹爪。','Use the panel and watch the camera after each action.');
   const titles={agentview:bi('主视角','Overview'),frontview:bi('前方','Front'),
     sideview:bi('侧面','Side'),birdview:bi('俯视','Top')};
@@ -26,6 +26,9 @@ function init(c){
   });
   highlight('views',0);
   c.arms.forEach((name,i)=>button('arms',(i+1)+' · '+name,()=>{arm=i;highlight('arms',i);showGrip()},'arm'+i));
+  if(c.arms.length>1)button('arms',bi('同步','Sync'),()=>{
+    arm='all';highlight('arms',c.arms.length);showGrip();
+  },'sync');
   highlight('arms',0);
   [bi('微调','Fine'),bi('标准','Normal'),bi('大步','Large')].forEach((s,i)=>
     button('scale',s,()=>{gain=[.12,.5,1][i];highlight('scale',i)},'scale'+i));
@@ -45,7 +48,7 @@ function init(c){
 }
 function showGrip(){
   const i=config.axes.indexOf('Grip');
-  if(i>=0)for(const s of [-1,1])$('key'+i+(s>0?'p':'m')).classList.toggle('on',config.grip[arm]===s);
+  if(i>=0)for(const s of [-1,1])$('key'+i+(s>0?'p':'m')).classList.toggle('on',arm==='all'?config.grip.every(v=>v===s):config.grip[arm]===s);
 }
 async function send(event){
   if(busy||finished)return;

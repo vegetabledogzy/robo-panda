@@ -71,11 +71,14 @@ async function play(page,goal){
     }
     if(frame===500||stop.aborted)return fail('budget');
     const png=await page.screenshot({type:'png'});
-    if(frame===0&&(a.native&&a.smoke||goal==='breakfast')){const b=(await page.screenshot({type:'jpeg',quality:88})).toString('base64');for(let j=0;j<b.length;j+=1800)console.log('PIC',goal?.replace('-','')||'arms',j,b.slice(j,j+1800))}
     let action;
     if(a.smoke){
-      if(frame===0){
-        const item=a.native?'#motions button:first-child':a.panel==='xyz'?'#xPlus':'#views button:last-child';
+      const clicks=a.native?['#sync','#key2p','#view1'].slice():[a.panel==='xyz'?'#xPlus':'#views button:last-child'];
+      if(a.native&&!await page.locator('#sync').count())clicks.shift();
+      if(a.native&&!await page.locator('#key2p').count())clicks[0]='#motions button:first-child';
+      if(a.native&&!await page.locator('#view1').count())clicks.pop();
+      if(frame<clicks.length){
+        const item=clicks[frame];
         const r=await page.locator(item).boundingBox();
         if(!r)throw Error('Missing control '+item);
         action={type:'click',x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)};
