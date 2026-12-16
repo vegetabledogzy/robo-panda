@@ -1,4 +1,4 @@
-# Tested together on CPython 3.11. No model weights or browser required.
+# Tested together on CPython 3.11. Manual use only needs a web browser.
 numpy==1.26.4
 opencv-python==4.11.0.86
 mujoco==3.3.0

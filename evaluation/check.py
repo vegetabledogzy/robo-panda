@@ -28,7 +28,7 @@ def check_arms():
 
 
 def check_grip(mode):
-    r = Robots(Episode("Lift","Panda",7,160,mode))
+    r = Robots(Episode("Lift","Panda",7,180,mode))
     try:
         # A privileged test fixture used only here. No direct pose changes.
         target = r.d.xpos[r.env.cube_body_id].copy()

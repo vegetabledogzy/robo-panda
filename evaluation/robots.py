@@ -6,6 +6,9 @@ from .api import Step
 
 
 class Robots:
+    pulse = (3, 6)
+    grip_steps = 15
+    settle_steps = 12
     axes = ["X", "Y", "Z", "Rx", "Ry", "Rz", "Grip"]
 
     def __init__(self, spec):

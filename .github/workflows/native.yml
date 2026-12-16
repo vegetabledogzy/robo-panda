@@ -1,4 +1,4 @@
-name: Native MuJoCo
+name: GUI simulation
 on:
   push:
     paths: ['evaluation/**', 'tabletop/**', '.github/workflows/native.yml']
@@ -22,6 +22,15 @@ jobs:
           python-version: '3.11'
           cache: pip
           cache-dependency-path: evaluation/requirements.txt
-      - run: sudo apt-get update -qq && sudo apt-get install -y libosmesa6 libgl1 libglib2.0-0
+      - run: sudo apt-get update -qq && sudo apt-get install -y libosmesa6 libgl1 libglib2.0-0 fonts-noto-cjk
       - run: python -m pip install -q -r evaluation/requirements.txt
-      - run: python -u -m evaluation.check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Test arm motion, physical grasp and Gym tasks
+        run: python -u -m evaluation.check
+      - name: Drive the mixed-arm console with a mouse
+        run: python -m evaluation --task TwoArmLift --smoke
+      - name: Run Tabletop through Chrome
+        run: node evaluation/drive.mjs --smoke --panel xyz

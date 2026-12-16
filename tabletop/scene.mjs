@@ -20,7 +20,7 @@ export function install({bi,rand,shuffled,pantry,layout,specs,taskIds}){
       t.zoom=rand(1.1,1.19);
       t.start=t.p.length;
       const spots=shuffled([[-.13,-.222],[-.145,-.081],[-.14,.105],[-.127,.245],
-                            [.12,-.309],[.118,.313],[.327,-.105],[.326,.116]]);
+                            [.12,-.326],[.118,.326],[.347,-.105],[.347,.116]]);
       for(const [x,y] of spots.slice(0,t.extras.length))t.p.push([x+rand(-.012,.012),y+rand(-.012,.012)]);
     },
     specs(t,body,box,cyl){
