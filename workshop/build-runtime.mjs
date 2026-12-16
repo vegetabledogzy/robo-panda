@@ -2,7 +2,7 @@
 // The portable simulator remains the pinned source of truth for these bytes.
 import assert from 'node:assert/strict'
 import {gzipSync,gunzipSync} from 'node:zlib'
-import {writeFileSync} from 'node:fs'
+import {readFileSync,writeFileSync} from 'node:fs'
 import {archive,read,root,digest} from '../tools/runtime.mjs'
 
 const {files}=archive()
@@ -91,7 +91,7 @@ assert(page.length<600000)
 const out=new URL('workshop/start-v1.gz',root)
 const shell=new URL('workshop/shell-v1.gz',root)
 if(process.argv.includes('--check')){
- const {readFileSync}=await import('node:fs')
+
  assert(gunzipSync(readFileSync(out)).equals(raw),'Rebuild the practice runtime')
  assert(gunzipSync(readFileSync(shell)).equals(Buffer.from(page)),'Rebuild the practice shell')
 }else{
@@ -99,5 +99,21 @@ if(process.argv.includes('--check')){
  writeFileSync(out,compact)
  writeFileSync(shell,gzipSync(page,{level:9}))
  console.log('Practice runtime',compact.length,'bytes',digest(compact))
+}
+// Content-addressed pieces and preload hints must always change together.
+const payload=readFileSync(out),build=digest(payload).slice(0,8)
+const offset=i=>Math.floor(i*payload.length/5)
+for(let i=0;i<5;i++){
+ const dst=new URL('workshop/start-'+build+'-'+i+'.bin',root)
+ const piece=payload.subarray(offset(i),offset(i+1))
+ if(process.argv.includes('--check'))assert(readFileSync(dst).equals(piece))
+ else writeFileSync(dst,piece)
+}
+for(const name of ['workshop/runtime.mjs','workshop/index.html','workshop/service/desktop.html']){
+ const old=read(name)
+ const updated=old.replace(/start-[0-9a-f]{8}-/g,'start-'+build+'-')
+  .replace(/const build='[0-9a-f]{8}',packedBytes=\d+/, "const build='"+build+"',packedBytes="+payload.length)
+ if(process.argv.includes('--check'))assert.equal(old,updated,'Stale preloads in '+name)
+ else if(old!==updated)writeFileSync(new URL(name,root),updated)
 }
 console.log(visual.length,'visual meshes,',raw.length,'bytes expanded,',wasm.length,'bytes unmodified WASM')

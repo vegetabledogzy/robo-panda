@@ -69,12 +69,51 @@ async function binary(file,progress){
  }})
  return unzip(await new Response(response.body.pipeThrough(track)).arrayBuffer())
 }
+// Ordinary immutable files work on static hosts without Range support.
+// A failed request falls back to the original archive. Offline pages skip I/O.
+const build='0db0e2c2',packedBytes=3887953,partCount=5
+async function parallelPack(progress){
+ const stop=new AbortController(),packed=new Uint8Array(packedBytes)
+ const offset=i=>Math.floor(packedBytes*i/partCount)
+ let received=0,prev=-1
+ try{
+  await Promise.all(Array.from({length:partCount},async(_,i)=>{
+   const url=new URL('./start-'+build+'-'+i+'.bin',import.meta.url)
+   const res=await fetch(url,{priority:'high',cache:'force-cache',signal:stop.signal})
+   if(!res.ok)throw Error('HTTP '+res.status)
+   let cursor=offset(i)
+   const end=offset(i+1)
+   const append=chunk=>{
+    if(cursor+chunk.byteLength>end)throw Error('Oversized part')
+    packed.set(chunk,cursor);cursor+=chunk.byteLength;received+=chunk.byteLength
+    if((received>>16)!==prev||received===packedBytes){
+     prev=received>>16;progress?.(received,packedBytes)
+    }
+   }
+   if(res.body){
+    const reader=res.body.getReader()
+    for(;;){
+     const {done,value}=await reader.read()
+     if(done)break
+     append(value)
+    }
+   }else append(new Uint8Array(await res.arrayBuffer()))
+   if(cursor!==end)throw Error('Truncated part')
+  }))
+  if(packed[0]!==31||packed[1]!==139)throw Error('Invalid practice archive')
+  return await unzip(packed.buffer)
+ }catch(error){
+  stop.abort()
+  console.warn('Using single practice archive',error.message)
+  return binary('./start-v1.gz',progress)
+ }
+}
 export async function practiceShell(){
  return new TextDecoder().decode(await binary('./shell-v1.gz'))
 }
 export async function practicePack(progress){
  const embedded=document.getElementById('pack')
- const raw=embedded?await unzip(base64(embedded.textContent.trim()).buffer):await binary('./start-v1.gz',progress)
+ const raw=embedded?await unzip(base64(embedded.textContent.trim()).buffer):await parallelPack(progress)
  progress?.(0,0)
  return unpack(raw)
 }

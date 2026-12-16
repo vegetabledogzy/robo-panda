@@ -46,6 +46,30 @@ for(const [path,data] of Object.entries(files)){
 }
 assert.equal(faces,133902)
 console.log('PASS',faces,'visual triangles, original collision assets and WASM')
+const savedFetch=globalThis.fetch
+globalThis.document={getElementById:()=>null}
+for(const mode of ['parallel','truncated','unavailable']){
+ let calls=0,fallback=0,last=0
+ globalThis.fetch=async url=>{
+  if(url.pathname.endsWith('start-v1.gz')){fallback++;return new Response(bytes)}
+  const i=Number(url.pathname.slice(-5,-4))
+  calls++
+  await new Promise(r=>setTimeout(r,10-2*i))
+  const data=readFileSync(url)
+  if(i===0&&mode==='unavailable')return new Response('',{status:404})
+  return new Response(i===1&&mode==='truncated'?data.subarray(0,13):data)
+ }
+ const delivered=await practicePack((n,total)=>{
+  if(mode==='parallel'&&n){assert(n>=last&&n<=total&&total===bytes.length);last=n}
+ })
+ assert.equal(calls,5)
+ assert.equal(fallback,mode==='parallel'?0:1)
+ if(!fallback)assert.equal(last,bytes.length)
+ assert.deepEqual(delivered.wasm,files.wasm)
+ assert.deepEqual(delivered['assets/hand_1.msh'],files['assets/hand_1.msh'])
+}
+globalThis.fetch=savedFetch
+console.log('PASS out-of-order delivery and whole-pack fallback')
 const ref=await simulator()
 const url=new URL('.local/start-engine.mjs',root)
 writeFileSync(url,files.engine)

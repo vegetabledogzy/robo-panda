@@ -29,11 +29,11 @@ export async function pool(list,width,run){
 
 const origin='http://robo-panda.localhost'
 export function localAssets(){
- const mime={webp:'image/webp',jpg:'image/jpeg',css:'text/css',html:'text/html',js:'text/javascript',mjs:'text/javascript',svg:'image/svg+xml',gz:'application/octet-stream'}
+ const mime={bin:'application/octet-stream',webp:'image/webp',jpg:'image/jpeg',css:'text/css',html:'text/html',js:'text/javascript',mjs:'text/javascript',svg:'image/svg+xml',gz:'application/octet-stream'}
  const cache=new Map(),allow=new Set(['sim.html','media/mark.svg','extra/desk.mjs','extra/scans.mjs','tabletop/scene.mjs','practice/materials.js','practice/prints.js','src/web.css','src/loader.js','src/catalog.js','src/task-en.js','src/lang.js'])
  for(const dir of ['workshop','workshop/service','workshop/textures','extra/models','robots/packs']){
   for(const f of readdirSync(new URL(dir+'/',root),{withFileTypes:true})){
-   if(f.isFile()&&/\.(html|js|css|mjs|jpg|webp|gz|glb\.gz)$/.test(f.name))allow.add(dir+'/'+f.name)
+   if(f.isFile()&&/\.(html|js|css|mjs|jpg|webp|bin|gz|glb\.gz)$/.test(f.name))allow.add(dir+'/'+f.name)
   }
  }
  return async route=>{

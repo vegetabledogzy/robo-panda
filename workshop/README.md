@@ -88,13 +88,15 @@ The jug is rigidly mounted at the gripper. The receiving cup is a free body with
 
 ## 首次加载与离线使用
 
-网页先加载约 3.89 MB 的仿真包，机械臂和当前场景的资源并行准备。换题会继续用已加载的引擎。希望完全离线时，在项目根目录运行 `node workshop/service/offline.mjs`，打开 `.local/counter-serve/robo-panda-dev.html`。它包含操作工位、连续操作和试件练习。
+网页把约 3.89 MB 的仿真包分成五段并行加载，同时准备当前场景。分段下载中断时自动改用完整包。换题会继续用已加载的引擎。希望完全离线时，在项目根目录运行 `node workshop/service/offline.mjs`，打开 `.local/counter-serve/robo-panda-dev.html`。它包含操作工位、连续操作和试件练习。
 
 ### Practice runtime
 
 The blind benchmark remains in `sim.html`. The practice build extracts its unchanged WebAssembly, Three.js, collision files, source notices and licenses. Only the render-only Panda OBJ files are repacked. Positions and face order are retained. The decoder computes flat normals when the difference from the authored vector is less than 0.001. Material maps use [full-size WebP copies](textures/README.md).
 
-After rebuilding the standalone app, run `node workshop/build-runtime.mjs` to refresh `start-v1.gz` and `shell-v1.gz`. Run `node workshop/build-runtime.mjs --check` and `node workshop/check-runtime.mjs` to compare the shipped data and a contact trajectory against the original engine. Change the versioned asset names in the builder, pages and loaders together when changing the payload or format so browsers fetch fresh bytes.
+The browser fetches five cacheable parts concurrently. If any part is missing or incomplete it falls back to the complete archive. The offline build embeds the archive directly.
+
+After rebuilding the standalone app, run `node workshop/build-runtime.mjs` to refresh `start-v1.gz` and `shell-v1.gz`. Run `node workshop/build-runtime.mjs --check` and `node workshop/check-runtime.mjs` to compare the shipped data and a contact trajectory against the original engine. The builder also updates the content hash in the part filenames, loader and preload hints. Commit the corresponding files together.
 
 ## 在 Mac 或 Linux 上运行
 
