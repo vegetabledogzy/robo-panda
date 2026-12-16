@@ -1,9 +1,12 @@
+import {base64} from '../workshop/runtime.mjs'
 import {simulator,read} from '../tools/runtime.mjs'
 import vm from 'node:vm'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const html=readFileSync('.local/counter-serve/robo-panda-dev.html','utf8')
-assert(!html.includes('<script src='))
+assert(!html.includes('<script src=')&&!html.includes('rel="preload"'))
+assert(Buffer.from(html.match(/id="pack" type="application\/octet-stream">([^<]+)/)[1],'base64').equals(readFileSync('workshop/start-v1.gz')))
+assert.equal([...html.matchAll(/id="asset-[^"]+\.webp"/g)].length,33)
 const code=Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g),m=>m[1])
 const {imports}=JSON.parse(html.match(/<script type="importmap">(.*?)<\/script>/s)[1])
 const entry=html.match(/<script type="module">import "(.*?)"/)[1]
@@ -22,7 +25,7 @@ for(const lang of ['zh','en']){
   modules[id]=script
  }
  let tried=false
- modules['panda/workshop/runtime.mjs']=new vm.SyntheticModule(['ready'],function(){this.setExport('ready',()=>{tried=true;return new Promise(()=>{})})},{context})
+ modules['panda/workshop/runtime.mjs']=new vm.SyntheticModule(['ready','base64'],function(){this.setExport('base64',base64);this.setExport('ready',()=>{tried=true;return new Promise(()=>{})})},{context})
  await modules[entry].link(id=>modules[id])
  await modules[entry].evaluate()
  assert.equal(labels.length,50);assert.equal(new Set(labels).size,50)

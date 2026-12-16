@@ -5,7 +5,9 @@ body{--rail:57px}
 #last{font-size:13px;color:var(--sub)}
 #report{padding:6px 12px;background:#edf5f1;border-radius:8px}
 #stage{display:flex;height:calc(100svh - var(--rail));min-height:480px}
-#stage.empty{align-items:center;justify-content:center;min-height:160px}
+#stage.empty{align-items:center;justify-content:center;min-height:160px;text-align:center;font-variant-numeric:tabular-nums}
+#stage.empty progress{width:min(250px,70vw);height:6px;accent-color:var(--teal)}
+#stage.empty p{margin-bottom:5px;color:var(--sub)}
 iframe{border:0;width:100%;height:100%;background:var(--paper)}
 #field{flex:1;position:relative;min-width:0;overflow:hidden;background:#dedad0}
 #field canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}

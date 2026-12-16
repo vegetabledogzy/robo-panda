@@ -16,11 +16,21 @@ try{
   const message=m.text()
   if(m.type()==='error'||message.includes('Using fallback'))errors.push(message.slice(0,750))
  })
+ const requests=[]
+ page.on('request',r=>requests.push(new URL(r.url()).pathname))
  await page.route('**/*',localAssets())
  const open=async id=>{
+  const start=Date.now()
+  requests.length=0
   await page.goto('http://robo-panda.localhost/workshop/index.html?lang=en&ids='+id)
   await page.locator('#field canvas').waitFor()
+  console.log('Controls visible',id,Date.now()-start,'ms')
   await page.waitForLoadState('networkidle')
+  assert.equal(requests.filter(p=>p.endsWith('/start-v1.gz')).length,1,requests.join(', '))
+  assert(!requests.some(p=>p.endsWith('/sim.html')||p.endsWith('.jpg')))
+  assert(requests.some(p=>p.endsWith('.webp')))
+  const size=await page.evaluate(()=>performance.getEntriesByType('resource').reduce((n,r)=>n+r.encodedBodySize,0))
+  console.log('Initial resources',id,size,'bytes')
  }
  const shot=async name=>{await page.screenshot({path:dir+name+'.jpg',quality:91});console.log('Captured',name)}
  const labels=async()=>{
@@ -87,6 +97,12 @@ try{
   await page.waitForLoadState('networkidle')
   await snap(name)
  }
+ requests.length=0
+ await page.goto('http://robo-panda.localhost/workshop/index.html?lang=en&ids=lift')
+ await page.frameLocator('iframe').locator('.hc-jogs').first().waitFor()
+ assert(requests.some(p=>p.endsWith('/shell-v1.gz')))
+ assert(!requests.some(p=>p.endsWith('/sim.html')))
+ console.log('PASS compact core practice frame')
  assert.deepEqual(errors,[])
  console.log('PASS English labels, fluid demo, kitchen, laboratory, repair desk and three industrial fixtures')
 }finally{

@@ -2,13 +2,17 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>robo-panda · Practice</title>
+<link rel="preload" href="./start-v1.gz" as="fetch" crossorigin fetchpriority="high">
+<link rel="modulepreload" href="./runtime.mjs">
+<link rel="modulepreload" href="./run.mjs">
+<link rel="modulepreload" href="./controls.mjs">
 <link rel="icon" href="../media/mark.svg"><link rel="stylesheet" href="../src/web.css"><link rel="stylesheet" href="run.css"><link rel="stylesheet" href="hand.css">
 </head><body>
 <div id="rail" class="row">
  <div class="row"><a id="back" href="../tasks.html">← 任务库</a><b id="where"></b><span id="last" role="status"></span></div>
  <div id="equipment"></div><div class="row"><button id="retry"></button><button id="skip"></button><button id="report"></button></div>
 </div>
-<main id="stage"></main>
+<main id="stage" class="empty"><progress aria-label="Loading"></progress></main>
 <div id="results" hidden>
  <div class="row"><div><p id="protocol"></p><h1 id="total"></h1><p id="details"></p></div>
  <div class="row"><button class="btn" id="copy"></button><button class="btn" id="csv"></button><button class="btn primary" id="resume"></button></div></div>

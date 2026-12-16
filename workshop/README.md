@@ -86,6 +86,16 @@ The jug is rigidly mounted at the gripper. The receiving cup is a free body with
 
 建议写明题组链接、操作者或模型版本、语言、是否看过示范、重试次数、通过数与选题总数。成绩按提交时状态记录。只有 100 分通过，未提交和跳过保留在分母中。多动作任务会出现在多个动作分组里，总数只算一次。CSV 逐行记录任务 ID、来源、动作、场景、状态、得分、时间、重试次数与链接。示范不生成测评记录。练习支持反复尝试，不作为正式盲测成绩。正式报告请使用[原始盲测](../README.md)、[餐桌](../tabletop/)或[手工桌](../extra/README.md)各自的协议。
 
+## 首次加载与离线使用
+
+网页先加载约 3.89 MB 的仿真包，机械臂和当前场景的资源并行准备。换题会继续用已加载的引擎。希望完全离线时，在项目根目录运行 `node workshop/service/offline.mjs`，打开 `.local/counter-serve/robo-panda-dev.html`。它包含操作工位、连续操作和试件练习。
+
+### Practice runtime
+
+The blind benchmark remains in `sim.html`. The practice build extracts its unchanged WebAssembly, Three.js, collision files, source notices and licenses. Only the render-only Panda OBJ files are repacked. Positions and face order are retained. The decoder computes flat normals when the difference from the authored vector is less than 0.001. Material maps use [full-size WebP copies](textures/README.md).
+
+After rebuilding the standalone app, run `node workshop/build-runtime.mjs` to refresh `start-v1.gz` and `shell-v1.gz`. Run `node workshop/build-runtime.mjs --check` and `node workshop/check-runtime.mjs` to compare the shipped data and a contact trajectory against the original engine. Change the versioned asset names in the builder, pages and loaders together when changing the payload or format so browsers fetch fresh bytes.
+
 ## 在 Mac 或 Linux 上运行
 
 在项目根目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`。用支持 WebGL 和 WebAssembly 的浏览器打开[全部 107 题](http://127.0.0.1:8000/tasks.html?lang=zh)或[先试三题](http://127.0.0.1:8000/workshop/?lang=zh&ids=wipe,ink,fold)。要发给同事，请使用对方能访问的服务器地址。

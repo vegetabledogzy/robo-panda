@@ -1,18 +1,16 @@
 // Build a network-free practice page. Preserve the legacy cafe export.
 import {readFileSync,writeFileSync,mkdirSync,readdirSync} from 'node:fs'
 import {read,root,archive} from '../../tools/runtime.mjs'
-const {encoded,files}=archive()
+const {files}=archive()
+const encoded=readFileSync(new URL('workshop/start-v1.gz',root)).toString('base64')
 if(!files['model.xml'].equals(Buffer.from(read('src/panda.xml.in'))))throw Error('Build sim.html first')
 const to64=(content,mime='text/javascript')=>'data:'+mime+';base64,'+Buffer.from(content).toString('base64')
-const loader=new URL('src/loader.js',root)
 const imports={}
 function embed(url){
  const id='panda/'+url.href.slice(root.href.length)
  if(Object.hasOwn(imports,id))return id
  imports[id]=null
- const code=url.href===loader.href?
-   'export async function loadSimulator(){return document.getElementById("pack").outerHTML}':
-   readFileSync(url,'utf8').replace(/(\bfrom\s*)['"](\.\.?\/[^'"]+)['"]/g,
+ const code=readFileSync(url,'utf8').replace(/(\bfrom\s*)['"](\.\.?\/[^'"]+)['"]/g,
      (_,prefix,relative)=>prefix+JSON.stringify(embed(new URL(relative,url))))
  imports[id]=to64(code)
  return id
@@ -24,10 +22,11 @@ const packed=['rigs',...new Set(Object.values(JSON.parse(read('robots/catalog.js
 const devices=packed.map(n=>'<script type="application/octet-stream" id="robot-'+n+'">'+readFileSync(new URL('robots/packs/'+n+'.gz',root)).toString('base64')+'</script>').join('')
 const licenseFiles=['wonik_allegro/LICENSE','leap_hand/LICENSE','leap_hand/LICENSE.urdf','universal_robots_ur5e/LICENSE']
 const textures=new URL('workshop/textures/',root)
-const assets=readdirSync(textures).filter(n=>/\.(jpg|gz)$/.test(n)).sort().map(n=>
- '<script type="application/octet-stream" id="asset-'+n+'">'+to64(readFileSync(new URL(n,textures)),n.endsWith('.jpg')?'image/jpeg':'application/octet-stream')+'</script>').join('')
+const assets=readdirSync(textures).filter(n=>/\.(webp|gz)$/.test(n)).sort().map(n=>
+ '<script type="application/octet-stream" id="asset-'+n+'">'+to64(readFileSync(new URL(n,textures)),n.endsWith('.webp')?'image/webp':'application/octet-stream')+'</script>').join('')
 const legal='<template id="robot-licenses">'+['robots/NOTICE.md','workshop/textures/README.md',...licenseFiles.map(p=>'robots/source/'+p)].map(p=>read(p).replaceAll('&','&amp;').replaceAll('<','&lt;')).join('\n')+'</template>'
 const html=asset('desktop.html')
+ .replace(/<link rel="(?:preload|modulepreload)"[^>]*>/g,'')
  .replaceAll('../../media/mark.svg',to64(read('media/mark.svg'),'image/svg+xml'))
  .replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,file)=>'<style>'+asset(file)+'</style>')
  .replace(/<script src="([^"]+)"><\/script>/g,(_,file)=>'<script>'+asset(file)+'</script>')

@@ -48,6 +48,7 @@ const entry=read('sim.html').split('<script type="module">')[1].split('</script>
 assert(entry.includes('main().catch(failed)')&&injection.includes('host.hand.mount'))
 const patch=adapter.slice(adapter.indexOf('const entry=adapt('),adapter.indexOf("if(!entry.includes("))
 const patched=new Function('adapt','node',patch+';return entry')(adapt,{textContent:entry})
+assert(patched.includes('const pack=host.pack;')&&patched.includes('wasmBinary:pack.wasm'))
 assert(patched.includes('await host.prepare(mj,')&&patched.includes('host.drawRobot(T,m,scene,parts)'))
 compile(patched.replace('main().catch(failed)',()=>injection))
 console.log('PASS embedded practice adapter and simulator syntax')
@@ -69,6 +70,8 @@ for(const key of ['tea','binder','meter','spoon','oak','bench','vise','driver','
  for(const slot of ['arm','nor_gl',['oak','bench'].includes(key)?'Diffuse':'diff']){
   const data=await asset('workshop/textures/'+key+'_'+slot+'.jpg')
   assert.equal(data.readUInt16BE(0),0xffd8)
+  const webp=await asset('workshop/textures/'+key+'_'+slot+'.webp')
+  assert.equal(webp.toString('ascii',8,12),'WEBP')
  }
 }
 console.log('PASS 14 meshes and 33 material maps')

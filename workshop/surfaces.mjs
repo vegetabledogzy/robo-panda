@@ -7,13 +7,18 @@ function load(name){
  if(!cache.has(name)){
   const promise=(async()=>{
    const src=document.getElementById('asset-'+name)?.textContent||new URL('./textures/'+name,import.meta.url).href
-   if(name.endsWith('.jpg')){
+   if(name.endsWith('.webp')){
     const img=new Image()
+    img.fetchPriority='low'
     img.src=src
-    await img.decode()
+    try{await img.decode()}catch(e){
+     if(src.startsWith('data:'))throw e
+     img.src=src.replace(/\.webp$/,'.jpg')
+     await img.decode()
+    }
     return img
    }
-   const res=await fetch(src)
+   const res=await fetch(src,{priority:'low'})
    if(!res.ok)throw Error(name+' '+res.status)
    const bytes=await res.arrayBuffer()
    if(new DataView(bytes).getUint16(0)!==0x1f8b)return bytes
@@ -26,7 +31,7 @@ function load(name){
 }
 // Start this layout's assets alongside the simulator download. Image errors
 // leave the matching proxy visible, without interrupting the control loop.
-const slots=key=>[['oak','bench'].includes(key)?'Diffuse':'diff','nor_gl','arm'].map(field=>key+'_'+field+'.jpg')
+const slots=key=>[['oak','bench'].includes(key)?'Diffuse':'diff','nor_gl','arm'].map(field=>key+'_'+field+'.webp')
 export function prime(t){
  if(typeof Image==='undefined')return
  const kind=t.kind||(t.family==='carry'?'carry':t.id)

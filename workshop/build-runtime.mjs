@@ -1,0 +1,100 @@
+// Run from the repository root. No external downloads or installed packages.
+// The portable simulator remains the pinned source of truth for these bytes.
+import assert from 'node:assert/strict'
+import {gzipSync,gunzipSync} from 'node:zlib'
+import {writeFileSync} from 'node:fs'
+import {archive,read,root,digest} from '../tools/runtime.mjs'
+
+const {files}=archive()
+const model=read('src/panda.xml.in')
+assert(files['model.xml'].equals(Buffer.from(model)))
+const original=files.engine.toString()
+const embedded=/base64Decode\('(AGFzb[A-Za-z0-9+/=]+)'\)/
+const wasm=Buffer.from(original.match(embedded)[1],'base64')
+assert(WebAssembly.validate(wasm))
+// Use the generated module's wasmBinary argument, avoiding 10 MB of base64 JS.
+const engine=Buffer.from(original.replace(embedded,"Module['wasmBinary']"))
+const bundle={engine,wasm,three:files.three}
+const visual=[],collision=new Set([...model.matchAll(/<geom[^>]*mesh="([^"]+)"[^>]*class="collision"/g)].map(m=>m[1]))
+
+// The drawing meshes have an almost separate vertex per triangle corner.
+// Index equal position triples, retain winding and rebuild near-flat normals.
+// Preserve the authored normals explicitly wherever the difference between
+// the original and the geometric normal exceeds 0.001 (about 0.06 degrees).
+function mesh(bytes){
+ const positions=[],normals=[],faces=[]
+ for(const line of bytes.toString().split('\n')){
+  if(line.startsWith('v '))positions.push(line.slice(2).trim())
+  else if(line.startsWith('vn '))normals.push(line.slice(3).trim().split(/\s+/).map(Number))
+  else if(line.startsWith('f ')){
+   const f=line.slice(2).trim().split(/\s+/)
+   assert.equal(f.length,3)
+   for(const part of f){
+    const [v,uv,n]=part.split('/')
+    assert(v===n&&!uv)
+    faces.push(Number(v)-1)
+   }
+  }
+ }
+ assert(positions.length&&positions.length===normals.length)
+ const index=new Map(),v=[],extra=[],flags=[]
+ const ids=positions.map(p=>{
+  if(!index.has(p)){
+   index.set(p,index.size)
+   v.push(...p.split(/\s+/).map(Math.fround))
+  }
+  return index.get(p)
+ })
+ assert(index.size<=65535&&v.length===3*index.size&&v.every(Number.isFinite))
+ const triangles=faces.map(i=>ids[i])
+ for(let j=0;j<faces.length;j+=3){
+  const a=3*triangles[j],b=3*triangles[j+1],c=3*triangles[j+2]
+  const ax=v[b]-v[a],ay=v[b+1]-v[a+1],az=v[b+2]-v[a+2]
+  const bx=v[c]-v[a],by=v[c+1]-v[a+1],bz=v[c+2]-v[a+2]
+  const x=ay*bz-az*by,y=az*bx-ax*bz,z=ax*by-ay*bx,r=1/Math.hypot(x,y,z)
+  let mask=0
+  for(let i=0;i<3;i++){
+   const n=normals[faces[j+i]]
+   if(!(Math.hypot(n[0]-x*r,n[1]-y*r,n[2]-z*r)<.001)){
+    mask|=1<<i
+    extra.push(...n)
+   }
+  }
+  flags.push(mask)
+ }
+ const buf=t=>Buffer.from(t.buffer)
+ return Buffer.concat([buf(Uint32Array.of(index.size,faces.length,extra.length)),
+  buf(Float32Array.from(v)),buf(Float32Array.from(extra)),buf(Uint16Array.from(triangles)),Buffer.from(flags)])
+}
+
+for(const [path,data] of Object.entries(files)){
+ if(!path.startsWith('assets/'))continue
+ const file=path.slice(7)
+ const name=file.slice(0,-4)
+ if(file.endsWith('.obj')&&!collision.has(name)&&model.includes('<mesh file="'+file+'"')){
+  visual.push(name)
+  bundle['assets/'+name+'.msh']=mesh(data)
+ }else bundle[path]=data
+}
+assert(visual.length>0&&!visual.includes('finger_0'))
+bundle['model.xml']=Buffer.from(model.replace(/file="(\w+)\.obj"/g,(s,n)=>visual.includes(n)?'file="'+n+'.msh"':s))
+for(const k of ['LICENSE.txt','SOURCE.txt'])bundle[k]=files[k]
+const dir=Buffer.from(JSON.stringify(Object.entries(bundle).map(([name,data])=>[name,data.length])))
+const header=Buffer.alloc(4)
+header.writeUInt32LE(dir.length)
+const raw=Buffer.concat([header,dir,...Object.values(bundle)])
+const page=read('sim.html').replace(/(<script id="pack"[^>]+>)[A-Za-z0-9+/=]+(<\/script>)/,'$1$2')
+assert(page.length<600000)
+const out=new URL('workshop/start-v1.gz',root)
+const shell=new URL('workshop/shell-v1.gz',root)
+if(process.argv.includes('--check')){
+ const {readFileSync}=await import('node:fs')
+ assert(gunzipSync(readFileSync(out)).equals(raw),'Rebuild the practice runtime')
+ assert(gunzipSync(readFileSync(shell)).equals(Buffer.from(page)),'Rebuild the practice shell')
+}else{
+ const compact=gzipSync(raw,{level:9})
+ writeFileSync(out,compact)
+ writeFileSync(shell,gzipSync(page,{level:9}))
+ console.log('Practice runtime',compact.length,'bytes',digest(compact))
+}
+console.log(visual.length,'visual meshes,',raw.length,'bytes expanded,',wasm.length,'bytes unmodified WASM')

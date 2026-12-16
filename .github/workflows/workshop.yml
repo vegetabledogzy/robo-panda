@@ -36,5 +36,7 @@ jobs:
         with:
           node-version: 22
       - run: node tools/build.mjs --check
+      - run: node workshop/build-runtime.mjs --check
+      - run: node workshop/check-runtime.mjs
       - run: npm run test:workshop
       - run: npm run test:robots

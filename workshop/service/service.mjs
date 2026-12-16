@@ -18,7 +18,7 @@ for(const key of ['bench','kitchen','home','laundry','lab','art','factory']){
 picker.value=all.find(t=>t.id===params.get('id'))?.id||'grasp-check'
 const hw=readHardware(params)
 if(!params.has('hand')&&picker.value==='grasp-check')hw.hand='leap'
-await pickerFor($('equipment'),hw,bi,show)
+const equipment=pickerFor($('equipment'),hw,bi,show).catch(e=>console.warn('Could not load equipment list',e))
 let token=0,controller
 async function show(){
  const t=all.find(t=>t.id===picker.value),n=++token
@@ -27,8 +27,11 @@ async function show(){
  field.className='empty';field.textContent=bi('正在准备机械臂…','Preparing the robot…')
  $('last').textContent=''
  try{
+  const init=ready((bytes,total)=>{
+   if(token===n)field.textContent=bytes?'MuJoCo · '+(bytes/1e6).toFixed(1)+(total?' / '+(total/1e6).toFixed(1):'')+' MB':bi('正在初始化场景…','Preparing the scene…')
+  })
   prime(t)
-  const runtime=await prepareScene(await ready(),t,hw)
+  const runtime=await prepareScene(await init,t,hw)
   if(n!==token)return
   controller=setup(field,t,runtime,(score,seconds)=>{
     controller.pause(true)
@@ -51,3 +54,4 @@ $('lang').onclick=()=>{
  location.replace(url)
 }
 show()
+await equipment

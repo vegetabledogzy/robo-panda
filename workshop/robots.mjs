@@ -1,5 +1,6 @@
 // Runtime contract shared by all practice scenes. Robot packages are data,
 // not executable plugins. Optional mesh sets are decoded once per WASM FS.
+import {base64} from './runtime.mjs'
 const resources=new Map(),loaded=new WeakMap(),assemblies=new Map()
 export function hardware(p={}){
  return {robot:p.robot??'panda',hand:p.hand??'parallel'}
@@ -12,7 +13,7 @@ export async function resource(name){
  if(!resources.has(name))resources.set(name,(async()=>{
    const tag=document.getElementById('robot-'+name)
    let b
-   if(tag)b=Uint8Array.from(atob(tag.textContent.trim()),c=>c.charCodeAt(0))
+   if(tag)b=base64(tag.textContent.trim())
    else{
     const res=await fetch(new URL('../robots/packs/'+name+'.gz',import.meta.url))
     if(!res.ok)throw Error('Missing robot package '+name)
@@ -44,10 +45,19 @@ export async function prepareRig(mj,source,config,fixed=false){
   const files=await resource(name)
   for(const [file,data] of Object.entries(files)){
    if(!/^[a-zA-Z0-9_.-]+$/.test(file))throw Error('Invalid asset name')
-   mj.FS.writeFile('/working/assets/'+file,Uint8Array.from(atob(data),c=>c.charCodeAt(0)))
+   mj.FS.writeFile('/working/assets/'+file,base64(data))
   }
   fs.add(name)
  }))
+ // Other configurations may reference a subset of the same Panda links.
+ // Never rewrite a collision mesh or an unrelated robot's assets.
+ if(source.includes('.msh"')){
+  const xml=rig.xml.replace(/file="(\w+)\.obj"/g,(file,name)=>{
+   const native='file="'+name+'.msh"'
+   return source.includes(native)?native:file
+  })
+  return register(id,{...rig,xml})
+ }
  return register(id,rig)
 }
 export function assemble(source,config){

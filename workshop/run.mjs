@@ -1,3 +1,4 @@
+import {ready} from './runtime.mjs'
 import {prime} from './surfaces.mjs'
 import {pickerFor,prepareScene,readHardware} from './robots.mjs'
 import {library,resolve,version,summary,pretty,csv,copy,runURL} from './library.mjs';
@@ -96,11 +97,20 @@ async function load(){
   f.title=t.title;f.src='scene.html?lang='+locale+'&id='+encodeURIComponent(t.id)+'&'+new URLSearchParams(hw)+(agent?'&agent=1':'');iframe=f;root.append(f);return
  }
  root.className='empty';
- const status=element(root,'p',bi('正在准备机械臂…','Loading the arms…'));
+ const loading=element(root,'div','')
+ const status=element(loading,'p',bi('正在准备机械臂…','Loading the arms…'))
+ const bar=element(loading,'progress','')
+ bar.setAttribute('aria-label',bi('加载进度','Loading progress'))
+ function update(bytes,total){
+  if(!bytes){status.textContent=bi('正在初始化场景…','Preparing the scene…');bar.removeAttribute('value');return}
+  const mb=n=>(n/1e6).toFixed(1)
+  status.textContent='MuJoCo　'+mb(bytes)+(total?' / '+mb(total):'')+' MB'
+  if(total){bar.max=total;bar.value=bytes}
+ }
  try{
-  const [{ready},{setup}]=await Promise.all([import('./runtime.mjs'),import('./controls.mjs')]);
+  const init=ready(update)
   prime(t)
-  const runtime=await prepareScene(await ready(n=>status.textContent='MuJoCo　'+(n/1e6).toFixed(1)+' MB'),t,hw);
+  const [{setup},runtime]=await Promise.all([import('./controls.mjs'),init.then(rt=>prepareScene(rt,t,hw))])
   if(epoch!==token)return;
   current=setup(root,t,runtime,(score,seconds,panel,sensors)=>record('submitted',score,seconds,panel,sensors),retry);
   if(root.hidden)current.pause(true)
@@ -114,13 +124,13 @@ window.addEventListener('message',e=>{
  if(e.origin!==location.origin||!iframe||e.source!==iframe.contentWindow||m?.type!=='robo-result'||m.id!==list[records.length]?.id)return;
  if(Number.isFinite(m.score)&&Number.isFinite(m.seconds))record('submitted',m.score,m.seconds,'universal')
 });
-await pickerFor($('equipment'),hw,bi,()=>{
+pickerFor($('equipment'),hw,bi,()=>{
  const url=new URL(location.href)
  for(const [k,v] of Object.entries(hw))url.searchParams.set(k,v)
  history.replaceState(null,'',url)
  link=shareURL();key='robo-panda:'+link
  retry()
-},agent)
+},agent).catch(e=>console.warn('Could not load equipment list',e))
 $('retry').onclick=retry;$('skip').onclick=()=>record('skipped');$('report').onclick=()=>showReport(true);
 if(list.length&&(!params.has('v')||['practice-1','practice-2','practice-3','practice-4',version].includes(params.get('v')))){save();load()}
 else{

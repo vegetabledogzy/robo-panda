@@ -2,7 +2,7 @@
 
 These eleven assets come from [Poly Haven](https://polyhaven.com/license) under CC0 1.0.
 The JPEGs are the original 1k base colour, OpenGL normal and packed occlusion / roughness / metallic maps.
-They load from the same host as the practice page. The offline build embeds them.
+The practice page and offline build use full-resolution WebP copies. The JPEGs remain available as an online decoder fallback. To recreate delivery files, install `sharp@0.34.5` in a separate tools directory and point `NODE_PATH` at its `node_modules` when running `node workshop/build-textures.cjs`.
 
 | File prefix | Source | Geometry used |
 | --- | --- | --- |
