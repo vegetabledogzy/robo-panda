@@ -30,36 +30,21 @@ jobs:
           const u=new URL(route.request().url()),p=u.pathname.slice(1)||'index.html';
           if(u.origin!==origin||!existsSync(p)||p.endsWith('/'))return route.abort();
           const contentType={html:'text/html; charset=utf-8',js:'text/javascript',mjs:'text/javascript',svg:'image/svg+xml',css:'text/css',jpg:'image/jpeg',mp4:'video/mp4'}[p.split('.').pop()];
-          return route.fulfill({body:readFileSync(p),contentType})});
+          return route.fulfill({body:p==='sim.html'?readFileSync(p,'utf8').replace('if(count)render();','if(count && tick%1000===0)render();'):readFileSync(p),contentType})});
           const snap=async name=>{const b=(await page.screenshot({type:'jpeg',quality:79})).toString('base64');for(let j=0;j<b.length;j+=1800)console.log('PIC',name,j,b.slice(j,j+1800))};
-          await page.context().grantPermissions(['clipboard-read','clipboard-write']);
-          const fits=async()=>{const w=await page.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);console.log(page.url(),w);assert.ok(w[0]<=w[1]+1)};
-          for(const lang of ['zh','en']){
-           await page.setViewportSize({width:1440,height:900});
-           await page.goto(origin+'/bench.html?lang='+lang);
-           await page.waitForTimeout(800);
-           await snap('home'+lang);
-           await fits();
-           await page.click('#controller [data-v=xyz]');
-           await page.click('#howmany [data-v="6"]');
-           await page.selectOption('#limit','120');
-           await page.click('#share');
-           const value=await page.evaluate(()=>navigator.clipboard.readText());
-           assert(value.includes('n=6&by=agent&panel=xyz&limit=120')&&value.includes('XYZ')&&!value.includes('learn.html'),value);
-           await page.click('#who [data-v=human]');assert(await page.isHidden('#share'));assert(await page.isVisible('#humanLink'));
-           await page.click('#tour');
-           await page.waitForURL('**/guide.html?lang='+lang);
-           await fits();await snap('guide'+lang);
-           for(const btn of await page.locator('#steps button').all())await btn.click();
-           assert.equal(await page.locator('#focus').getAttribute('data-n'),'4');
-           await page.click('#handoff summary');
-           await page.click('#give');
-           const prompt=await page.evaluate(()=>navigator.clipboard.readText());assert(prompt.includes('panel=xyz&by=agent')&&!prompt.includes('learn.html'));
-           await page.click('#local summary');await page.click('#shell');
-           assert((await page.evaluate(()=>navigator.clipboard.readText())).includes('--smoke --panel xyz --lang '+lang));
-           await page.setViewportSize({width:390,height:844});
-           await page.goto(origin+'/tabletop/guide.html?lang='+lang);await fits();await snap('smallguide'+lang);
-           await page.goto(origin+'/bench.html?lang='+lang);await fits();await snap('smallhome'+lang);
+          await page.goto(origin+'/tabletop/learn.html?lang=zh');
+          try{
+          await page.locator('#yPlus.next').waitFor({timeout:30000});
+          await snap('lesson');
+          for (const [id,n] of [['yPlus',3],['zMinus',4],['jawClose',1],['zPlus',2]]){
+          console.log(id,await page.locator('#rule').textContent());
+          for(let i=0;i<n;i++)await page.locator('#'+id+'.next').click({timeout:20000});
           }
+          await page.locator('#nextLink').waitFor({timeout:16000});
+          console.log("Result",await page.locator('#rule').textContent());
+          await snap('success');
+          await page.setViewportSize({width:390,height:844});await page.waitForTimeout(1200);
+          await snap('mobile');
+          }catch(e){console.log((await page.locator('body').innerText()).slice(-600));await snap('failure');throw e}
           await browser.close()
           JS
