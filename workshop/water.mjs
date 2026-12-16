@@ -4,9 +4,9 @@ export function liquid({T,s,renderer,scene,cam,tool,put,r,x,y}){
  const vec=(...a)=>new T.Vector3(...a), tau=Math.PI*2;
  const under=new T.WebGLRenderTarget(4,4,{depthBuffer:true}),viewport=new T.Vector2();
  const axis=vec(),center=vec(x,y,.009),clock={value:0},drive={value:0};
- const materials=Array.from({length:6},(_,k)=>new T.ShaderMaterial({
+ const materials=Array.from({length:7},(_,k)=>new T.ShaderMaterial({
   uniforms:{under:{value:under.texture},viewport:{value:viewport},kind:{value:k},axis:{value:axis},center:{value:center},when:clock,strength:drive},
-  depthWrite:k===2,transparent:true,side:[1,2,5].includes(k)?T.DoubleSide:T.FrontSide,
+  depthWrite:k===2,transparent:true,side:T.DoubleSide,
   vertexShader:`varying vec3 N,P;varying vec2 tex;
     void main(){vec4 p=modelMatrix*vec4(position,1.);P=p.xyz;N=mat3(modelMatrix)*normal;
     tex=uv;gl_Position=projectionMatrix*viewMatrix*p;}`,
@@ -48,17 +48,17 @@ void main() {
   // Thin glass, the second contour and reflections are most visible at grazing angles.
   vec3 sky=studio(reflect(-v,vec3(-n.x,-n.y,n.z)));
   vec3 back=texture2D(under,clamp(uv-ns*.018,.001,.999)).rgb;
-  color=vec3(.017,.043,.052)+(.26+f*.23)*(refl+.17*sky)+.18*back;
-  alpha=.115+.68*f+min(.39,refl.g*.114);
+  color=mix(back*vec3(.88,.97,.96),refl+.11*sky,.12+.65*f);
+  alpha=.16+.52*f+min(.39,refl.g*.138);
  } else if(kind<1.5){
   // Air/water boundary with Fresnel reflections from softboxes.
   vec3 b=texture2D(under,clamp(uv-ns*.062,.002,.998)).rgb;
-  vec3 pool=mix(b*vec3(.33,.47,.49),vec3(.108,.185,.207),.61);
-  color=mix(pool,refl*vec3(.47,.63,.69),.062+.74*f);
+  vec3 pool=b*vec3(.73,.90,.94)+vec3(.009,.017,.019);
+  color=mix(pool,refl*vec3(.84,.93,1.),.14+.68*f);
   color+=vec3(.01,.048,.049)+.05*max(dot(n,normalize(vec3(-1.,.1,.7))),0.);
   float gl=pow(max(0.,dot(reflect(-v,n),normalize(vec3(-.81,.33,.48)))),32.);
   color+=vec3(.47,.80,.83)*gl;
-  alpha=.69;
+  alpha=.85;
  } else if(kind<2.5){
   // Two refractions through the moving stream, with a thin reflected edge.
   vec3 enter=refract(-v,n,.7502);
@@ -80,11 +80,11 @@ void main() {
  } else if(kind<3.5){
   // View through the water column and the far wall of the glass.
   float y=(P.z-center.z);
-  vec2 off=vec2(ns.x*.071,ns.y*.043);
+  vec2 off=ns*vec2(.063,.079)*(1.1-.6*nv);
   vec3 b=texture2D(under,clamp(uv-off,.002,.998)).rgb;
   vec3 tr=studio(normalize(-v+vec3(2.25*ns.x*ns.x,.3*ns.x,.27)));
   float c=.5+.5*cos(P.y*473.+sin(when*6.+P.z*49.)*.58+P.z*79.);
-  color=mix(b*vec3(.75,.91,1.),vec3(.108,.194,.227),.39)+vec3(.023,.046,.044)*strength*c;
+  color=b*vec3(.63,.85,.91)+.042*tr+vec3(.023,.046,.044)*strength*c;
   color+=vec3(.045,.085,.094)*band(nv,.61,.092,.17);
   color=mix(color,refl,.039+.53*f);
   color*=.61+.39*smoothstep(.009,.017,P.z);
@@ -93,14 +93,25 @@ void main() {
   float floorLight=1.-smoothstep(.007,.024,P.z);
   color+=vec3(.096,.15,.14)*floorLight*pow(thin,2.);
   color+=vec3(.31,.39,.42)*band(nv,.80+.055*thin,.005,.043)*floorLight;
-  alpha=.72;
+  alpha=.91;
  }else if(kind<4.5){
   color=.28*refl+vec3(.009,.021,.027)+vec3(.71,.92,1.)*(f+.91*pow(max(.0,dot(n,normalize(vec3(1.,-.52,.74)))),16.));
   alpha=.89;
- }else{
+ }else if(kind<5.5){
   vec3 b=texture2D(under,clamp(uv-ns*.029,.001,.998)).rgb;
   color=vec3(.015,.031,.035)+b*.24+refl*(.16+.39*f)+.38*band(nv,.72,.024,.065);
   alpha=.77;
+ }else{
+  vec2 local=tex*2.-1.;
+  float phi=atan(local.y,local.x);
+  float dist=length(local)+.067*sin(5.*phi)+.032*sin(9.*phi+3.)+.024*sin(14.*phi);
+  if(dist>.85)discard;
+  float border=smoothstep(.73,.85,dist);
+  vec3 normal=normalize(vec3(local*border*.4,1.));
+  vec3 b=texture2D(under,uv-.003*local*border).rgb;
+  vec3 sheen=studio(reflect(-v,normal));
+  color=b*vec3(.44,.51,.56)+sheen*(.053+.34*border)+.31*band(dist,.805,.005,.019);
+  alpha=.89*(1.-smoothstep(.82,.85,dist));
  }
  gl_FragColor=vec4(color,alpha);
  #include <tonemapping_fragment>
@@ -123,180 +134,175 @@ void main() {
  ring(.86*r,.00126,.00615,5,4);
  ring(.86*r-.0012,.00075,.009,5,4);
  const floor=obj(new T.CircleGeometry(.86*r,128),0,3);floor.position.set(x,y,.0085);
- const side=obj(cyl(r,.86*r,1),3,6);
- const meniscus=ring(1,.00001,0,5,10);
- const glassMark=document.createElement('canvas');glassMark.width=512;glassMark.height=1024;
- const g=glassMark.getContext('2d');
- g.fillStyle='rgba(25,41,44,.94)';g.font='500 42px Helvetica,Arial,sans-serif';
- g.textAlign='left';g.textBaseline='middle';
- const byVolume=ml=>depthFor(r,ml);
- for(let ml=10;ml<300;ml+=10){
-   const h=byVolume(ml);if(h>=.084)break;
-   const z=(.098-(.009+h))/.093*1024;
-   const w=ml%50===0?114:ml%20===0?72:42;
-   g.fillRect(148-w,z-3.3,w,6.6);if(ml%50===0)g.fillText(String(ml),172,z+2);
+ const {jugX:J,jugRadius:jr,jugBottom:jb,jugRim:jt,jugWall:jw}=vessels;
+ const jrOut=jr+jw;
+ const jug=obj(cyl(jrOut,jrOut,jt-jb+.006),0,18,tool);
+ jug.position.set(J,0,(jt+jb-.006)/2);
+ const bottom=obj(new T.CircleGeometry(jrOut,96),0,3,tool);
+ bottom.position.set(J,0,jb-.004);
+ for(const [z,rad,w] of [[jt,jr+jw/2,.00125],[jb-.004,jrOut-.0016,.0016],[jb,jr,.00065]]){
+  obj(new T.TorusGeometry(rad,w,12,112),5,19,tool).position.set(J,0,z)
  }
- const ink=new T.CanvasTexture(glassMark);ink.encoding=T.sRGBEncoding;ink.anisotropy=4;
- const scale=put(new T.CylinderGeometry(r+.00019,.86*r+.00019,.093,48,1,true,.035,1.24).rotateX(Math.PI/2),
-   new T.MeshBasicMaterial({map:ink,transparent:true,depthWrite:false,side:T.DoubleSide}),x,y,.0515);
- scale.castShadow=scale.receiveShadow=false;scale.layers.set(1);scale.renderOrder=21;
+ function graduations(parent,x0,y0,z0,a,b,h,depth,max){
+  const canvas=document.createElement('canvas');canvas.width=384;canvas.height=768;
+  const g=canvas.getContext('2d');
+  g.strokeStyle='#232827';g.lineWidth=8;
+  g.font='600 58px Helvetica,Arial,sans-serif';g.textAlign='left';g.textBaseline='middle';
+  for(let ml=10;ml<=max;ml+=10){
+   const d=depth(ml);if(d>h-.006)break;
+   const z=(1-d/h)*768,w=ml%50===0?111:ml%20===0?63:38;
+   g.fillStyle='#252928';g.fillRect(135-w,z-6,w+4,12);
+   g.fillStyle='#f5f4ef';g.fillRect(137-w,z-3,w,6);
+   if(ml%50===0){g.strokeText(String(ml),151,z);g.fillText(String(ml),151,z)}
+  }
+  const ink=new T.CanvasTexture(canvas);ink.encoding=T.sRGBEncoding;ink.anisotropy=4;
+  const scale=put(new T.CylinderGeometry(a+.00018,b+.00018,h,48,1,true,1.00,1.24).rotateX(Math.PI/2),
+    new T.MeshBasicMaterial({map:ink,transparent:true,depthWrite:false,side:T.DoubleSide}),x0,y0,z0+h/2,parent);
+  scale.castShadow=scale.receiveShadow=false;scale.layers.set(1);scale.renderOrder=21
+ }
+ const byVolume=ml=>depthFor(r,ml);
+ graduations(group,x,y,.005,r,.86*r,.093,ml=>.004+byVolume(ml),300);
+ graduations(tool,J,0,jb,jrOut,jrOut,jt-jb,ml=>ml*1e-6/(Math.PI*jr*jr),300);
  const grid=(u,v)=>new T.PlaneGeometry(1,1,u,v);
- const surf=obj(grid(144,42),1,8);
- // Parameterized fluid surfaces are deformed in place to keep the meshes coherent between frames.
  function surface(m,nu,nv,fn){
   const a=m.geometry.attributes.position;
   let k=0;
   for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++)a.setXYZ(k++,...fn(i/nu,j/nv));
   a.needsUpdate=true;m.geometry.computeVertexNormals()
  }
- const top=obj(grid(50,14),1,4,tool);
- const jet=obj(grid(28,56),2,7);
- const ball=new T.SphereGeometry(1,14,10);
- const bubbles=Array.from({length:49},()=>obj(ball,4,11));
- const sphere=(i,x,y,z,w,b=1)=>{const m=bubbles[i];m.visible=true;m.position.set(x,y,z);m.scale.set(w,w,w*b)};
- group.add(glass,scale,floor,side,surf,meniscus,...bubbles.slice(0,48));
- let lastFlow=-1,prevTime=-1,impact=-1,hits=[],relative=[],prevFill=-1;
+ // Use the solver's plane for both the liquid surface and its boundary
+ // against the glass. Tilt may expose the bottom or submerge part of the lip.
+ function column(parent,cx,cy,z0,z1,b,a,name){
+  const side=obj(grid(112,1),3,5,parent),top=obj(grid(40,56),1,8,parent);
+  const foot=obj(new T.CircleGeometry(b,96),3,4,parent);
+  foot.position.set(cx,cy,z0)
+  const line=obj(grid(112,1),5,10,parent),cap=obj(grid(16,20),1,9,parent);
+  top.name=name+'-surface';side.name=name+'-liquid';
+  const height=z1-z0,k=(a-b)/height;
+  return (ml,angle,down,level,ripple)=>{
+   const S=Math.sin(angle),C=Math.cos(angle),[dx,dy]=down;
+   top.visible=side.visible=line.visible=ml>1e-5&&C>0;
+   foot.visible=side.visible&&level>=b*S;
+   cap.visible=false;
+   if(!side.visible)return;
+   const edge=(i,j,trace)=>{
+    const q=tau*i,u=Math.cos(q),v=Math.sin(q),t=S*(dx*u+dy*v);
+    const den=C-k*t;
+    let z=den>0?Math.max(0,Math.min(height,(level+b*t)/den)):height;
+    const start=den<0&&level+b*t<0?Math.min(height,(level+b*t)/den):0;
+    z=trace?Math.max(start,z-.00056*(1-j)):start+(z-start)*j;
+    return [cx+u*(b+k*z),cy+v*(b+k*z),z0+z]
+   }
+   surface(side,112,1,(i,j)=>edge(i,j,false));
+   surface(line,112,1,(i,j)=>edge(i,j,true));
+   const chord=(m,l,h,n,p,cover)=>{
+    m.visible=h>l;
+    if(!m.visible)return;
+    surface(m,n,p,(i,j)=>{
+     const y=l+(h-l)*(.5-.5*Math.cos(Math.PI*j));
+     const z=cover?height:Math.max(0,Math.min(height,(level+S*y)/C)),rad=b+k*z;
+     const x=(2*i-1)*Math.sqrt(Math.max(0,rad*rad-y*y)),u=x*dy+y*dx,v=y*dy-x*dx;
+     const dz=cover||!ripple?0:ripple(cx+u,cy+v,Math.max(0,rad-Math.hypot(x,y)));
+     return [cx+u,cy+v,z0+Math.min(height,Math.max(0,z+dz))]
+    })
+   }
+   const D=b*C+k*level;
+   const lo=Math.max(-a,-D/(C+k*S),S>1e-7?-level/S:-a);
+   const rim=S>1e-7?(height*C-level)/S:a;
+   const hi=Math.min(a,C>k*S?D/(C-k*S):a,rim);
+   chord(top,lo,hi,40,56,false);
+   if(rim<a)chord(cap,Math.max(-a,rim),a,16,20,true)
+  }
+ }
+ const source=column(tool,J,0,jb,jt,jr,jr,'jug');
+ const receiver=column(group,x,y,.009,.098,rad(.009)-vessels.wall,r-vessels.wall,'cup');
+ const jet=obj(grid(20,36),2,7);jet.name='stream';
+ const ball=new T.SphereGeometry(1,14,10),beads=[],pools=[],bubbles=[];
+ function bead(list,i,k,parent=scene){return list[i]??=obj(ball,k,11,parent)}
+ group.add(glass,floor);
+ let prevTime=-1,impact=-1,prevFill=0,hitX=x,hitY=y;
  const sat=u=>Math.max(0,Math.min(1,u));
  function update(){
-  const {time:t,tilt,volume,drops}=s,ang=tilt*Math.PI/180;
-  if(t<prevTime||s.ticks===0){lastFlow=impact=-1;hits=[];relative=[];prevFill=-1}
+  const {time:t,tilt,volume,drops}=s;
+  if(t<prevTime||s.ticks===0){impact=-1;prevFill=0;hitX=x;hitY=y}
   prevTime=t;clock.value=t;
   const m=s.cup.matrix,base=s.cup.base;
   frame.set(m[0],m[1],m[2],0,m[3],m[4],m[5],0,m[6],m[7],m[8],0,0,0,0,1);
   group.quaternion.setFromRotationMatrix(frame);
   group.position.set(...base).sub(origin.clone().applyQuaternion(group.quaternion));
   const local=p=>group.worldToLocal(p.clone());
-  const H=byVolume(volume),h=.009+H,R=rad(h)-.0015;center.z=h;
-  const C=Math.cos(ang),S=Math.sin(ang);
-  const lip=vec(...s.lip);
-  const pouring=s.flow>.005;
-  if(pouring)lastFlow=t;
-  for(let m of bubbles)m.visible=false;
-  // Free surface in the kettle lies in a horizontal plane, clipped to the cavity.
-  top.visible=s.remaining>0;
-  const depth=Math.min(-.054+.064*s.remaining/240,.024*C-.046*S);
-  const high=.0447,low=-.0447;
-  let l=Math.max(low,(-.055*C-depth)/Math.max(.00001,S)),u=Math.min(high,(.0245*C-depth)/Math.max(.00001,S));
-  if(u>l&&C>.01){
-   surface(top,50,14,(i,j)=>{
-    const a=l+(u-l)*j,b=(depth+S*a)/C;
-    return [.085+(i*2-1)*Math.sqrt(Math.max(0,.0447**2-a*a)),a,b]
-   })
-  }else top.visible=false;
-  const isReceiving=volume>0&&t-lastFlow<.18&&lastFlow>=0;
-  const first=drops[0],newest=drops[drops.length-1];
-  if(isReceiving&&volume!==prevFill&&volume>0)impact=t;
+  const H=byVolume(volume),h=.009+H,R=rad(h)-vessels.wall;center.z=base[2]+h-vessels.base;
+  source(s.remaining,tilt*Math.PI/180,s.downhill,s.level);
+  for(const list of [beads,bubbles,pools])for(const o of list)o.visible=false;
+  for(const [i,[px,py,ml]] of s.splats.entries()){
+   const wet=pools[i]??=obj(new T.PlaneGeometry(2,2),6,1);
+   wet.position.set(px,py,.00026);wet.rotation.z=i*2.4;
+   const spread=Math.sqrt(ml*1e-6/(.0028*Math.PI));
+   wet.scale.set(spread*1.35,spread*1.07,1);wet.visible=true
+  }
+  if(volume>prevFill)impact=t;
   prevFill=volume;
-  const A=sat(1-(t-impact)*1.93)*sat(H/.003);
+  const A=sat(1-(t-impact)*2.4)*sat(H/.003);
   drive.value=A;
-  const trace=[];
-  if(pouring&&newest){
-   const yaw=s.heading*Math.PI/180;
-   trace.push(vec(lip.x+.0038*Math.sin(yaw),lip.y-.0038*Math.cos(yaw),lip.z+.00092));
-   trace.push(lip)
-  }
-  for(let i=drops.length-1;i>=0;i--){const p=drops[i];trace.push(vec(p.x,p.y,p.z))}
-  const near=first&&local(vec(first.x,first.y,first.z));
-  const add=near&&near.z<.116&&near.z>.087&&Math.hypot(near.x-x,near.y-y)<r+.005&&s.cup.tilt<45;
-  let hitX=x,hitY=y;
-  if(add){
-   const p=first;
-   const speed=-p.vz;
-   const flight=(Math.sqrt(speed*speed+19.62*Math.max(0,p.z-h-base[2]+vessels.base))-speed)/9.81;
-   const stop=Math.min(flight+.002,(p.z-.099<.003||volume>0)?flight+.002:0);
-   if(stop>0)for(let j=1;j<=9;j++){
-    let u=stop*j/9;
-    trace.push(vec(p.x+p.vx*u,p.y+p.vy*u,p.z+p.vz*u-4.905*u*u))
-   }
-   hitX=p.x+flight*p.vx;hitY=p.y+flight*p.vy;
-   relative=[hitX,hitY];
-   hits=trace.map(p=>p.clone())
-  }else if(relative.length){[hitX,hitY]=relative}
-  if(!trace.length&&lastFlow>=0&&t-lastFlow<.182&&hits.length){
-   for(const p of hits)if(p.z<h+Math.max(0,.18-(t-lastFlow))*1.15)trace.push(p)
-  }
-  // A counted packet has crossed the rim. The visual extension inside the
-  // beaker bends along its inner wall without changing the measured volume.
-  if(add||(!drops.length&&trace.length)){
-   for(const world of trace){
-    const pt=local(world);
-    if(pt.z>.107)continue;
-    const u=pt.x-x,v=pt.y-y,d=Math.hypot(u,v);
-    const guard=rad(Math.min(.098,pt.z))-.0056;
-    const soften=.005, edge=guard-soften;
-    if(d>edge){
-     const dst=edge+soften*Math.tanh((d-edge)/soften);
-     const w=sat((.107-pt.z)/.014);
-     const ratio=1-(1-dst/d)*w*w*(3-2*w);
-     pt.x=x+u*ratio;pt.y=y+v*ratio;world.copy(group.localToWorld(pt))
-    }
-   }
-   if(trace.length&&local(trace.at(-1)).z<=h+.004){
-    const pt=local(trace.at(-1));hitX=pt.x;hitY=pt.y;relative=[hitX,hitY]
+  const line=drops.filter(p=>!p.bead);
+  const pouring=s.flow*.01>=vessels.dropMl&&line.length&&line.at(-1).born===s.ticks;
+  const trace=pouring?[vec(...s.lip)]:[];
+  let count=0;
+  for(let i=drops.length-1;i>=0;i--){
+   const p=drops[i];
+   if(!p.bead&&(line.length>1||pouring))trace.push(vec(p.x,p.y,p.z));
+   else{
+    const o=bead(beads,count++,2);
+    o.name='drop';o.position.set(p.x,p.y,p.z);
+    const rad=Math.cbrt(.75*p.ml*1e-6/Math.PI);
+    o.scale.set(.93*rad,.93*rad,1.16*rad);o.visible=true
    }
   }
-  const dr=Math.hypot(hitX-x,hitY-y);
-  if(dr>R-.003){const gain=(R-.003)/dr;hitX=x+(hitX-x)*gain;hitY=y+(hitY-y)*gain}
+  const first=line[0],near=first&&local(vec(first.x,first.y,first.z));
+  if(near&&near.z<.116&&near.z>.087&&Math.hypot(near.x-x,near.y-y)<r-vessels.wall&&s.cup.tilt<5){
+   const v=-first.vz;
+   const flight=(Math.sqrt(v*v+2*vessels.gravity*Math.max(0,near.z-h))-v)/vessels.gravity;
+   // Show only the continuation of a stream that is currently crossing the opening.
+   if(trace.length>1)for(let j=1;j<=8;j++){
+    const u=flight*j/8,p=local(vec(first.x+first.vx*u,first.y+first.vy*u,first.z+first.vz*u-vessels.gravity*u*u/2));
+    const q=Math.hypot(p.x-x,p.y-y),bound=rad(Math.min(.098,p.z))-.003;
+    if(q>bound){p.x=x+(p.x-x)*bound/q;p.y=y+(p.y-y)*bound/q}
+    hitX=p.x;hitY=p.y;trace.push(group.localToWorld(p))
+   }
+  }
   jet.visible=trace.length>=2;
   if(jet.visible){
    const curve=new T.CatmullRomCurve3(trace);
-   const flux=Math.min(78,Math.max(2,(newest?.ml||.18)*100));
    const a=jet.geometry.attributes.position;
    let k=0;
-   for(let j=0;j<=56;j++){
-    const v=j/56,q=curve.getPointAt(v),d=curve.getTangentAt(v);
+   for(let j=0;j<=36;j++){
+    const v=j/36,q=curve.getPoint(v),d=curve.getTangent(v);
     const along=vec(1,0,0),across=vec().crossVectors(d,along).normalize();
     along.crossVectors(across,d).normalize();
-    const fall=Math.max(0,lip.z-q.z),velocity=Math.sqrt(.19+19.62*fall);
-    const tau0=(velocity-.4359)/9.81;
-    const phase=tau0*163-t*28,turn=tau0*208-t*23;
-    const radius=Math.min(.0073,Math.sqrt(flux*.000001/Math.PI/velocity))*(.858+.084*Math.sin(phase)+.067*Math.cos(turn)+.029*Math.sin(2*phase+turn));
-    const tail=(!pouring?sat(9*v+.09):1)*(q.z>h+.008?.94+.06*sat((1-v)*19):1);
-    q.x+=.00075*Math.sin(phase)*v;q.y+=.00061*Math.sin(turn)*v;
-    for(let i=0;i<=28;i++){
-      const ang=i/28*tau;
-      const a0=ang+Math.sin(v*5+t)*.6;
-      const w=radius*tail*(1+.13*Math.cos(2*a0+turn*.52)+.083*Math.cos(3*a0+phase)+.049*Math.sin(6*a0-.66*turn));
-      const pt=q.clone().addScaledVector(along,Math.cos(ang)*w).addScaledVector(across,Math.sin(ang)*w);
-      a.setXYZ(k++,pt.x,pt.y,pt.z)
+    const p=line[Math.max(0,line.length-1-Math.round(v*(trace.length-1)))];
+    const speed=Math.max(.03,Math.hypot(p.vx,p.vy,p.vz));
+    const radius=Math.sqrt(p.rate*1e-6/(Math.PI*speed));
+    for(let i=0;i<=20;i++){
+     const u=i/20*tau,w=radius*(1+.035*Math.cos(2*u+v*28-t*15));
+     const pt=q.clone().addScaledVector(along,Math.cos(u)*w).addScaledVector(across,Math.sin(u)*w);
+     a.setXYZ(k++,pt.x,pt.y,pt.z)
     }
    }
    a.needsUpdate=true;jet.geometry.computeVertexNormals()
   }
-  if(!pouring&&newest&&t-lastFlow<.14){
-    sphere(48,newest.x,newest.y,newest.z,.0016,1.52);
-  }
-  surf.visible=side.visible=meniscus.visible=H>.00008;
-  if(surf.visible){
-   const a=side.geometry.attributes.position;
-   for(let i=0;i<129;i++){
-    const theta=tau*i/128;
-    a.setXYZ(i,x+R*Math.sin(theta),y-R*Math.cos(theta),h);
-    const b=rad(.009)-.0015;
-    a.setXYZ(i+129,x+b*Math.sin(theta),y-b*Math.cos(theta),.009)
-   }
-   a.needsUpdate=true;side.geometry.computeVertexNormals();
-   meniscus.scale.set(R,R,38);meniscus.position.set(x,y,h+.0006);
-   surface(surf,144,42,(i,j)=>{
-    const theta=i*tau,rx=R*(1-j),a=rx*Math.cos(theta),b=rx*Math.sin(theta);
-    const d=Math.hypot(x+a-hitX,y+b-hitY);
-    const shift=.0023*Math.sin(238*a+149*b+t*12)*Math.sin(218*b+8*t);
-    const ripples=A*(.00084*Math.sin((d+shift)*584-t*21+.41*Math.sin(theta*3-t*4))+.00065*Math.sin(d*896-t*18+.77*Math.sin(theta*5+t*6))+.00046*Math.sin(419*a-456*b+t*19))*Math.exp(-d*31);
-    const dent=A*(-.0037*Math.exp(-d*d/2.7e-5)+.00142*Math.exp(-((d-.006)**2)/1e-5));
-    const edge=.0011*Math.exp(-j*33);
-    const slope=(m[6]*a+m[7]*b)/Math.max(.1,m[8]);
-    return [x+a,y+b,Math.max(.009,h-slope+edge+(ripples+dent)*sat(j*6)*sat(H/.005))]
-   });
-   if(A>.01)for(let i=0;i<48;i++){
-    const life=(t*(1.26+(i%9)*.12)+i*.61803)%1;
-    const th=i*2.4+life*1.5;
-    const dist=.0025+.013*life*(.48+.52*(i%7)/6);
-    const bx=hitX+dist*Math.cos(th),by=hitY+dist*Math.sin(th);
-    if(Math.hypot(bx-x,by-y)>R-.002)continue;
-    const width=(.00046+.00106*(i%11)/10)*Math.sqrt(A)*Math.sin(life*Math.PI)**.45;
-    const dz=i<24?-(1-life)*Math.min(.022,H*.7):i<43?.0011+.0014*Math.sin(th):.0083*Math.sin(life*Math.PI);
-    sphere(i,bx,by,h+dz,width,i<31?1.15:.91)
-   }
+  receiver(volume,s.cup.tilt*Math.PI/180,s.cup.downhill,s.cup.level,(u,v,d)=>{
+   const dist=Math.hypot(u-hitX,v-hitY);
+   return .00062*Math.exp(-d*1200)+A*sat(d/.004)*(
+    .0013*Math.sin(dist*615-t*21)*Math.exp(-dist*37)-.003*Math.exp(-dist*dist/2.7e-5))
+  });
+  if(A>.01)for(let i=0;i<16;i++){
+   const life=(t*(1.26+(i%9)*.12)+i*.61803)%1,th=i*2.4+life*1.5;
+   const dist=.0025+.012*life*(.48+.52*(i%7)/6);
+   const bx=hitX+dist*Math.cos(th),by=hitY+dist*Math.sin(th);
+   if(Math.hypot(bx-x,by-y)>R-.002)continue;
+   const o=bead(bubbles,i,4,group);
+   o.scale.setScalar((.00042+.00071*(i%11)/10)*Math.sqrt(A)*Math.sin(life*Math.PI)**.45);
+   o.position.set(bx,by,h-(1-life)*Math.min(.018,H*.68));o.visible=true
   }
  }
  function background(){

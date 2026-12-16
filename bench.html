@@ -154,7 +154,7 @@ label('localText','先试跑一组，再接入模型、切换机械臂或添加�
 label('localGuide','查看运行命令 ↗','View commands ↗',guide+'#local');
 label('tryHand','试用灵巧手 ↗','Try a robot hand ↗','workshop/service/desktop.html?lang='+locale);
 label('pickTasks','按场景练习','Practice by scene');
-label('seeAll','查看全部 104 题 →','Browse all 104 tasks →','tasks.html?lang='+locale);
+label('seeAll','查看全部 104 题 →','Browse all 104 tasks →','tasks.html?set=&lang='+locale);
 for(const [id,zh,title,room,roomEn,picture] of [
  ['pour','倒一杯水','Pour water','厨房','Kitchen',0],['wipe','擦掉咖啡渍','Wipe up coffee','起居室','Living room',1],
  ['fold','对折短袖','Fold a T-shirt','洗衣房','Laundry',2],['ink','毛笔描圆','Brush circle','画室','Studio',4],
@@ -222,4 +222,3 @@ function listRuns(){
 }
 window.addEventListener('pageshow',listRuns);window.addEventListener('storage',listRuns);
 </script></body></html>
-

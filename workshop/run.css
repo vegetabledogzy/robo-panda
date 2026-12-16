@@ -10,8 +10,8 @@ iframe{border:0;width:100%;height:100%;background:var(--paper)}
 #field{flex:1;position:relative;min-width:0;overflow:hidden;background:#dedad0}
 #field canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 #field canvas:active{cursor:grabbing}
-#field .switch{position:absolute;top:16px;left:16px;display:flex;padding:4px;background:#fafaf6f2;border:1px solid #d3d8d4;border-radius:12px;box-shadow:0 4px 20px #38251112}
-.switch button{border-radius:8px;padding:6px 15px;font-size:14px}
+#field .switch{width:max-content;max-width:calc(100% - 24px);height:auto;flex-wrap:wrap;position:absolute;top:16px;left:16px;display:flex;padding:4px;background:#fafaf6f2;border:1px solid #d3d8d4;border-radius:12px;box-shadow:0 4px 20px #38251112}
+#field .switch button{flex:none;width:auto;min-width:max-content;white-space:nowrap;border-radius:8px;padding:7px 13px;font-size:14px}
 .switch button[aria-pressed=true]{color:white;background:#233942}
 #dragTip{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:#1e323cce;pointer-events:none;color:white;font-size:13px;white-space:nowrap;padding:7px 14px;border-radius:9px}
 #panel{width:clamp(305px,29vw,405px);background:#fff;padding:22px 24px;overflow:auto;display:flex;flex-direction:column;gap:14px}
@@ -21,7 +21,7 @@ iframe{border:0;width:100%;height:100%;background:var(--paper)}
 #metrics{background:#ebf3ef;padding:13px;border-radius:12px;color:#23554a}
 #metrics .row{font-size:14px;gap:5px}#metrics b{font-variant-numeric:tabular-nums}
 #metrics progress{display:block;width:100%;margin:9px 0;height:7px;accent-color:var(--teal)}
-#metrics p{font-size:13px;color:#274f45;font-variant-numeric:tabular-nums}
+#metrics p{margin:2px 0;line-height:1.45;font-size:13px;color:#274f45;font-variant-numeric:tabular-nums}
 #controls{display:grid;gap:10px;font-size:14px}
 #controls .row{gap:8px}#controls .btn{flex:1;touch-action:none;user-select:none;padding:9px 10px}
 #controls .btn[aria-pressed=true]{background:#243c42;color:white}#controls input{padding:0;border:0;box-shadow:none;width:100%;accent-color:var(--teal);cursor:ew-resize}
@@ -48,7 +48,7 @@ td.good{color:#176553;font-weight:600}th{background:#eff2ef}#note{font-size:13px
 @media(max-height:730px) and (min-width:621px), (min-width:621px) and (max-width:880px){#panel{padding:13px 18px;gap:10px}#panel h1{font-size:21px}}
 #controls .row:last-child{gap:5px}#controls .row:last-child .btn{min-width:0}
 #controls .row:last-child .btn:first-child{flex:1.75}
-@media(min-width:621px) and (max-width:880px){#panel{width:266px;padding:13px 14px;gap:12px}#controls .row:last-child{font-size:13px}#controls .row:last-child button{padding:7px 4px}#panel p{font-size:13px}#field .switch{left:8px;top:8px}.switch button{padding:5px 9px}}
+@media(min-width:621px) and (max-width:880px){#panel{width:266px;padding:13px 14px;gap:12px}#controls .row:last-child{font-size:13px}#controls .row:last-child button{padding:7px 4px}#panel p{font-size:13px}#field .switch{left:8px;top:8px}#field .switch button{padding:5px 9px}}
 @media(max-width:620px){#panel{padding:12px 4vw;gap:9px}#field{height:39svh}#panel small{display:none}#panel p{font-size:13px}#panel p.guide{display:block;margin:0}#controls{gap:7px}#controls .btn{padding:7px 10px}#metrics{padding:8px 10px}#metrics progress{margin:5px 0}#rail .row{gap:8px}}
 #controls output{font-weight:600;font-variant-numeric:tabular-nums;color:#234840}
 #controls input[type=range]{margin:0;min-height:20px;touch-action:pan-y}
@@ -72,3 +72,5 @@ td.good{color:#176553;font-weight:600}th{background:#eff2ef}#note{font-size:13px
  #metrics{padding:8px 12px}#metrics progress{margin:5px 0}
  #panel .hands{gap:7px}#panel .hands button{min-height:32px;padding:6px 3px}
 }
+
+@media(max-width:620px){#field .switch{top:8px;left:8px}#rail #equipment{order:3;width:100%;flex-wrap:wrap}#field .switch button{font-size:13px}}

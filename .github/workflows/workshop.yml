@@ -1,0 +1,40 @@
+name: Practice scenes
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, dev/workshop-fluid]
+    paths: ['workshop/**', '.github/workflows/workshop.yml']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: node workshop/browser-check.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: practice-views
+          path: .local/practice-views/*.jpg
+          retention-days: 7
+  simulation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/build.mjs --check
+      - run: npm run test:workshop
+      - run: npm run test:robots

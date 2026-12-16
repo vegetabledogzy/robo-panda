@@ -12,7 +12,7 @@ export function example(s){
   return ()=>{
    const f=(a,b)=>{const u=Math.max(0,Math.min(1,(s.time-a)/(b-a)));return u*u*(3-2*u)};
    const u=f(.10,.81),target=t.ml||120;
-   if(returning===null&&s.volume>=target*1.08-31.5)returning=s.time;
+   if(returning===null&&s.volume>=target*1.09-24)returning=s.time;
    const tilt=Math.round(76*f(1.81,2.41)*(returning===null?1:1-f(returning,returning+.46)));
    const height=Math.round(219-26*f(.96,1.23))/1000;
    s.command(t.start[0]+u*(x-t.start[0]),t.start[1]+u*(y-t.start[1]),height,tilt,false,Math.round(heading*f(1.37,1.58)));

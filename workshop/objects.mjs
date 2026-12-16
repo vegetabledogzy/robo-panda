@@ -1,3 +1,4 @@
+import {detail} from './surfaces.mjs'
 import {attachBody} from './props.mjs'
 // Compact parametric props. Use millimetres below, with the local XY plane at the foot.
 export function drawProps({T,scene,put,box,mat,sheet,metal,rubber,brass,dark,listeners},s){
@@ -28,6 +29,7 @@ export function drawProps({T,scene,put,box,mat,sheet,metal,rubber,brass,dark,lis
   const turn=(pairs,m)=>put(new T.LatheGeometry(pairs.map(([r,z])=>new T.Vector2(r,z)),40).rotateX(Math.PI/2),m,0,0,0,model)
   const lid=(r,z,height,material)=>turn([[r-2,z],[r,z+1],[r,z+height-1],[r-2,z+height],[0,z+height]],material)
   const A=a*1000,B=b*1000,H=h*1000
+  detail(T,g,model,key,2*a,2*b,h)
   const index=id%3
   const page=(x,y,z,w,l,paint)=>{
    const {map,c}=sheet(256)
@@ -44,7 +46,7 @@ export function drawProps({T,scene,put,box,mat,sheet,metal,rubber,brass,dark,lis
    turn([[A-.2,H-10],[A,H-7]],mug?navy:green)
    disc(0,0,6.5,A-6,1,mat(mug?'#64331c':'#505647',.24))
    if(mug){
-    const path=new T.CatmullRomCurve3([[0,-30,61],[0,-49,60],[0,-53,42],[0,-47,27],[0,-30,21]].map(p=>new T.Vector3(...p)))
+    const path=new T.CatmullRomCurve3([[0,-30,H-7],[0,-46,H-7],[0,-48,H-14],[0,-40,22],[0,-29,19]].map(p=>new T.Vector3(...p)))
     put(new T.TubeGeometry(path,24,4.6,9),clay,0,0,0,model)
     turn([[A-3.98,12],[A-3.85,14]],amber)
    }else{

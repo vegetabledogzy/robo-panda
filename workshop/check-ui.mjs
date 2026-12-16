@@ -11,6 +11,8 @@ import {rigs,loadAssets} from '../robots/node.mjs'
 import {trial} from './specimen.mjs'
 import {openTask} from './controls.mjs'
 import {adapt} from './surround.mjs'
+import {unpack} from './surfaces.mjs'
+import {gunzipSync} from 'node:zlib'
 import {view} from './view.mjs'
 
 const list=selectTasks({lang:'en',pool:'station'})
@@ -53,13 +55,29 @@ console.log('PASS embedded practice adapter and simulator syntax')
 const three=new URL('.local/practice-three.mjs',root)
 writeFileSync(three,archive().files.three)
 const lib=await import(three)
-let meshes=0
+for(const name of ['mug','saucer','meter','journal','book','spoon']){
+ const bytes=gunzipSync(await asset('workshop/textures/'+name+'.mesh.gz'))
+ const geo=unpack(lib,bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength))
+ for(const a of Object.values(geo.attributes))assert(a.array.every(Number.isFinite))
+ assert(geo.index.array.every(i=>i<geo.attributes.position.count))
+ geo.computeBoundingBox()
+ assert(Math.abs(geo.boundingBox.min.z)<1e-6&&Math.abs(geo.boundingBox.max.z-1)<1e-6)
+ geo.dispose()
+}
+for(const key of ['tea','binder','meter','spoon','oak']){
+ for(const slot of ['arm','nor_gl',key==='oak'?'Diffuse':'diff']){
+  const data=await asset('workshop/textures/'+key+'_'+slot+'.jpg')
+  assert.equal(data.readUInt16BE(0),0xffd8)
+ }
+}
+console.log('PASS 6 fitted meshes and 15 material maps')
+let meshes=0,world
 class Renderer{
  shadowMap={}
  setSize(){} setPixelRatio(){} dispose(){} setRenderTarget(){}
  getDrawingBufferSize(v){return v.set(900,640)}
  render(scene,camera){
-  camera.updateMatrixWorld();scene.updateMatrixWorld()
+  world=scene;camera.updateMatrixWorld();scene.updateMatrixWorld()
   assert(camera.matrixWorld.elements.every(Number.isFinite))
   scene.traverse(o=>{
    if(!o.isMesh)return
@@ -102,6 +120,38 @@ try{
    if(t.id==='pour'){
     assert(!c.bounds(6));assert.equal(c.jog(5,-2),-85*Math.PI/180)
     c.stop();assert(Math.abs(c.read(0,5))<.001)
+    const surface=world.getObjectByName('jug-surface'),jet=world.getObjectByName('stream')
+    const height=()=>{
+     vis.render()
+     const a=surface.geometry.attributes.position
+     let lo=Infinity,hi=-Infinity
+     for(let i=0;i<a.count;i++){
+      const z=new T.Vector3().fromBufferAttribute(a,i).applyMatrix4(surface.matrixWorld).z
+      lo=Math.min(lo,z);hi=Math.max(hi,z)
+     }
+     assert(hi-lo<.000001,'free surface must be horizontal')
+     return hi
+    }
+    const full=height()
+    s.command(.004,-.115,.219,35);s.step(500)
+    const start=height();assert(jet.visible)
+    for(let i=0;i<160;i++){
+     s.step(50)
+     assert(Math.abs(s.remaining+s.volume+s.spill+s.drops.reduce((sum,p)=>sum+p.ml,0)-240)<1e-6)
+     if(i===40){assert(height()<start-.001);assert(!jet.visible&&s.drops.some(p=>p.bead))}
+    }
+    const rest=height()
+    assert(rest<start-.002&&s.flow===0&&!s.drops.length&&!jet.visible)
+    const left=s.remaining
+    s.step(500);assert.equal(s.remaining,left)
+    assert(Math.abs(s.splats.reduce((a,p)=>a+p[2],0)-s.spill)<1e-6)
+    s.command(.004,-.115,.219,85);s.step(1250)
+    assert(s.remaining<left-55&&s.flow>0)
+    s.command(.004,-.115,.219,0);s.step(1100)
+    assert(height()<full-.012&&!jet.visible)
+    s.reset()
+    assert(Math.abs(height()-full)<.00001&&s.spill===0&&s.remaining===240)
+    console.log('PASS measured 35° drain, discrete drops, cutoff, restart, upright level and reset')
    }
    console.log('PASS geometry and cameras',t.id)
   }finally{vis?.dispose();s.dispose()}

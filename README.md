@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://vegetabledogzy.github.io/robo-panda/?lang=en"><img src="media/readme/homepage.svg" alt="Project Homepage"></a>
   <a href="https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&amp;blind=1&amp;n=1&amp;by=agent"><img src="media/readme/blind.svg" alt="Blind test 48 tasks"></a>
-  <a href="https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en"><img src="media/readme/catalog.svg" alt="Practice 104 layouts"></a>
+  <a href="https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&amp;set="><img src="media/readme/catalog.svg" alt="Practice 104 layouts"></a>
   <a href="docs/MUJOCO.md"><img src="media/readme/engine.svg" alt="Physics MuJoCo"></a>
   <a href="LICENSE"><img src="media/readme/license.svg" alt="Code Apache 2.0"></a>
 </p>
@@ -39,7 +39,7 @@ In **robo-panda**, an agent sees the same screen as a human operator. It moves t
 
 ## Practice across robots
 
-[**Open the hand test ↗**](https://vegetabledogzy.github.io/robo-panda/workshop/service/desktop.html?lang=en) · [Browse 104 layouts](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en) · [Robot models and limits](robots/README.md#developer-quick-start) · [Practice guide](workshop/README.md)
+[**Open the hand test ↗**](https://vegetabledogzy.github.io/robo-panda/workshop/service/desktop.html?lang=en) · [8 practical tasks](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=field) · [Browse 104 layouts](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=) · [Robot models and limits](robots/README.md#developer-quick-start) · [Practice guide](workshop/README.md)
 
 Choose a Panda or UR5e and fit a parallel gripper, Allegro Hand V3 or LEAP Hand. Switching hardware resets the same scene. On the [48 g sample](https://vegetabledogzy.github.io/robo-panda/workshop/service/desktop.html?lang=en), lower the left hand to 50 mm, close it, then raise it to 120 mm. Compare contact and slip with a different hand.
 
@@ -164,7 +164,7 @@ The materials change the practice view only. Blind and parallel evaluation use t
 
 **48 instructions across 28 templates.** Public descriptions from [RoboDojo](https://robodojo-benchmark.com/doc/sim-tasks/), [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO) and [robosuite](https://robosuite.ai/docs/modules/environments.html) inspired 36 instructions. We added [12 original tasks](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&pool=3) and implemented the scenes, randomization and scoring independently. No upstream datasets, trajectories or official test splits are included.
 
-[Browse all tasks](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en) · [Task mapping and assets](docs/SOURCES.md) · [Practice videos](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en#watch)
+[Browse all tasks](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=) · [Task mapping and assets](docs/SOURCES.md) · [Practice videos](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en#watch)
 
 ## Extra 01 · Art desk
 

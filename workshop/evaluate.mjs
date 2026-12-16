@@ -10,7 +10,7 @@ import {library,resolve,subsets,version,summary,csv} from './library.mjs'
 export function selectTasks(a){
  const catalog=new Function('en','bi',read('src/catalog.js')+'\n'+read('src/task-en.js')+'\nreturn catalog')(a.lang==='en',(x,y)=>a.lang==='en'?y:x)
  const all=library(catalog,a.lang==='en')
- const list=a.ids?resolve(all,a.ids):subsets(all,{room:a.room,skill:a.skill,pool:a.pool||(!a.room&&!a.skill?'station':'')})
+ const list=a.ids?resolve(all,a.ids):subsets(all,{room:a.room,skill:a.skill,set:a.set,pool:a.pool||(!a.set&&!a.room&&!a.skill?'station':'')})
  if(!list.length)throw Error('Unknown or empty task selection')
  return list
 }
@@ -29,11 +29,11 @@ export async function pool(list,width,run){
 
 const origin='http://robo-panda.localhost'
 export function localAssets(){
- const mime={css:'text/css',html:'text/html',js:'text/javascript',mjs:'text/javascript',svg:'image/svg+xml',gz:'application/octet-stream'}
+ const mime={jpg:'image/jpeg',css:'text/css',html:'text/html',js:'text/javascript',mjs:'text/javascript',svg:'image/svg+xml',gz:'application/octet-stream'}
  const cache=new Map(),allow=new Set(['sim.html','media/mark.svg','extra/desk.mjs','extra/scans.mjs','tabletop/scene.mjs','practice/materials.js','practice/prints.js','src/web.css','src/loader.js','src/catalog.js','src/task-en.js','src/lang.js'])
- for(const dir of ['workshop','workshop/service','extra/models','robots/packs']){
+ for(const dir of ['workshop','workshop/service','workshop/textures','extra/models','robots/packs']){
   for(const f of readdirSync(new URL(dir+'/',root),{withFileTypes:true})){
-   if(f.isFile()&&/\.(html|js|css|mjs|gz|glb\.gz)$/.test(f.name))allow.add(dir+'/'+f.name)
+   if(f.isFile()&&/\.(html|js|css|mjs|jpg|gz|glb\.gz)$/.test(f.name))allow.add(dir+'/'+f.name)
   }
  }
  return async route=>{
@@ -97,7 +97,7 @@ async function trial(browser,route,t,a){
  }finally{await ctx?.close()}
 }
 async function main(){
- const {values:a}=parseArgs({options:{robot:{type:'string',default:'panda'},hand:{type:'string',default:'parallel'},plan:{type:'boolean'},ids:{type:'string'},lang:{type:'string',default:'zh'},pool:{type:'string'},room:{type:'string'},skill:{type:'string'},workers:{type:'string',default:'1'}}})
+ const {values:a}=parseArgs({options:{robot:{type:'string',default:'panda'},hand:{type:'string',default:'parallel'},plan:{type:'boolean'},set:{type:'string'},ids:{type:'string'},lang:{type:'string',default:'zh'},pool:{type:'string'},room:{type:'string'},skill:{type:'string'},workers:{type:'string',default:'1'}}})
  const w=Number(a.workers),list=selectTasks(a)
  if(!Number.isInteger(w)||w<1||w>16||!['zh','en'].includes(a.lang))throw Error('Use --workers 1..16 and --lang zh|en')
  const def=JSON.parse(read('robots/catalog.json'))

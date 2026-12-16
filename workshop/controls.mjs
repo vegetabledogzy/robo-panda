@@ -74,6 +74,7 @@ export function setup(root,t,{mj,T,modelSource,hardware},submit,retry){
  const meter=add(panel,'div');meter.id='metrics';
  const top=add(meter,'div','','row'),status=add(top,'b'),score=add(top,'span'),bar=add(meter,'progress');bar.max=100;
  const reading=add(meter,'p');
+ const remaining=id==='pour'?add(meter,'p'):null
  const live=id==='pour'?add(meter,'p'):null
  if(live)live.id='pourState'
  const controls=add(panel,'div')
@@ -104,7 +105,11 @@ export function setup(root,t,{mj,T,modelSource,hardware},submit,retry){
    const problem=s.history&&(s.history.fault||s.history.lost||s.history.disturbed||s.history.dropped||s.history.strike)
    status.textContent=playing?bi('演示','Demo'):s.passed?bi('已达到目标','Goal reached'):problem?bi('请重试','Retry'):bi('进度','Progress')
    reading.textContent=metrics(s);score.textContent=s.score+' / 100';bar.value=s.score
-   if(live)live.textContent=pourReading(s)
+   if(live){
+    const air=s.drops.reduce((a,p)=>a+p.ml,0)
+    remaining.textContent=bi('壶内 ','In jug ')+ml(s.remaining)+(air>.049?' · '+bi('空中 ','In flight ')+ml(air):'')
+    live.textContent=pourReading(s)
+   }
    update.measure?.();vis.render();drawn=now
   }
   if(!done)frame=requestAnimationFrame(tick)

@@ -10,7 +10,7 @@ const sets={
  laundry:['towels','peg','peg','reel','towels','peg']
 }
 const stock={
- mug:['c',.034,.034,.078,.177],book:['b',.066,.082,.01,.185],
+ mug:['c',.034,.034,.052,.138],book:['b',.066,.082,.01,.185],
  spoon:['b',.067,.013,.007,.029],pen:['b',.069,.005,.01,.013],
  towels:['b',.07,.052,.047,.18],peg:['b',.034,.006,.014,.006],
  palette:['b',.065,.041,.012,.071],brush:['b',.081,.005,.01,.01],
@@ -113,7 +113,7 @@ export function propXML(list){
  return list.map(({name,key,x,y,z=0,yaw,shape,a,b,h,mass})=>{
   const geom=shape==='c'?'cylinder':'box'
   const size=shape==='c'?[a,h/2]:[a,b,h/2]
-  const handle=key==='mug'?'<geom type="box" pos="0 -.045 .041" size=".006 .012 .022" mass=".022" friction=".58 .002 .0002"/>':''
+  const handle=key==='mug'?'<geom type="box" pos="0 -.039 .032" size=".005 .012 .015" mass=".022" friction=".58 .002 .0002"/>':''
   return '<body name="'+name+'" pos="'+[x,y,z+.00025].join(' ')+'" euler="0 0 '+yaw+'"><freejoint/><geom type="'+geom+'" size="'+size.join(' ')+'" pos="0 0 '+h/2+'" mass="'+mass+'" conaffinity="3" friction=".62 .003 .0002" solref=".006 1"/>'+handle+'</body>'
  }).join('')
 }

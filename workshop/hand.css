@@ -24,10 +24,10 @@
 .hands .hc-digits label span{flex:1;min-width:60px}
 .hands .hc-digits label button{flex:none;width:42px;min-height:30px}
 .hands .hc-digits label output{min-width:76px;font-size:12px;text-align:center}
-@media(max-width:690px){#field .switch button{padding:5px 9px}#rail #equipment{gap:3px}#rail #equipment select{max-width:36vw}}
+@media(max-width:690px){#field .switch button{padding:5px 9px}#rail #equipment{gap:3px}}
 @media(max-width:920px){#rail>.row{flex-wrap:wrap}}
 .hands .hc-digits input{min-width:45px}
-#equipment[hidden]{display:none}#equipment{display:flex;align-items:center;gap:6px}
-#rail #equipment select{background:#f7f9f8;border:1px solid #d5dfdc;padding:6px;color:#254339;border-radius:7px;font:500 14px/1.4 system-ui}
+#equipment[hidden]{display:none}#equipment{display:flex;flex:none;align-items:center;gap:6px}
+#rail #equipment select{width:auto;min-width:max-content;max-width:none;flex:none;appearance:auto;background:#f7f9f8;border:1px solid #d5dfdc;padding:6px;color:#254339;border-radius:7px;font:500 14px/1.4 system-ui}
 #equipment select:disabled{opacity:1;appearance:none}
 @media(max-width:920px){#rail{flex-wrap:wrap;gap:5px}#rail #last{display:none}#rail #equipment select{font-size:13px;padding:5px}}

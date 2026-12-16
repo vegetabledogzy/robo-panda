@@ -1,5 +1,5 @@
 // Build a network-free practice page. Preserve the legacy cafe export.
-import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
+import {readFileSync,writeFileSync,mkdirSync,readdirSync} from 'node:fs'
 import {read,root,archive} from '../../tools/runtime.mjs'
 const {encoded,files}=archive()
 if(!files['model.xml'].equals(Buffer.from(read('src/panda.xml.in'))))throw Error('Build sim.html first')
@@ -23,12 +23,15 @@ const asset=path=>readFileSync(new URL(path,import.meta.url),'utf8')
 const packed=['rigs',...new Set(Object.values(JSON.parse(read('robots/catalog.json'))).flatMap(x=>typeof x==='object'?Object.values(x).map(p=>p.folder).filter(Boolean):[]))]
 const devices=packed.map(n=>'<script type="application/octet-stream" id="robot-'+n+'">'+readFileSync(new URL('robots/packs/'+n+'.gz',root)).toString('base64')+'</script>').join('')
 const licenseFiles=['wonik_allegro/LICENSE','leap_hand/LICENSE','leap_hand/LICENSE.urdf','universal_robots_ur5e/LICENSE']
-const legal='<template id="robot-licenses">'+['robots/NOTICE.md',...licenseFiles.map(p=>'robots/source/'+p)].map(p=>read(p).replaceAll('&','&amp;').replaceAll('<','&lt;')).join('\n')+'</template>'
+const textures=new URL('workshop/textures/',root)
+const assets=readdirSync(textures).filter(n=>/\.(jpg|gz)$/.test(n)).sort().map(n=>
+ '<script type="application/octet-stream" id="asset-'+n+'">'+to64(readFileSync(new URL(n,textures)),n.endsWith('.jpg')?'image/jpeg':'application/octet-stream')+'</script>').join('')
+const legal='<template id="robot-licenses">'+['robots/NOTICE.md','workshop/textures/README.md',...licenseFiles.map(p=>'robots/source/'+p)].map(p=>read(p).replaceAll('&','&amp;').replaceAll('<','&lt;')).join('\n')+'</template>'
 const html=asset('desktop.html')
  .replaceAll('../../media/mark.svg',to64(read('media/mark.svg'),'image/svg+xml'))
  .replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,file)=>'<style>'+asset(file)+'</style>')
  .replace(/<script src="([^"]+)"><\/script>/g,(_,file)=>'<script>'+asset(file)+'</script>')
- .replace('<script type="module" src="./service.mjs"></script>',()=>notices+legal+devices+
+ .replace('<script type="module" src="./service.mjs"></script>',()=>notices+legal+devices+assets+
    '<script id="pack" type="application/octet-stream">'+encoded+'</script>'+
    '<script type="importmap">'+JSON.stringify({imports})+'</script>'+
    '<script type="module">import "'+entry+'"</script>')

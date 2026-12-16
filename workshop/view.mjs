@@ -2,6 +2,7 @@ import {roomSet} from './room.mjs'
 import {drawRobot} from './robots.mjs'
 import {organizer} from './props.mjs'
 import {drawProps} from './objects.mjs'
+import {wood} from './surfaces.mjs'
 import {liquid} from './water.mjs';
 // Rendering follows measured bodies and tool sites in metres, Z up.
 export function view(T,canvas,s,skin){
@@ -20,7 +21,7 @@ export function view(T,canvas,s,skin){
  }
  const env=new T.PMREMGenerator(renderer);const lighting=env.fromScene(room,.04);scene.environment=lighting.texture;env.dispose();
  room.children.forEach(o=>{o.geometry.dispose();o.material.dispose()})
- let light=new T.DirectionalLight(0xfff7ea,1.55);light.position.set(.9,-.6,2.6);light.castShadow=true;light.shadow.mapSize.set(1024,1024);Object.assign(light.shadow.camera,{left:-1,right:1,bottom:-1,top:1,near:.1,far:5});light.shadow.camera.updateProjectionMatrix();light.shadow.normalBias=.0006;light.shadow.bias=-.0001;scene.add(light);
+ let light=new T.DirectionalLight(0xfff7ea,1.55);light.position.set(.9,-.6,2.6);light.castShadow=true;light.shadow.mapSize.set(1536,1536);Object.assign(light.shadow.camera,{left:-.76,right:.76,bottom:-.76,top:.76,near:.1,far:5});light.shadow.camera.updateProjectionMatrix();light.shadow.normalBias=.0006;light.shadow.bias=-.0001;scene.add(light);
  const rim=new T.DirectionalLight(0xb9e1ff,1.03);rim.position.set(-1,2,2);scene.add(rim);
 
  function put(geo,mat,x=0,y=0,z=0,parent=scene){
@@ -121,7 +122,9 @@ export function view(T,canvas,s,skin){
     }
    }
   }
-  return mat('#ffffff',industrial?.68:.59,industrial?.12:.02,{map})
+  const surface=mat('#ffffff',industrial?.68:.59,industrial?.12:.02,{map})
+  if(['kitchen','home'].includes(t.room))wood(T,surface)
+  return surface
  }
  box(.035,0,-.028,1.14,1.73,.056,worktop())
  for(const y of [-.243,.243])disk(-.315,y,.001,.099,.005,dark)
@@ -206,28 +209,15 @@ export function view(T,canvas,s,skin){
   const r=t.rim||.037,x=t.cx||.13,y=t.cy||.104;
   disk(x,y,.002,r+.016,.004,industrial?rubber:grain('#554437'));
   ring(x,y,.004,r+.0135,.00045,brass);
-  const glaze=sheet(384)
-  glaze.c.fillStyle=t.room==='lab'?'#e4e8e5':'#e5dece';glaze.c.fillRect(0,0,384,384)
-  glaze.c.fillStyle='#5b4831'
-  for(let i=0;i<1300;i++){
-   glaze.c.globalAlpha=.08+rand()*.29
-   glaze.c.fillRect(rand()*384,rand()*384,.3+rand(),.4+rand())
+  const grip=mat('#303838',.37,.16),steel=mat('#c3c7c4',.23,.82);
+  const handle=new T.CatmullRomCurve3([[.049,0,.013],[.004,0,.017],[.001,0,-.003],[.009,0,-.041],[.048,0,-.04]].map(v=>new T.Vector3(...v)));
+  put(new T.TubeGeometry(handle,48,.0058,16),grip,0,0,0,tool);
+  for(const h of [.013,-.04]){
+   ring(.085,0,h,.038,.00084,steel,tool);
+   box(.048,0,h,.006,.015,.01,steel,tool);
   }
-  const body=mat('#ffffff',.235,.06,{map:glaze.map});
-  const shape=[[0,-.062],[.035,-.062],[.043,-.058],[.049,-.038],[.047,.014],[.049,.025],[.046,.025],[.043,.014],[.045,-.04],[.036,-.056],[0,-.056]];
-  const jug=put(new T.LatheGeometry(shape.map(p=>new T.Vector2(...p)),72).rotateX(Math.PI/2),body,.085,0,0,tool);
-  jug.material.side=T.DoubleSide;
-  ring(.085,0,.025,.0475,.0016,mat('#9a7552',.28,.18),tool)
-  ring(.085,0,.017,.04765,.00064,mat('#465b61',.26),tool)
-  ring(.085,0,-.060,.039,.0018,mat('#b39776',.79),tool)
-  const handle=new T.CatmullRomCurve3([[.05,0,.017],[.005,0,.018],[0,0,-.018],[.012,0,-.045],[.046,0,-.04]].map(v=>new T.Vector3(...v)));
-  put(new T.TubeGeometry(handle,38,.006,10),body,0,0,0,tool);
   waterPass=liquid({T,s,renderer,scene,cam,tool,put,r,x,y});
-  const spill=disk(0,0,.0007,.001,.001,mat('#85b3bf',.15,.07,{transparent:true,opacity:.46}));
-  listeners.push(()=>{
-   waterPass.update();
-   spill.visible=s.spill>0;if(s.splats.length){spill.position.set(...s.splats.at(-1),.0007);spill.scale.x=8*Math.sqrt(s.spill);spill.scale.y=5*Math.sqrt(s.spill)}
-  })
+  listeners.push(waterPass.update)
  }
 
  if(['ink','seal','wipe'].includes(id)){
@@ -288,7 +278,7 @@ export function view(T,canvas,s,skin){
  const kit={T,scene,renderer,cam,light,rim,put,box,ring,disk,plane,mat,sheet,rand,grain,metal,rubber,brass,dark,listeners}
  drawProps(kit,s)
  const settings=skin?.(kit)
- if(lean)light.shadow.mapSize.set(512,512)
+ if(lean)light.shadow.mapSize.set(768,768)
  let height=1,width=1,mode=0,alt=0,yaw=0;
  const guide=ring(0,0,.002,id==='insert'?.019:.01,.0012,mat('#e87929'));
  guide.visible=['ink','seal','insert'].includes(id);guide.castShadow=false;guide.material.depthTest=false;guide.renderOrder=6;
@@ -329,9 +319,10 @@ export function view(T,canvas,s,skin){
   tool.rotation.set(-s.tilt*Math.PI/180,0,id==='insert'?Math.atan2(d.site_xmat[3],d.site_xmat[0]):0);
   guide.position.set(a,b,h-.043);if(id==='insert')guide.position.z=h-.077;
   if(id==='pour'){
-   const m=d.site_xmat;
+   const j=s.fluid.jug,m=d.xmat.subarray(9*j,9*j+9);
+   tool.position.fromArray(d.xpos,3*j)
    tool.quaternion.setFromRotationMatrix(wristFrame.set(
-    m[0],-m[1],-m[2],0,m[3],-m[4],-m[5],0,m[6],-m[7],-m[8],0,0,0,0,1))
+    m[0],m[1],m[2],0,m[3],m[4],m[5],0,m[6],m[7],m[8],0,0,0,0,1))
   }
   for(const update of listeners)update();
   waterPass?.background();

@@ -3,12 +3,24 @@ import assert from 'node:assert/strict';
 import {simulator,read} from '../tools/runtime.mjs';
 import {spawn} from './engine.mjs';
 import {tasks,rooms,skills} from './tasks.mjs';
+import {cupState,jugState,vessels,depthFor} from './pour.mjs';
 import {example} from './demo.mjs';
 import {library,resolve,subsets,summary,csv,runURL} from './library.mjs';
 
 const {mj,catalog,dispose}=await simulator();
 const all=library(catalog);
 assert.equal(all.length,104);
+const field=subsets(all,{set:'field'});
+assert.equal(field.length,8);
+assert.equal(new Set(field.map(t=>t.family)).size,8);
+assert(!field.some(t=>t.skills.includes('pnp')));
+const upright=jugState(0,240)
+assert(Math.abs(upright.level-.00024/(Math.PI*vessels.jugRadius**2))<1e-10)
+assert.equal(jugState(Math.PI/9,240).head,0)
+assert(jugState(35*Math.PI/180,240).head>0&&jugState(35*Math.PI/180,190).head===0)
+assert.equal(cupState(.037,[0,0,1],120).level,depthFor(.037,120))
+assert(cupState(.037,[0,Math.sin(1.35),Math.cos(1.35)],120).capacity<120)
+assert.equal(cupState(.037,[0,0,-1],120).capacity,0)
 assert.equal(new Set(all.map(t=>t.id)).size,104);
 for(const t of all){
  assert(rooms[t.room]&&t.skills.every(k=>skills[k])&&t.family&&t.rule&&t.title,t.id)

@@ -7,21 +7,21 @@ const filters={room:Object.hasOwn(rooms,p.get('room'))?p.get('room'):'',skill:Ob
 function add(parent,tag,value,cls=''){
  const el=document.createElement(tag);el.textContent=value||'';el.className=cls;parent.append(el);return el
 }
-$('intro').textContent=bi('选动作或场景就能开始。也可以勾选几题，把同一组发给别人。','Choose a skill or a room to start. Check individual tasks to share a custom set.');
-$('sample').textContent=bi('先试 7 题 →','Try 7 tasks →');$('sample').href=runURL(subsets(all,{set:'sampler'}),locale);
+$('intro').textContent=bi('先试 8 个常用操作。选动作、场景或搜索，可以从完整题库找题。','Start with eight practical tasks. Search or filter by skill or room to explore the full collection.');
+$('sample').textContent=bi('试做 8 题 →','Try 8 tasks →');$('sample').href=runURL(subsets(all,{set:'field'}),locale);
 $('formal').textContent=bi('正式盲测 ↗','Blind test ↗');
 $('reset').textContent=bi('重置筛选','Reset filters');
 $('link').textContent=bi('复制题组链接','Copy set link');
 $('all').textContent=bi('全选当前','Select all shown');
 $('clear').textContent=bi('清空已选','Clear selection');
-for(const [key,title] of [['',bi('全部题目','All tasks')],['sampler',bi('快速体验 · 7 题','Sampler · 7')],...Object.entries(pretty).map(([k,v])=>[k,bi(...v)+' · '+all.filter(t=>t.source===k).length]),['everyday',bi('日常挑战 · 6','Everyday · 6')],...suites.map((s,i)=>[String(i),s+(i===3?'':' Lite')])])group.add(new Option(title,key));
-group.value=p.get('set')||p.get('pool')||'';if(group.selectedIndex<0)group.selectedIndex=0;
+for(const [key,title] of [['field',bi('实际操作 · 8 题','Practical tasks · 8')],['',bi('全部题目 · '+all.length,'All tasks · '+all.length)],['sampler',bi('快速体验 · 7 题','Sampler · 7')],...Object.entries(pretty).map(([k,v])=>[k,bi(...v)+' · '+all.filter(t=>t.source===k).length]),['everyday',bi('日常挑战 · 6','Everyday · 6')],...suites.map((s,i)=>[String(i),s+(i===3?'':' Lite')])])group.add(new Option(title,key));
+group.value=p.get('set')??p.get('pool')??(['pick','room','skill','q'].some(k=>p.has(k))?'':'field');if(group.selectedIndex<0)group.selectedIndex=0;
 q.value=p.get('q')||'';
 for(const [name,values] of [['skill',skills],['room',rooms]]){
  add($(name),'span',name==='skill'?bi('动作','Skill'):bi('场景','Room'));
  for(const [k,v] of [['',['全部','All']],...Object.entries(values)]){
   const b=add($(name),'button',bi(...v)+(k==='pnp'?' · PnP':''));
-  b.value=k;b.onclick=()=>{filters[name]=filters[name]===k?'':k;render()}
+  b.value=k;b.onclick=()=>{filters[name]=filters[name]===k?'':k;expand();render()}
  }
 }
 function selected(){return pick.size?[...pick]:shown}
@@ -33,11 +33,12 @@ function refresh(){
  $('start').setAttribute('aria-disabled',String(!rows.length));$('start').href=runURL(rows,locale);
  $('link').disabled=!rows.length;$('all').disabled=!shown.length;$('clear').hidden=!pick.size;
  for(const [k,v] of Object.entries({...filters,pick:[...pick].map(t=>t.id).join(',')}))if(v)p.set(k,v);else p.delete(k);
+ if(!filters.set&&!filters.pool)p.set('set','');
  history.replaceState(null,'',u)
 }
 function render(){
  for(const k of ['skill','room'])for(const b of $(k).querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.value===filters[k]));
- const set=['everyday','sampler'].includes(group.value)?group.value:'';
+ const set=['everyday','sampler','field'].includes(group.value)?group.value:'';
  Object.assign(filters,{q:q.value,set,pool:set?'':group.value});
  const cards=$('cards');cards.replaceChildren();shown=subsets(all,filters);
  if(!shown.length)add(cards,'p',bi('这组条件下没有任务，试试重置筛选。','No matches. Try resetting the filters.'),'empty');
@@ -62,7 +63,9 @@ function render(){
  }
  refresh()
 }
-q.oninput=group.onchange=render;
+function expand(){if(group.value==='field')group.value=''}
+q.oninput=()=>{expand();render()};
+group.onchange=render;
 $('link').onclick=e=>copy(e.currentTarget,runURL(selected(),locale));
 $('all').onclick=()=>{shown.forEach(t=>pick.add(t));render()};
 $('clear').onclick=()=>{pick.clear();render()};

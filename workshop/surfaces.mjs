@@ -1,0 +1,85 @@
+// CC0 asset sources and axis conversions are listed in textures/README.md.
+// Decode once per document. Each view owns its own GPU objects.
+const cache=new Map()
+const atlas={mug:'tea',saucer:'tea',meter:'meter',journal:'binder',book:'binder',spoon:'spoon'}
+function load(name){
+ if(!cache.has(name)){
+  const promise=(async()=>{
+   const src=document.getElementById('asset-'+name)?.textContent||new URL('./textures/'+name,import.meta.url).href
+   if(name.endsWith('.jpg')){
+    const img=new Image()
+    img.src=src
+    await img.decode()
+    return img
+   }
+   const res=await fetch(src)
+   if(!res.ok)throw Error(name+' '+res.status)
+   return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+  })()
+  cache.set(name,promise)
+  promise.catch(()=>cache.delete(name))
+ }
+ return cache.get(name)
+}
+export function unpack(T,bytes){
+ const [n,count]=new Uint32Array(bytes,0,2)
+ if(8+32*n+2*count!==bytes.byteLength)throw Error('Invalid mesh length')
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.BufferAttribute(new Float32Array(bytes,8,3*n),3))
+ geo.setAttribute('normal',new T.BufferAttribute(new Float32Array(bytes,8+12*n,3*n),3))
+ geo.setAttribute('uv',new T.BufferAttribute(new Float32Array(bytes,8+24*n,2*n),2))
+ geo.setIndex(new T.BufferAttribute(new Uint16Array(bytes,8+32*n,count),1))
+ return geo
+}
+async function maps(T,key){
+ const oak=key==='oak'
+ const [d,n,a]=await Promise.all([oak?'Diffuse':'diff','nor_gl','arm'].map(field=>load(key+'_'+field+'.jpg')))
+ const tex=image=>{
+  const m=new T.Texture(image)
+  m.flipY=oak;m.anisotropy=4;m.wrapS=m.wrapT=T.RepeatWrapping
+  if(oak)m.repeat.set(1,1.52)
+  m.needsUpdate=true
+  return m
+ }
+ const map=tex(d),normalMap=tex(n),roughnessMap=tex(a)
+ map.encoding=T.sRGBEncoding
+ return {map,normalMap,roughnessMap,metalnessMap:roughnessMap}
+}
+function release(maps){
+ for(const key of ['map','normalMap','roughnessMap'])maps[key]?.dispose()
+}
+function protect(material){
+ let live=true
+ material.addEventListener('dispose',()=>{
+  if(live){live=false;release(material)}
+ })
+ return ()=>live
+}
+export function wood(T,material){
+ if(typeof Image==='undefined')return
+ const live=protect(material)
+ maps(T,'oak').then(set=>{
+  if(!live())return release(set)
+  material.map?.dispose()
+  Object.assign(material,set,{roughness:.92,metalness:0,envMapIntensity:.47,needsUpdate:true})
+  material.normalScale.set(.42,.42)
+ }).catch(e=>console.warn('Using fallback worktop',e))
+}
+export function detail(T,g,proxy,key,w,d,h){
+ if(typeof Image==='undefined'||!Object.hasOwn(atlas,key))return
+ const mat=new T.MeshStandardMaterial({roughness:.93,metalness:1,envMapIntensity:.65,side:T.DoubleSide})
+ const live=protect(mat)
+ // Keep the same parent transform and physical envelope during loading.
+ const mesh=new T.Mesh(new T.BufferGeometry(),mat)
+ mesh.visible=false;mesh.castShadow=mesh.receiveShadow=true
+ g.add(mesh)
+ Promise.all([load(key+'.mesh.gz'),maps(T,atlas[key])]).then(([bytes,set])=>{
+  if(!live())return release(set)
+  mesh.geometry.dispose()
+  mesh.geometry=unpack(T,bytes)
+  Object.assign(mat,set,{needsUpdate:true})
+  mesh.scale.set(w,d,h)
+  mesh.name=key+'-detail'
+  mesh.visible=true;proxy.visible=false
+ }).catch(e=>console.warn('Using fallback '+key,e))
+}

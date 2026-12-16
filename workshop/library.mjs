@@ -1,5 +1,6 @@
 import {tasks,classify,rooms,skills} from './tasks.mjs';
-export const version='practice-3';
+export const version='practice-4';
+export const fieldTasks=Object.freeze(['pour','wipe','fold','cabinet','insert','seal','gpu-insert','cafe-offset']);
 export function library(base,english=false){
  const tr=(a,b)=>english?b:a;
  const core=base.map(c=>({...classify(c),source:'core',family:c.type==='classic'?c.id:c.type}));
@@ -39,7 +40,7 @@ export function subsets(all,filter){
  const {skill,room,pool,q='',set}=filter;
  return all.filter(c=>(!skill||c.skills.includes(skill))&&(!room||room===c.room)&&
   (!pool||pool===c.source||c.source==='core'&&pool===String(c.suite))&&
-  (!set||set==='everyday'&&c.source==='core'&&c.variant||set==='sampler'&&c.source==='motion'&&!c.variant)&&
+  (!set||set==='field'&&fieldTasks.includes(c.id)||set==='everyday'&&c.source==='core'&&c.variant||set==='sampler'&&c.source==='motion'&&!c.variant)&&
   [c.id,c.title,c.rule,c.group,c.source,c.family,c.room,...rooms[c.room],...c.skills,...c.skills.flatMap(k=>skills[k])].join(' ').toLowerCase().includes(q.trim().toLowerCase()))
 }
 export function runURL(rows,lang){
