@@ -75,7 +75,7 @@ try{
    const task=tasks.find(t=>t.id===id)||{id,source:'station',family:jobs[id]?.family||'gpu'}
    const state=openTask(task,rt)
    s=state.s;vis=view(rt.T,canvas,s,state.skin)
-   if(s.id==='pour')go=example(s)
+   if(s.id==='pour'||s.id==='seal')go=example(s)
    await materialsReady()
    vis.render()
   }
@@ -95,10 +95,15 @@ try{
  assert.ok((await snap('pour',4.2)).ml>40)
  assert.equal((await snap('finish',8)).score,100)
  await snap('side',0,2)
- for(const [id,name] of [['measure','lab'],['gpu-insert','repair'],['vise-clamp','vise'],['valve-turn','valve'],['spring-test','spring']]){
+ for(const [id,name] of [['measure','lab'],['gpu-insert','repair'],['vise-clamp','vise'],['valve-turn','valve'],['spring-test','spring'],['seal','seal-lifted']]){
   await page.evaluate(id=>window.start(id),id)
   await page.waitForLoadState('networkidle')
   await snap(name)
+  if(id==='seal'){
+   await snap('seal',1.5)
+   await snap('seal-side',1.5,2)
+   await snap('seal-top',1.5,1)
+  }
  }
  requests.length=0
  await page.goto('http://robo-panda.localhost/workshop/index.html?lang=en&ids=lift')

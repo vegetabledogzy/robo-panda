@@ -1,3 +1,4 @@
+import {minSealHeight} from './dispenser.mjs'
 import {industrialStation,jobs} from './industry.mjs'
 import {industrialView} from './machinery.mjs'
 import {specimen,specimenSkin} from './specimen.mjs'
@@ -19,7 +20,7 @@ export function openTask(t,{mj,modelSource,hardware}){
     carry(mj,modelSource,t.id==='cafe-offset'?'offset':'pair')):spawn(mj,modelSource,t.id)
  const angle=Math.PI/180
  const options={
-   low:({pour:95,wipe:33,ink:32,seal:50,insert:91,fold:20,drawer:30}[s.id]||20)/1000,
+   low:s.nozzle?minSealHeight:({pour:95,wipe:33,ink:32,insert:91,fold:20,drawer:30}[s.id]||20)/1000,
    high:s.id==='pour'?.25:.22,trigger:s.id==='seal',
    rotation:s.id==='pour'?[[-60*angle,60*angle],null,[-85*angle,0]]:
      s.id==='insert'?[[-90*angle,90*angle]]:null,
@@ -52,7 +53,9 @@ function metrics(s){
  case 'drawer':return bi('缝隙 ','Gap ')+mm(s.open)+' · '+bi('关合峰值 ','Peak ')+s.peak.toFixed(2)+' m/s';
  case 'wipe':return bi('已擦净 ','Cleaned ')+pct(s.clean)+(s.contact?bi(' · 接触中',' · Contact'):'');
  case 'insert':return bi('偏心 ','Offset ')+mm(s.offset)+' · '+bi('深度 ','Depth ')+mm(s.depth)+' · '+s.angle.toFixed(1)+'° · '+bi('底部 ','Seat ')+s.seatLoad.toFixed(1)+' N';
- default:return bi('覆盖 ','Covered ')+pct(s.coverage)+' · '+bi('出界 ','Outside ')+pct(s.waste)+(s.id==='seal'?bi(' · 断点 ',' · Gap ')+mm(s.gap):'')
+ case 'seal':return bi('覆盖 ','Covered ')+pct(s.coverage)+' · '+bi('出界 ','Outside ')+pct(s.waste)+bi(' · 断点 ',' · Gap ')+mm(s.gap)+' · '+
+   (!s.nozzle.over?bi('板外','Off plate'):s.contact?bi('接触中','Contact'):bi('针尖间隙 ','Tip clearance ')+(s.nozzle.clearance*1000).toFixed(1)+' mm')
+ default:return bi('覆盖 ','Covered ')+pct(s.coverage)+' · '+bi('出界 ','Outside ')+pct(s.waste)
  }
 }
 export function setup(root,t,{mj,T,modelSource,hardware},submit,retry){

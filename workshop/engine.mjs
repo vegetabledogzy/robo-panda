@@ -1,3 +1,4 @@
+import {bindDispenser,dispenserScene,minSealHeight} from './dispenser.mjs'
 import {actuate} from './robots.mjs'
 import {pourScene,pouring,vessels} from './pour.mjs';
 import {tasks} from './tasks.mjs';
@@ -56,8 +57,8 @@ export function sceneXML(source,id,task={}){
   fixture+=box([x,y,.008],[.081,.105,.008],'name="keySeat"');
  }
  if(id==='wipe')tool=box([0,0,.135],[.035,.053,.008],'friction=".23 .001 .0001"');
- if(id==='seal'||id==='ink')tool='<geom type="sphere" name="nib" pos="0 0 .142" size=".003" group="4" friction=".12 .001 .0001"/>';
- if(id==='seal')fixture+=box([.124,0,.005],[.126,.2,.005]);
+ if(id==='ink')tool='<geom type="sphere" name="nib" pos="0 0 .142" size=".003" group="4" friction=".12 .001 .0001"/>';
+ if(id==='seal')({source,tool,fixture}=dispenserScene(source));
  return source.replace('<site name="LTCP"',tool+'<site name="LTCP"').replace('_SCENE_',fixture+propXML(propsFor(task.room,id,task)))
 }
 export function spawn(mj,source,key){
@@ -89,12 +90,13 @@ function stepMotion(){
 
  const tips=()=>[Array.from(d.site_xpos.slice(0,3)),Array.from(d.site_xpos.slice(3,6))];
  const drawer=id==='drawer'?m.jnt_qposadr[mj.mj_name2id(m,3,'slide')]:-1;
- const toolBody=mj.mj_name2id(m,1,'Lhand')
+ const nozzle=id==='seal'?bindDispenser(mj,m,d):null
+ const toolBody=nozzle?.body??mj.mj_name2id(m,1,'Lhand')
  const bit=id==='insert'?mj.mj_name2id(m,5,'keyBit'):-1
  const seat=id==='insert'?mj.mj_name2id(m,5,'keySeat'):-1
  const fluid=id==='pour'?pouring(mj,m,d,task):null;
  const drawerSpeed=drawer<0?-1:m.jnt_dofadr[mj.mj_name2id(m,3,'slide')];
- const s={id,m,d,task,arms,rig,fluid,props:bindProps(mj,m,propsFor(task.room,id,task)),dispose(){fluid?.dispose();d.delete();m.delete()},tips};
+ const s={id,m,d,task,arms,rig,fluid,nozzle,props:bindProps(mj,m,propsFor(task.room,id,task)),dispose(){fluid?.dispose();d.delete();m.delete()},tips};
  const main=arms[0];
  function reset(){
   fluid?.reset();mj.mj_resetData(m,d);rig.reset();
@@ -102,7 +104,7 @@ function stepMotion(){
   if(fluid)d.qpos[fluid.cupQpos]=1.2;
   for(const p of s.props)d.qpos[m.jnt_qposadr[m.body_jntadr[p.id]]]+=1
   for(let j=0;j<2;j++){
-   const a=arms[j];a.digits=a.curls=a.angles=null;a.now=L(.191104787488,j?.243:-.243,.03747977135);a.goal=L(.04,j?.343:-.277,.222);a.grip=id==='fold'?.96:fluid&&!j?.855:(j&&rig.dex?0:.57)
+   const a=arms[j];a.digits=a.curls=a.angles=null;a.now=L(.191104787488,j?.243:-.243,.03747977135);a.goal=L(.04,j?.343:-.277,.222);a.grip=nozzle&&!j?.74:id==='fold'?.96:fluid&&!j?.855:(j&&rig.dex?0:.57)
   }
   mj.mj_forward(m,d);
   for(let i=0;i<810;i++)stepMotion();
@@ -149,15 +151,17 @@ function stepMotion(){
   }
  }
  function evaluate(){
-  const tcp=tips(),[x,y,z]=tcp[0];
+  const tcp=tips();nozzle?.measure();
+  const [x,y,z]=nozzle?.tip??tcp[0];
   s.tcp=tcp;s.contact=false;s.seatLoad=0;
   const c=d.contact;
   for(let k=0;k<d.ncon;k++){
     const h=c.get(k),isTool=fluid?(m.geom_bodyid[h.geom1]===fluid.jug||m.geom_bodyid[h.geom2]===fluid.jug):((m.geom_group[h.geom1]===4&&m.geom_bodyid[h.geom1]===toolBody)||(m.geom_group[h.geom2]===4&&m.geom_bodyid[h.geom2]===toolBody));
+    const clampContact=nozzle?.mountContact(h.geom1,h.geom2)
     const tableContact=h.geom1===0||h.geom2===0
     if(bit>=0&&h.efc_address>=0&&((h.geom1===bit&&h.geom2===seat)||(h.geom2===bit&&h.geom1===seat)))
      s.seatLoad+=Math.abs(h.frame[2])*Math.max(0,d.efc_force[h.efc_address])
-    if(isTool&&(!['wipe','ink'].includes(id)||tableContact)&&h.efc_address>=0&&d.efc_force[h.efc_address]>.001)s.contact=true;
+    if(isTool&&!clampContact&&(!['wipe','ink'].includes(id)||tableContact)&&h.efc_address>=0&&d.efc_force[h.efc_address]>.001)s.contact=true;
     h.delete()
   }c.delete();
   let complete=false,v=0;
@@ -198,7 +202,7 @@ function stepMotion(){
    v=.28*clamp(1-s.offset/.125,0,1)+.14*clamp(1-s.angle/45,0,1)+.58*s.depth/.048;
    complete=s.angle<=5&&s.depth>=.044&&s.offset<.0052&&s.seatLoad>.05
   }else{
-   const ink=id==='ink',write=ink?s.contact&&z<.046:s.valve&&z<=.066&&z>=.049;
+   const ink=id==='ink',write=ink?s.contact&&z<.046:s.valve&&nozzle.ready&&!s.contact;
    const width=ink?clamp(.004+(.043-main.goal[2])*.45,.003,.011):.005;
    s.drawing=write;
    if(write){
@@ -231,6 +235,7 @@ function stepMotion(){
  function command(x,y,z,angle=0,valve=false,heading=0){
    // Manual setpoints persist until a new command. Limit the same workspace
    // for demos, the GUI and external callers. No aim, dose or return macro.
+   if(nozzle)z=Math.max(minSealHeight,z);
    if(id==='pour'){
     z=clamp(z,.095,.25);angle=clamp(angle,0,85);heading=clamp(heading,-60,60)
    }

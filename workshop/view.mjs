@@ -223,7 +223,7 @@ export function view(T,canvas,s,skin){
 
  if(['ink','seal','wipe'].includes(id)){
   const {map,c}=sheet(1024),ink=id==='ink',seal=id==='seal';
-  const layer=plane(.124,0,seal?.0104:ink?.0013:.0003,.62,.62,mat('#ffffff',.48,.01,{map,transparent:true,depthWrite:false}));
+  const layer=plane(.124,0,seal?s.nozzle.top+.00005:ink?.0013:.0003,.62,.62,mat('#ffffff',.48,.01,{map,transparent:true,depthWrite:false}));
   layer.rotation.z=Math.PI/2;
   c.translate(512,512);c.scale(1024/.62,1024/.62);c.translate(0,-.124);
   if(id==='wipe'){
@@ -248,11 +248,14 @@ export function view(T,canvas,s,skin){
     disk(0,0,-.016,.006,.009,brass,tool);
     disk(0,0,-.029,.001,.024,rubber,tool,.006);
    }else{
-    box(.124,0,.005,.252,.4,.01,metal);
-    for(let a of [-1,1])for(let b of [-1,1])disk(.124+.116*a,.187*b,.01,.005,.001,dark);
-    disk(0,0,.001,.013,.038,dark,tool);
-    disk(0,0,-.023,.004,.015,brass,tool,.011);
-    disk(0,0,-.036,.0016,.012,metal,tool);
+    const finishes={metal,dark,brass}
+    for(const {name,finish,index} of s.nozzle.parts){
+     // Share the collision shapes and world transforms, including any wrist deflection.
+     const [u,v,w]=m.geom_size.subarray(3*index,3*index+3)
+     const o=w?box(0,0,0,2*u,2*v,2*w,finishes[finish]):disk(0,0,0,u,2*v,finishes[finish])
+     o.name='seal-'+name;o.matrixAutoUpdate=false;parts.push([index,o])
+    }
+    for(let a of [-1,1])for(let b of [-1,1])disk(.124+.116*a,.187*b,s.nozzle.top,.005,.0002,dark);
    }
    let n=-1;
    listeners.push(()=>{
@@ -281,8 +284,13 @@ export function view(T,canvas,s,skin){
  const settings=skin?.(kit)
  if(lean)light.shadow.mapSize.set(768,768)
  let height=1,width=1,mode=0,alt=0,yaw=0;
- const guide=ring(0,0,.002,id==='insert'?.019:.01,.0012,mat('#e87929'));
- guide.visible=['ink','seal','insert'].includes(id);guide.castShadow=false;guide.material.depthTest=false;guide.renderOrder=6;
+ // A thin reticle on the receiving surface. Never draw through an opaque tool.
+ const radius=id==='insert'?.019:.010
+ const guide=put(new T.RingGeometry(radius-.0011,radius+.0011,64),
+   new T.MeshBasicMaterial({color:0xf28b32,transparent:true,opacity:.92,depthTest:true,depthWrite:false}))
+ guide.name='tool-reticle';guide.castShadow=guide.receiveShadow=false
+ guide.visible=['ink','seal','insert'].includes(id)
+ guide.renderOrder=1 // above the translucent path texture, still depth-tested
  let background
  function camera(v=mode){
   mode=v;const w=canvas.clientWidth||600,h=canvas.clientHeight||500;
@@ -318,7 +326,16 @@ export function view(T,canvas,s,skin){
 
   const [a,b,h]=s.tcp[0];tool.position.set(a,b,h);
   tool.rotation.set(-s.tilt*Math.PI/180,0,id==='insert'?Math.atan2(d.site_xmat[3],d.site_xmat[0]):0);
-  guide.position.set(a,b,h-.043);if(id==='insert')guide.position.z=h-.077;
+  if(s.nozzle){
+   const {tip,top}=s.nozzle
+   guide.position.set(tip[0],tip[1],top+.00008)
+   guide.visible=s.nozzle.onPlate(radius+.0011)
+  }else if(id==='ink'){
+   guide.position.set(a,b,.00135)
+   guide.visible=Math.abs(a-.124)<=.172-radius-.0011&&Math.abs(b)<=.245-radius-.0011
+  }else if(id==='insert'){
+   guide.position.set(a,b,h-.076)
+  }
   if(id==='pour'){
    const j=s.fluid.jug,m=d.xmat.subarray(9*j,9*j+9);
    tool.position.fromArray(d.xpos,3*j)

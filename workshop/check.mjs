@@ -61,6 +61,24 @@ for(const t of tasks){
   if(t.kind==='fold')assert(!s.cloth.held.some(Boolean)&&s.cloth.coverage>.87);
   if(t.kind==='drawer')assert(s.peak>0&&s.open<.004);
   if(t.kind==='seal'||t.kind==='ink')assert(s.marks.length>20);
+  if(t.id==='seal'){
+   s.reset()
+   const [x,y]=s.task.start
+   s.command(x,y,0);s.step(600)
+   assert(s.nozzle.clearance>0&&s.nozzle.clearance<.003)
+   const jaws=s.rig.groups[0].qs.map(q=>s.d.qpos[q])
+   assert(jaws.every(q=>q>=.016&&q<.0162),'holder must seat between both pads')
+   // Apply an unsafe target below the GUI limit to exercise the actual contact solver.
+   s.arms[0].goal[2]=.050
+   for(let k=0;k<100;k++){s.step(5);assert(s.nozzle.clearance>=0)}
+   s.valve=true;s.step(150)
+   assert(s.contact&&!s.drawing&&s.marks.length===0,'cannot lay a bead under load')
+   s.command(x,y,.085);s.step(500);s.valve=true;s.step(100)
+   assert(!s.drawing&&s.marks.length===0,'cannot dispense from height')
+   s.command(.284,y,.057);s.step(650);s.valve=true;s.step(100)
+   assert(!s.nozzle.over&&!s.drawing&&s.marks.length===0,'cannot draw in air')
+   console.log('PASS seal clamp, below-surface command, excessive height and off-plate')
+  }
   if(t.kind==='insert'){
    assert(s.depth>=.044&&s.seatLoad>.05)
    if(t.id==='insert'){

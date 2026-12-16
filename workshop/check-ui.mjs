@@ -121,6 +121,30 @@ try{
    }
    assert(meshes>count)
    assert(c.bounds(2)&&[0,1,2,3,4,5,6].every(j=>Number.isFinite(c.read(c.active,j))))
+   if(['seal','ink','insert'].includes(t.id)){
+    const ring=world.getObjectByName('tool-reticle')
+    assert(ring.material.depthTest&&!ring.material.depthWrite&&!ring.castShadow)
+    assert.equal(ring.geometry.type,'RingGeometry')
+    if(t.id==='seal'){
+     const nib=world.getObjectByName('seal-nib')
+     const projection=()=>{
+      vis.render()
+      const end=nib.localToWorld(new T.Vector3(0,0,nib.geometry.parameters.height/2))
+      assert(end.distanceTo(new T.Vector3(...s.nozzle.tip))<1e-8)
+      assert(ring.visible&&Math.hypot(end.x-ring.position.x,end.y-ring.position.y)<1e-8)
+      assert(ring.position.z>s.nozzle.top&&ring.position.z<s.nozzle.top+.0001)
+      return ring.position.z
+     }
+     const z=projection()
+     c.jog(2,-1);s.step(600)
+     assert(s.nozzle.clearance>0&&s.nozzle.clearance<.003)
+     for(let i=0;i<4;i++){vis.camera(i);assert.equal(projection(),z)}
+     c.jog(0,.15);s.step(800);vis.render()
+     assert(!ring.visible,'reticle floats beyond the plate')
+     s.reset();assert.equal(projection(),z)
+     console.log('PASS depth-tested plate projection, lift, edge and reset')
+    }
+   }
    if(t.id==='pour'){
     assert(!c.bounds(6));assert.equal(c.jog(5,-2),-85*Math.PI/180)
     c.stop();assert(Math.abs(c.read(0,5))<.001)
