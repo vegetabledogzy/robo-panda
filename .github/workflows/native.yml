@@ -1,0 +1,67 @@
+name: Native MuJoCo
+on:
+  push:
+    paths: ['evaluation/**', '.github/workflows/native.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  headless:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MUJOCO_GL: osmesa
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: evaluation/requirements.txt
+      - run: sudo apt-get update -qq && sudo apt-get install -y libosmesa6 libgl1 libglib2.0-0
+      - run: python -m pip install -q -r evaluation/requirements.txt
+      - name: Inspect native arm control and camera frames
+        run: |
+          python -u - <<'PY'
+          import numpy as np, mujoco, robosuite as rs, traceback, io, base64
+          from PIL import Image
+          for robot in ['Panda','Sawyer','UR5e','IIWA',['Panda','Sawyer']]:
+            try:
+              task='Lift' if isinstance(robot,str) else 'TwoArmLift'
+              env=rs.make(task,robots=robot,has_renderer=False,has_offscreen_renderer=True,use_camera_obs=False,control_freq=20,hard_reset=False,seed=7)
+              obs=env.reset()
+              print('ENV',robot,env.action_dim,obs.keys(),env.sim.model.opt.timestep,env.robots[0].part_controllers.keys())
+              rgb=env.sim.render(width=480,height=320,camera_name="agentview")[::-1]
+              def frame(name):
+                rgb=env.sim.render(width=480,height=320,camera_name="agentview")[::-1]
+                f=io.BytesIO();Image.fromarray(rgb).save(f,format="JPEG",quality=84)
+                raw=base64.b64encode(f.getvalue()).decode()
+                for i in range(0,len(raw),1500): print('PIC',name,i,raw[i:i+1500])
+              if task=='Lift': frame(robot)
+              else: frame('Dual')
+              if robot=='Panda':
+                target=obs['cube_pos'].copy()
+                target[2]=.821
+                for k in range(150):
+                  delta=target+[0,0,.115 if k<35 else .002 if k<85 else .16]-obs['robot0_eef_pos']
+                  a=np.r_[np.clip(9*delta,-.6,.6),[0.,0.,0.],-1 if k<65 else 1]
+                  obs,r,d,info=env.step(a)
+                  if k%10==9:print('MOVE',k,obs['robot0_eef_pos'],obs['cube_pos'],env._check_success(),env._check_grasp(env.robots[0].gripper,env.cube))
+                frame('Lift')
+              else:
+                for i in range(5):env.step(np.ones(env.action_dim)*.05)
+              env.close()
+            except Exception:traceback.print_exc()
+          import gymnasium as gym, gymnasium_robotics, metaworld
+          for name,kw in [('FetchReach-v4',{}),('Meta-World/MT1',dict(env_name='reach-v3',seed=7))]:
+            try:
+              env=gym.make(name,render_mode='rgb_array',**kw)
+              env.reset(seed=7)
+              print('GYM',name,env.step(env.action_space.sample())[-1],env.render().shape)
+              env.close()
+            except Exception:traceback.print_exc()
+          PY

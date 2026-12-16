@@ -1,0 +1,9 @@
+# Tested together on CPython 3.11. No model weights or browser required.
+numpy==1.26.4
+opencv-python==4.11.0.86
+mujoco==3.3.0
+robosuite==1.5.2
+gymnasium==1.2.3
+gymnasium-robotics==1.4.1
+metaworld==3.1.2
+Pillow>=10
