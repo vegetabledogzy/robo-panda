@@ -214,6 +214,9 @@ export function view(T,canvas,s,skin){
   const grip=mat('#303838',.37,.16),steel=mat('#c3c7c4',.23,.82);
   const handle=new T.CatmullRomCurve3([[.049,0,.013],[.004,0,.017],[.001,0,-.003],[.009,0,-.041],[.048,0,-.04]].map(v=>new T.Vector3(...v)));
   put(new T.TubeGeometry(handle,48,.0058,16),grip,0,0,0,tool);
+  box(0,0,0,.018,.014,.038,grip,tool);
+  for(const z of [-.014,-.01,-.006,-.002,.002,.006,.01,.014])
+   box(0,0,z,.0184,.0142,.00065,grip,tool);
   for(const h of [.013,-.04]){
    ring(.085,0,h,.038,.00084,steel,tool);
    box(.048,0,h,.006,.015,.01,steel,tool);

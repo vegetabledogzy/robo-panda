@@ -1,6 +1,6 @@
 import {jobs} from './industry.mjs';
 import {tasks,classify,rooms,skills} from './tasks.mjs';
-export const version='practice-5.1';
+export const version='practice-5.2';
 export const fieldTasks=Object.freeze(['vise-clamp','valve-turn','spring-test','pour','wipe','fold','cabinet','insert','seal','gpu-insert','cafe-offset']);
 export function library(base,english=false){
  const tr=(a,b)=>english?b:a;

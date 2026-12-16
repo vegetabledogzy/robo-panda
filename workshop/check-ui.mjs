@@ -228,7 +228,7 @@ try{
     }
    }
    if(t.id==='pour'){
-    assert(!c.bounds(6));assert.equal(c.jog(5,-2),-85*Math.PI/180)
+    assert(c.bounds(6)&&c.bounds(4));assert.equal(c.jog(5,-2),-85*Math.PI/180)
     c.stop();assert(Math.abs(c.read(0,5))<.001)
     const surface=world.getObjectByName('jug-surface'),jet=world.getObjectByName('stream')
     const height=()=>{
@@ -261,6 +261,28 @@ try{
     assert(height()<full-.012&&!jet.visible)
     s.reset()
     assert(Math.abs(height()-full)<.00001&&s.spill===0&&s.remaining===240)
+    // Losing the score must not disable any physical command. Reproduce
+    // the steep spill, move back from a stop and release the loaded handle.
+    c.jog(3,-2);c.jog(5,-2);c.jog(2,.016);s.step(1450)
+    assert(s.spill>5&&!s.passed)
+    const heightOfJug=()=>s.d.xpos[3*s.fluid.jug+2]
+    const raised=heightOfJug(),leftArm=s.arms[0]
+    c.grip(0);s.step(500)
+    assert(s.rig.released(0)&&heightOfJug()<raised-.06,'Open must drop the jug')
+    assert.equal(leftArm.grip,0)
+    c.jog(5,2);c.jog(3,1);c.jog(4,.15);s.step(1150)
+    c.grip(1);s.step(350)
+    assert(!s.rig.released(0)&&heightOfJug()<.15&&!s.passed,'closing in air must not reattach the jug')
+    assert(Math.abs(s.remaining+s.volume+s.spill+s.drops.reduce((a,p)=>a+p.ml,0)-240)<1e-6)
+    c.select(2);c.grip(0);s.step(350)
+    assert(s.rig.released(0)&&s.rig.released(1))
+    c.select(0);s.reset()
+    for(let axis=0;axis<3;axis++){
+     c.jog(axis,2);assert.equal(c.jog(axis,.01),0)
+     assert.equal(c.limit,axis);assert.equal(c.jog(axis,-.01),-.01);assert.equal(c.limit,null)
+    }
+    s.reset()
+    console.log('PASS spill, actual release under gravity, empty close, two-arm open and limit reversal')
     console.log('PASS measured 35° drain, discrete drops, cutoff, restart, upright level and reset')
    }
    console.log('PASS geometry and cameras',t.id)

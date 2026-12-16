@@ -388,6 +388,579 @@
         "thumb_fingertip.obj": "thumb_distal.obj",
         "white_tip_thumb.obj": "thumb_tip.obj"
       }
+    },
+    "dex3": {
+      "label": "Unitree Dex3-1",
+      "folder": "unitree_dex3_1",
+      "format": "unitree",
+      "urdf": [
+        "dex3_1_l.urdf",
+        "dex3_1_r.urdf"
+      ],
+      "riser": 0.06,
+      "commandRate": 2.4,
+      "kp": 5,
+      "kv": 0.072,
+      "mount": [
+        {
+          "pos": "0 0.04025196659 -0.007927051034",
+          "quat": "-0.2243682742 0.6705660874 -0.2243682742 0.6705660874",
+          "jointMap": {
+            "thumb0": "left_hand_thumb_0_joint",
+            "thumb1": "left_hand_thumb_1_joint",
+            "thumb2": "left_hand_thumb_2_joint",
+            "index0": "left_hand_index_0_joint",
+            "index1": "left_hand_index_1_joint",
+            "middle0": "left_hand_middle_0_joint",
+            "middle1": "left_hand_middle_1_joint"
+          },
+          "posture": {},
+          "rates": {
+            "thumb0": 3.14,
+            "thumb1": 12.0,
+            "thumb2": 12.0,
+            "index0": 12.0,
+            "index1": 12.0,
+            "middle0": 12.0,
+            "middle1": 12.0
+          }
+        },
+        {
+          "pos": "0 0.02425196659 -0.007927051034",
+          "quat": "-0.6705660874 -0.2243682742 0.6705660874 0.2243682742",
+          "jointMap": {
+            "thumb0": "right_hand_thumb_0_joint",
+            "thumb1": "right_hand_thumb_1_joint",
+            "thumb2": "right_hand_thumb_2_joint",
+            "index0": "right_hand_index_0_joint",
+            "index1": "right_hand_index_1_joint",
+            "middle0": "right_hand_middle_0_joint",
+            "middle1": "right_hand_middle_1_joint"
+          },
+          "posture": {
+            "thumb0": [
+              -0.0,
+              -0.0
+            ],
+            "thumb1": [
+              -0.64,
+              -0.84
+            ],
+            "thumb2": [
+              -0.52,
+              -0.53
+            ],
+            "index0": [
+              0.23,
+              0.46
+            ],
+            "index1": [
+              0.37,
+              0.48
+            ],
+            "middle0": [
+              0.23,
+              0.46
+            ],
+            "middle1": [
+              0.37,
+              0.48
+            ]
+          },
+          "rates": {
+            "thumb0": 3.14,
+            "thumb1": 12.0,
+            "thumb2": 12.0,
+            "index0": 12.0,
+            "index1": 12.0,
+            "middle0": 12.0,
+            "middle1": 12.0
+          }
+        }
+      ],
+      "digits": [
+        {
+          "name": "thumb",
+          "joints": [
+            "thumb0",
+            "thumb1",
+            "thumb2"
+          ],
+          "urdfJoints": [
+            "left_hand_thumb_0_joint",
+            "left_hand_thumb_1_joint",
+            "left_hand_thumb_2_joint"
+          ],
+          "pads": [
+            "thumb2"
+          ],
+          "open": [
+            0.0,
+            0.64,
+            0.52
+          ],
+          "closed": [
+            0.0,
+            0.84,
+            0.53
+          ]
+        },
+        {
+          "name": "index",
+          "joints": [
+            "index0",
+            "index1"
+          ],
+          "urdfJoints": [
+            "left_hand_index_0_joint",
+            "left_hand_index_1_joint"
+          ],
+          "pads": [
+            "index1"
+          ],
+          "open": [
+            -0.23,
+            -0.37
+          ],
+          "closed": [
+            -0.46,
+            -0.48
+          ]
+        },
+        {
+          "name": "middle",
+          "joints": [
+            "middle0",
+            "middle1"
+          ],
+          "urdfJoints": [
+            "left_hand_middle_0_joint",
+            "left_hand_middle_1_joint"
+          ],
+          "pads": [
+            "middle1"
+          ],
+          "open": [
+            -0.23,
+            -0.37
+          ],
+          "closed": [
+            -0.46,
+            -0.48
+          ]
+        }
+      ],
+      "urdfAssets": {
+        "left_hand_index_0_link.STL": "left_hand_index_0_link.stl",
+        "left_hand_index_1_link.STL": "left_hand_index_1_link.stl",
+        "left_hand_middle_0_link.STL": "left_hand_middle_0_link.stl",
+        "left_hand_middle_1_link.STL": "left_hand_middle_1_link.stl",
+        "left_hand_palm_link.STL": "left_hand_palm_link.stl",
+        "left_hand_thumb_0_link.STL": "left_hand_thumb_0_link.stl",
+        "left_hand_thumb_1_link.STL": "left_hand_thumb_1_link.stl",
+        "left_hand_thumb_2_link.STL": "left_hand_thumb_2_link.stl",
+        "right_hand_index_0_link.STL": "right_hand_index_0_link.stl",
+        "right_hand_index_1_link.STL": "right_hand_index_1_link.stl",
+        "right_hand_middle_0_link.STL": "right_hand_middle_0_link.stl",
+        "right_hand_middle_1_link.STL": "right_hand_middle_1_link.stl",
+        "right_hand_palm_link.STL": "right_hand_palm_link.stl",
+        "right_hand_thumb_0_link.STL": "right_hand_thumb_0_link.stl",
+        "right_hand_thumb_1_link.STL": "right_hand_thumb_1_link.stl",
+        "right_hand_thumb_2_link.STL": "right_hand_thumb_2_link.stl"
+      },
+      "flangeInset": 0.01
+    },
+    "dex5": {
+      "label": "Unitree Dex5-1",
+      "folder": "unitree_dex5_1",
+      "format": "unitree",
+      "urdf": [
+        "Dex5-URDF-L.urdf",
+        "Dex5-URDF-R.urdf"
+      ],
+      "riser": 0.064,
+      "commandRate": 2.4,
+      "kp": 3.5,
+      "kv": 0.055,
+      "mount": [
+        {
+          "pos": "0.022 0.02300662253 -0.004516516314",
+          "quat": "0.4305110968 0.9025852843 -0 0",
+          "jointMap": {
+            "thumb0": "Yaw_11L",
+            "thumb1": "Roll_12L",
+            "thumb2": "Pitch_13L",
+            "thumb3": "Pitch_14L",
+            "index0": "Roll_21L",
+            "index1": "Pitch_22L",
+            "index2": "Pitch_23L",
+            "index3": "Pitch_24L",
+            "middle0": "Roll_31L",
+            "middle1": "Pitch_32L",
+            "middle2": "Pitch_33L",
+            "middle3": "Pitch_34L",
+            "ring0": "Link_41L",
+            "ring1": "Pitch_42L",
+            "ring2": "Pitch_43L",
+            "ring3": "Pitch_44L",
+            "little0": "Roll_51L",
+            "little1": "Pitch_52L",
+            "little2": "Pitch_53L",
+            "little3": "Pitch_54L"
+          },
+          "posture": {},
+          "rates": {
+            "thumb0": 4.18,
+            "thumb1": 4.18,
+            "thumb2": 4.18,
+            "thumb3": 4.18,
+            "index0": 0.76794,
+            "index1": 3.1416,
+            "index2": 3.3685,
+            "index3": 2.7925,
+            "middle0": 0.76794,
+            "middle1": 3.1416,
+            "middle2": 3.3685,
+            "middle3": 2.7925,
+            "ring0": 0.76794,
+            "ring1": 3.1416,
+            "ring2": 3.3685,
+            "ring3": 2.7925,
+            "little0": 0.767944858,
+            "little1": 3.1416,
+            "little2": 3.3685,
+            "little3": 2.7925
+          }
+        },
+        {
+          "pos": "-0.022 0.007006622526 -0.004516516314",
+          "quat": "-0 0 0.4305110968 0.9025852843",
+          "jointMap": {
+            "thumb0": "Yaw_11R",
+            "thumb1": "Roll_12R",
+            "thumb2": "Pitch_13R",
+            "thumb3": "Pitch_14R",
+            "index0": "Roll_21R",
+            "index1": "Pitch_22R",
+            "index2": "Pitch_23R",
+            "index3": "Pitch_24R",
+            "middle0": "Roll_31R",
+            "middle1": "Pitch_32R",
+            "middle2": "Pitch_33R",
+            "middle3": "Pitch_34R",
+            "ring0": "Roll_41R",
+            "ring1": "Pitch_42R",
+            "ring2": "Pitch_43R",
+            "ring3": "Pitch_44R",
+            "little0": "Roll_51R",
+            "little1": "Pitch_52R",
+            "little2": "Pitch_53R",
+            "little3": "Pitch_54R"
+          },
+          "posture": {
+            "thumb0": [
+              0.43,
+              0.46
+            ],
+            "thumb1": [
+              1.52,
+              1.61
+            ],
+            "thumb2": [
+              0.34,
+              0.99
+            ],
+            "thumb3": [
+              0.49,
+              0.73
+            ],
+            "index0": [
+              0.0,
+              0.0
+            ],
+            "index1": [
+              0.21,
+              0.615
+            ],
+            "index2": [
+              0.33,
+              0.55
+            ],
+            "index3": [
+              0.28,
+              0.35
+            ],
+            "middle0": [
+              0.0,
+              0.0
+            ],
+            "middle1": [
+              0.21,
+              0.615
+            ],
+            "middle2": [
+              0.33,
+              0.55
+            ],
+            "middle3": [
+              0.28,
+              0.35
+            ],
+            "ring0": [
+              0.0,
+              0.0
+            ],
+            "ring1": [
+              0.21,
+              0.615
+            ],
+            "ring2": [
+              0.33,
+              0.55
+            ],
+            "ring3": [
+              0.28,
+              0.35
+            ],
+            "little0": [
+              0.0,
+              0.0
+            ],
+            "little1": [
+              0.21,
+              0.615
+            ],
+            "little2": [
+              0.33,
+              0.55
+            ],
+            "little3": [
+              0.28,
+              0.35
+            ]
+          },
+          "rates": {
+            "thumb0": 4.18,
+            "thumb1": 4.18,
+            "thumb2": 4.18,
+            "thumb3": 4.18,
+            "index0": 0.76794,
+            "index1": 3.1415926,
+            "index2": 3.368485398,
+            "index3": 2.792526756,
+            "middle0": 0.76794,
+            "middle1": 3.1415926,
+            "middle2": 3.368485398,
+            "middle3": 2.792526756,
+            "ring0": 0.0,
+            "ring1": 3.1415926,
+            "ring2": 3.368485398,
+            "ring3": 2.7925,
+            "little0": 0.0,
+            "little1": 3.1416,
+            "little2": 3.3685,
+            "little3": 2.7925
+          }
+        }
+      ],
+      "digits": [
+        {
+          "name": "thumb",
+          "joints": [
+            "thumb0",
+            "thumb1",
+            "thumb2",
+            "thumb3"
+          ],
+          "urdfJoints": [
+            "Yaw_11L",
+            "Roll_12L",
+            "Pitch_13L",
+            "Pitch_14L"
+          ],
+          "pads": [
+            "thumb3"
+          ],
+          "open": [
+            0.43,
+            -1.52,
+            0.34,
+            0.49
+          ],
+          "closed": [
+            0.46,
+            -1.61,
+            0.99,
+            0.73
+          ]
+        },
+        {
+          "name": "index",
+          "joints": [
+            "index0",
+            "index1",
+            "index2",
+            "index3"
+          ],
+          "urdfJoints": [
+            "Roll_21L",
+            "Pitch_22L",
+            "Pitch_23L",
+            "Pitch_24L"
+          ],
+          "pads": [
+            "index3"
+          ],
+          "open": [
+            0.0,
+            0.21,
+            0.33,
+            0.28
+          ],
+          "closed": [
+            0.0,
+            0.615,
+            0.55,
+            0.35
+          ]
+        },
+        {
+          "name": "middle",
+          "joints": [
+            "middle0",
+            "middle1",
+            "middle2",
+            "middle3"
+          ],
+          "urdfJoints": [
+            "Roll_31L",
+            "Pitch_32L",
+            "Pitch_33L",
+            "Pitch_34L"
+          ],
+          "pads": [
+            "middle3"
+          ],
+          "open": [
+            0.0,
+            0.21,
+            0.33,
+            0.28
+          ],
+          "closed": [
+            0.0,
+            0.615,
+            0.55,
+            0.35
+          ]
+        },
+        {
+          "name": "ring",
+          "joints": [
+            "ring0",
+            "ring1",
+            "ring2",
+            "ring3"
+          ],
+          "urdfJoints": [
+            "Link_41L",
+            "Pitch_42L",
+            "Pitch_43L",
+            "Pitch_44L"
+          ],
+          "pads": [
+            "ring3"
+          ],
+          "open": [
+            0.0,
+            0.21,
+            0.33,
+            0.28
+          ],
+          "closed": [
+            0.0,
+            0.615,
+            0.55,
+            0.35
+          ]
+        },
+        {
+          "name": "little",
+          "joints": [
+            "little0",
+            "little1",
+            "little2",
+            "little3"
+          ],
+          "urdfJoints": [
+            "Roll_51L",
+            "Pitch_52L",
+            "Pitch_53L",
+            "Pitch_54L"
+          ],
+          "pads": [
+            "little3"
+          ],
+          "open": [
+            0.0,
+            0.21,
+            0.33,
+            0.28
+          ],
+          "closed": [
+            0.0,
+            0.615,
+            0.55,
+            0.35
+          ]
+        }
+      ],
+      "urdfAssets": {
+        "Link_11L.STL": "Link_11L.stl",
+        "Link_12L.STL": "Link_12L.stl",
+        "Link_13L.STL": "Link_13L.stl",
+        "Link_14L.STL": "Link_14L.stl",
+        "Link_21L.STL": "Link_21L.stl",
+        "Link_22L.STL": "Link_22L.stl",
+        "Link_23L.STL": "Link_23L.stl",
+        "Link_24L.STL": "Link_24L.stl",
+        "Link_31L.STL": "Link_31L.stl",
+        "Link_32L.STL": "Link_32L.stl",
+        "Link_33L.STL": "Link_33L.stl",
+        "Link_34L.STL": "Link_34L.stl",
+        "Link_41L.STL": "Link_41L.stl",
+        "Link_42L.STL": "Link_42L.stl",
+        "Link_43L.STL": "Link_43L.stl",
+        "Link_44L.STL": "Link_44L.stl",
+        "Link_51L.STL": "Link_51L.stl",
+        "Link_52L.STL": "Link_52L.stl",
+        "Link_53L.STL": "Link_53L.stl",
+        "Link_54L.STL": "Link_54L.stl",
+        "base_link00L.STL": "base_link00L.stl",
+        "Link_11R.STL": "Link_11R.stl",
+        "Link_12R.STL": "Link_12R.stl",
+        "Link_13R.STL": "Link_13R.stl",
+        "Link_14R.STL": "Link_14R.stl",
+        "Link_21R.STL": "Link_21R.stl",
+        "Link_22R.STL": "Link_22R.stl",
+        "Link_23R.STL": "Link_23R.stl",
+        "Link_24R.STL": "Link_24R.stl",
+        "Link_31R.STL": "Link_31R.stl",
+        "Link_32R.STL": "Link_32R.stl",
+        "Link_33R.STL": "Link_33R.stl",
+        "Link_34R.STL": "Link_34R.stl",
+        "Link_41R.STL": "Link_41R.stl",
+        "Link_42R.STL": "Link_42R.stl",
+        "Link_43R.STL": "Link_43R.stl",
+        "Link_44R.STL": "Link_44R.stl",
+        "Link_51R.STL": "Link_51R.stl",
+        "Link_52R.STL": "Link_52R.stl",
+        "Link_53R.STL": "Link_53R.stl",
+        "Link_54R.STL": "Link_54R.stl",
+        "base_link00.STL": "base_link00.stl"
+      },
+      "fallbackEffort": 0.45,
+      "flangeInset": 0.037
     }
   }
 }

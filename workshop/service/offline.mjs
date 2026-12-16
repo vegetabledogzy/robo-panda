@@ -20,7 +20,7 @@ const notices=read('sim.html').match(/<template id="licenses">[\s\S]*?<\/templat
 const asset=path=>readFileSync(new URL(path,import.meta.url),'utf8')
 const packed=['rigs',...new Set(Object.values(JSON.parse(read('robots/catalog.json'))).flatMap(x=>typeof x==='object'?Object.values(x).map(p=>p.folder).filter(Boolean):[]))]
 const devices=packed.map(n=>'<script type="application/octet-stream" id="robot-'+n+'">'+readFileSync(new URL('robots/packs/'+n+'.gz',root)).toString('base64')+'</script>').join('')
-const licenseFiles=['wonik_allegro/LICENSE','leap_hand/LICENSE','leap_hand/LICENSE.urdf','universal_robots_ur5e/LICENSE']
+const licenseFiles=['wonik_allegro/LICENSE','leap_hand/LICENSE','leap_hand/LICENSE.urdf','universal_robots_ur5e/LICENSE','unitree_dex3_1/LICENSE','unitree_dex5_1/LICENSE']
 const textures=new URL('workshop/textures/',root)
 const assets=readdirSync(textures).filter(n=>/\.(webp|gz)$/.test(n)).sort().map(n=>
  '<script type="application/octet-stream" id="asset-'+n+'">'+to64(readFileSync(new URL(n,textures)),n.endsWith('.webp')?'image/webp':'application/octet-stream')+'</script>').join('')

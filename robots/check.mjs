@@ -30,11 +30,15 @@ try{
      for(const axis of g.axes){
       const x=Object.values(limit).find(u=>u.joint===axis.name)
       assert.deepEqual([axis.lo,axis.hi],x.command)
+      if(x.velocityRadS)assert(axis.rate<=x.velocityRadS*.002+1e-10)
       if(x.effortNm)assert(m.actuator_forcelimited[axis.motor]&&m.actuator_forcerange[2*axis.motor+1]<=x.effortNm)
      }
     }
     for(const ax of [...a.axes,...b.axes])assert(d.qpos[ax.q]>=ax.lo-.01&&d.qpos[ax.q]<=ax.hi+.01)
-    const ix=a.links[1][2],old=d.qpos[ix.q],index=a.axes.indexOf(ix)
+    for(const g of [a,b])for(const links of g.links){
+     assert(links.some(axis=>axis.tip)&&links.some(axis=>!axis.tip),'Missing curl or flex')
+    }
+    const ix=a.links[1][2]??a.links[1][1],old=d.qpos[ix.q],index=a.axes.indexOf(ix)
     c.joint(index,100)
     assert.equal(c.target(index),ix.hi)
     s.step(1)

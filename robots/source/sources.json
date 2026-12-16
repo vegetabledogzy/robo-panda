@@ -303,5 +303,389 @@
     "repo": "google-deepmind/mujoco_menagerie",
     "path": "universal_robots_ur5e/assets/wrist3.obj",
     "blob": "8159d7d1d75cfe690cc666c641ecf8f2a19f87cd"
+  },
+  "unitree_dex3_1/LICENSE": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "LICENSE",
+    "blob": "6dfdadaa90baa4f7bea7400d3c4e8b9c784ae37f",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex3_1/dex3_1_l.urdf": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex3_1/dex3_1_l.urdf",
+    "blob": "0bd2b85522f7d2bb695d5f5e27ae578628c51936",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex3_1/dex3_1_r.urdf": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex3_1/dex3_1_r.urdf",
+    "blob": "c344ee65307de484e64e1e1b10480c57f8358c06",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex3_1/assets/left_hand_index_0_link.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex3_1/meshes/left_hand_index_0_link.STL",
+    "blob": "8069369afd690192ef592cbe502082ebb889fd38",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex3_1/assets/left_hand_index_1_link.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex3_1/meshes/left_hand_index_1_link.STL",
+    "blob": "89d231d7e896a8ca5955a692980aa7d4a83d8905",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex3_1/assets/left_hand_middle_0_link.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex3_1/meshes/left_hand_middle_0_link.STL",
+    "blob": "8069369afd690192ef592cbe502082ebb889fd38",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex3_1/assets/left_hand_middle_1_link.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex3_1/meshes/left_hand_middle_1_link.STL",
+    "blob": "89d231d7e896a8ca5955a692980aa7d4a83d8905",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex3_1/assets/left_hand_palm_link.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex3_1/meshes/left_hand_palm_link.STL",
+    "blob": "7d595ed8fb2f20363c4b20eeb9e5b8f564c52191",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex3_1/assets/left_hand_thumb_0_link.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex3_1/meshes/left_hand_thumb_0_link.STL",
+    "blob": "3028bb4d6e1ae3d30d2504259c08e4106bbacf63",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex3_1/assets/left_hand_thumb_1_link.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex3_1/meshes/left_hand_thumb_1_link.STL",
+    "blob": "d1c080c86e1d11fb0c8e7e58afc57863acc78280",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex3_1/assets/left_hand_thumb_2_link.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex3_1/meshes/left_hand_thumb_2_link.STL",
+    "blob": "8b32e966348f646fe4e39fe929a10c6d2c766579",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex3_1/assets/right_hand_index_0_link.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex3_1/meshes/right_hand_index_0_link.STL",
+    "blob": "f87ad3212b5d52b40d8017e5cf7fc3caf78e51e4",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex3_1/assets/right_hand_index_1_link.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex3_1/meshes/right_hand_index_1_link.STL",
+    "blob": "6dea51ad93c8a64ec9951f4914fa16f749ea176c",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex3_1/assets/right_hand_middle_0_link.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex3_1/meshes/right_hand_middle_0_link.STL",
+    "blob": "f87ad3212b5d52b40d8017e5cf7fc3caf78e51e4",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex3_1/assets/right_hand_middle_1_link.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex3_1/meshes/right_hand_middle_1_link.STL",
+    "blob": "6dea51ad93c8a64ec9951f4914fa16f749ea176c",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex3_1/assets/right_hand_palm_link.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex3_1/meshes/right_hand_palm_link.STL",
+    "blob": "5ae00a783df3e5744ebce98ab13f9f3591848e7a",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex3_1/assets/right_hand_thumb_0_link.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex3_1/meshes/right_hand_thumb_0_link.STL",
+    "blob": "1cae7f18e16605cb9d6b1d1a0cf6e5c5c360a344",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex3_1/assets/right_hand_thumb_1_link.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex3_1/meshes/right_hand_thumb_1_link.STL",
+    "blob": "c141fbf5a61744444b4a6b70d5b8fe947ff167ae",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex3_1/assets/right_hand_thumb_2_link.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex3_1/meshes/right_hand_thumb_2_link.STL",
+    "blob": "e942923c50993a56cfeb29040066b1da1f9d5770",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/LICENSE": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "LICENSE",
+    "blob": "6dfdadaa90baa4f7bea7400d3c4e8b9c784ae37f",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/Dex5-URDF-L.urdf": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-L/Dex5-URDF-L.urdf",
+    "blob": "d5f8edf9fdd05e3fc8e8ed7ad597b16e6c095693",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_11L.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-L/meshes/Link_11L.STL",
+    "blob": "dbf72591ecbb3c77ad710f7d03dbeb12731187b5",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_12L.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-L/meshes/Link_12L.STL",
+    "blob": "4d7e462666e5ef5e26c3becaf8bec3ad515f1705",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_13L.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-L/meshes/Link_13L.STL",
+    "blob": "1bc1d757cadac684f7b78328e0d35471a208e602",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_14L.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-L/meshes/Link_14L.STL",
+    "blob": "ec198bd2a1cd468a8cbda101b1a1522c0842dd40",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_21L.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-L/meshes/Link_21L.STL",
+    "blob": "eae3757b090da033a0bc32daf405e2ae35afc613",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_22L.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-L/meshes/Link_22L.STL",
+    "blob": "579bb7648cd45b2b4dcc1c88158cb7d28af7df43",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_23L.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-L/meshes/Link_23L.STL",
+    "blob": "7fe0df2181086179d03038ff8bf5cf589c4055a6",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_24L.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-L/meshes/Link_24L.STL",
+    "blob": "268a53b26e3b1010156376c8b686c212baff783b",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_31L.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-L/meshes/Link_31L.STL",
+    "blob": "1360fa5af2b3d5f947032cd0ef5dc4668cde4eaa",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_32L.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-L/meshes/Link_32L.STL",
+    "blob": "1f06c4400038c36e81b2325c0dd02b596c0e49e1",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_33L.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-L/meshes/Link_33L.STL",
+    "blob": "67790d8d156dc486ef1f4776c718910e222e1008",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_34L.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-L/meshes/Link_34L.STL",
+    "blob": "beba3c7002287dcea645e342ca4101b7d025d07e",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_41L.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-L/meshes/Link_41L.STL",
+    "blob": "2d78bc8ca54fc92de65a7ed22f2ba4cf84b1f3ad",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_42L.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-L/meshes/Link_42L.STL",
+    "blob": "5c1bec93cf8b93c21f20a8e665cb1a560fca4231",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_43L.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-L/meshes/Link_43L.STL",
+    "blob": "9335cf834c5dc18d221928d525c4279229bbe72b",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_44L.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-L/meshes/Link_44L.STL",
+    "blob": "f1904df3f88487f04bfc86ca742c0dd392ebb6e1",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_51L.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-L/meshes/Link_51L.STL",
+    "blob": "a6d896a4b3455eb88f28b3535fe10663424d3ffe",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_52L.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-L/meshes/Link_52L.STL",
+    "blob": "be8d24aa92966504219dc3773c85c52ecb6ff14e",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_53L.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-L/meshes/Link_53L.STL",
+    "blob": "eb38c1678353bf4348d9ad888ea96ee4091e914f",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_54L.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-L/meshes/Link_54L.STL",
+    "blob": "0df59b75ee185e5cdf0db6cbdf237dac774bfcb8",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/base_link00L.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-L/meshes/base_link00L.STL",
+    "blob": "c874b5ceb4c16dfef536502066a2a263ee92fcfb",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/Dex5-URDF-R.urdf": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-R/Dex5-URDF-R.urdf",
+    "blob": "c6f4a3d3d9a8e5bd7852079fb27d35ed37d88b1f",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_11R.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-R/meshes/Link_11R.STL",
+    "blob": "1d0bcadee27db3af7b48fa8efda6a62d652a0306",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_12R.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-R/meshes/Link_12R.STL",
+    "blob": "66bc296d2befb9040e8d620f17d37f7ea950e332",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_13R.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-R/meshes/Link_13R.STL",
+    "blob": "b0b84d0e9d78b45d2588ee41c12e7c536d1e1f23",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_14R.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-R/meshes/Link_14R.STL",
+    "blob": "ec198bd2a1cd468a8cbda101b1a1522c0842dd40",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_21R.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-R/meshes/Link_21R.STL",
+    "blob": "f210030e5bd975261a32656a9dce3020a87d16ec",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_22R.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-R/meshes/Link_22R.STL",
+    "blob": "7cbdfea6882f9bdad88392d8d2f24ff603cd9544",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_23R.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-R/meshes/Link_23R.STL",
+    "blob": "d3e9848f0d7d9acba68860ef3f0c3060fdf2e7b2",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_24R.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-R/meshes/Link_24R.STL",
+    "blob": "a5fd3fc96e042714bc75d62454e3a2bad920b68f",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_31R.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-R/meshes/Link_31R.STL",
+    "blob": "dcb3a1cd8d4ef621b7d5a04890725a1c1f87eafb",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_32R.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-R/meshes/Link_32R.STL",
+    "blob": "fab1a931561d9b5016d55c408a7a8a84f3154d50",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_33R.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-R/meshes/Link_33R.STL",
+    "blob": "cd494e67a3eb34b9487353a3c9710095a0ab6865",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_34R.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-R/meshes/Link_34R.STL",
+    "blob": "729e78d328fcd9e0128735d15d6eab4fa6b8f51d",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_41R.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-R/meshes/Link_41R.STL",
+    "blob": "dcb3a1cd8d4ef621b7d5a04890725a1c1f87eafb",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_42R.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-R/meshes/Link_42R.STL",
+    "blob": "ab0c5bee16c97358b0e955e91d416851464903e5",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_43R.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-R/meshes/Link_43R.STL",
+    "blob": "cd494e67a3eb34b9487353a3c9710095a0ab6865",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_44R.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-R/meshes/Link_44R.STL",
+    "blob": "9d323f0f8d5953fda5b7418c071edc2df45880a2",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_51R.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-R/meshes/Link_51R.STL",
+    "blob": "dcb3a1cd8d4ef621b7d5a04890725a1c1f87eafb",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_52R.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-R/meshes/Link_52R.STL",
+    "blob": "0242fc634d0fa2835d4c4ae7643551e71a8ff638",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_53R.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-R/meshes/Link_53R.STL",
+    "blob": "cd494e67a3eb34b9487353a3c9710095a0ab6865",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/Link_54R.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-R/meshes/Link_54R.STL",
+    "blob": "9d323f0f8d5953fda5b7418c071edc2df45880a2",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
+  },
+  "unitree_dex5_1/assets/base_link00.stl": {
+    "repo": "unitreerobotics/unitree_ros",
+    "path": "robots/dexterous_hand_description/dex5_1/Dex5-URDF-R/meshes/base_link00.STL",
+    "blob": "bee5e35c264b46a2245f54904201791b5035cac4",
+    "commit": "42af0795621533717003885bdcbe1c88266a1ce4"
   }
 }

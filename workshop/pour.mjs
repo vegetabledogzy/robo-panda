@@ -32,6 +32,14 @@ const strips=Array.from({length:80},(_,i)=>{
 const norm=area/strips.reduce((sum,p)=>sum+p.w,0);
 for(const p of strips)p.w*=norm;
 export function jugState(tilt,ml){
+ // A released jug can roll past horizontal. Reflect the cylindrical
+ // section about its midplane, but keep discharge at the physical rim.
+ if(tilt>Math.PI/2){
+  const flipped=jugState(Math.PI-tilt,ml)
+  return {...flipped,level:flipped.level+H*Math.cos(tilt),
+    head:ml>0?Math.max(0,flipped.level+R*Math.sin(tilt)):0,
+    cz:P.jugBottom+P.jugRim-flipped.cz}
+ }
  const S=Math.sin(tilt),C=Math.max(1e-8,Math.cos(tilt)),rim=C*H-S*R;
  const target=Math.max(0,Math.min(area*H,ml*1e-6));
  function section(level,moments=false){
@@ -93,15 +101,16 @@ export function cupState(r,up,ml){
 }
 export function pourScene(t){
  const x=t.cx??.13,y=t.cy??.104,r=t.rim??.037;
- // The jug is a mounted tool. Its weight acts on the wrist, and a separate
+ // The jug and receiver both have six free axes. A separate
  // liquid body contributes a varying mass, inertia and center of mass.
  const load=name=>`<body name="${name}"><inertial pos="0 0 .01" mass=".001" diaginertia=".000001 .000001 .000001"/></body>`;
- const tool=`<body name="jug" pos="0 0 .103" quat="0 1 0 0">
+ const pitcher=`<body name="jug" pos="1.3 -.5 .063">
+  <freejoint/>
   <inertial pos=".076 0 -.019" mass="${P.jugMass}" diaginertia=".00044 .00061 .00066"/>
-  <geom type="cylinder" size="${R+P.jugWall} .0435" pos="${P.jugX} 0 -.0185" group="4" contype="2" conaffinity="4" friction=".36 .002 .0001" solref=".007 1"/>
-  <geom type="capsule" fromto="0 0 .017 .009 0 -.043" size=".006" group="4" contype="2" conaffinity="4"/>
-  <geom type="capsule" fromto="0 0 .017 .048 0 .013" size=".006" group="4" contype="2" conaffinity="4"/>
-  <geom type="capsule" fromto=".009 0 -.043 .048 0 -.04" size=".006" group="4" contype="2" conaffinity="4"/>
+  <geom type="cylinder" size="${R+P.jugWall} .0435" pos="${P.jugX} 0 -.0185" group="4" contype="2" conaffinity="13" friction=".36 .002 .0001" solref=".007 1"/>
+  <geom name="handle" type="box" size=".009 .007 .019" group="4" contype="2" conaffinity="13" priority="3" condim="4" friction="1.7 .009 .0001" solref=".004 1" solimp=".99 .999 .001"/>
+  <geom type="capsule" fromto="0 0 .017 .048 0 .013" size=".006" group="4" contype="2" conaffinity="13"/>
+  <geom type="capsule" fromto=".009 0 -.043 .048 0 -.04" size=".006" group="4" contype="2" conaffinity="13"/>
   ${load('jugWater')}
  </body>`;
  const contact=`group="4" contype="4" conaffinity="3" condim="4" friction="${P.cupFriction} .003 .0001" solref=".006 1" solimp=".94 .99 .001"`;
@@ -121,7 +130,7 @@ export function pourScene(t){
   ${walls.join('\n')}
   ${load('cupWater')}
  </body>`;
- return {tool,fixture}
+ return {tool:'',fixture:fixture+pitcher}
 }
 export function pouring(mj,m,d,t){
  const id=name=>mj.mj_name2id(m,1,name);
@@ -145,6 +154,25 @@ export function pouring(mj,m,d,t){
   write(fill,volume,radius(r,P.floor+h*.5),h,gx*glass.cy,gy*glass.cy,glass.cz);
   // Recompute model constants without changing the running state's pose or clock.
   mj.mj_setConst(m,scratch)
+ }
+ // Initialize once, after homing the arm. No weld, position writes or
+ // grasp flag during the episode. Only contacts transmit grip forces.
+ const hand=id('Lhand'),joint=m.body_jntadr[jug];
+ const motor=mj.mj_name2id(m,19,'LGRIP');
+ // Tune the position servo for the silicone grip at the stock force limit.
+ m.actuator_gainprm[motor*10]=-240;
+ m.actuator_biasprm.set([240,-6000,-36],motor*10);
+ function grasp(){
+  const pos=m.jnt_qposadr[joint],vel=m.jnt_dofadr[joint];
+  const [w,x,y,z]=d.xquat.subarray(hand*4,hand*4+4);
+  d.qpos.set(d.site_xpos.subarray(0,3),pos);
+  d.qpos.set([-x,w,z,-y],pos+3);
+  d.qvel.fill(0,vel,vel+6);d.qacc_warmstart.fill(0,vel,vel+6);
+  for(const i of [1,2]){
+   const j=mj.mj_name2id(m,3,'Lfinger_joint'+i);
+   d.qpos[m.jnt_qposadr[j]]=.0071;
+   d.qvel[m.jnt_dofadr[j]]=0
+  }
  }
  function reset(){
   last='';rim=up=previous=null;
@@ -238,5 +266,5 @@ export function pouring(mj,m,d,t){
   return {value:1-miss/(t.ml||120)-s.spill/65,
     complete:miss<=(t.tol||12)&&s.spill<=5&&tilt<.08&&!s.drops.length&&up[2]>.995}
  }
- return {step,reset,dispose:()=>scratch.delete(),cupQpos:q,cup,jug,fill,payload}
+ return {step,reset,grasp,dispose:()=>scratch.delete(),cupQpos:q,cup,jug,fill,payload}
 }

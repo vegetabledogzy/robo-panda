@@ -38,7 +38,11 @@ export function track(kind,task={}){
 import {propsFor,propXML,bindProps,drawerInsert} from './props.mjs'
 export function sceneXML(source,id,task={}){
  let tool='',fixture='';
- if(id==='pour')({tool,fixture}=pourScene(task));
+ if(id==='pour'){
+  ({tool,fixture}=pourScene(task));
+  // Reduce tangential drift at the loaded handle without welding it.
+  source=source.replace(/impratio="[^"]*"/,'impratio="75"')
+ }
  if(id==='drawer'){
   fixture='<body name="drawer" pos="0 '+(task.shift||0)+' 0"><joint name="slide" type="slide" axis="1 0 0" damping="3.6" frictionloss="1.15" range="0 .155" solreflimit=".005 1"/>'+box([.071,0,.057],[.009,.175,.052],'mass=".48" friction=".65 .001 .0001"')+'</body>';
   fixture=fixture.replace('</body>',drawerInsert(task.room)+'</body>')
@@ -104,7 +108,7 @@ function stepMotion(){
   if(fluid)d.qpos[fluid.cupQpos]=1.2;
   for(const p of s.props)d.qpos[m.jnt_qposadr[m.body_jntadr[p.id]]]+=1
   for(let j=0;j<2;j++){
-   const a=arms[j];a.digits=a.curls=a.angles=null;a.now=L(.191104787488,j?.243:-.243,.03747977135);a.goal=L(.04,j?.343:-.277,.222);a.grip=nozzle&&!j?.74:id==='fold'?.96:fluid&&!j?.855:(j&&rig.dex?0:.57)
+   const a=arms[j];a.digits=a.curls=a.angles=null;a.now=L(.191104787488,j?.243:-.243,.03747977135);a.goal=L(.04,j?.343:-.277,.222);a.grip=nozzle&&!j?.74:id==='fold'?.96:fluid&&!j?1:(j&&rig.dex?0:.57)
   }
   mj.mj_forward(m,d);
   for(let i=0;i<810;i++)stepMotion();
@@ -123,7 +127,7 @@ function stepMotion(){
    const q=fluid.cupQpos,v=m.jnt_dofadr[m.body_jntadr[fluid.cup]];
    d.qpos.set(m.qpos0.slice(q,q+7),q);d.qvel.fill(0,v,v+6);
    d.qacc_warmstart.fill(0,v,v+6);
-   mj.mj_forward(m,d);
+   mj.mj_forward(m,d);fluid.grasp();mj.mj_forward(m,d);
    for(let k=0;k<100;k++)stepMotion()
   }
   Object.assign(s,{ticks:0,time:0,passed:false,stable:0,score:0,spill:0,volume:0,remaining:vessels.initialMl,drops:[],splats:[],valve:false,tilt:0,heading:0,flow:0,carry:0,
@@ -237,7 +241,7 @@ function stepMotion(){
    // for demos, the GUI and external callers. No aim, dose or return macro.
    if(nozzle)z=Math.max(minSealHeight,z);
    if(id==='pour'){
-    z=clamp(z,.095,.25);angle=clamp(angle,0,85);heading=clamp(heading,-60,60)
+    z=clamp(z,.05,.25);angle=clamp(angle,-85,85);heading=clamp(heading,-60,60)
    }
    main.goal=[x,y,z,id==='insert'?angle*deg:id==='pour'?heading*deg:0,0,id==='pour'?-angle*deg:0];
    if(id==='fold')arms[1].goal=L(x,y+(task.width||.105)*2,z);

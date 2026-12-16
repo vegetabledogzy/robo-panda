@@ -38,7 +38,7 @@ try{
   })
   console.log('Startup before detail',id,priority)
   assert(priority.bytes<2800000&&priority.first>=priority.complete-1)
-  assert(!requests.some(p=>p.endsWith('/start-v1.gz')))
+  assert(!requests.some(p=>p.endsWith('/start-v1.gz')||p.includes('/unitree_')))
   assert(!requests.some(p=>p.endsWith('/sim.html')||p.endsWith('.jpg')))
   assert(requests.some(p=>p.endsWith('.webp')))
   assert.equal(requests.filter(p=>p.endsWith('/assembly-v1.gz')).length,id==='gpu-insert'?1:0)
@@ -56,6 +56,7 @@ try{
  }
  await open('pour')
  await page.locator('#pourState').filter({hasText:/0.0 mL/}).waitFor()
+ assert.deepEqual(await page.locator('.hc-jogs button:disabled,.hc-grip button:disabled,.hands input:disabled').allTextContents(),[])
  await shot('full')
  await labels()
  await page.setViewportSize({width:390,height:844})
@@ -64,19 +65,22 @@ try{
  await page.setViewportSize({width:1440,height:850})
  await open('gpu-insert')
  await labels()
- await page.locator('#field .switch button').nth(2).click()
+ // Switch the view via normal DOM click handlers. Avoid waiting for
+ // several expensive SwiftShader frames for each camera-only transition.
+ const activate=locator=>locator.evaluate(b=>{if(b.disabled)throw Error('Inactive '+b.textContent);b.click()})
+ await activate(page.locator('#field .switch button').nth(2))
  const wrist=page.locator('.wrist-toggle')
  const inset=page.locator('.wrist-frame:visible')
  assert.equal(await inset.count(),0)
- await wrist.click()
+ await activate(wrist)
  await inset.waitFor()
  assert.match(await inset.innerText(),/Left/)
  await shot('wrist')
- await inset.locator('.wrist-angle').click()
- await inset.locator('.wrist-size').click()
+ await activate(inset.locator('.wrist-angle'))
+ await activate(inset.locator('.wrist-size'))
  await page.locator('#field.wrist-full').waitFor()
  await shot('wrist-angled')
- await wrist.click()
+ await activate(wrist)
  await inset.waitFor({state:'hidden'})
  await labels()
  const jogs=page.locator('.hc-jogs button')
@@ -124,6 +128,19 @@ try{
    await materialsReady()
    vis.render()
   }
+  window.sampleHand=async hand=>{
+   vis.dispose();s.dispose()
+   const {prepareScene}=await import('./robots.mjs')
+   const {trial}=await import('./specimen.mjs')
+   const task=trial((a,b)=>b)
+   const runtime=await prepareScene(Promise.resolve(rt),task,{robot:'panda',hand})
+   const state=openTask(task,runtime)
+   s=state.s;vis=view(rt.T,canvas,s,state.skin)
+   state.c.jog(2,-.11);s.step(800)
+   state.c.grip(1);s.step(350);state.c.jog(2,.07);s.step(600)
+   if(!s.frame.held||s.frame.lift<.04)throw Error('Missed grasp '+hand)
+   await materialsReady()
+  }
   window.capture=(time,cam)=>{
    while(s.time<time&&!go())s.step(5)
    vis.camera(cam);vis.render()
@@ -149,6 +166,10 @@ try{
    await snap('seal-side',1.5,2)
    await snap('seal-top',1.5,1)
   }
+ }
+ for(const hand of ['dex3','dex5']){
+  await page.evaluate(hand=>window.sampleHand(hand),hand)
+  await snap(hand)
  }
  requests.length=0
  await page.goto('http://robo-panda.localhost/workshop/index.html?lang=en&ids=lift')

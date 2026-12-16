@@ -1158,5 +1158,985 @@
       "effortNm": 0.95,
       "velocityRadS": 8.48
     }
+  },
+  "dex3_1_l.urdf": {
+    "left_hand_thumb_0_joint": {
+      "joint": "thumb0",
+      "direction": 1,
+      "urdf": [
+        -1.04719755,
+        1.04719755
+      ],
+      "mjcf": [
+        -1.04719755,
+        1.04719755
+      ],
+      "command": [
+        -1.04719755,
+        1.04719755
+      ],
+      "effortNm": 2.45,
+      "velocityRadS": 3.14
+    },
+    "left_hand_thumb_1_joint": {
+      "joint": "thumb1",
+      "direction": 1,
+      "urdf": [
+        -0.61086523,
+        1.04719755
+      ],
+      "mjcf": [
+        -0.61086523,
+        1.04719755
+      ],
+      "command": [
+        -0.61086523,
+        1.04719755
+      ],
+      "effortNm": 1.4,
+      "velocityRadS": 12.0
+    },
+    "left_hand_thumb_2_joint": {
+      "joint": "thumb2",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.74532925
+      ],
+      "mjcf": [
+        0.0,
+        1.74532925
+      ],
+      "command": [
+        0.0,
+        1.74532925
+      ],
+      "effortNm": 1.4,
+      "velocityRadS": 12.0
+    },
+    "left_hand_index_0_joint": {
+      "joint": "index0",
+      "direction": 1,
+      "urdf": [
+        -1.57079632,
+        0.0
+      ],
+      "mjcf": [
+        -1.57079632,
+        0.0
+      ],
+      "command": [
+        -1.57079632,
+        0.0
+      ],
+      "effortNm": 1.4,
+      "velocityRadS": 12.0
+    },
+    "left_hand_index_1_joint": {
+      "joint": "index1",
+      "direction": 1,
+      "urdf": [
+        -1.74532925,
+        0.0
+      ],
+      "mjcf": [
+        -1.74532925,
+        0.0
+      ],
+      "command": [
+        -1.74532925,
+        0.0
+      ],
+      "effortNm": 1.4,
+      "velocityRadS": 12.0
+    },
+    "left_hand_middle_0_joint": {
+      "joint": "middle0",
+      "direction": 1,
+      "urdf": [
+        -1.57079632,
+        0.0
+      ],
+      "mjcf": [
+        -1.57079632,
+        0.0
+      ],
+      "command": [
+        -1.57079632,
+        0.0
+      ],
+      "effortNm": 1.4,
+      "velocityRadS": 12.0
+    },
+    "left_hand_middle_1_joint": {
+      "joint": "middle1",
+      "direction": 1,
+      "urdf": [
+        -1.74532925,
+        0.0
+      ],
+      "mjcf": [
+        -1.74532925,
+        0.0
+      ],
+      "command": [
+        -1.74532925,
+        0.0
+      ],
+      "effortNm": 1.4,
+      "velocityRadS": 12.0
+    }
+  },
+  "dex3_1_r.urdf": {
+    "right_hand_thumb_0_joint": {
+      "joint": "thumb0",
+      "direction": 1,
+      "urdf": [
+        -1.04719755,
+        1.04719755
+      ],
+      "mjcf": [
+        -1.04719755,
+        1.04719755
+      ],
+      "command": [
+        -1.04719755,
+        1.04719755
+      ],
+      "effortNm": 2.45,
+      "velocityRadS": 3.14
+    },
+    "right_hand_thumb_1_joint": {
+      "joint": "thumb1",
+      "direction": 1,
+      "urdf": [
+        -1.04719755,
+        0.61086523
+      ],
+      "mjcf": [
+        -1.04719755,
+        0.61086523
+      ],
+      "command": [
+        -1.04719755,
+        0.61086523
+      ],
+      "effortNm": 1.4,
+      "velocityRadS": 12.0
+    },
+    "right_hand_thumb_2_joint": {
+      "joint": "thumb2",
+      "direction": 1,
+      "urdf": [
+        -1.74532925,
+        0.0
+      ],
+      "mjcf": [
+        -1.74532925,
+        0.0
+      ],
+      "command": [
+        -1.74532925,
+        0.0
+      ],
+      "effortNm": 1.4,
+      "velocityRadS": 12.0
+    },
+    "right_hand_index_0_joint": {
+      "joint": "index0",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.57079632
+      ],
+      "mjcf": [
+        0.0,
+        1.57079632
+      ],
+      "command": [
+        0.0,
+        1.57079632
+      ],
+      "effortNm": 1.4,
+      "velocityRadS": 12.0
+    },
+    "right_hand_index_1_joint": {
+      "joint": "index1",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.74532925
+      ],
+      "mjcf": [
+        0.0,
+        1.74532925
+      ],
+      "command": [
+        0.0,
+        1.74532925
+      ],
+      "effortNm": 1.4,
+      "velocityRadS": 12.0
+    },
+    "right_hand_middle_0_joint": {
+      "joint": "middle0",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.57079632
+      ],
+      "mjcf": [
+        0.0,
+        1.57079632
+      ],
+      "command": [
+        0.0,
+        1.57079632
+      ],
+      "effortNm": 1.4,
+      "velocityRadS": 12.0
+    },
+    "right_hand_middle_1_joint": {
+      "joint": "middle1",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.74532925
+      ],
+      "mjcf": [
+        0.0,
+        1.74532925
+      ],
+      "command": [
+        0.0,
+        1.74532925
+      ],
+      "effortNm": 1.4,
+      "velocityRadS": 12.0
+    }
+  },
+  "Dex5-URDF-L.urdf": {
+    "Yaw_11L": {
+      "joint": "thumb0",
+      "direction": 1,
+      "urdf": [
+        -0.5867,
+        0.6803
+      ],
+      "mjcf": [
+        -0.5867,
+        0.6803
+      ],
+      "command": [
+        -0.5867,
+        0.6803
+      ],
+      "effortNm": 0.93,
+      "velocityRadS": 4.18
+    },
+    "Roll_12L": {
+      "joint": "thumb1",
+      "direction": 1,
+      "urdf": [
+        -1.8151,
+        0.0
+      ],
+      "mjcf": [
+        -1.8151,
+        0.0
+      ],
+      "command": [
+        -1.8151,
+        0.0
+      ],
+      "effortNm": 0.93,
+      "velocityRadS": 4.18
+    },
+    "Pitch_13L": {
+      "joint": "thumb2",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.7652
+      ],
+      "mjcf": [
+        0.0,
+        1.7652
+      ],
+      "command": [
+        0.0,
+        1.7652
+      ],
+      "effortNm": 0.93,
+      "velocityRadS": 4.18
+    },
+    "Pitch_14L": {
+      "joint": "thumb3",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.6406
+      ],
+      "mjcf": [
+        0.0,
+        1.6406
+      ],
+      "command": [
+        0.0,
+        1.6406
+      ],
+      "effortNm": 0.93,
+      "velocityRadS": 4.18
+    },
+    "Roll_21L": {
+      "joint": "index0",
+      "direction": 1,
+      "urdf": [
+        -0.38397,
+        0.38397
+      ],
+      "mjcf": [
+        -0.38397,
+        0.38397
+      ],
+      "command": [
+        -0.38397,
+        0.38397
+      ],
+      "effortNm": 0.93,
+      "velocityRadS": 0.76794
+    },
+    "Pitch_22L": {
+      "joint": "index1",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.5708
+      ],
+      "mjcf": [
+        0.0,
+        1.5708
+      ],
+      "command": [
+        0.0,
+        1.5708
+      ],
+      "effortNm": 0.93,
+      "velocityRadS": 3.1416
+    },
+    "Pitch_23L": {
+      "joint": "index2",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.684242699
+      ],
+      "mjcf": [
+        0.0,
+        1.684242699
+      ],
+      "command": [
+        0.0,
+        1.684242699
+      ],
+      "effortNm": 0.93,
+      "velocityRadS": 3.3685
+    },
+    "Pitch_24L": {
+      "joint": "index3",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.3963
+      ],
+      "mjcf": [
+        0.0,
+        1.3963
+      ],
+      "command": [
+        0.0,
+        1.3963
+      ],
+      "effortNm": 0.93,
+      "velocityRadS": 2.7925
+    },
+    "Roll_31L": {
+      "joint": "middle0",
+      "direction": 1,
+      "urdf": [
+        -0.38397,
+        0.38397
+      ],
+      "mjcf": [
+        -0.38397,
+        0.38397
+      ],
+      "command": [
+        -0.38397,
+        0.38397
+      ],
+      "effortNm": 0.93,
+      "velocityRadS": 0.76794
+    },
+    "Pitch_32L": {
+      "joint": "middle1",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.5708
+      ],
+      "mjcf": [
+        0.0,
+        1.5708
+      ],
+      "command": [
+        0.0,
+        1.5708
+      ],
+      "effortNm": 0.93,
+      "velocityRadS": 3.1416
+    },
+    "Pitch_33L": {
+      "joint": "middle2",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.684242699
+      ],
+      "mjcf": [
+        0.0,
+        1.684242699
+      ],
+      "command": [
+        0.0,
+        1.684242699
+      ],
+      "effortNm": 0.93,
+      "velocityRadS": 3.3685
+    },
+    "Pitch_34L": {
+      "joint": "middle3",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.3963
+      ],
+      "mjcf": [
+        0.0,
+        1.3963
+      ],
+      "command": [
+        0.0,
+        1.3963
+      ],
+      "effortNm": 0.93,
+      "velocityRadS": 2.7925
+    },
+    "Link_41L": {
+      "joint": "ring0",
+      "direction": 1,
+      "urdf": [
+        -0.38397,
+        0.38397
+      ],
+      "mjcf": [
+        -0.38397,
+        0.38397
+      ],
+      "command": [
+        -0.38397,
+        0.38397
+      ],
+      "effortNm": 0.93,
+      "velocityRadS": 0.76794
+    },
+    "Pitch_42L": {
+      "joint": "ring1",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.5708
+      ],
+      "mjcf": [
+        0.0,
+        1.5708
+      ],
+      "command": [
+        0.0,
+        1.5708
+      ],
+      "effortNm": 0.93,
+      "velocityRadS": 3.1416
+    },
+    "Pitch_43L": {
+      "joint": "ring2",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.684242699
+      ],
+      "mjcf": [
+        0.0,
+        1.684242699
+      ],
+      "command": [
+        0.0,
+        1.684242699
+      ],
+      "effortNm": 0.93,
+      "velocityRadS": 3.3685
+    },
+    "Pitch_44L": {
+      "joint": "ring3",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.3963
+      ],
+      "mjcf": [
+        0.0,
+        1.3963
+      ],
+      "command": [
+        0.0,
+        1.3963
+      ],
+      "effortNm": 0.93,
+      "velocityRadS": 2.7925
+    },
+    "Roll_51L": {
+      "joint": "little0",
+      "direction": 1,
+      "urdf": [
+        -0.38397,
+        0.38397
+      ],
+      "mjcf": [
+        -0.38397,
+        0.38397
+      ],
+      "command": [
+        -0.38397,
+        0.38397
+      ],
+      "effortNm": 0.93,
+      "velocityRadS": 0.767944858
+    },
+    "Pitch_52L": {
+      "joint": "little1",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.5708
+      ],
+      "mjcf": [
+        0.0,
+        1.5708
+      ],
+      "command": [
+        0.0,
+        1.5708
+      ],
+      "effortNm": 0.93,
+      "velocityRadS": 3.1416
+    },
+    "Pitch_53L": {
+      "joint": "little2",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.684242699
+      ],
+      "mjcf": [
+        0.0,
+        1.684242699
+      ],
+      "command": [
+        0.0,
+        1.684242699
+      ],
+      "effortNm": 0.93,
+      "velocityRadS": 3.3685
+    },
+    "Pitch_54L": {
+      "joint": "little3",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.3963
+      ],
+      "mjcf": [
+        0.0,
+        1.3963
+      ],
+      "command": [
+        0.0,
+        1.3963
+      ],
+      "effortNm": 0.93,
+      "velocityRadS": 2.7925
+    }
+  },
+  "Dex5-URDF-R.urdf": {
+    "Yaw_11R": {
+      "joint": "thumb0",
+      "direction": 1,
+      "urdf": [
+        -0.5867,
+        0.6803
+      ],
+      "mjcf": [
+        -0.5867,
+        0.6803
+      ],
+      "command": [
+        -0.5867,
+        0.6803
+      ],
+      "effortNm": 0.93,
+      "velocityRadS": 4.18
+    },
+    "Roll_12R": {
+      "joint": "thumb1",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.8151
+      ],
+      "mjcf": [
+        0.0,
+        1.8151
+      ],
+      "command": [
+        0.0,
+        1.8151
+      ],
+      "effortNm": 0.93,
+      "velocityRadS": 4.18
+    },
+    "Pitch_13R": {
+      "joint": "thumb2",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.765226
+      ],
+      "mjcf": [
+        0.0,
+        1.765226
+      ],
+      "command": [
+        0.0,
+        1.765226
+      ],
+      "effortNm": 0.93,
+      "velocityRadS": 4.18
+    },
+    "Pitch_14R": {
+      "joint": "thumb3",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.6406
+      ],
+      "mjcf": [
+        0.0,
+        1.6406
+      ],
+      "command": [
+        0.0,
+        1.6406
+      ],
+      "effortNm": 0.93,
+      "velocityRadS": 4.18
+    },
+    "Roll_21R": {
+      "joint": "index0",
+      "direction": 1,
+      "urdf": [
+        -0.38397,
+        0.38397
+      ],
+      "mjcf": [
+        -0.38397,
+        0.38397
+      ],
+      "command": [
+        -0.38397,
+        0.38397
+      ],
+      "effortNm": null,
+      "velocityRadS": 0.76794
+    },
+    "Pitch_22R": {
+      "joint": "index1",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.5707963
+      ],
+      "mjcf": [
+        0.0,
+        1.5707963
+      ],
+      "command": [
+        0.0,
+        1.5707963
+      ],
+      "effortNm": null,
+      "velocityRadS": 3.1415926
+    },
+    "Pitch_23R": {
+      "joint": "index2",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.684242699
+      ],
+      "mjcf": [
+        0.0,
+        1.684242699
+      ],
+      "command": [
+        0.0,
+        1.684242699
+      ],
+      "effortNm": null,
+      "velocityRadS": 3.368485398
+    },
+    "Pitch_24R": {
+      "joint": "index3",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.396263378
+      ],
+      "mjcf": [
+        0.0,
+        1.396263378
+      ],
+      "command": [
+        0.0,
+        1.396263378
+      ],
+      "effortNm": null,
+      "velocityRadS": 2.792526756
+    },
+    "Roll_31R": {
+      "joint": "middle0",
+      "direction": 1,
+      "urdf": [
+        -0.38397,
+        0.38397
+      ],
+      "mjcf": [
+        -0.38397,
+        0.38397
+      ],
+      "command": [
+        -0.38397,
+        0.38397
+      ],
+      "effortNm": null,
+      "velocityRadS": 0.76794
+    },
+    "Pitch_32R": {
+      "joint": "middle1",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.5707963
+      ],
+      "mjcf": [
+        0.0,
+        1.5707963
+      ],
+      "command": [
+        0.0,
+        1.5707963
+      ],
+      "effortNm": null,
+      "velocityRadS": 3.1415926
+    },
+    "Pitch_33R": {
+      "joint": "middle2",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.684242699
+      ],
+      "mjcf": [
+        0.0,
+        1.684242699
+      ],
+      "command": [
+        0.0,
+        1.684242699
+      ],
+      "effortNm": null,
+      "velocityRadS": 3.368485398
+    },
+    "Pitch_34R": {
+      "joint": "middle3",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.396263378
+      ],
+      "mjcf": [
+        0.0,
+        1.396263378
+      ],
+      "command": [
+        0.0,
+        1.396263378
+      ],
+      "effortNm": null,
+      "velocityRadS": 2.792526756
+    },
+    "Roll_41R": {
+      "joint": "ring0",
+      "direction": 1,
+      "urdf": [
+        -0.38397,
+        0.38397
+      ],
+      "mjcf": [
+        -0.38397,
+        0.38397
+      ],
+      "command": [
+        -0.38397,
+        0.38397
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "Pitch_42R": {
+      "joint": "ring1",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.5708
+      ],
+      "mjcf": [
+        0.0,
+        1.5708
+      ],
+      "command": [
+        0.0,
+        1.5708
+      ],
+      "effortNm": null,
+      "velocityRadS": 3.1415926
+    },
+    "Pitch_43R": {
+      "joint": "ring2",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.6842
+      ],
+      "mjcf": [
+        0.0,
+        1.6842
+      ],
+      "command": [
+        0.0,
+        1.6842
+      ],
+      "effortNm": null,
+      "velocityRadS": 3.368485398
+    },
+    "Pitch_44R": {
+      "joint": "ring3",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.3963
+      ],
+      "mjcf": [
+        0.0,
+        1.3963
+      ],
+      "command": [
+        0.0,
+        1.3963
+      ],
+      "effortNm": null,
+      "velocityRadS": 2.7925
+    },
+    "Roll_51R": {
+      "joint": "little0",
+      "direction": 1,
+      "urdf": [
+        -0.38397,
+        0.38397
+      ],
+      "mjcf": [
+        -0.38397,
+        0.38397
+      ],
+      "command": [
+        -0.38397,
+        0.38397
+      ],
+      "effortNm": null,
+      "velocityRadS": null
+    },
+    "Pitch_52R": {
+      "joint": "little1",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.5708
+      ],
+      "mjcf": [
+        0.0,
+        1.5708
+      ],
+      "command": [
+        0.0,
+        1.5708
+      ],
+      "effortNm": null,
+      "velocityRadS": 3.1416
+    },
+    "Pitch_53R": {
+      "joint": "little2",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.6842
+      ],
+      "mjcf": [
+        0.0,
+        1.6842
+      ],
+      "command": [
+        0.0,
+        1.6842
+      ],
+      "effortNm": null,
+      "velocityRadS": 3.3685
+    },
+    "Pitch_54R": {
+      "joint": "little3",
+      "direction": 1,
+      "urdf": [
+        0.0,
+        1.3963
+      ],
+      "mjcf": [
+        0.0,
+        1.3963
+      ],
+      "command": [
+        0.0,
+        1.3963
+      ],
+      "effortNm": null,
+      "velocityRadS": 2.7925
+    }
   }
 }

@@ -29,7 +29,7 @@ The 2 ms MuJoCo model uses an ideal 8 mm/rev lead constraint with friction, a pa
 
 ## 两分钟上手
 
-选左臂、右臂或双臂。画面内拖动可以平移，点 X、Y、Z 可以按步长移动。40 mm 适合长距离移动，2 mm 和 0.5 mm 也会降低拖动灵敏度。双臂模式保持左右目标的相对距离，遇到阻挡时实际位置可能有偏差。展开「高度、腕部和夹爪」可以转腕。安装固定工具时，对应的夹爪或腕轴会置灰。
+选左臂、右臂或双臂。画面内拖动可以平移，点 X、Y、Z 可以按步长移动。40 mm 适合长距离移动，2 mm 和 0.5 mm 也会降低拖动灵敏度。双臂模式保持左右目标的相对距离，遇到阻挡时实际位置可能有偏差。展开「高度、腕部和夹爪」可以转腕。超过评分阈值后仍能松开、夹紧或回撤。到达行程边界会提示反向移动。点胶等固定工具连接在法兰上，松开手指不会卸下工具。
 
 1. 在任务库里点一个动作或场景。比如选「柔性操作」可以看到六种衣物和布料，再选「工厂」就只剩无尘布。点「练习」单独做一道。
 2. 想跑一组，用「开始」就能按顺序做完当前筛选。也可以跨场景勾选题目，按勾选顺序开始。「复制题组链接」只分享任务和顺序，不带成绩。刷新可继续当前标签页已提交的进度，正在操作的一题会重新开始。
@@ -39,6 +39,8 @@ The 2 ms MuJoCo model uses an ideal 8 mm/rev lead constraint with friction, a pa
 ## 受阻后怎么继续
 
 [装入显卡](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=gpu-insert) 和 [取出显卡](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=gpu-remove) 都可以切到侧视。观察两指的黑色垫片，让它们对准显卡顶部的夹块。夹稳再提起，确认已入槽再松开。
+
+**试手**　[三指 Dex3-1](https://vegetabledogzy.github.io/robo-panda/workshop/service/desktop.html?lang=zh&hand=dex3) · [五指 Dex5-1](https://vegetabledogzy.github.io/robo-panda/workshop/service/desktop.html?lang=zh&hand=dex5)。选择机械臂和末端后，先用同一个 48 克试件试抓。可逐指操作，详见[模型、限位和仿真记录](../robots/README.md)。
 
 **精细对位**　在画面左上点「腕部」。小窗跟随实际手腕，双臂模式同时显示两边。正看可以对齐指尖，夹住后点「斜看」能看到夹爪下方。点 ↗ 放大，点 ↙ 返回。小窗内拖动沿桌面移动，转腕后拖动方向会跟着画面变化。选择双臂时拖动仍控制双臂。十字只表示指尖中心，不吸附目标。
 
@@ -87,17 +89,17 @@ The gripper starts with the jug in hand. Drag to position it, set the height and
 
 倒水的默认参数和碰撞形状见 [pour.mjs](pour.mjs)。壶的空重为 218 g，杯子的空重为 116 g，初始装水 240 mL，水的密度按 1 g/mL 估算。杯壁和杯垫的滑动摩擦系数分别为 0.48 和 0.73。这些是仿真设置，实际器材需要另行测量。
 
-- 壶固定在手爪上，杯子有独立的六自由度。过低横移会碰到杯壁，可能推移或碰倒杯子。接水按当前杯口的位置与朝向计算。
+- 壶和杯子都是独立的六自由度刚体。初始夹持靠指垫与壶柄的摩擦，松开后可以掉落、倾翻和继续出水。夹空不会把壶拉回。过低横移会碰到杯壁，可能推移或碰倒杯子。接水按当前杯口的位置与朝向计算。
 - 每 2 ms 推进一次刚体，每 10 ms 更新流量、在途水量、入杯动量以及两端负载。水量变化会改变质量、质心和转动惯量。杯子倾斜时，超过可容纳体积的水计入洒出量。
-- 壶的内半径为 35.5 mm，内高为 81 mm。用实测腕姿对壶内截面积分，从剩余体积反求水平液面和重心。水面高出最低壶口的高度决定流速，低流量每积累约 0.045 mL 放出一滴。出流系数、有效出口宽度和停流高度为近似参数。
+- 壶的内半径为 35.5 mm，内高为 81 mm。用壶身姿态对壶内截面积分，从剩余体积反求水平液面和重心。水面高出最低壶口的高度决定流速，低流量每积累约 0.045 mL 放出一滴。出流系数、有效出口宽度和停流高度为近似参数。
 - 在途水滴带有壶口速度，受重力影响，按穿过移动杯口的位置决定是否接住。倾斜杯的容量受最低杯沿约束。桌面湿痕按落点累计，未模拟木材吸水、二次飞溅和任意物体挡水。波纹和气泡仅用于显示。该模型没有求解完整流体方程，尚未用实物标定。
 - 接口示例为 `s.command(x, y, z, tilt, false, heading)`，位置单位为米，角度单位为度。用 `s.step(5)` 推进 10 ms。可读 `s.tilt`、`s.heading`、`s.lip`、`s.remaining`、`s.level`、`s.drops`、`s.cup`、`s.flow`、`s.payloadKg` 和 `s.receiverKg`。在途水量加上壶内、杯内和洒出的水量应始终等于初始值。
 
-The jug is rigidly mounted at the gripper. The receiving cup is a free body with contact and friction. Water packets follow gravity and intersect the moving rim. Transferred water changes mass and inertia on both sides. The tilt and remaining volume determine the hydrostatic head over the lip. Slow flow breaks into drops. Surface ripples are visual. The model has not been calibrated against hardware.
+Both vessels are free bodies. The finger pads hold the handle by contact and friction. Open releases it even after a spill. Motion and grip commands stay available after a failed attempt. Fixed flange tools stay attached when the jaws open. Water packets follow gravity and intersect the moving rim. Transferred water changes mass and inertia on both sides. The tilt and remaining volume determine the hydrostatic head over the lip. Slow flow breaks into drops. Surface ripples are visual. The model has not been calibrated against hardware.
 
 ## 如何汇报
 
-当前练习版本为 `practice-5.1`，共 107 个任务 ID、41 种题型。
+当前练习版本为 `practice-5.2`，共 107 个任务 ID、41 种题型。
 
 | 来源 | 数量 | 内容 |
 | --- | ---: | --- |
@@ -148,7 +150,7 @@ PANDA_AGENT=http://127.0.0.1:9000/act npm run bench:workshop -- --set field --la
 
 ## 物理和扩展
 
-- MuJoCo 推进双臂关节、刚体碰撞、滑轨和工具接触。新题从已夹住工具或衣角的状态开始，主要考察持续控制。倾倒根据实际腕角、余量、液滴轨迹和杯口相交计量。布料用带固定远端和接触平面的粒子约束网格，近端跟随两个实际夹爪位置。污渍和轨迹按表面覆盖估算。这些是简化模型，不用于流体力学、布料参数或工业工艺标定。
+- MuJoCo 推进双臂关节、刚体碰撞、滑轨和工具接触。新题从已夹住工具或衣角的状态开始，主要考察持续控制。倾倒根据实际壶身倾角、余量、液滴轨迹和杯口相交计量。布料用带固定远端和接触平面的粒子约束网格，近端跟随两个实际夹爪位置。污渍和轨迹按表面覆盖估算。这些是简化模型，不用于流体力学、布料参数或工业工艺标定。
 - 装配间隙、容器尺寸、目标量、布料尺寸和污渍分布见 [tasks.mjs](tasks.mjs)。同类型新布局需设置唯一 ID、动作和场景。新机制在 [engine.mjs](engine.mjs) 增加物理与判分，在 [view.mjs](view.mjs) 和 [controls.mjs](controls.mjs) 接入视图和控件，并在 [demo.mjs](demo.mjs) 添加普通控制指令轨迹。变更评分或已发布的布局时更新 [library.mjs](library.mjs) 中的版本及回归用例。
 - 复用原有任务时，[scene.html](scene.html) 只在当前练习窗口装载对应的布局和判分。原有单文件、盲测页面和历史记录不参与写入。杯、盘、碗的可视网格和纹理由 Poly Haven 的 [Tea Set 01](https://polyhaven.com/a/tea_set_01) 和 [Wooden Bowl 02](https://polyhaven.com/a/wooden_bowl_02) 适配，许可 CC0。渲染网格不改变原始碰撞形状。其余来源见 [NOTICE](../NOTICE.md)。
 

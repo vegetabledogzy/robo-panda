@@ -101,7 +101,7 @@ export function actuate(mj,m,d,source=''){
      throw Error('Invalid position drive '+name)
     const [rest,close]=spec.mount[i].posture?.[name]??[digit.open[k],digit.closed[k]]
     if(![rest,close].every(v=>v>=lo&&v<=hi))throw Error('Invalid posture '+name)
-    const ax={name,motor,q,lo,hi,rest,close,tip:k>=2,j,rate:Math.min(spec.commandRate,spec.velocity||Infinity)*0.002}
+    const ax={name,motor,q,lo,hi,rest,close,tip:k>=Math.min(2,digit.joints.length-1),j,rate:Math.min(spec.commandRate,spec.mount[i].rates?.[name]||spec.velocity||Infinity)*0.002}
     axes.push(ax)
     return ax
    })

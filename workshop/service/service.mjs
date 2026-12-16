@@ -32,13 +32,9 @@ async function show(){
   const runtime=await prepareScene(init,t,hw)
   if(n!==token)return
   controller=setup(field,t,runtime,(score,seconds)=>{
-    controller.pause(true)
-    $('last').textContent=score+' / 100 · '+seconds+' s'
-    const b=$('submit')
-    b.textContent=(score===100?bi('通过','Passed'):bi('未通过','Failed'))+' · '+score+' / 100 · '+bi('再试一次','Retry')
-    b.onclick=show
-    for(const el of field.querySelectorAll('.hands button, .hands input, #demo'))el.disabled=true
-    field.querySelector('canvas').style.pointerEvents='none'
+    // A local result is a snapshot. The operator can still release,
+    // withdraw or take a new reading. Only Retry resets the scene.
+    $('last').textContent=(score===100?bi('通过','Passed'):bi('未通过','Failed'))+' · '+score+' / 100 · '+seconds+' s'
    },show)
  }catch(e){if(n===token)field.textContent=e.message}
 }

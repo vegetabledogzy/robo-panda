@@ -180,7 +180,11 @@ void main() {
   top.name=name+'-surface';side.name=name+'-liquid';
   const height=z1-z0,k=(a-b)/height;
   return (ml,angle,down,level,ripple)=>{
-   const S=Math.sin(angle),C=Math.cos(angle),[dx,dy]=down;
+   const inverted=name==='jug'&&angle>Math.PI/2
+   if(inverted)level-=height*Math.cos(angle)
+   const S=Math.sin(angle),C=name==='jug'?Math.max(1e-8,Math.abs(Math.cos(angle))):Math.cos(angle),[dx,dy]=down
+   const heightAt=z=>z0+(inverted?height-z:z)
+   if(name==='jug')foot.position.z=heightAt(0)
    top.visible=side.visible=line.visible=ml>1e-5&&C>0;
    foot.visible=side.visible&&level>=b*S;
    cap.visible=false;
@@ -191,7 +195,7 @@ void main() {
     let z=den>0?Math.max(0,Math.min(height,(level+b*t)/den)):height;
     const start=den<0&&level+b*t<0?Math.min(height,(level+b*t)/den):0;
     z=trace?Math.max(start,z-.00056*(1-j)):start+(z-start)*j;
-    return [cx+u*(b+k*z),cy+v*(b+k*z),z0+z]
+    return [cx+u*(b+k*z),cy+v*(b+k*z),heightAt(z)]
    }
    surface(side,112,1,(i,j)=>edge(i,j,false));
    surface(line,112,1,(i,j)=>edge(i,j,true));
@@ -203,7 +207,7 @@ void main() {
      const z=cover?height:Math.max(0,Math.min(height,(level+S*y)/C)),rad=b+k*z;
      const x=(2*i-1)*Math.sqrt(Math.max(0,rad*rad-y*y)),u=x*dy+y*dx,v=y*dy-x*dx;
      const dz=cover||!ripple?0:ripple(cx+u,cy+v,Math.max(0,rad-Math.hypot(x,y)));
-     return [cx+u,cy+v,z0+Math.min(height,Math.max(0,z+dz))]
+     return [cx+u,cy+v,heightAt(Math.min(height,Math.max(0,z+dz)))]
     })
    }
    const D=b*C+k*level;

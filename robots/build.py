@@ -51,9 +51,9 @@ def expand(file):
             resolve(model.find(key))
     return model
 
-def import_part(rig, folder, file, side, prefix, meshes):
+def import_part(rig, folder, file, side, prefix, meshes, model=None):
     src=checked(SRC,folder)
-    model=expand(checked(src,file))
+    if model is None:model=expand(checked(src,file))
     for obj in model.find('asset'):
         if obj.tag=='mesh':
             path=obj.get('file')
@@ -71,7 +71,7 @@ def import_part(rig, folder, file, side, prefix, meshes):
             for attr in ('material','mesh'):
                 if attr in node.attrib:
                     node.set(attr,prefix+node.get(attr))
-            if node.get('mesh') is not None:
+            if node.get('mesh') is not None and node.get('group')!='3':
                 node.set('group','2')
         if 'name' in node.attrib:
             node.set('name',side+'_'+prefix+node.get('name'))
@@ -124,7 +124,12 @@ def replace_arm(rig,p,profile,files):
 def replace_hand(rig,p,profile,base,hand,files):
     if profile.get('builtin'): return
     idx=0 if p=='L' else 1
-    model=import_part(rig,profile['folder'],profile['models'][idx],p,p+'_ee_',files)
+    if profile.get('format')=='unitree':
+        from unitree import convert
+        armature=convert(checked(SRC,profile['folder']),profile,idx)
+        model=import_part(rig,profile['folder'],None,p,p+'_ee_',files,armature)
+    else:
+        model=import_part(rig,profile['folder'],profile['models'][idx],p,p+'_ee_',files)
     constrain(profile,idx,model,p)
     palm=model.find('worldbody/body')
     for key in ['pos','quat']:
@@ -142,7 +147,9 @@ def replace_hand(rig,p,profile,base,hand,files):
     hand.set('childclass','main')
     if rise:
         # Lightweight, rigid, assumed adapter. Collision geometry and display agree.
-        ET.SubElement(hand,'geom',type='cylinder',pos=fmt([0,0,-rise/2]),size=fmt([.028,rise/2]),
+        end=profile.get('flangeInset',0)
+        if not 0<=end<rise:raise ValueError('Invalid flange inset')
+        ET.SubElement(hand,'geom',type='cylinder',pos=fmt([0,0,-(rise+end)/2]),size=fmt([.028,(rise-end)/2]),
             mass='.075',group='1',rgba='.23 .25 .29 1')
     hand.append(palm)
     for block,match in [('actuator',p+'GRIP'),('tendon',p+'split'),('equality',p+'finger_joint1')]:
@@ -182,6 +189,7 @@ def constrain(profile, idx, model, side):
     audit={}
     for digit in profile['digits']:
         for k,(name,key) in enumerate(zip(digit['joints'],digit['urdfJoints'])):
+            key=cfg.get('jointMap',{}).get(name,key)
             j=model.find(".//worldbody//joint[@name='%s_%s_ee_%s']"%(side,side,name))
             motor=model.find("actuator/*[@joint='%s']"%name)
             if j is None or motor is None or key not in joints or key in audit:
@@ -213,6 +221,9 @@ def portable():
         location=SRC/profile['folder']
         for name in profile['urdf']:
             tree=ET.parse(checked(location,name))
+            # Portable URDF paths already include the mesh directory.
+            if tree.find('mujoco/compiler') is not None:
+                tree.find('mujoco/compiler').attrib.pop('meshdir',None)
             for mesh in tree.iter('mesh'):
                 file=profile['urdfAssets'][Path(mesh.get('filename')).name]
                 target=checked(location/'assets',file)

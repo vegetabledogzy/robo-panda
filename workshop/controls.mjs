@@ -22,9 +22,9 @@ export function openTask(t,{mj,modelSource,hardware}){
     carry(mj,modelSource,t.id==='cafe-offset'?'offset':'pair')):spawn(mj,modelSource,t.id)
  const angle=Math.PI/180
  const options={
-   low:s.nozzle?minSealHeight:({pour:95,wipe:33,ink:32,insert:91,fold:20,drawer:30}[s.id]||20)/1000,
+   low:s.nozzle?minSealHeight:({pour:50,wipe:33,ink:32,insert:91,fold:20,drawer:30}[s.id]||20)/1000,
    high:s.id==='pour'?.25:.22,trigger:s.id==='seal',
-   rotation:s.id==='pour'?[[-60*angle,60*angle],null,[-85*angle,0]]:
+   rotation:s.id==='pour'?[[-60*angle,60*angle],null,[-85*angle,85*angle]]:
      s.id==='insert'?[[-90*angle,90*angle]]:null,
    side:s.side??(s.cloth||s.tray?2:0),step:station?40:10
  }
@@ -32,7 +32,7 @@ export function openTask(t,{mj,modelSource,hardware}){
 }
 const mm=v=>Math.round(v*1000)+' mm',pct=v=>(v*100).toFixed(1)+'%',ml=v=>v.toFixed(1)+' mL';
 function pourReading(s){
- return bi('实际腕角 ','Actual tilt ')+Math.round(s.tilt)+'°  ·  '+bi('流量 ','Flow ')+ml(s.flow)+'/s'
+ return bi('壶身倾角 ','Jug tilt ')+Math.round(s.tilt)+'°  ·  '+bi('流量 ','Flow ')+ml(s.flow)+'/s'
 }
 function metrics(s){
  const t=s.task,a=s.cloth;
@@ -84,7 +84,7 @@ export function setup(root,t,{mj,T,modelSource,hardware},submit,retry){
  const panel=add(root,'section');panel.id='panel';
  const heading=add(panel,'div');
  add(heading,'small',bi(...rooms[t.room])+'　/　'+bi(...skills[t.skills[0]]));
- if(c.dex&&!s.move&&!s.cloth)add(heading,'small',bi('左臂装有固定工具，右臂可逐指控制','Fixed tool on left · Fingers on right'))
+ if(c.dex&&!s.move&&!s.cloth)add(heading,'small',bi('左臂为平行夹爪，右臂可逐指控制','Parallel on left · Fingers on right'))
  add(heading,'h1',t.title);add(heading,'p',t.rule);
  const meter=add(panel,'div');meter.id='metrics';
  const top=add(meter,'div','','row'),status=add(top,'b'),score=add(top,'span'),bar=add(meter,'progress');bar.max=100;
@@ -121,7 +121,7 @@ export function setup(root,t,{mj,T,modelSource,hardware},submit,retry){
    if(s.history&&(s.history.stops!==stops||s.arms.some(a=>a.blocked))){stops=s.history.stops;update()}
    const state=feedback(s)
    status.textContent=playing?bi('演示','Demo'):s.passed?bi('已达到目标','Goal reached'):
-     state.fault?(agent?bi('已判失败','Failed'):bi('请重试','Retry')):state.blocked?bi('受阻 · 可退回','Blocked · Can retreat'):bi('进度','Progress')
+     state.fault?(agent?bi('已判失败','Failed'):bi('本次未通过 · 可继续操作','Failed · Controls active')):state.blocked?bi('受阻 · 可退回','Blocked · Can retreat'):bi('进度','Progress')
    const note=playing?'':explain(state.notice,bi)
    if(note!==notice.textContent){
     notice.textContent=note;notice.hidden=!note

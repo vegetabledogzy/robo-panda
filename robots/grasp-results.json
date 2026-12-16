@@ -62,6 +62,26 @@
       "released": true
     },
     {
+      "robot": "panda",
+      "hand": "dex3",
+      "peakSpeedRadS": 2.4464,
+      "maxTravelExcessRad": 0,
+      "liftMm": 70.6,
+      "xyShiftMm": 4.6,
+      "held": true,
+      "released": true
+    },
+    {
+      "robot": "panda",
+      "hand": "dex5",
+      "peakSpeedRadS": 2.4319,
+      "maxTravelExcessRad": 0,
+      "liftMm": 72.8,
+      "xyShiftMm": 0.9,
+      "held": true,
+      "released": true
+    },
+    {
       "robot": "ur5e",
       "hand": "parallel",
       "peakSpeedRadS": 0.3091,
@@ -88,6 +108,26 @@
       "maxTravelExcessRad": 0,
       "liftMm": 66.5,
       "xyShiftMm": 3.6,
+      "held": true,
+      "released": true
+    },
+    {
+      "robot": "ur5e",
+      "hand": "dex3",
+      "peakSpeedRadS": 2.4458,
+      "maxTravelExcessRad": 0,
+      "liftMm": 70.6,
+      "xyShiftMm": 4.6,
+      "held": true,
+      "released": true
+    },
+    {
+      "robot": "ur5e",
+      "hand": "dex5",
+      "peakSpeedRadS": 2.4466,
+      "maxTravelExcessRad": 0,
+      "liftMm": 72.7,
+      "xyShiftMm": 0.9,
       "held": true,
       "released": true
     }
