@@ -64,6 +64,7 @@ try{
    s=state.s;vis=view(rt.T,canvas,s,state.skin)
    if(s.id==='pour')go=example(s)
    await materialsReady()
+   vis.render()
   }
   window.capture=(time,cam)=>{
    while(s.time<time&&!go())s.step(5)

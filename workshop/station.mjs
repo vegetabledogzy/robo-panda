@@ -72,7 +72,7 @@ export function station(mj,xml,id,room,start,build,crossReach=-.084){
     for(const i of initial)d.qpos[m.jnt_qposadr[m.body_jntadr[i]]]+=1
     mj.mj_forward(m,d)
     for(let k=0;k<850;k++)integrate(.205)
-    arms.forEach((a,i)=>a.goal=start(i))
+    arms.forEach((a,i)=>a.goal=start(i,s.rig))
     for(let k=0;k<700;k++)integrate(.205)
     for(const i of initial){
       const q=m.jnt_qposadr[m.body_jntadr[i]],v=m.jnt_dofadr[m.body_jntadr[i]]

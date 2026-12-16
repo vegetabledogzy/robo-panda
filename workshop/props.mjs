@@ -131,13 +131,48 @@ function ceramicCup(mass){
  for(let i=1;i<path.length;i++)xml+=tube(path[i-1],path[i],.0032,.022/(path.length-1))
  return xml
 }
+// Compound profiles fitted in mm to the scaled tool meshes. Each part carries
+// a fraction of the mass so the head shifts the centre of mass and inertia.
+// Keep clearance around the narrow shafts, fork and box end.
+function toolProfile(key,mass){
+ let xml=''
+ const mm=values=>values.map(n=>n*.001).join(' ')
+ const part=(type,attrs,frac)=>{
+  xml+='<geom type="'+type+'" '+attrs+' mass="'+mass*frac+'" conaffinity="3" friction=".49 .002 .0002" solref=".006 1"/>'
+ }
+ const block=(x,y,z,w,d,h,f)=>part('box','pos="'+mm([x,y,z])+'" size="'+mm([w/2,d/2,h/2])+'"',f)
+ const rod=(a,b,r,f)=>part('capsule','fromto="'+mm([...a,...b])+'" size="'+r*.001+'"',f)
+ if(key==='wrench'){
+  block(3,0,3.6,152,12,6.6,.49)
+  block(-77,0,3.5,14,27,7,.16)
+  for(const sign of [-1,1])block(-90,sign*12,3.5,21,7,7,.08)
+  const point=i=>[90+8.8*Math.cos(i*Math.PI/6),9*Math.sin(i*Math.PI/6),6.4+3*Math.cos(i*Math.PI/6)]
+  for(let i=0;i<12;i++)rod(point(i),point(i+1),2.8,.19/12)
+ }else if(key==='ratchet'){
+  rod([-85,5.8,16.5],[37,5.8,16.5],7,.38)
+  block(46,5,16.5,22,17,21,.12)
+  part('cylinder','pos=".071 0 .0165" size=".016 .0165"',.50)
+ }else if(key==='spanner'){
+  rod([-78,-13,10.5],[14,-13,10.5],9,.31)
+  block(-60,-13,10.5,21,18,21,.10)
+  block(35,-7,10.5,42,29,15,.25)
+  block(49,13,10.5,46,17,18,.18)
+  block(62,-15,10.5,36,14,12,.16)
+ }else if(key==='driver'){
+  block(-49,0,11,44,19,22,.66)
+  rod([-28,0,11],[3,0,11],7.6,.205)
+  rod([7,0,11],[69,0,11],1.85,.12)
+  block(69,0,11,6,5,2,.015)
+ }
+ return xml
+}
 export function propXML(list){
  return list.map(({name,key,x,y,z=0,yaw,shape,a,b,h,mass})=>{
   const geom=shape==='c'?'cylinder':'box'
   const size=shape==='c'?[a,h/2]:[a,b,h/2]
   const body='<body name="'+name+'" pos="'+[x,y,z+.00025].join(' ')+'" euler="0 0 '+yaw+'"><freejoint/>'
   const primitive='<geom type="'+geom+'" size="'+size.join(' ')+'" pos="0 0 '+h/2+'" mass="'+mass+'" conaffinity="3" friction=".62 .003 .0002" solref=".006 1"/>'
-  return body+(key==='mug'?ceramicCup(mass):primitive)+'</body>'
+  return body+(key==='mug'?ceramicCup(mass):toolProfile(key,mass)||primitive)+'</body>'
  }).join('')
 }
 export function bindProps(mj,m,list){

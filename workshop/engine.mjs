@@ -149,7 +149,7 @@ function stepMotion(){
   }
  }
  function evaluate(){
-  const tcp=tips(),[x,y,z]=tcp[0],mat=d.site_xmat;
+  const tcp=tips(),[x,y,z]=tcp[0];
   s.tcp=tcp;s.contact=false;s.seatLoad=0;
   const c=d.contact;
   for(let k=0;k<d.ncon;k++){

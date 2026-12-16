@@ -13,9 +13,9 @@ They load from the same host as the practice page. The offline build embeds them
 | meter | [Retro Multimeter](https://polyhaven.com/a/retro_multimeter) | Body, handle, dial, needle, buttons and knob without loose cables |
 | vise | [Bench Vice 01](https://polyhaven.com/a/bench_vice_01) | Frame, jaw, boss and bar with independent rigid transforms |
 | wrench | [Combination Wrench](https://polyhaven.com/a/combination_wrench) | Body |
-| spanner | [Adjustable Wrench](https://polyhaven.com/a/adjustable_wrench) | Fixed compound prop |
+| spanner | [Adjustable Wrench](https://polyhaven.com/a/adjustable_wrench) | Rigid assembly |
 | ratchet | [Ratchet Wrench](https://polyhaven.com/a/ratchet_wrench) | Body |
 | driver | [Screwdriver](https://polyhaven.com/a/screwdriver) | Handle and shaft |
 | bench | [Blue Metal Plate](https://polyhaven.com/a/blue_metal_plate) | Worktop finish |
 
-Each gzip stream holds two little-endian uint32 counts (vertices and indices), then float32 XYZ positions, XYZ normals, UVs and uint16 triangle indices. The vise parts use Z-up metric coordinates relative to the casting and spindle, rendered at 0.7 scale. Other positions are Z-up, normalized to the collision envelope with the base at zero. The cup handle extends along negative Y. Meshes follow the MuJoCo bodies. The solver uses simplified collisions and nominal masses. Swapping a render mesh does not calibrate the physical parameters.
+Each gzip stream holds two little-endian uint32 counts (vertices and indices), then float32 XYZ positions, XYZ normals, UVs and uint16 triangle indices. The vise parts use Z-up metric coordinates relative to the casting and spindle, rendered at 0.7 scale. Other positions are Z-up, normalized to the collision envelope with the base at zero. The cup handle extends along negative Y. Meshes follow the MuJoCo bodies. The solver uses simplified collisions and nominal masses. The four hand tools use compound collision profiles with separate head and handle mass fractions. The ratchet and adjustable jaw are fixed within each tool. Swapping a render mesh does not calibrate the physical parameters.

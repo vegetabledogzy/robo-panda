@@ -45,8 +45,9 @@ function vise(){
 }
 function valve(){
  return '<body name="mount" pos=".12 -.048 0">'+box('panel',[0,0,.008],[.099,.124,.008])+
- disk('housing',[0,0,.049],.039,.033)+disk('collar',[0,0,.086],.023,.006)+
- shape('tube','capsule',[0,0,.045],[.018,.105],'quat=".707 .707 0 0" '+fixture)+
+ disk('housing',[0,0,.045],.039,.029)+disk('dial',[0,0,.078],.06,.0035)+disk('collar',[0,0,.086],.023,.006)+
+ shape('tube','cylinder',[0,0,.045],[.018,.105],'quat=".707 .707 0 0" '+fixture)+
+ [-1,1].map(k=>shape('flange'+(k+1),'cylinder',[0,.099*k,.045],[.027,.010],'quat=".707 .707 0 0" '+fixture)).join('')+
  '<body name="handle" pos="0 0 .121"><joint name="turn" axis="0 0 1" range="0 1.57079633" damping=".026" frictionloss=".042" armature=".0008" solreflimit=".004 1"/>'+
  '<inertial pos="0 0 -.004" mass=".182" diaginertia=".00004 .00019 .00019"/>'+
  box('lever',[0,0,0],[.049,.011,.015])+disk('stem',[0,0,-.022],.009,.009)+'</body></body>'
@@ -62,7 +63,13 @@ export function industrialStation(mj,source,id){
  const t=jobs[id],isVise=t.family==='vise',isValve=t.family==='valve'
  let xml=source.replace('_SCENE_',isVise?vise():isValve?valve():spring())
  if(isVise)xml=xml.replace('</equality>','<joint joint1="travel" joint2="shaft" polycoef="0 '+V.pitch/(2*pi)+' 0 0 0" solref=".004 1" solimp=".999 .9999 .0001"/></equality>')
- const start=i=>i?[.026,.277,.217]:[...t.start]
+ // Longer open fingers need clearance above the fixtures during homing.
+ const start=(i,rig)=>{
+  if(i)return [.026,.277,.217]
+  const goal=[...t.start]
+  if(rig.dex)goal[2]+=.04
+  return goal
+ }
  return station(mj,xml,id,t.room,start,({s,m,d,body,geom})=>{
   const handle=body('handle'),mount=body('mount'),jaw=isVise?body('jaw'):null,stock=isVise?body('stock'):null
   const ids=m.geom_bodyid,q=m.jnt_qposadr[m.body_jntadr[handle]],v=m.jnt_dofadr[m.body_jntadr[handle]]

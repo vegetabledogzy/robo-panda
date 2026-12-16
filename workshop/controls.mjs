@@ -36,7 +36,7 @@ function metrics(s){
  if(s.industry){
   const f=s.frame,h=s.history
   if(h.fault)return h.fault==='workpiece'?bi('工件偏离钳口','Workpiece shifted'):bi('超过负载限制','Load limit exceeded')
-  if(s.industry.family==='vise')return bi('夹力 ','Clamp ')+f.press.toFixed(1)+' N · '+bi('进给 ','Travel ')+(f.travel*1e3).toFixed(2)+' mm'
+  if(s.industry.family==='vise')return bi('夹力 ','Clamp ')+f.press.toFixed(1)+' N · '+bi('进给 ','Travel ')+(Math.abs(f.travel)<.000005?0:f.travel*1e3).toFixed(2)+' mm'
   if(s.industry.family==='valve')return bi('阀角 ','Valve ')+f.angle.toFixed(1)+'° · '+bi('夹力 ','Grip ')+f.load.toFixed(1)+' N'
   return bi('压力 ','Force ')+f.load.toFixed(1)+' N · '+bi('行程 ','Travel ')+(f.travel*1e3).toFixed(1)+' mm'
  }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {simulator,read} from '../tools/runtime.mjs'
 import {register,rigID} from '../workshop/robots.mjs'
 import {trial} from '../workshop/specimen.mjs'
+import {jobs} from '../workshop/industry.mjs'
 import {openTask} from '../workshop/controls.mjs'
 import {loadAssets,rigs,manifest} from './node.mjs'
 const sim=await simulator(),{mj}=sim
@@ -82,6 +83,18 @@ try{
    assert([...d.qpos,...d.qvel].every(Number.isFinite))
    measurements.push({robot,hand,peakSpeedRadS:+peakSpeedRadS.toFixed(4),maxTravelExcessRad:+maxTravelExcessRad.toFixed(6),liftMm:lift,xyShiftMm:mm(Math.hypot(raised[0]-origin[0],raised[1]-origin[1])),held:!!s.passed,released:!s.frame.held})
   }finally{s.dispose()}
+  for(const [id,t] of Object.entries(jobs)){
+   const {s,c}=openTask({source:'station',id,family:t.family},{mj,modelSource})
+   try{
+    s.step(300)
+    const label=key+' '+id
+    assert(!s.passed&&!s.history.fault&&!s.frame.contact&&!s.history.peak,label+' initial contact')
+    assert(!s.history.engaged&&Math.abs(s.frame.pos)<.001,label+' passive motion')
+    const z=s.tcp[0][2]
+    c.jog(2,.01);s.step(300)
+    assert(Math.abs(s.tcp[0][2]-z-.01)<.001&&!s.history.peak,label+' clear approach')
+   }finally{s.dispose()}
+  }
   if(hand!=='parallel'){
    const fixed=key+'-tool'
    const {s,c}=openTask({source:'motion',id:'wipe',kind:'wipe'},{mj,modelSource:register(fixed,rigs[fixed])})
