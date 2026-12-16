@@ -38,6 +38,10 @@ try{
  await page.setViewportSize({width:390,height:844})
  await labels()
  await shot('mobile')
+ await page.setViewportSize({width:1440,height:850})
+ await open('vise-clamp')
+ await labels()
+ await shot('workcell')
  // Render by physics time. Software WebGL on a shared runner can take
  // seconds per frame, which makes wall-clock screenshots nondeterministic.
  await page.route('**/sample.html',route=>route.fulfill({contentType:'text/html',body:'<body style="margin:0"><canvas style="width:100vw;height:100vh"></canvas></body>'}))
@@ -48,13 +52,14 @@ try{
   const {openTask}=await import('./controls.mjs')
   const {view}=await import('./view.mjs')
   const {example}=await import('./demo.mjs')
+  const {jobs}=await import('./industry.mjs')
   const {tasks}=await import('./tasks.mjs')
   const {materialsReady}=await import('./surfaces.mjs')
   const rt=await ready(),canvas=document.querySelector('canvas')
   let s,vis,go
   window.start=async id=>{
    vis?.dispose();s?.dispose()
-   const task=tasks.find(t=>t.id===id)||{id,source:'station',family:'gpu'}
+   const task=tasks.find(t=>t.id===id)||{id,source:'station',family:jobs[id]?.family||'gpu'}
    const state=openTask(task,rt)
    s=state.s;vis=view(rt.T,canvas,s,state.skin)
    if(s.id==='pour')go=example(s)
@@ -76,13 +81,13 @@ try{
  assert.ok((await snap('pour',4.2)).ml>40)
  assert.equal((await snap('finish',8)).score,100)
  await snap('side',0,2)
- for(const [id,name] of [['measure','lab'],['gpu-insert','repair']]){
+ for(const [id,name] of [['measure','lab'],['gpu-insert','repair'],['vise-clamp','vise'],['valve-turn','valve'],['spring-test','spring']]){
   await page.evaluate(id=>window.start(id),id)
   await page.waitForLoadState('networkidle')
   await snap(name)
  }
  assert.deepEqual(errors,[])
- console.log('PASS English labels, fluid demo, kitchen, laboratory and repair desk')
+ console.log('PASS English labels, fluid demo, kitchen, laboratory, repair desk and three industrial fixtures')
 }finally{
  for(const error of errors)console.error(error)
  await browser.close()

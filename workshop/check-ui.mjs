@@ -16,7 +16,7 @@ import {gunzipSync} from 'node:zlib'
 import {view} from './view.mjs'
 
 const list=selectTasks({lang:'en',pool:'station'})
-assert.deepEqual(list.map(t=>t.id),['gpu-insert','gpu-remove','cafe-pair','cafe-offset'])
+assert.deepEqual(list.map(t=>t.id),['vise-clamp','valve-turn','spring-test','gpu-insert','gpu-remove','cafe-pair','cafe-offset'])
 assert.equal(selectTasks({lang:'zh',skill:'fit',room:'bench'}).filter(t=>t.family==='gpu').length,2)
 let busy=0,peak=0
 const rows=await pool(list,2,async(t,w,i)=>{
@@ -27,7 +27,7 @@ const rows=await pool(list,2,async(t,w,i)=>{
 })
 assert.equal(peak,2)
 assert.deepEqual(rows.map(r=>r.test),list.map(t=>t.id))
-assert.equal(summary(list,rows).passed,2)
+assert.equal(summary(list,rows).passed,4)
 const route=localAssets()
 const get=url=>route({request:()=>({url:()=>url}),fulfill:r=>r.body,abort:()=>null})
 const asset=path=>get('http://robo-panda.localhost/'+path)
@@ -55,22 +55,23 @@ console.log('PASS embedded practice adapter and simulator syntax')
 const three=new URL('.local/practice-three.mjs',root)
 writeFileSync(three,archive().files.three)
 const lib=await import(three)
-for(const name of ['mug','saucer','meter','journal','book','spoon']){
+for(const name of ['mug','saucer','meter','journal','book','spoon','wrench','driver','ratchet','spanner','viseFrame','viseJaw','viseBar','viseBoss']){
  const bytes=gunzipSync(await asset('workshop/textures/'+name+'.mesh.gz'))
  const geo=unpack(lib,bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength))
  for(const a of Object.values(geo.attributes))assert(a.array.every(Number.isFinite))
  assert(geo.index.array.every(i=>i<geo.attributes.position.count))
  geo.computeBoundingBox()
- assert(Math.abs(geo.boundingBox.min.z)<1e-6&&Math.abs(geo.boundingBox.max.z-1)<1e-6)
+ if(name.startsWith('vise'))assert(geo.boundingBox.max.z-geo.boundingBox.min.z>.003&&geo.boundingBox.max.z<.5)
+ else assert(Math.abs(geo.boundingBox.min.z)<1e-6&&Math.abs(geo.boundingBox.max.z-1)<1e-6)
  geo.dispose()
 }
-for(const key of ['tea','binder','meter','spoon','oak']){
- for(const slot of ['arm','nor_gl',key==='oak'?'Diffuse':'diff']){
+for(const key of ['tea','binder','meter','spoon','oak','bench','vise','driver','wrench','spanner','ratchet']){
+ for(const slot of ['arm','nor_gl',['oak','bench'].includes(key)?'Diffuse':'diff']){
   const data=await asset('workshop/textures/'+key+'_'+slot+'.jpg')
   assert.equal(data.readUInt16BE(0),0xffd8)
  }
 }
-console.log('PASS 6 fitted meshes and 15 material maps')
+console.log('PASS 14 meshes and 33 material maps')
 let meshes=0,world
 class Renderer{
  shadowMap={}
@@ -102,7 +103,7 @@ Object.assign(globalThis,{
  ResizeObserver:class{observe(){}disconnect(){}},location:{search:'?agent=1'},devicePixelRatio:2
 })
 try{
- for(const t of [...list.slice(0,1),list[2],trial((a,b)=>b),...motions]){
+ for(const t of [...list.slice(0,4),list[5],trial((a,b)=>b),...motions]){
   const key=({'gpu-insert':'ur5e-allegro','grasp-check':'panda-leap','cafe-pair':'ur5e-leap',wipe:'panda-allegro-tool'})[t.id]
   const {s,c,skin}=openTask(t,{mj:sim.mj,modelSource:key?register(key,rigs[key]):read('src/panda.xml.in')})
   let vis

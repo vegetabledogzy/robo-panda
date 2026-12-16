@@ -30,10 +30,10 @@ try{
  const state=JSON.parse(sessionStorage.getItem(key));
  if(state&&performance.getEntriesByType('navigation')[0]?.type==='reload'){records=state.records;resets=state.resets}
 }catch{}
-function record(status,score='',seconds='',panel=''){
+function record(status,score='',seconds='',panel='',sensors={}){
  if(records.length>=list.length||status==='submitted'&&current?.demo)return;
  const t=list[records.length];
- records.push({status,score,seconds,resets,panel,...hw});
+ records.push({status,score,seconds,resets,panel,...hw,...sensors});
  $('last').textContent=t.title+' · '+(status==='skipped'?bi('跳过','Skipped'):score===100?bi('通过','Passed'):bi('未通过','Failed'));
  resets=0;save();load()
 }
@@ -78,6 +78,7 @@ function showReport(visible){
  for(const v of ['#',bi('任务','Task'),'ID',bi('结果','Status'),bi('得分','Score'),bi('耗时','Time'),bi('重试','Retries'),bi('设备','Hardware')])element(h,'th',v);
  for(const t of r.rows){
   const tr=element($('rows'),'tr',''),pass=t.score===100;
+  if(t.peakForceN!==undefined)tr.dataset.sensors=JSON.stringify(Object.fromEntries(Object.entries(t).filter(([k])=>['peakForceN','clampN','travelMm','valveDeg','strokeMm','holdMs','fault'].includes(k))));
   const state=t.status==='pending'?bi('待做','Pending'):t.status==='skipped'?bi('跳过','Skipped'):pass?bi('通过','Passed'):bi('未通过','Failed');
   for(const v of [t.order,t.title,t.id,state,t.score===''?'—':t.score,t.seconds===''?'—':t.seconds+' s',t.resets,t.robot?t.robot+' / '+t.hand:'—'])element(tr,'td',v);
   if(pass)tr.children[3].className='good'
@@ -101,7 +102,7 @@ async function load(){
   prime(t)
   const runtime=await prepareScene(await ready(n=>status.textContent='MuJoCo　'+(n/1e6).toFixed(1)+' MB'),t,hw);
   if(epoch!==token)return;
-  current=setup(root,t,runtime,(score,seconds,panel)=>record('submitted',score,seconds,panel),retry);
+  current=setup(root,t,runtime,(score,seconds,panel,sensors)=>record('submitted',score,seconds,panel,sensors),retry);
   if(root.hidden)current.pause(true)
  }catch(e){
   if(epoch!==token)return;
@@ -121,7 +122,7 @@ await pickerFor($('equipment'),hw,bi,()=>{
  retry()
 },agent)
 $('retry').onclick=retry;$('skip').onclick=()=>record('skipped');$('report').onclick=()=>showReport(true);
-if(list.length&&(!params.has('v')||['practice-1','practice-2','practice-3',version].includes(params.get('v')))){save();load()}
+if(list.length&&(!params.has('v')||['practice-1','practice-2','practice-3','practice-4',version].includes(params.get('v')))){save();load()}
 else{
  root.className='empty';root.textContent=bi('题组链接已失效，请返回任务库重新选题。','Unknown tasks or version. Pick a new set in Tasks.');
  for(const key of ['skip','retry','report'])$(key).hidden=true

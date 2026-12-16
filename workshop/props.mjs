@@ -10,6 +10,7 @@ const sets={
  laundry:['towels','peg','peg','reel','towels','peg']
 }
 const stock={
+ wrench:['b',.102,.017,.013,.141],ratchet:['b',.092,.017,.033,.224],spanner:['b',.088,.024,.021,.213],
  mug:['c',.034,.034,.052,.138],book:['b',.066,.082,.01,.185],
  spoon:['b',.067,.013,.007,.029],pen:['b',.069,.005,.01,.013],
  towels:['b',.07,.052,.047,.18],peg:['b',.034,.006,.014,.006],
@@ -67,6 +68,10 @@ export const surroundings=(room,id,trial,items)=>nearby(room,id,clearances(trial
 export function propsFor(room,id,t={}){
  const at=(keys,points)=>points.map((p,i)=>prop(keys[i],i,p))
  const laid=(...rows)=>rows.map(([key,...p],i)=>prop(key,i,p))
+ if(['vise-clamp','spring-test','valve-turn'].includes(id)){
+  const tools=id==='vise-clamp'?['wrench','ratchet']:id==='spring-test'?['meter','driver']:['spanner','wrench']
+  return laid([tools[0],116,237,-16],[tools[1],143,-259,11],['parts',310,165,6],['reel',302,-210,4])
+ }
  if(id==='grasp-check'||id.startsWith('gpu'))return at(sets.bench,[[61,-297,9],[-103,-101,9],[316,264,-8],[87,315,5],[335,-204,-18]])
  if(id==='carry')return at(['mill','tin','journal','saucer','jar'],[[13,-358],[-93,125],[260,368,-6],[287,-368],[13,358]])
  if(id==='wipe'&&room==='home')return laid(['mug',224,-188,-5],['spoon',222,-264,8],['book',150,316,5],

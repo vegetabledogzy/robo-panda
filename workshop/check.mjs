@@ -9,10 +9,11 @@ import {library,resolve,subsets,summary,csv,runURL} from './library.mjs';
 
 const {mj,catalog,dispose}=await simulator();
 const all=library(catalog);
-assert.equal(all.length,104);
+assert.equal(all.length,107);
 const field=subsets(all,{set:'field'});
-assert.equal(field.length,8);
-assert.equal(new Set(field.map(t=>t.family)).size,8);
+assert.equal(field.length,11);
+assert.deepEqual(subsets(all,{set:'industrial'}).map(t=>t.id),['vise-clamp','valve-turn','spring-test']);
+assert.equal(new Set(field.map(t=>t.family)).size,11);
 assert(!field.some(t=>t.skills.includes('pnp')));
 const upright=jugState(0,240)
 assert(Math.abs(upright.level-.00024/(Math.PI*vessels.jugRadius**2))<1e-10)
@@ -21,11 +22,11 @@ assert(jugState(35*Math.PI/180,240).head>0&&jugState(35*Math.PI/180,190).head===
 assert.equal(cupState(.037,[0,0,1],120).level,depthFor(.037,120))
 assert(cupState(.037,[0,Math.sin(1.35),Math.cos(1.35)],120).capacity<120)
 assert.equal(cupState(.037,[0,0,-1],120).capacity,0)
-assert.equal(new Set(all.map(t=>t.id)).size,104);
+assert.equal(new Set(all.map(t=>t.id)).size,107);
 for(const t of all){
  assert(rooms[t.room]&&t.skills.every(k=>skills[k])&&t.family&&t.rule&&t.title,t.id)
 }
-assert.deepEqual(['core','motion','table','desk','station'].map(pool=>subsets(all,{pool}).length),[48,42,6,4,4]);
+assert.deepEqual(['core','motion','table','desk','station'].map(pool=>subsets(all,{pool}).length),[48,42,6,4,7]);
 assert.equal(subsets(all,{set:'everyday'}).length,6);
 assert.equal(subsets(all,{set:'sampler'}).length,7);
 assert.equal(subsets(all,{skill:'flex'}).length,6);
@@ -60,7 +61,17 @@ for(const t of tasks){
   if(t.kind==='fold')assert(!s.cloth.held.some(Boolean)&&s.cloth.coverage>.87);
   if(t.kind==='drawer')assert(s.peak>0&&s.open<.004);
   if(t.kind==='seal'||t.kind==='ink')assert(s.marks.length>20);
-  if(t.kind==='insert')assert(s.depth>=.044);
+  if(t.kind==='insert'){
+   assert(s.depth>=.044&&s.seatLoad>.05)
+   if(t.id==='insert'){
+    s.command(.131,.052,.094,0);s.step(650)
+    assert(s.depth>.044&&!s.passed&&s.seatLoad===0,'a key hovering above the seat cannot pass')
+    s.command(.131,.052,.16,0);s.step(650)
+    s.command(.146,.052,.16,0);s.step(410)
+    s.command(.146,.052,.091,0);s.step(850)
+    assert(s.depth<.044&&!s.passed,'a blocked corner cannot pass')
+   }
+  }
   if(t.kind==='wipe')assert(s.clean>=.95);
   if(t.id==='wipe'){
    const mug=s.props.find(p=>p.key==='mug')

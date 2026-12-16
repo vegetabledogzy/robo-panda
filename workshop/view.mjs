@@ -2,7 +2,7 @@ import {roomSet} from './room.mjs'
 import {drawRobot} from './robots.mjs'
 import {organizer} from './props.mjs'
 import {drawProps} from './objects.mjs'
-import {wood} from './surfaces.mjs'
+import {wood,benchFinish} from './surfaces.mjs'
 import {liquid} from './water.mjs';
 // Rendering follows measured bodies and tool sites in metres, Z up.
 export function view(T,canvas,s,skin){
@@ -124,6 +124,7 @@ export function view(T,canvas,s,skin){
   }
   const surface=mat('#ffffff',industrial?.68:.59,industrial?.12:.02,{map})
   if(['kitchen','home'].includes(t.room))wood(T,surface)
+  if(s.industry)benchFinish(T,surface)
   return surface
  }
  box(.035,0,-.028,1.14,1.73,.056,worktop())

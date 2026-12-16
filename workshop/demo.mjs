@@ -24,7 +24,7 @@ export function example(s){
   for(let i=1;i<=90;i++)key(.033,.114+(t.half?r:.136)*Math.cos(i*Math.PI/90),y,.024+r*Math.sin(i*Math.PI/90));
  }else if(s.id==='insert'){
   const x=t.ix??.131,y=t.iy??.052;
-  key(1.6,x,y,.18,0);key(.35,x,y,.18,0);key(.96,x,y,.093,0)
+  key(1.6,x,y,.18,0);key(.35,x,y,.18,0);key(.96,x,y,.091,0)
  }else if(s.id==='drawer'){
   const x=(t.opening||.149)+.107,y=t.shift||0;
   key(.9,x,y,.066);key((x-.099)/.083,.099,y,.066);key(.35,.099,y,.066);key(.84,.22,y,.066)

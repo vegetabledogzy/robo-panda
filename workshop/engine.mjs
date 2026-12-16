@@ -47,13 +47,13 @@ export function sceneXML(source,id,task={}){
   tool=box([0,0,.125],[.022,.023,.016]);
  }
  if(id==='insert'){
-  tool=box([0,0,.149],[.013,.006,.03]);
+  tool=box([0,0,.149],[.013,.006,.03],'name="keyBit"');
   const x=task.ix??.131,y=task.iy??.052,c=task.clearance||.004,h=.024,z=.04;
   for(let s of [-1,1]){
    fixture+=box([x+.049*s,y,z],[.036-c,.105,h]);
    fixture+=box([x,y+.0575*s,z],[.021-c,.0515-c,h])
   }
-  fixture+=box([x,y,.008],[.081,.105,.008]);
+  fixture+=box([x,y,.008],[.081,.105,.008],'name="keySeat"');
  }
  if(id==='wipe')tool=box([0,0,.135],[.035,.053,.008],'friction=".23 .001 .0001"');
  if(id==='seal'||id==='ink')tool='<geom type="sphere" name="nib" pos="0 0 .142" size=".003" group="4" friction=".12 .001 .0001"/>';
@@ -90,6 +90,8 @@ function stepMotion(){
  const tips=()=>[Array.from(d.site_xpos.slice(0,3)),Array.from(d.site_xpos.slice(3,6))];
  const drawer=id==='drawer'?m.jnt_qposadr[mj.mj_name2id(m,3,'slide')]:-1;
  const toolBody=mj.mj_name2id(m,1,'Lhand')
+ const bit=id==='insert'?mj.mj_name2id(m,5,'keyBit'):-1
+ const seat=id==='insert'?mj.mj_name2id(m,5,'keySeat'):-1
  const fluid=id==='pour'?pouring(mj,m,d,task):null;
  const drawerSpeed=drawer<0?-1:m.jnt_dofadr[mj.mj_name2id(m,3,'slide')];
  const s={id,m,d,task,arms,rig,fluid,props:bindProps(mj,m,propsFor(task.room,id,task)),dispose(){fluid?.dispose();d.delete();m.delete()},tips};
@@ -148,11 +150,13 @@ function stepMotion(){
  }
  function evaluate(){
   const tcp=tips(),[x,y,z]=tcp[0],mat=d.site_xmat;
-  s.tcp=tcp;s.contact=false;
+  s.tcp=tcp;s.contact=false;s.seatLoad=0;
   const c=d.contact;
   for(let k=0;k<d.ncon;k++){
     const h=c.get(k),isTool=fluid?(m.geom_bodyid[h.geom1]===fluid.jug||m.geom_bodyid[h.geom2]===fluid.jug):((m.geom_group[h.geom1]===4&&m.geom_bodyid[h.geom1]===toolBody)||(m.geom_group[h.geom2]===4&&m.geom_bodyid[h.geom2]===toolBody));
     const tableContact=h.geom1===0||h.geom2===0
+    if(bit>=0&&h.efc_address>=0&&((h.geom1===bit&&h.geom2===seat)||(h.geom2===bit&&h.geom1===seat)))
+     s.seatLoad+=Math.abs(h.frame[2])*Math.max(0,d.efc_force[h.efc_address])
     if(isTool&&(!['wipe','ink'].includes(id)||tableContact)&&h.efc_address>=0&&d.efc_force[h.efc_address]>.001)s.contact=true;
     h.delete()
   }c.delete();
@@ -178,11 +182,21 @@ function stepMotion(){
    if(s.open<.027)s.peak=Math.max(s.peak,s.speed);
    v=1-s.open/(task.opening||.149)-(s.peak>(task.maxSpeed||.24)?.35:0);complete=s.open<.004&&s.peak<=(task.maxSpeed||.24)&&x>.142&&!s.contact
   }else if(id==='insert'){
-   s.angle=Math.abs(Math.atan2(mat[3],mat[0]))/deg;
-   s.offset=dist(x-(task.ix??.131),y-(task.iy??.052));
-   s.depth=s.offset<.007?clamp(.064-(z-.076),0,.048):0;
+   // Project the actual leading face of the key into the socket frame.
+   // The shallowest corner determines depth. Side-wall loads do not count.
+   const r=d.geom_xmat,p=d.geom_xpos,o=9*bit,j=3*bit,clearance=task.clearance||.004
+   const dx=p[j]+.030*r[o+2]-p[3*seat],dy=p[j+1]+.030*r[o+5]-p[3*seat+1]
+   s.angle=Math.abs(Math.atan2(r[o+3],r[o]))/deg
+   s.offset=dist(dx,dy)
+   s.depth=.048
+   for(const u of [-.013,.013])for(const w of [-.006,.006]){
+    const inside=Math.abs(dx+u*r[o]+w*r[o+1])<=.013+clearance+.0002&&
+                 Math.abs(dy+u*r[o+3]+w*r[o+4])<=.006+clearance+.0002
+    const tip=p[j+2]+u*r[o+6]+w*r[o+7]+.030*r[o+8]
+    s.depth=inside?Math.min(s.depth,Math.max(0,.064-tip)):0
+   }
    v=.28*clamp(1-s.offset/.125,0,1)+.14*clamp(1-s.angle/45,0,1)+.58*s.depth/.048;
-   complete=s.angle<=5&&s.depth>=.044&&s.offset<.0052
+   complete=s.angle<=5&&s.depth>=.044&&s.offset<.0052&&s.seatLoad>.05
   }else{
    const ink=id==='ink',write=ink?s.contact&&z<.046:s.valve&&z<=.066&&z>=.049;
    const width=ink?clamp(.004+(.043-main.goal[2])*.45,.003,.011):.005;

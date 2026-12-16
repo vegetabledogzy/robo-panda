@@ -63,7 +63,8 @@ async function trial(browser,route,t,a){
    if(!await cell.count())return null
    const score=Number(await cell.textContent())
    if(!Number.isFinite(score))throw Error('Missing practice score')
-   return {status:'submitted',score,session,actions,seconds:Math.round((Date.now()+300000-until)/1000)}
+   const sensors=JSON.parse(await page.locator('#rows tr').first().getAttribute('data-sensors')||'{}')
+   return {status:'submitted',score,session,actions,...sensors,seconds:Math.round((Date.now()+300000-until)/1000)}
   }
   const fail=status=>({status,session,actions,score:0})
   while(actions<500){

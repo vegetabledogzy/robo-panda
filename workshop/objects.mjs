@@ -114,6 +114,9 @@ export function drawProps({T,scene,put,box,mat,sheet,metal,rubber,brass,dark,lis
     tip.rotation.z=-Math.PI/2
     if(!brush)block(-44,0,9,39,2,2,metal)
    }
+  }else if(['wrench','spanner','ratchet'].includes(key)){
+   block(0,0,H/2,A*1.55,B*.83,H*.65,metal)
+   for(const sign of [-1,1])disc(sign*A*.78,0,H/2,B,H,metal)
   }else if(key==='spoon'){
    block(-14,0,4,104,6,2,metal)
    const o=put(new T.SphereGeometry(1,30,12,0,2*Math.PI,Math.PI/2,Math.PI/2),mat('#bfc5c5',.19,.89,{side:T.DoubleSide}),46,0,6,model)

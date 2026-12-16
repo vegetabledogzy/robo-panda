@@ -1,8 +1,27 @@
 # robo-panda · 练习题组
 
-[项目主页](https://vegetabledogzy.github.io/robo-panda/?lang=zh)　[8 个实际操作](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&set=field)　[全部 104 题](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&set=)
+[项目主页](https://vegetabledogzy.github.io/robo-panda/?lang=zh)　[工业三题](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=vise-clamp,valve-turn,spring-test)　[11 个实际操作](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&set=field)　[全部 107 题](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&set=)
 
-默认练习组 `field` 选了八种操作。倒水看体积和洒出量，擦拭看接触覆盖，折布看释放后的对齐程度。样品抽屉要控制关合速度，定位键和显卡要对准插槽，密封胶要连续，偏载托盘要保持平衡。点击动作或场景可以在完整题库里找题。
+默认练习组 `field` 选了十一种操作。前三题分别测夹紧、转阀和弹簧回弹。倒水看体积和洒出量，擦拭看接触覆盖，折布看释放后的对齐程度。样品抽屉要控制关合速度，定位键和显卡要对准插槽，密封胶要连续，偏载托盘要保持平衡。点击动作或场景可以在完整题库里找题。
+
+<a id="industrial"></a>
+## 工业三题 · Industrial workstations
+
+[选题与分享](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&set=industrial) · [Run in English](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=vise-clamp,valve-turn,spring-test)
+
+初次试用建议用 Panda 平行夹爪和左臂。俯视看对齐，侧视看高度。每点一步等机械臂停住，受阻时先退回。出现「已达到目标」再提交。换设备后需要重新找接触位置。
+
+| 任务 | 可以从这里开始 | 如何判定 |
+| --- | --- | --- |
+| [台钳](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=vise-clamp) | 合爪，下降 40 mm，向右分步推上端球头。夹紧后向左撤开，再抬起。 | 丝杆转过 31°，工件不歪，松手后两侧各保持至少 5 N 达 0.5 秒。单侧峰值超过 160 N 需重试。 |
+| [手阀](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=valve-turn) | 向右 40 mm，下降 40 mm，夹住横柄。展开腕部，偏航分两次转到 45°、90°。松爪再抬起。 | 两指接触下累计有效转角超过约 62°，夹力不超过 85 N。放手后阀角稳定在 82–90° 至少 0.5 秒。 |
+| [弹簧](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=spring-test) | 合爪，向右 40 mm，下降 40 mm。接触后减小步长，观察压力。保压完成后抬起。 | 在 11–19 mm 行程内稳定保持 14–22 N 达 0.4 秒。抬起后回到零位 0.5 mm 以内并稳定 0.5 秒。峰值超过 30 N 或压过 25 mm 需重试。 |
+
+Start with the left Panda and parallel jaws. Use the top camera to center and the side camera to check height. Push the vise knob with closed fingers and withdraw. Grip both sides of the valve handle and advance Yaw in two steps, then open and lift. Press the plunger in 2 mm increments, watch the hold timer and lift to verify rebound. Submit only after the fixture has settled.
+
+用 `--set industrial` 可单独汇报这三题。CSV 和 JSON 记录 `peakForceN`（台钳取较大单侧夹力、阀门取手指法向力之和、弹簧取向下法向分量）、`fault` 以及各题的 `clampN`、`travelMm`、`valveDeg`、`strokeMm`、`holdMs`。行程和保压时间对弹簧取最大值。定位键六个布局另增加了四角间隙和槽底承力判定，比较历史结果时请保留版本号。
+
+The 2 ms MuJoCo model uses an ideal 8 mm/rev lead constraint with friction, a passive limited hinge and a damped 1200 N/m spring. Contact loads are simulation estimates. Collision envelopes, inertia and losses are approximations. These parameters and task limits have not been calibrated against hardware. The [models](industry.mjs), [rendering](machinery.mjs) and [asset sources](textures/README.md) are separate. No commands are sent to a robot.
 
 ## 切换设备
 
@@ -55,12 +74,12 @@ The jug is rigidly mounted at the gripper. The receiving cup is a free body with
 
 ## 如何汇报
 
-当前练习版本为 `practice-4`，共 104 个任务 ID、38 种题型。
+当前练习版本为 `practice-5`，共 107 个任务 ID、41 种题型。
 
 | 来源 | 数量 | 内容 |
 | --- | ---: | --- |
 | motion | 42 | 倾倒、擦拭、双臂对折、推抽屉、运笔、插装、沿槽点胶，每类 6 种条件 |
-| station | 4 | 显卡装入和拔出、双杯及偏载端茶 |
+| station | 7 | 台钳、阀门、弹簧、显卡装入和拔出、双杯及偏载端茶 |
 | core | 48 | 原标准题目的练习副本，带房间杂物 |
 | table | 6 | 有额外干扰物的餐桌版本，ID 带 table- 前缀 |
 | desk | 4 | 手工桌的选取、排序、交换和收纳 |
@@ -69,7 +88,7 @@ The jug is rigidly mounted at the gripper. The receiving cup is a free body with
 
 ## 在 Mac 或 Linux 上运行
 
-在项目根目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`。用支持 WebGL 和 WebAssembly 的浏览器打开[全部 104 题](http://127.0.0.1:8000/tasks.html?lang=zh)或[先试三题](http://127.0.0.1:8000/workshop/?lang=zh&ids=wipe,ink,fold)。要发给同事，请使用对方能访问的服务器地址。
+在项目根目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`。用支持 WebGL 和 WebAssembly 的浏览器打开[全部 107 题](http://127.0.0.1:8000/tasks.html?lang=zh)或[先试三题](http://127.0.0.1:8000/workshop/?lang=zh&ids=wipe,ink,fold)。要发给同事，请使用对方能访问的服务器地址。
 
 只想离线试用时，运行 `npm run build:desktop`，双击 `.local/counter-serve/robo-panda-dev.html`。这个单文件含 42 道连续操作和 4 道维修与出餐题，另有一个不计入题库的试件，默认打开这项测试。完整题库、题组链接和成绩导出在上面的本地服务中。
 
@@ -78,6 +97,7 @@ The jug is rigidly mounted at the gripper. The receiving cup is a free body with
 Node 22 及以上可先列出任务。这一步不会打开 Chrome，也不会请求模型。
 
 ```sh
+npm run bench:workshop -- --plan --set industrial --workers 2
 npm run bench:workshop -- --plan --set field --workers 2
 ```
 
@@ -87,7 +107,7 @@ npm run bench:workshop -- --plan --set field --workers 2
 PANDA_AGENT=http://127.0.0.1:9000/act npm run bench:workshop -- --set field --lang en --workers 2
 ```
 
-按场景和动作选题可把 `--ids ...` 换成 `--room kitchen` 或 `--skill flex`。默认只用一个并发槽位，未筛选时跑维修与出餐四题。一个 Chrome 进程按需建立隔离的浏览器上下文，评测主机共享只读资源缓存，每题独立仿真。每次 POST 只发送 `session`、`frame`、`width`、`height` 和 base64 格式的 `png`。返回 [click、drag、wait 或 done](../agent/actions.mjs)。每题限 300 秒和 500 次动作。超时、无效动作和模型错误会留在报告中。若有主机错误，请排查后重跑。
+按场景和动作选题可把 `--ids ...` 换成 `--room kitchen` 或 `--skill flex`。默认只用一个并发槽位，未筛选时跑全部七个操作工位。一个 Chrome 进程按需建立隔离的浏览器上下文，评测主机共享只读资源缓存，每题独立仿真。每次 POST 只发送 `session`、`frame`、`width`、`height` 和 base64 格式的 `png`。返回 [click、drag、wait 或 done](../agent/actions.mjs)。每题限 300 秒和 500 次动作。超时、无效动作和模型错误会留在报告中。若有主机错误，请排查后重跑。
 
 结果保存在 `.local/workshop/<运行编号>/` 下的 `results.json` 和 `results.csv`。这是固定布局练习，不能合并到 48 题正式盲测。运行 `npm run test:workshop` 可在无浏览器、无模型的环境下复查布局、控制、物理、场景构建、任务队列和汇报。
 

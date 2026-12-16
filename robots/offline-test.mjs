@@ -25,7 +25,7 @@ for(const lang of ['zh','en']){
  modules['panda/workshop/runtime.mjs']=new vm.SyntheticModule(['ready'],function(){this.setExport('ready',()=>{tried=true;return new Promise(()=>{})})},{context})
  await modules[entry].link(id=>modules[id])
  await modules[entry].evaluate()
- assert.equal(labels.length,47);assert.equal(new Set(labels).size,47)
+ assert.equal(labels.length,50);assert.equal(new Set(labels).size,50)
  assert.equal(nodes.task.value,'grasp-check');assert.deepEqual(gear.map(x=>x.value),['panda','leap']);assert(tried)
  const sim=await simulator()
  try{

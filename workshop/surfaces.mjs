@@ -2,7 +2,7 @@
 // Decode once per document. Each view owns its own GPU objects.
 import {propsFor,organizer} from './props.mjs'
 const cache=new Map()
-const atlas={mug:'tea',saucer:'tea',meter:'meter',journal:'binder',book:'binder',spoon:'spoon'}
+const atlas={viseFrame:'vise',viseBar:'vise',viseBoss:'vise',viseJaw:'vise',wrench:'wrench',spanner:'spanner',ratchet:'ratchet',driver:'driver',mug:'tea',saucer:'tea',meter:'meter',journal:'binder',book:'binder',spoon:'spoon'}
 function load(name){
  if(!cache.has(name)){
   const promise=(async()=>{
@@ -26,13 +26,14 @@ function load(name){
 }
 // Start this layout's assets alongside the simulator download. Image errors
 // leave the matching proxy visible, without interrupting the control loop.
-const slots=key=>[key==='oak'?'Diffuse':'diff','nor_gl','arm'].map(field=>key+'_'+field+'.jpg')
+const slots=key=>[['oak','bench'].includes(key)?'Diffuse':'diff','nor_gl','arm'].map(field=>key+'_'+field+'.jpg')
 export function prime(t){
  if(typeof Image==='undefined')return
  const kind=t.kind||(t.family==='carry'?'carry':t.id)
  const list=propsFor(t.room,kind,t)
  if(kind==='drawer')list.push(...organizer(t.room))
- const paths=new Set()
+ if(t.id==='vise-clamp')for(const key of ['viseFrame','viseJaw','viseBoss','viseBar'])list.push({key})
+ const paths=new Set(['vise-clamp','valve-turn','spring-test'].includes(t.id)?slots('bench'):[])
  if(['kitchen','home'].includes(t.room))for(const file of slots('oak'))paths.add(file)
  for(const {key} of list)if(Object.hasOwn(atlas,key)){
   paths.add(key+'.mesh.gz')
@@ -59,7 +60,7 @@ async function maps(T,key){
  const [d,n,a]=await Promise.all(slots(key).map(load))
  const tex=image=>{
   const m=new T.Texture(image)
-  m.flipY=oak;m.anisotropy=4;m.wrapS=m.wrapT=T.RepeatWrapping
+  m.flipY=oak||key==='bench';m.anisotropy=4;m.wrapS=m.wrapT=T.RepeatWrapping
   if(oak)m.repeat.set(.77,1.17)
   m.needsUpdate=true
   return m
@@ -78,6 +79,16 @@ function protect(material){
  })
  return ()=>live
 }
+export function benchFinish(T,material){
+ if(typeof Image==='undefined')return
+ const live=protect(material)
+ maps(T,'bench').then(set=>{
+  if(!live())return release(set)
+  material.map?.dispose()
+  Object.assign(material,set,{roughness:.91,metalness:.7,envMapIntensity:.62,needsUpdate:true})
+  material.normalScale.set(.38,.38)
+ }).catch(e=>console.warn('Using fallback metal',e))
+}
 export function wood(T,material){
  if(typeof Image==='undefined')return
  const live=protect(material)
@@ -93,15 +104,17 @@ export function wood(T,material){
   }
  }).catch(e=>console.warn('Using fallback worktop',e))
 }
-export function detail(T,g,proxy,key,w,d,h){
+export function detail(T,g,proxy,key,w,d,h,shared){
  if(typeof Image==='undefined'||!Object.hasOwn(atlas,key))return
- const mat=new T.MeshStandardMaterial({roughness:.93,metalness:1,envMapIntensity:.65,side:T.DoubleSide})
+ const mat=shared?.mat??new T.MeshStandardMaterial({roughness:.93,metalness:1,envMapIntensity:.65,side:T.DoubleSide})
+ const images=shared?.images??maps(T,atlas[key])
+ if(shared)Object.assign(shared,{mat,images})
  const live=protect(mat)
  // Keep the same parent transform and physical envelope during loading.
  const mesh=new T.Mesh(new T.BufferGeometry(),mat)
  mesh.visible=false;mesh.castShadow=mesh.receiveShadow=true
  g.add(mesh)
- Promise.all([load(key+'.mesh.gz'),maps(T,atlas[key])]).then(([bytes,set])=>{
+ Promise.all([load(key+'.mesh.gz'),images]).then(([bytes,set])=>{
   if(!live())return release(set)
   mesh.geometry.dispose()
   mesh.geometry=unpack(T,bytes)

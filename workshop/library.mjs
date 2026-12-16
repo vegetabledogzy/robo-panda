@@ -1,6 +1,7 @@
+import {jobs} from './industry.mjs';
 import {tasks,classify,rooms,skills} from './tasks.mjs';
-export const version='practice-4';
-export const fieldTasks=Object.freeze(['pour','wipe','fold','cabinet','insert','seal','gpu-insert','cafe-offset']);
+export const version='practice-5';
+export const fieldTasks=Object.freeze(['vise-clamp','valve-turn','spring-test','pour','wipe','fold','cabinet','insert','seal','gpu-insert','cafe-offset']);
 export function library(base,english=false){
  const tr=(a,b)=>english?b:a;
  const core=base.map(c=>({...classify(c),source:'core',family:c.type==='classic'?c.id:c.type}));
@@ -19,6 +20,9 @@ export function library(base,english=false){
   hint:family==='gpu'?['断电练习台，螺丝和锁扣已解除。夹住顶部黑色夹块，先竖直提起。侧视看深度。','Power off, fasteners released. Grip the black top block. Lift straight up. Check depth from the side.']:
    ['夹住两侧把手后选双臂，两手会一起移动。','Grip both handles. Select Both to move the hands together.']
  }));
+ for(const [id,t] of Object.entries(jobs)){
+  station.push({id,source:'station',room:t.room,skills:[t.skill],family:t.family,title:tr(...t.title),rule:tr(...t.rule),hint:t.hint})
+ }
  const table=['breakfast','condiments','place-setting','tea-clear','shelf','space-cookie'].map(id=>{
   const c=core.find(t=>t.id===id);
   return {...c,source:'table',id:'table-'+id,room:'kitchen',title:c.title+tr(' · 有干扰物',' · Clutter'),rule:c.rule+tr(' 周围杂物留在原位。',' Leave other items in place.')}
@@ -29,7 +33,7 @@ export function library(base,english=false){
   ['exchange','调换陈列','Exchange boxes','交换两个托盘中的蜡笔盒，校车留在原位。','Swap the boxes without moving the bus.'],
   ['cleanup','收好手工桌','Clear the desk','先将校车停在中盘，再按顺序收好蜡笔盒。','Park the bus in the middle before filing the boxes in order.']
  ].map(([id,a,b,c,d])=>({source:'desk',id:'desk-'+id,title:tr(a,b),rule:tr(c,d),room:'art',skills:['pnp'],family:'desk'}));
- return [...extended.slice(0,7),...station,...table.slice(0,1),...desk.slice(0,1),...extended.slice(7),...table.slice(1),...desk.slice(1),...core]
+ return [...station.slice(4),...extended.slice(0,7),...station.slice(0,4),...table.slice(0,1),...desk.slice(0,1),...extended.slice(7),...table.slice(1),...desk.slice(1),...core]
 }
 export function resolve(all,ids){
  const map=new Map(all.map(c=>[c.id,c]));
@@ -40,7 +44,7 @@ export function subsets(all,filter){
  const {skill,room,pool,q='',set}=filter;
  return all.filter(c=>(!skill||c.skills.includes(skill))&&(!room||room===c.room)&&
   (!pool||pool===c.source||c.source==='core'&&pool===String(c.suite))&&
-  (!set||set==='field'&&fieldTasks.includes(c.id)||set==='everyday'&&c.source==='core'&&c.variant||set==='sampler'&&c.source==='motion'&&!c.variant)&&
+  (!set||set==='industrial'&&Object.hasOwn(jobs,c.id)||set==='field'&&fieldTasks.includes(c.id)||set==='everyday'&&c.source==='core'&&c.variant||set==='sampler'&&c.source==='motion'&&!c.variant)&&
   [c.id,c.title,c.rule,c.group,c.source,c.family,c.room,...rooms[c.room],...c.skills,...c.skills.flatMap(k=>skills[k])].join(' ').toLowerCase().includes(q.trim().toLowerCase()))
 }
 export function runURL(rows,lang){
@@ -53,7 +57,7 @@ export async function copy(btn,value){
  btn.textContent=bi('已复制','Copied');
  setTimeout(()=>{if(btn.textContent===bi('已复制','Copied'))btn.textContent=old},1600)
 }
-export const pretty={station:['维修与出餐','Repair & service'],motion:['连续操作','Manipulation'],core:['标准题练习','Core practice'],table:['餐桌','Tabletop'],desk:['手工桌','Art desk']};
+export const pretty={station:['操作工位','Workstations'],motion:['连续操作','Manipulation'],core:['标准题练习','Core practice'],table:['餐桌','Tabletop'],desk:['手工桌','Art desk']};
 export function summary(list,records){
  const count=(r)=>({total:r.length,submitted:r.filter(x=>x.status==='submitted').length,passed:r.filter(x=>x.status==='submitted'&&x.score===100).length,skipped:r.filter(x=>x.status==='skipped').length,pending:r.filter(x=>x.status==='pending').length});
  const rows=list.map((t,i)=>({order:i+1,version,source:t.source,id:t.id,room:t.room,skills:t.skills.join('|'),family:t.family,title:t.title,status:'pending',score:'',seconds:'',resets:0,...records[i]}));
@@ -61,6 +65,6 @@ export function summary(list,records){
  return {...count(rows),source:group(t=>[t.source]),room:group(t=>[t.room]),skill:group(t=>t.skills.split('|')),rows}
 }
 export function csv(rows){
- const quote=s=>'"'+String(s).replaceAll('"','""')+'"',cols=Object.keys(rows[0]);
- return '\ufeff'+[cols,...rows.map(t=>cols.map(c=>t[c]))].map(row=>row.map(quote).join(',')).join('\r\n')
+ const quote=s=>'"'+String(s).replaceAll('"','""')+'"',cols=[...new Set(rows.flatMap(row=>Object.keys(row)))];
+ return '\ufeff'+[cols,...rows.map(t=>cols.map(c=>t[c]??''))].map(row=>row.map(quote).join(',')).join('\r\n')
 }

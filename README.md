@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://vegetabledogzy.github.io/robo-panda/?lang=en"><img src="media/readme/homepage.svg" alt="Project Homepage"></a>
   <a href="https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&amp;blind=1&amp;n=1&amp;by=agent"><img src="media/readme/blind.svg" alt="Blind test 48 tasks"></a>
-  <a href="https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&amp;set="><img src="media/readme/catalog.svg" alt="Practice 104 layouts"></a>
+  <a href="https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&amp;set="><img src="media/readme/catalog.svg" alt="Practice 107 layouts"></a>
   <a href="docs/MUJOCO.md"><img src="media/readme/engine.svg" alt="Physics MuJoCo"></a>
   <a href="LICENSE"><img src="media/readme/license.svg" alt="Code Apache 2.0"></a>
 </p>
@@ -39,7 +39,7 @@ In **robo-panda**, an agent sees the same screen as a human operator. It moves t
 
 ## Practice across robots
 
-[**Open the hand test ↗**](https://vegetabledogzy.github.io/robo-panda/workshop/service/desktop.html?lang=en) · [8 practical tasks](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=field) · [Browse 104 layouts](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=) · [Robot models and limits](robots/README.md#developer-quick-start) · [Practice guide](workshop/README.md)
+[**Open the hand test ↗**](https://vegetabledogzy.github.io/robo-panda/workshop/service/desktop.html?lang=en) · [**Try the industrial workstations ↗**](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=vise-clamp,valve-turn,spring-test) · [11 practical tasks](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=field) · [Browse 107 layouts](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=) · [Robot models and limits](robots/README.md#developer-quick-start) · [Practice guide](workshop/README.md)
 
 Choose a Panda or UR5e and fit a parallel gripper, Allegro Hand V3 or LEAP Hand. Switching hardware resets the same scene. On the [48 g sample](https://vegetabledogzy.github.io/robo-panda/workshop/service/desktop.html?lang=en), lower the left hand to 50 mm, close it, then raise it to 120 mm. Compare contact and slip with a different hand.
 
@@ -49,7 +49,9 @@ Choose a Panda or UR5e and fit a parallel gripper, Allegro Hand V3 or LEAP Hand.
 | [Remove and install a graphics card](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=gpu-remove,gpu-insert) | Lift the card vertically, align its edge and seat it in the slot. |
 | [Pour, wipe and fold](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=pour,wipe,fold) | Control wrist tilt, maintain contact with the surface or move the two cloth corners together. |
 
-The **48 blind tasks** use a fixed pair of Panda arms. The **104 practice layouts** include practice versions of those tasks. Report practice scores separately with the task IDs and hardware configuration. Fixed-tool exercises keep the tool on the left arm. The [grasp measurements](robots/grasp-results.json) come from simulation only.
+The [industrial subset](workshop/README.md#industrial) measures retained clamp force, valve rotation and the load and return of a spring plunger. Each fixture is driven by physical contact in MuJoCo using the same arm controls.
+
+The **48 blind tasks** use a fixed pair of Panda arms. The **107 practice layouts** include practice versions of those tasks. Report practice scores separately with the task IDs and hardware configuration. Fixed-tool exercises keep the tool on the left arm. The [grasp measurements](robots/grasp-results.json) come from simulation only.
 
 ## Tabletop and multi-arm evaluation
 
