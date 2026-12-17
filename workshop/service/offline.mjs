@@ -28,6 +28,8 @@ const legal='<template id="robot-licenses">'+['robots/NOTICE.md','workshop/textu
 const pouring=process.argv.includes('--pour')
 const file=pouring?'robo-panda-pour.html':'robo-panda-dev.html'
 const html=asset('desktop.html')
+ // The single file embeds these assets and does not use HTTP cache keys.
+ .replace(/(run\.css|service\.mjs)\?rev=[a-f0-9]+"/g,'$1"')
  .replace('<html ',pouring?'<html data-pouring="1" ':'<html ')
  .replace(/<link rel="(?:preload|modulepreload)"[^>]*>/g,'')
  .replaceAll('../../media/mark.svg',to64(read('media/mark.svg'),'image/svg+xml'))

@@ -128,7 +128,7 @@ async function load(){
    if(layoutSeed==null){layoutSeed=crypto.getRandomValues(new Uint32Array(1))[0];save()}
    f.dataset.layoutSeed=String(layoutSeed)
   }
-  f.title=t.title;f.src='scene.html?lang='+locale+'&id='+encodeURIComponent(t.id)+'&'+new URLSearchParams(hw)+(blind?'&blind=1':'')+(agent?'&agent=1':'');iframe=f;root.append(f);return
+  f.title=t.title;f.src='scene.html?rev=83ff40a&lang='+locale+'&id='+encodeURIComponent(t.id)+'&'+new URLSearchParams(hw)+(blind?'&blind=1':'')+(agent?'&agent=1':'');iframe=f;root.append(f);return
  }
  root.className='empty';
  const loading=element(root,'div','')
