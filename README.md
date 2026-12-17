@@ -23,17 +23,23 @@
   <sub>Cover · The pouring demo at 7.59 s, rendered offline in Blender Cycles.</sub>
 </p>
 
+| [Fold a T-shirt](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=fold) | [Install a graphics card](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=gpu-insert) | [Brush a circle](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=ink) |
+| :--- | :--- | :--- |
+| [![Fold a T-shirt](media/tasks/fold.webp)](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=fold) | [![Install a graphics card](media/tasks/gpu-insert.webp)](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=gpu-insert) | [![Brush a circle](media/tasks/ink.webp)](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=ink) |
+
+<p align="center"><a href="https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en">Browse all 107 tasks →</a><br><sub>Action illustrations. Select an image to practice in the simulator.</sub></p>
+
 ## What's new
 
-- **Dec 17, 2026** &nbsp; [Drag across four matched views](https://vegetabledogzy.github.io/robo-panda/compare/?lang=en) to inspect new reflections, shadow edges and glass materials. Blind trials keep their original lighting.
-- **Dec 2026** &nbsp; [Reset](https://github.com/vegetabledogzy/robo-panda/commit/83ff40a7eb04eabf7d952d78ac777815e9393430) restores the current layout and keeps the selected hand. Reports track resets separately.
-- **Dec 2026** &nbsp; [Six pouring tasks](https://vegetabledogzy.github.io/robo-panda/workshop/service/desktop.html?lang=en&mode=pour&blind=0) now start with the vessel on the table. Grasp it, pour by eye and stop near the requested level.
+- **Dec 17, 2026** &nbsp; [Explore the illustrated library](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en). Worktops now show their base texture from the first frame. [Rendering notes](docs/UPDATES.md)
+- **Dec 2026** &nbsp; [Reset](https://github.com/vegetabledogzy/robo-panda/commit/83ff40a7eb04eabf7d952d78ac777815e9393430) keeps the layout and hand. Reports track retries separately.
+- **Dec 2026** &nbsp; [Six pouring tasks](https://vegetabledogzy.github.io/robo-panda/workshop/service/desktop.html?lang=en&mode=pour&blind=0) start with the pitcher on the table. Grasp it and pour by eye.
 
-## Try the same task with a different hand
+## Try a different hand
 
-Start with a [Panda and parallel gripper](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=pour&robot=panda&hand=parallel). Pick up the pitcher by its handle. Switch to the side camera, tilt the wrist, then watch the water settle. Repeat with [three fingers](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=pour&robot=panda&hand=dex3). Where do you need to grip to keep the pitcher from slipping?
+Pour with [parallel jaws](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=pour&robot=panda&hand=parallel), then [three fingers](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=pour&robot=panda&hand=dex3). Switch **Arm** or **Hand** in the practice toolbar to restart with different hardware. For blind tests, choose both before launch.
 
-In practice, use **Arm** and **Hand** in the top bar to switch between Panda and UR5e, or between parallel jaws, Allegro V3, LEAP Hand, Dex3-1 and Dex5-1. Switching restarts the current task. For blind runs, select the hardware before launch. [Models and limitations](robots/README.md) · [Grasp measurements](robots/grasp-results.json)
+[Available models](robots/README.md) · [Grasp measurements](robots/grasp-results.json)
 
 | [Pack breakfast](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=breakfast&cut=full#watch) | [Place a bowl](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=bowl&cut=full#watch) |
 | :--- | :--- |

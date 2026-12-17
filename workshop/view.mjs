@@ -224,7 +224,7 @@ export function view(T,canvas,s,skin){
   const r=t.rim||.037,x=t.cx||.13,y=t.cy||.104;
   disk(x,y,.002,r+.016,.004,industrial?rubber:grain('#554437'));
   ring(x,y,.004,r+.0135,.00045,brass);
-  const grip=mat('#274843',.59),steel=mat('#c3c7c4',.23,.82),h=vessels.gripZ
+  const grip=mat('#3c3938',.59),steel=mat('#c3c7c4',.23,.82),h=vessels.gripZ
   // Keep the visible bridge and rubber sleeve aligned with the contact shapes.
   if(daylightOn){
    grip.roughness=.44

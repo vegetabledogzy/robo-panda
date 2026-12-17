@@ -8,8 +8,8 @@
 <meta property="og:image" content="https://vegetabledogzy.github.io/robo-panda/compare/pour-daylight.jpg">
 <link rel="icon" href="../media/mark.svg">
 <style>
-:root{color-scheme:light dark;--bg:#f7f7f2;--ink:#14282c;--dim:#475d61;--line:#c8d0cb;--accent:#b74516;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
-@media(prefers-color-scheme:dark){:root{--bg:#0e191d;--ink:#f5f3ed;--dim:#bcc9c9;--line:#38494c;--accent:#ffa47b}}
+:root{color-scheme:light dark;--bg:#faf9f6;--ink:#242220;--dim:#605c57;--line:#e4dfd8;--accent:#963313;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+@media(prefers-color-scheme:dark){:root{--bg:#201d1b;--ink:#f5f3ed;--dim:#d1c8bc;--line:#665b51;--accent:#ffa47b}}
 *{box-sizing:border-box}
 body{margin:0 auto;width:min(94%,1440px,max(940px,153vh));padding:0 0 2rem}
 a,button{color:inherit;text-underline-offset:4px}
@@ -26,15 +26,15 @@ nav button{border:1px solid var(--line);border-radius:5px;padding:3px 10px}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,24%);gap:clamp(1.6rem,3vw,4rem)}
 figure,h1,h2,p{margin:0}
 figure{min-width:0}
-#stage{position:relative;aspect-ratio:1152/812;isolation:isolate;overflow:hidden;border-radius:8px;background:#16262c;--split:34%}
+#stage{position:relative;aspect-ratio:1152/812;isolation:isolate;overflow:hidden;border-radius:8px;background:#282624;--split:34%}
 #stage img,.mask,#split{position:absolute;inset:0;width:100%;height:100%;display:block}
 .mask{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
 #split{margin:0;opacity:0;z-index:3;cursor:ew-resize;touch-action:pan-y}
 #stage:focus-within{outline:3px solid var(--accent);outline-offset:4px}
 #handle{position:absolute;width:2px;left:var(--split);top:0;bottom:0;background:white;transform:translateX(-50%);box-shadow:0 0 5px #0003}
-#handle span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;height:40px;width:40px;background:#fff;color:#1b2b30;box-shadow:0 1px 8px #0002;display:grid;place-items:center}
+#handle span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;height:40px;width:40px;background:#fff;color:#282624;box-shadow:0 1px 8px #0002;display:grid;place-items:center}
 #handle svg{width:23px}
-.tag{position:absolute;top:14px;padding:.23rem .7rem;background:#0d181ee6;color:white;border-radius:4px;font-size:.78rem;font-weight:560}
+.tag{position:absolute;top:14px;padding:.23rem .7rem;background:#201d1be6;color:white;border-radius:4px;font-size:.78rem;font-weight:560}
 #left{left:14px}#right{right:14px}
 .meta{margin-top:.75rem;font-size:.81rem;color:var(--dim);gap:.8rem}
 #count,.code{font-variant-numeric:tabular-nums;letter-spacing:.08em;color:var(--accent);font-size:.78rem;font-weight:600}
@@ -49,7 +49,7 @@ h2{font-size:1.06rem;letter-spacing:-.02em;margin:.9rem 0 .3rem}
 .links{margin-top:.85rem;font-size:.82rem}
 .links a{color:var(--dim)}
 #status{display:none}
-#stage.busy #status{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:white;padding:.6rem 1rem;background:#122126cf;border-radius:6px}
+#stage.busy #status{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:white;padding:.6rem 1rem;background:#201d1bcf;border-radius:6px}
 #stage.busy #handle{visibility:hidden}
 @media(max-width:900px){body{width:min(94%,720px)}main{display:flex;flex-direction:column;gap:1.3rem}header{margin-bottom:1rem;padding:.8rem 0}h1{margin:.5rem 0}.views{grid-template-columns:repeat(4,1fr);margin:1rem 0;gap:.4rem}.views button{padding:.6rem .2rem;font-size:.8rem}nav{gap:1rem}.meta{font-size:.78rem}.tag{top:8px}#left{left:8px}#right{right:8px}}
 @media(max-width:430px){nav a:first-child{display:none}.views{grid-template-columns:1fr 1fr}#handle span{width:32px;height:32px}}

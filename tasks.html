@@ -3,20 +3,30 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>任务库 · robo-panda</title>
-<link rel="icon" href="media/mark.svg"><link rel="stylesheet" href="src/web.css?v=220a">
-<link rel="stylesheet" href="workshop/catalog.css"></head>
+<link rel="icon" href="media/mark.svg"><link rel="stylesheet" href="src/web.css?v=ember">
+<link rel="stylesheet" href="workshop/showcase.css?v=1">
+<link rel="stylesheet" href="workshop/catalog.css?v=gallery">
+<link rel="modulepreload" href="workshop/catalog.mjs?v=gallery"></head>
 <body>
 <header><nav class="wrap">
 <a class="brand" href="bench.html"><img width="39" height="36" src="media/mark.svg" alt="">robo-panda</a>
-<div class="line"><a href="bench.html">盲测大厅</a><a href="tasks.html" aria-current="page">任务库</a><a href="platform.html#stack">演示</a><a href="bench.html#sources">来源</a><a href="bench.html#citation">引用</a></div>
+<div class="line"><a href="tasks.html" aria-current="page">任务库</a><a href="bench.html#watch">实录</a><a id="guide" href="tabletop/guide.html">上手指南</a><a href="bench.html#citation">引用</a></div>
 <div class="tools"><a href="https://github.com/vegetabledogzy/robo-panda" target="_blank" rel="noopener">GitHub ↗</a><button data-language>English</button></div>
 </nav></header>
 <main class="wrap catalog">
-<div class="top"><div><h1>任务库</h1><p id="intro"></p></div><div class="row"><a class="btn" id="sample" href="workshop/"></a><a class="link" id="formal" href="bench.html#start-panel"></a></div></div>
+<div class="top">
+ <h1>任务库</h1>
+ <div class="row"><a id="formal" href="bench.html#start-panel"></a><a class="btn" id="sample" href="workshop/"></a></div>
+</div>
 <div id="choices">
- <div class="filters"><input id="search" type="search" placeholder="搜索任务名称、技能或 ID" aria-label="搜索任务"><select id="group" aria-label="筛选任务集"></select><button id="reset"></button></div>
- <div id="hardware" class="hardware"></div>
- <div id="skill" class="facet"></div><div id="room" class="facet"></div>
+ <div class="filters">
+  <input id="search" type="search" placeholder="搜索任务名称、技能或 ID" aria-label="搜索任务">
+  <select id="group" aria-label="筛选任务集"></select>
+  <select id="skill" aria-label="动作"></select>
+  <select id="room" aria-label="场景"></select>
+  <button id="reset"></button>
+ </div>
+ <div class="settings"><div id="hardware" class="hardware"></div><small id="intro"></small></div>
 </div>
 <div class="row toolshelf">
  <div class="row"><b id="count" aria-live="polite"></b><button id="all"></button><button id="clear" hidden></button></div>
@@ -24,6 +34,15 @@
 </div>
 <section id="cards" aria-label="Tasks"></section>
 </main>
+<dialog id="preview" aria-labelledby="previewTitle">
+ <form method="dialog"><button id="closePreview" aria-label="关闭">×</button></form>
+ <img width="704" height="440" alt="">
+ <div class="previewInfo">
+  <h2 id="previewTitle"></h2><p id="rule"></p>
+  <small id="tags"></small>
+  <div class="row"><a id="tryOne" class="btn"></a><a id="testOne" class="btn primary"></a></div>
+ </div>
+</dialog>
 <script src="src/lang.js"></script><script src="src/site.js"></script>
 <script src="src/catalog.js"></script><script src="src/task-en.js"></script>
-<script type="module" src="workshop/catalog.mjs"></script></body></html>
+<script type="module" src="workshop/catalog.mjs?v=gallery"></script></body></html>

@@ -1,23 +1,71 @@
 [hidden]{display:none!important}
-.catalog .top{margin:25px 0 19px}.top h1{font-size:34px}
-#choices{padding:17px 21px;background:white;border:1px solid var(--edge);border-radius:16px}
-.facet{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:12px;font-size:14px}
-.facet>span{font-weight:600;width:50px;margin-right:4px}.facet button{border-radius:7px;padding:4px 9px;color:var(--sub)}
-.facet button:hover{background:#f4f5ee}.facet button[aria-pressed=true]{color:#fff;background:var(--teal)}
-#reset,#clear,#all{font-size:14px;color:var(--teal)}
-.toolshelf{background:var(--paper);position:sticky;top:0;z-index:5;padding:15px 0;gap:8px}
-.toolshelf .row{gap:10px}.toolshelf .btn{padding:9px 15px}.toolshelf [aria-disabled=true],button:disabled{opacity:.45;pointer-events:none}
-#cards .task{padding:16px;overflow:hidden;border-radius:14px}
-.task:has(:checked){border-color:var(--teal);box-shadow:0 0 0 1px inset var(--teal)}.task label{display:flex;align-items:center;gap:6px;cursor:pointer}
-.task input{margin:0;accent-color:var(--teal);width:17px;height:17px;padding:0}
-.task .row.meta{font:13px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
-.task .links{margin-top:12px;padding-top:10px}.task h2{margin:12px 0 6px}.task .still{display:block;aspect-ratio:600/345;margin:-16px -16px 14px;background-size:100% 700%}
-.task img{width:100%;height:100%;object-fit:cover;display:block}
-.task small{font-size:12px;color:var(--sub)}
-@media(max-width:720px){#choices{padding:12px}.filters{flex-flow:row wrap}.filters select{width:auto;flex:1}.filters input{flex-basis:100%}.toolshelf .row{gap:8px}.toolshelf .btn{padding:8px 11px}.facet{font-size:13px;gap:3px;margin-top:9px}.facet button{padding:4px 6px}.facet>span{width:auto}.top p{font-size:14px}.toolshelf{padding:10px 0}.toolshelf .row:last-child{flex:1;justify-content:flex-end}#count{font-size:13px}}
-
-.task .links,.task .links .row,.toolshelf,.toolshelf>.row{flex-wrap:wrap}
-.task .links .row{gap:14px}
-.task .links small{overflow-wrap:anywhere}
-.task .links .row a:first-child{color:var(--sub);font-weight:500}
-@media(max-width:620px){.toolshelf .btn{font-size:13px;padding:8px 10px}.toolshelf>.row{gap:7px}.toolshelf{padding:10px 0}}
+.catalog .top{margin:30px 0 22px;flex-direction:row;align-items:center}
+.catalog h1{font-size:clamp(29px,3.3vw,42px);margin:0}
+#formal,#reset,#clear,#all{font-weight:550;font-size:14px;color:var(--accent)}
+.filters{display:grid;grid-template-columns:minmax(160px,2fr) 1.1fr .87fr .87fr auto;gap:10px}
+.filters input,.filters select{width:100%;min-width:0;border-radius:10px;height:42px;font-size:14px}
+.filters button{padding:0 8px}
+.settings{display:flex;gap:10px 20px;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap}
+.settings select{font-size:14px}
+.settings small{color:var(--sub)}
+.toolshelf{position:sticky;top:0;z-index:3;background:var(--paper);padding:15px 0 16px;margin-top:8px;border-top:1px solid var(--edge)}
+.toolshelf .row,.toolshelf{flex-wrap:wrap;gap:10px 15px}
+.toolshelf .btn{padding:8px 16px}
+.toolshelf [aria-disabled=true],button:disabled{opacity:.45;pointer-events:none}
+#cards{gap:32px 2%}
+#cards .task{display:block;padding:0;position:relative;background:transparent;border:0;border-radius:0;scroll-margin-top:90px}
+.task .still{width:100%;display:block;aspect-ratio:8/5;border-radius:15px;overflow:hidden;background:#ede9e2}
+.task img{width:100%;height:auto;display:block;object-fit:cover}
+.task label{cursor:pointer;position:absolute;top:10px;left:10px;padding:7px;background:#ffffffec;border-radius:10px;line-height:0;box-shadow:0 1px 6px #302b2718}
+.task input{margin:0;accent-color:var(--accent);width:17px;height:17px;cursor:pointer}
+.task:has(:checked) .still{outline:3px solid var(--accent);outline-offset:2px}
+.task h2{font-size:clamp(16px,1.48vw,20px);letter-spacing:-.025em;margin:13px 0 7px}
+.task .links{margin:0;padding:0;gap:12px;border:0;font-size:14px;font-weight:550}
+.task .links a:first-child{color:var(--ink)}
+.task .links button{font-weight:400;color:var(--sub)}
+.task .links .row{gap:18px}
+.task .links button:hover,#reset:hover,#clear:hover,#all:hover,#formal:hover{color:var(--hot)}
+.task .sr-only{position:absolute;overflow:hidden;clip-path:inset(50%);white-space:nowrap;width:1px;height:1px}
+#preview{width:min(92vw,650px);padding:0;border:none;border-radius:18px;color:inherit;overflow:auto;max-height:90svh}
+#preview::backdrop{background:#201d1baa}
+#preview form{position:absolute;right:12px;top:12px}
+#closePreview{background:white;border-radius:50%;line-height:34px;width:34px;font-size:24px}
+#preview img{display:block;width:100%;height:auto}
+.previewInfo{padding:20px 24px 25px}
+.previewInfo p{margin:10px 0}
+.previewInfo small{display:block;color:var(--sub)}
+.previewInfo .row{justify-content:flex-end;margin-top:18px}
+@media(max-width:900px){
+ #cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}
+ .filters{grid-template-columns:1.2fr 1fr 1fr auto}
+ .filters input{grid-column:1/-1}
+ .toolshelf .btn{padding:8px 12px}
+ .settings small{font-size:12px}
+}
+@media(max-width:650px){
+ .catalog .top{margin:22px 0 16px;flex-wrap:wrap}
+ .top .row{gap:12px}
+ .top .btn{padding:8px 13px;font-size:13px}
+ .filters{gap:8px;grid-template-columns:1fr 1fr auto}
+ .filters input{grid-column:1/3}
+ .filters #reset{grid-area:1/3}
+ .filters #group{grid-column:1/2}
+ .filters select{padding:0 22px 0 8px;font-size:13px}
+ .filters #room{min-width:94px}
+ .settings{gap:8px}
+ .hardware{width:100%}
+ .settings .hardware span{display:none}
+ .toolshelf{padding:10px 0 12px;font-size:14px}
+ .toolshelf .row{gap:8px 11px}
+ .toolshelf .btn{font-size:13px;padding:8px 11px}
+ .toolshelf .row:last-child{width:100%}
+ .toolshelf #start{margin-left:auto}
+ #cards{gap:24px 12px}
+ #cards .task{scroll-margin-top:105px}
+ .task h2{margin:9px 0 5px}
+ .task .links,.task .links .row{font-size:13px;gap:10px}
+ .task .links button{display:none}
+ .task label{top:6px;left:6px;border-radius:8px;padding:5px}
+ .task .still{border-radius:11px}
+}
+@media(max-width:365px){#cards{grid-template-columns:1fr}.task .links button{display:block}.filters #room{min-width:82px}.filters select{font-size:12px}}

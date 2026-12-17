@@ -1,18 +1,18 @@
-.hands{display:grid;grid-template-columns:1fr;gap:10px;min-width:0;font-size:14px;color:#243e3a}
+.hands{display:grid;grid-template-columns:1fr;gap:10px;min-width:0;font-size:14px;color:#242220}
 .hands>div,.hands label{display:flex;align-items:center;gap:5px}
-.hands button,.hands summary{font:500 14px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#203b37;cursor:pointer}
-.hands button{padding:8px 3px;min-height:35px;flex:1;background:#fff;border:1px solid #d5dfdc;border-radius:8px;text-align:center;white-space:nowrap;touch-action:manipulation}
-.hands button:hover{background:#e2efea}.hands button:disabled,.hands input:disabled{opacity:.44;cursor:default}
-.hands button[aria-pressed=true]{background:#185849;color:#fff;border-color:#185849}
+.hands button,.hands summary{font:500 14px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#242220;cursor:pointer}
+.hands button{padding:8px 3px;min-height:35px;flex:1;background:#fff;border:1px solid #e4dfd8;border-radius:8px;text-align:center;white-space:nowrap;touch-action:manipulation}
+.hands button:hover{background:#f8ddca}.hands button:disabled,.hands input:disabled{opacity:.44;cursor:default}
+.hands button[aria-pressed=true]{background:#282624;color:#fff;border-color:#282624}
 .hands .hc-steps span{margin-right:5px;font-size:13px}
 .hands .hc-jogs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.hands .hc-jogs button:nth-child(n+5){background:#ebf2ee;border-color:#c6d8d0}
+.hands .hc-jogs button:nth-child(n+5){background:#fff0e6;border-color:#e2b8a1}
 .hands .hc-grip button:last-child{color:#a94b24}
-.hands summary{padding:5px 0}.hands details{padding:5px 0;border-block:1px solid #d9e1dd}
+.hands summary{padding:5px 0}.hands details{padding:5px 0;border-block:1px solid #e4dfd8}
 .hands label{font-size:13px;margin-block:9px}
-.hands input{accent-color:#185849;width:0;flex:1;min-width:0;padding:0}
+.hands input{accent-color:#a6401e;width:0;flex:1;min-width:0;padding:0}
 .hands output{min-width:65px;text-align:right;font-variant-numeric:tabular-nums}
-.hands details button{width:100%}.hands small{color:#526561;font-size:13px}
+.hands details button{width:100%}.hands small{color:#605c57;font-size:13px}
 .hands[hidden]{display:none!important}
 
 #panel:has(.hands){overflow-y:auto}
@@ -28,6 +28,19 @@
 @media(max-width:920px){#rail>.row{flex-wrap:wrap}}
 .hands .hc-digits input{min-width:45px}
 #equipment[hidden]{display:none}#equipment{display:flex;flex:none;align-items:center;gap:6px}
-#rail #equipment select{width:auto;min-width:max-content;max-width:none;flex:none;appearance:auto;background:#f7f9f8;border:1px solid #d5dfdc;padding:6px;color:#254339;border-radius:7px;font:500 14px/1.4 system-ui}
+#rail #equipment select{width:auto;min-width:max-content;max-width:none;flex:none;appearance:auto;background:#faf9f6;border:1px solid #e4dfd8;padding:6px;color:#242220;border-radius:7px;font:500 14px/1.4 system-ui}
 #equipment select:disabled{opacity:1;appearance:none}
 @media(max-width:920px){#rail{flex-wrap:wrap;gap:5px}#rail #last{display:none}#rail #equipment select{font-size:13px;padding:5px}}
+
+/* The embedded task uses the archived simulator shell. Scope its theme here. */
+:root.workshop-embedded{
+ --ink:#242220;--soft:#605c57;--line:#e4dfd8;--base:#242220;
+ --paper:#faf9f6;--teal:#a6401e;--mint:#ffad79
+}
+.workshop-embedded :is(#views,.guide,.state,#rise,#taskNote){background:#242220ed;color:#fff9f2;border-color:#ffffff25}
+.workshop-embedded #views button{color:#e4dfd8}
+.workshop-embedded #views .active{background:#fff0e6;color:#6a341f}
+.workshop-embedded .dot{box-shadow:none}
+.workshop-embedded .primary,.workshop-embedded #finish{background:#282624;color:white}
+.workshop-embedded :is(.seg,.eyes){background:#f1eee9}
+.workshop-embedded progress{accent-color:#a6401e}

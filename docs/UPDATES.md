@@ -2,6 +2,10 @@
 
 [Try a task](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=) · [Evaluation protocol](../workshop/README.md#visual-1) · [Commit history](https://github.com/vegetabledogzy/robo-panda/commits/main/)
 
+## December 17, 2026 · Illustrated task library
+
+[Browse the 107 tasks](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en). Select a picture to read the goal. These [Blender illustrations](../tools/gallery/) show the action. Layouts, hardware and framing can differ in the simulation. Only the catalog and home page request the task images. The [film cover](film/) uses a warm studio backdrop. The pages and workshop controls now use charcoal and burnt orange. The pitcher handle is graphite. Colors that identify task targets retain their meaning.
+
 ## December 17, 2026 · Worktop materials
 
 Oak and machined surfaces start with a small copy of their color map. A matte finish limits the overhead glare on the oak. This affects practice and blind images. Use the same commit when comparing screenshots or agent runs. Camera poses, physics and scoring are unchanged.

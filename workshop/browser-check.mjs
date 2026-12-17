@@ -79,11 +79,25 @@ try{
  }
  await page.route(url=>url.pathname==='/workshop/',r=>r.fulfill({path:'workshop/index.html'}))
  if(run('controls')){
+  // Only this catalog test serves editorial images. Keep the blind runner's
+  // asset allowlist and task isolation unchanged.
+  await page.route(/^http:\/\/robo-panda\.localhost\/media\/tasks\/[a-z0-9-]+\.webp$/,r=>
+   r.fulfill({path:new URL(r.request().url()).pathname.slice(1),contentType:'image/webp'}))
   await page.goto('http://robo-panda.localhost/tasks.html?lang=en&skill=fluid')
   const hardware=page.locator('#hardware select')
   await hardware.nth(0).selectOption('ur5e')
   await hardware.nth(1).selectOption('dex3')
   const water=page.locator('#cards article').filter({hasText:'Fill the glass about halfway.'})
+  const picture=water.locator('img')
+  await picture.scrollIntoViewIfNeeded()
+  await picture.evaluate(img=>img.decode())
+  await water.locator('.still').click()
+  assert.match(await page.locator('#rule').innerText(),/Fill the glass about halfway/)
+  for(const link of await page.locator('dialog a').all()){
+   const params=new URL(await link.evaluate(a=>a.href)).searchParams
+   assert.equal(params.get('robot'),'ur5e');assert.equal(params.get('hand'),'dex3')
+  }
+  await page.locator('#closePreview').click()
   for(const link of await water.locator('a').all()){
    const query=new URL(await link.evaluate(a=>a.href)).searchParams
    assert.equal(query.get('robot'),'ur5e');assert.equal(query.get('hand'),'dex3')

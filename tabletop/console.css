@@ -1,5 +1,5 @@
 /* Light controls for Tabletop and the guided lift. Do not change the 48-task host. */
-:root{color-scheme:light;--ink:#1c303a;--soft:#53656b;--paper:#fff;--base:#f8f8f3;--line:#d9e3de;--teal:#196959;--mint:#196959;--pine:#183f39;--rust:#b74820}
+:root{color-scheme:light;--ink:#242220;--soft:#605c57;--paper:#fff;--base:#faf9f6;--line:#e4dfd8;--teal:#a6401e;--mint:#a6401e;--pine:#282624;--rust:#b74820}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
 #boot{display:grid;min-height:90svh;place-content:center;margin:0;background:var(--base);color:var(--ink);text-align:center}
 #boot main{display:block;min-height:0;height:auto}
@@ -16,18 +16,18 @@ header .brand{color:var(--ink);letter-spacing:-.65px;font-weight:750}
 #meter{color:var(--ink);font-size:14px}
 #watch{font-variant-numeric:tabular-nums}
 header button,#roundTools button,.glass{color:var(--ink);border:1px solid transparent;background:none}
-header button:hover,#roundTools button:hover,.glass:hover{color:var(--teal);background:#e7eeea}
+header button:hover,#roundTools button:hover,.glass:hover{color:var(--teal);background:#f1eee9}
 #finish,dialog button.primary{color:#fff;background:var(--pine);border:1px solid transparent}
-#finish:hover{background:#27574e}
-#views,.state,#rise{backdrop-filter:none;-webkit-backdrop-filter:none;background:#ffffffef;color:var(--ink);box-shadow:0 2px 10px #16332914;border:1px solid #24362e20}
+#finish:hover{background:#963313}
+#views,.state,#rise{backdrop-filter:none;-webkit-backdrop-filter:none;background:#ffffffef;color:var(--ink);box-shadow:0 2px 10px #302b2714;border:1px solid #24362e20}
 #views button{color:var(--soft)}
-#views .active{background:#dfefe7;color:#145641}
+#views .active{background:#f8ddca;color:#a6401e}
 .dot{background:var(--teal);box-shadow:none}
 #rise .handle,#vknob,.handle{color:white;background:var(--pine)}
-.rail,#vert{background:#d6e1dc}
-#panel .seg{background:#eff3f1}
+.rail,#vert{background:#ede9e2}
+#panel .seg{background:#f1eee9}
 #stepKeys button[aria-pressed=true]{background:var(--pine);border-color:var(--pine)}
-#zKeys button{background:#eaf3ee;color:#195448;border-color:#c8dfd3}
+#zKeys button{background:#fff0e6;color:#195448;border-color:#c8dfd3}
 #infoBox,body.blind #infoBox{background:#edf4ee;border-radius:11px}
 #infoBox b,body.blind #infoBox b{color:var(--teal)}
 #infoBox p,body.blind #infoBox p{color:var(--ink)}

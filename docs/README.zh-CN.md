@@ -8,6 +8,12 @@
 
 短片保留录制时的旧界面。新版倒水从桌面抓壶开始，按目标范围判分。
 
+| [对折短袖](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=fold) | [装入显卡](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=gpu-insert) | [毛笔描圆](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=ink) |
+| :--- | :--- | :--- |
+| [![对折短袖](../media/tasks/fold.webp)](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=fold) | [![装入显卡](../media/tasks/gpu-insert.webp)](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=gpu-insert) | [![毛笔描圆](../media/tasks/ink.webp)](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=ink) |
+
+[查看 107 项任务](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh) · 图片为动作示意，点击进入实时练习。
+
 ## 先试一次倒水
 
 在[练习页](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=pour)顶部选择机械臂和手型，抓起桌上的水壶，靠近目标杯，再转动手腕。切到侧视，观察水位并提前收腕。要求半杯时，水面约在可用高度的四成到六成之间就可以。要求倒满时可以留少量空间。还要等水流停止，并控制洒出的水量。[查看计分依据](../workshop/volume.mjs)
@@ -22,7 +28,7 @@
 
 [**网页图解**](https://vegetabledogzy.github.io/robo-panda/tabletop/guide.html?lang=zh) · [日常桌面 6 题](https://vegetabledogzy.github.io/robo-panda/tabletop/?lang=zh&panel=xyz) · [本地和 Linux 测评、换机械臂、接入外部任务](../evaluation/README.zh-CN.md)
 
-robo-panda 用双臂操作任务评测 GUI Agent 和 Computer Use Agent（CUA）的视觉决策与连续控制能力。Agent **只看截图，用鼠标左键拖动 Franka Panda 机械臂末端**。物体有没有被夹住、松手后能否站稳，由 MuJoCo 仿真中的接触和运动状态决定。
+固定 48 题使用 Franka Panda。Agent 只看截图，用鼠标左键拖动末端，MuJoCo 根据接触和运动状态判定任务结果。
 
 仿真引擎和双臂模型都在一个约 11 MB 的 HTML 文件里。在 Mac 上打开浏览器就能试，不用安装 Python 或 MuJoCo。
 

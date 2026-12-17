@@ -1,51 +1,66 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f8f8f3"><title>robo-panda · Robotic Tasks for Computer Use Agents</title>
+<meta name="theme-color" content="#faf9f6"><title>robo-panda · Robotic Tasks for Computer Use Agents</title>
 <meta property="og:image" content="https://vegetabledogzy.github.io/robo-panda/film/pour.jpg">
 <meta property="og:image:alt" content="A simulated Panda arm pouring water into a glass">
 <meta property="og:title" content="robo-panda · Robotic Tasks for Computer Use Agents">
 <meta property="og:description" content="让 Computer Use Agent 看画面操作机械臂。倒水、点胶、装配等全题库任务均可盲测。">
 <meta name="description" content="Visual MuJoCo tasks for Computer Use agents. Run a blind test on any task, from pouring to assembly, and export results locally.">
-<link rel="icon" href="media/mark.svg"><link rel="stylesheet" href="src/web.css?v=220a">
-<link rel="stylesheet" href="src/reels.css?v=2">
-<style>
-#start-panel{scroll-margin-top:16px}
-#start-panel .launch,#start-panel .select,#start-panel .actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px}
-#start-panel .launch{justify-content:space-between}
-#start-panel .select h2{margin:0}
-#start-panel .switch{height:42px}
-#start-panel .switch button{min-width:46px;padding:0 14px}
-#start-panel p{font-size:14px;margin:14px 0 0;line-height:1.65}
-#start-panel .btn{min-height:43px}
-#start-panel a:not(.btn),#mac a{color:var(--teal);font-weight:600}
-#mac .steps a{display:inline-block;margin-top:12px}
-@media(max-width:620px){
- #start-panel{padding:19px}
- #start-panel .actions,#start-panel .select{gap:12px}
- #start-panel .switch button{padding:0 10px;min-width:38px}
- #start-panel .actions .btn{padding-inline:12px}
-}
-#fresh .tile{padding:0 0 12px;overflow:hidden;background:white;border-radius:13px;border:1px solid var(--edge)}
-#fresh .tile>span{background-image:url(workshop/scenes.webp);background-size:100% 700%;aspect-ratio:600/345;margin-bottom:11px}
-#fresh .tile strong,#fresh .tile small{padding:0 13px}
-</style></head>
-<body>
+<link rel="icon" href="media/mark.svg"><link rel="stylesheet" href="src/web.css?v=ember">
+<link rel="stylesheet" href="src/reels.css?v=ember">
+<link rel="stylesheet" href="workshop/showcase.css?v=1">
+<link rel="modulepreload" href="workshop/lobby.mjs?v=gallery">
+</head>
+<body class="showcase">
 <header><nav class="wrap">
-<a class="brand" href="bench.html" aria-current="page"><img width="39" height="36" src="media/mark.svg" alt="">robo-panda</a>
-<div class="line"><a href="bench.html" aria-current="page">盲测大厅</a><a href="tabletop/guide.html" id="tour">上手指南</a><a href="tasks.html">任务库</a><a href="#watch">实录</a></div>
-<div class="tools"><a href="https://github.com/vegetabledogzy/robo-panda" target="_blank" rel="noopener">GitHub ↗</a><button data-language>English</button></div>
+ <a class="brand" href="bench.html" aria-current="page" aria-label="robo-panda"><img width="39" height="36" src="media/mark.svg" alt=""></a>
+ <div class="line"><a href="tasks.html">任务库</a><a href="#watch">实录</a><a href="tabletop/guide.html" id="tour" data-en="Guide">上手指南</a><a href="#citation">引用</a></div>
+ <div class="tools"><a href="https://github.com/vegetabledogzy/robo-panda" target="_blank" rel="noopener">GitHub ↗</a><button data-language>English</button></div>
 </nav></header>
 <main class="wrap">
-<section class="intro with-reels">
-<div>
-<div class="eyebrow">MuJoCo &nbsp; / &nbsp; Browser benchmark</div>
-<h1 lang="en">Robotic Tasks for <strong>Computer Use Agents</strong></h1>
-<p id="introCopy">在浏览器里用鼠标控制机械臂。可以自己练习，也可以把任务交给 GUI Agent。</p>
-<div class="quick"><a class="btn primary" href="#start-panel">开始盲测 ↓</a><a id="browse" class="btn" href="tasks.html?set=">按场景选题 · 107 题 →</a><a class="btn" id="learn" href="tabletop/learn.html">跟着练一次 →</a></div>
-<a id="projectFilm" href="film/?play=1&amp;lang=zh" data-en="▶ Watch the film · 0:45" style="display:inline-block;margin-top:16px;font-weight:600">▶ 项目短片 · 0:45</a>
-</div>
-<section id="watch" aria-label="Agent 练习实录">
+ <section class="cover">
+  <div class="lead">
+   <div class="kicker">MuJoCo <i>/</i> <span id="taskTotal">107 tasks</span></div>
+   <h1>robo<span>-</span>panda</h1>
+   <p id="introCopy" data-en="Can an agent control two robot arms with a mouse?">让智能体用鼠标操控双臂。</p>
+   <div class="row"><a class="btn primary" id="browse" href="tasks.html" data-en="Explore tasks →">浏览任务 →</a><a href="#start-panel" data-en="Blind test ↓">开始盲测 ↓</a></div>
+  </div>
+  <a id="projectFilm" href="film/?play=1&amp;lang=zh">
+   <img src="film/pour.jpg" width="1800" height="972" alt="" fetchpriority="high">
+   <span><i aria-hidden="true"></i><b data-en="Watch film">项目短片</b><time>0:45</time></span>
+  </a>
+ </section>
+ <section id="fresh" aria-labelledby="featured">
+  <div class="row">
+   <h2 id="featured" data-en="Single-task tests">单题盲测</h2>
+   <a id="seeAll" href="tasks.html?set=" data-en="All tasks →">全部任务 →</a>
+  </div>
+  <div id="tiles"></div>
+  <small class="credit" data-en="Action illustrations. Layouts vary by trial.">图片为动作示意，实际布局以试题为准。</small>
+ </section>
+ <section class="panel" id="start-panel">
+ <div class="launch">
+  <div class="select">
+   <h2 id="draw" data-en="Random blind test">随机盲测</h2>
+   <div class="switch" role="group" aria-labelledby="draw" id="size">
+    <button data-count="1" aria-pressed="true" data-en="1 task">1 题</button>
+    <button data-count="3" aria-pressed="false" data-en="3 tasks">3 题</button>
+    <button data-count="10" aria-pressed="false" data-en="10 tasks">10 题</button>
+    <button data-count="all" aria-pressed="false" data-en="All">全部</button>
+   </div>
+  </div>
+  <div class="actions">
+   <a id="choose" href="tasks.html?set=" data-en="Choose tasks">自己选题</a>
+   <a class="btn primary" id="launch" href="workshop/?blind=1" data-en="Open test">打开盲测</a>
+   <button class="btn" id="share" data-en="Copy for Agent">复制给 Agent</button>
+  </div>
+ </div>
+ <div id="hardware" class="hardware"></div>
+
+</section>
+ <div class="experiment"><a id="pourSet" href="workshop/service/desktop.html?mode=pour" data-en="Pouring suite ↗">倒水六题 ↗</a><a id="tryHand" href="workshop/service/desktop.html" data-en="Try a hand ↗">试用灵巧手 ↗</a><a id="learn" href="tabletop/learn.html" data-en="Guided practice ↗">跟着练一次 ↗</a></div>
+ <section id="watch" aria-label="Agent 练习实录">
  <div class="reel-bar">
   <h2>Agent 练习实录</h2>
   <div class="reel-cuts" role="group" aria-label="视频版本">
@@ -61,51 +76,19 @@
  </div>
  <noscript><a href="media/agent/breakfast.mp4">双臂备早餐 · MP4</a></noscript>
 </section>
-</section>
-<section class="panel" id="start-panel">
- <div class="launch">
-  <div class="select">
-   <h2 id="draw" data-en="Random blind test">随机盲测</h2>
-   <div class="switch" role="group" aria-labelledby="draw" id="size">
-    <button data-count="1" aria-pressed="true" data-en="1 task">1 题</button>
-    <button data-count="3" aria-pressed="false" data-en="3 tasks">3 题</button>
-    <button data-count="10" aria-pressed="false" data-en="10 tasks">10 题</button>
-    <button data-count="all" aria-pressed="false" data-en="All">全部</button>
-   </div>
-  </div>
-  <div class="actions">
-   <a id="choose" href="tasks.html?set=" data-en="Choose tasks">自己选题</a>
-   <a class="btn" id="launch" href="workshop/?blind=1" data-en="Open test">打开盲测</a>
-   <button class="btn primary" id="share" data-en="Copy for Agent">复制给 Agent</button>
-  </div>
- </div>
- <div id="hardware" class="hardware"></div>
- <p data-en="Paste the link and instructions into a fresh Computer Use session. The agent sees the goal and the controls. For pouring, judge the water level by eye. Scores appear at the end.">把复制的链接和指令发到新的 Computer Use 会话。画面里有任务目标和操作面板，倒水时只看杯中水位，接近目标即可。整组提交后出成绩。</p>
-</section>
-<section class="research" id="fresh">
- <div class="eyebrow">Single tasks</div>
- <div class="row"><h2 data-en="Try one blind task">单题盲测</h2><div class="row"><a id="pourSet" href="workshop/service/desktop.html?mode=pour" data-en="Six pouring tasks ↗">倒水六题 ↗</a><a id="tryHand" href="workshop/service/desktop.html" data-en="Try a robot hand ↗">试用灵巧手 ↗</a><a id="seeAll" href="tasks.html?set=" data-en="Browse all tasks →">查看全部任务 →</a></div></div>
- <div class="tiles" id="tiles"></div>
-</section>
-</main>
-<section class="wrap research" id="mac">
- <div class="eyebrow">01　/　Quick start</div>
- <h2 data-en="Ways to run">测评方式</h2>
- <div class="steps">
-  <article><h3 data-en="Browser">网页版</h3><p data-en="Select a task or draw a set. For a blind run, give the agent only the copied instructions and link. Use practice for hints and live feedback.">可以单选、组卷或随机抽题。盲测时只发复制的内容。需要操作提示和实时反馈时，在任务库选练习。</p><a href="tasks.html?set=" data-en="Task library →">任务库 →</a></article>
-  <article><h3 data-en="Screenshot runner">截图接口</h3><p data-en="Run locally on macOS or Linux. Each task gets a new browser context. The model receives screenshots and frame metadata only.">在本机或 Linux 上跑批量测评。每题独立打开，接口只发截图和帧信息。</p><a href="https://github.com/vegetabledogzy/robo-panda/tree/main/workshop#visual-1" data-en="Set up the runner ↗">接入方法 ↗</a></article>
-  <article><h3 data-en="Results">汇报结果</h3><p data-en="After the final submission, download the CSV. Report the task IDs, hardware, version and success rate for your selection.">整组提交后可下载 CSV。汇报时请附上任务 ID、设备、版本和该题组的通过率。</p><a href="#citation" data-en="Citation ↓">引用方式 ↓</a></article>
- </div>
-</section>
-<section class="wrap research" id="sources">
- <div class="eyebrow">02　/　Sources</div>
- <h2 data-en="Scenes and assets">场景与素材</h2>
- <p data-en="The task library includes original scenes and adaptations of public tasks from RoboDojo, LIBERO and robosuite. The simulator uses MuJoCo and Three.js. Some collision shapes and fluids are approximate.">任务库包含独立建模的场景，也参考了 RoboDojo、LIBERO 和 robosuite 的公开任务。网页使用 MuJoCo 和 Three.js，部分碰撞体和液体采用简化模型。</p>
- <p><a href="https://github.com/vegetabledogzy/robo-panda/blob/main/docs/SOURCES.md" data-en="Task sources">任务来源</a>　·　<a href="https://github.com/vegetabledogzy/robo-panda/tree/main/workshop" data-en="Physics and scoring">物理与计分</a>　·　<a href="https://github.com/vegetabledogzy/robo-panda/tree/main/robots" data-en="Robot models">机器人模型</a></p>
-</section>
-<section class="wrap research" id="citation">
-<div class="eyebrow">03　/　Citation</div>
-<div class="row"><h2>引用 robo-panda</h2><button id="bibCopy">复制 BibTeX</button></div>
+ <section class="notes">
+  <details id="mac">
+   <summary data-en="Running a test">如何测评</summary>
+   <p data-en="Choose the arm and hand before you start. Copy the blind link into a fresh agent session. Export the scores as CSV after the last task.">开始前先选机械臂和手。复制盲测指令，发给新会话里的智能体。完成后可下载 CSV 成绩单。</p>
+   <div class="row"><a href="https://github.com/vegetabledogzy/robo-panda/tree/main/workshop#visual-1" data-en="Screenshot runner ↗">截图接口 ↗</a><a href="https://github.com/vegetabledogzy/robo-panda/blob/main/docs/UPDATES.md" data-en="Updates ↗">更新记录 ↗</a></div>
+  </details>
+  <details id="sources">
+   <summary data-en="Scenes and assets">场景与素材</summary>
+   <p data-en="Original tasks and adaptations from RoboDojo, LIBERO and robosuite. MuJoCo and Three.js simulate motion and render the scene. Fluids and some collision shapes are approximations.">含原创任务及改编自 RoboDojo、LIBERO 和 robosuite 的任务。使用 MuJoCo 和 Three.js，部分碰撞体和流体采用近似模型。</p>
+   <div class="row"><a href="https://github.com/vegetabledogzy/robo-panda/blob/main/docs/SOURCES.md" data-en="Task sources">任务来源</a><a href="https://github.com/vegetabledogzy/robo-panda/tree/main/workshop" data-en="Physics and scoring">物理与计分</a><a href="https://github.com/vegetabledogzy/robo-panda/tree/main/robots" data-en="Robots">机器人模型</a><a id="compare" href="compare/" data-en="Lighting study">光照对比</a></div>
+  </details>
+  <details id="citation"><summary data-en="Cite robo-panda">引用 robo-panda</summary>
+<div class="row"><b>BibTeX</b><button id="bibCopy">复制 BibTeX</button></div>
 <p>发表结果时请注明 Git 提交号、测评协议、样本量和中断次数。讨论上游基准时请另引原论文。</p>
 <pre id="bib">@software{robo_panda_2026,
   author  = {{robo-panda contributors}},
@@ -115,10 +98,13 @@
   url     = {https://github.com/vegetabledogzy/robo-panda}
 }</pre>
 <div class="row"><a href="https://github.com/vegetabledogzy/robo-panda/blob/main/CITATION.cff">CITATION.cff ↗</a><a href="https://github.com/vegetabledogzy/robo-panda">GitHub 仓库 ↗</a><a href="https://github.com/vegetabledogzy/robo-panda/blob/main/LICENSE">原创代码 Apache-2.0 ↗</a><a href="https://github.com/vegetabledogzy/robo-panda/blob/main/NOTICE.md">第三方署名 ↗</a></div>
-</section>
+
+  </details>
+ </section>
+</main>
 <footer class="wrap"><small>本地计分，成绩不上传</small><div class="row"><a href="#sources">来源</a><a href="#citation">引用</a><a href="platform.html#stack">非盲测练习区 ↗</a><a href="https://github.com/vegetabledogzy/robo-panda/archive/refs/heads/main.zip">离线下载 ↓</a></div></footer>
 <script src="src/lang.js"></script><script src="src/site.js?v=parallel1"></script>
 <script src="src/reels.js"></script>
 <script src="src/catalog.js"></script><script src="src/task-en.js"></script>
-<script type="module" src="workshop/lobby.mjs"></script>
+<script type="module" src="workshop/lobby.mjs?v=gallery"></script>
 </body></html>
