@@ -62,6 +62,21 @@
   function transport() {
     const stage = root.querySelector('.reel-stage');
     const bar = stage.querySelector('.reel-transport');
+    const loading = document.createElement('span');
+    loading.className = 'reel-loading';
+    loading.textContent = bi('正在缓冲…','Buffering…');
+    loading.hidden = true;
+    stage.append(loading);
+    let pending;
+    function clearLoading() {
+      clearTimeout(pending);
+      loading.hidden = true;
+    }
+    video.addEventListener('waiting', () => {
+      clearLoading();
+      pending = setTimeout(() => { loading.hidden = video.paused || video.readyState >= 3; }, 450);
+    });
+    for (const event of ['playing','canplay','pause','emptied','error']) video.addEventListener(event, clearLoading);
     const toggle = bar.querySelector('.reel-play');
     const full = bar.querySelector('.reel-full');
     const seek = bar.querySelector('input');
@@ -140,7 +155,10 @@
     if (byUser) remember();
     const file = 'media/agent/' + item.id;
     video.poster = file + '.jpg';
-    video.src = file + (cut === 'full' ? '-full' : '') + '.mp4';
+    // Choose once per take so rotation or full screen won't reset playback.
+    const compact = !legacy && (matchMedia('(max-width: 640px)').matches || navigator.connection?.saveData);
+    const suffix = legacy && cut === 'full' ? '-full' : compact ? '-mobile' : '';
+    video.src = file + suffix + '.mp4' + (legacy || compact ? '' : '?v=2');
     if (!legacy) {
       root.querySelector('.reel-duration').textContent = item.time;
       video.defaultPlaybackRate = video.playbackRate = speed;

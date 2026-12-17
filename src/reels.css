@@ -106,7 +106,7 @@
   .reel-list img {width:42%}
 }
 /* The numeric readouts extend to the bottom of the video. */
-.reel-stage {background:#1c1a18;border-radius:15px;overflow:hidden;box-shadow:0 5px 15px #302b270f}
+.reel-stage {position:relative;background:#1c1a18;border-radius:15px;overflow:hidden;box-shadow:0 5px 15px #302b270f}
 .reel-stage #reel {border-radius:0;box-shadow:none;cursor:pointer}
 .reel-stage:fullscreen {display:flex;flex-direction:column;justify-content:center;border-radius:0;background:#090908}
 .reel-stage:fullscreen #reel {flex:1;min-height:0;object-fit:contain}
@@ -129,4 +129,8 @@
 }
 @media(min-width:950px) and (max-height:790px) {
   .showcase #watch {max-width:clamp(720px,calc((100svh - 222px) * 16 / 9),970px)}
+}
+.reel-loading {
+  position:absolute;top:12px;right:12px;border-radius:16px;pointer-events:none;
+  padding:6px 12px;background:#191716de;color:white;font-size:12px;
 }

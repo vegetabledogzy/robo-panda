@@ -11,7 +11,7 @@ An agent operated the English workshop practice UI with the default Panda setup 
 | [Probe](../../media/agent/takes/probe.json) | 36 | Peak deviation 2.804 mm | 466 |
 | [Recall](../../media/agent/takes/recall.json) | 68 | Five correct presses after hiding the digits | 767 |
 
-These videos show a new render of the simulator trajectories. The player uses a single silent H.264 stream at a time. The overhead and macro cameras, lighting and instrument readouts are specific to this edit. The interactive scenes share the fixture models. The volume and droplet graphics visualize the simulator's metering events.
+These videos show a new render of the simulator trajectories. The player requests one silent H.264 stream per take. It selects 960 × 540 for screens up to 640 CSS pixels wide or browsers reporting data saver mode. Other devices get 1600 × 900. Both editions use the same frames. The overhead and macro cameras, lighting and instrument readouts are specific to this edit. The interactive scenes share the fixture models. The volume and droplet graphics visualize the simulator's metering events.
 
 ## Verify or render again
 
