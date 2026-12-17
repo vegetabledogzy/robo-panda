@@ -16,8 +16,9 @@
 <main>
   <section class="stage">
     <canvas id="scene" aria-label="三维工作站。拖动旋转，右键平移，滚轮缩放"></canvas>
-    <nav id="angles"><button aria-pressed="true">整机</button><button>工作台</button><button>俯视</button><button>侧视</button><button>夹爪</button></nav>
+    <nav id="angles"><button aria-pressed="true">整机</button><button>工作台</button><button>俯视</button><button>侧视</button><button>夹爪</button><button id="closeup" hidden>物体</button><button id="headView" hidden>头部视角</button></nav>
     <div class="layers">
+      <label hidden id="fusionToggle"><input type="checkbox" id="fusion">融合模型</label>
       <label><input type="checkbox" id="robot" checked><span id="robotLabel">机身</span></label>
       <label><input type="checkbox" id="surface" checked>表面</label>
       <label><input type="checkbox" id="cloud" checked>点云</label>
@@ -28,6 +29,12 @@
     </div>
     <div id="info" role="status">正在解压本地模型…</div>
     <div class="hint">拖动旋转　右键平移　滚轮缩放　点击点云取坐标</div>
+    <div id="cameraZoom" hidden>
+      <img alt="放大实拍">
+      <span id="zoomName"></span>
+      <button id="closeZoom">返回三维</button>
+    </div>
+    <div id="divider" role="separator" tabindex="0" aria-label="调整相机侧栏宽度" aria-orientation="vertical" title="左右拖动调整宽度，双击复位" hidden></div>
     <div id="probe" hidden></div>
     <div class="transport" id="playback" hidden>
       <button id="play">播放</button>
@@ -37,27 +44,71 @@
   </section>
   <aside>
     <section class="jog">
-      <h2>夹爪拖动 <small id="authority">仅预览 · 单步 ≤ 30 mm</small></h2>
+      <h2>夹爪拖动 <small id="authority">仅预览</small></h2>
       <div id="tools">
         <button data-axis="view" aria-pressed="true">观察</button>
         <button data-axis="xy" aria-pressed="false">平移 XY</button>
         <button data-axis="z" aria-pressed="false">升降 Z</button>
+        <button data-axis="rotate" aria-pressed="false">旋转</button>
       </div>
-      <div id="target" hidden><div id="delta"></div><div id="goal"></div></div>
-      <div id="jogNote" role="status">选择平移或升降，查看夹爪近景</div>
-      <button id="confirm" hidden>确认真机执行</button>
+      <div id="rotationTools" hidden>
+        <div class="row">
+          <label for="pivot">旋转中心</label>
+          <select id="pivot"><option value="pad">指垫中心</option><option value="wrist">腕心</option></select>
+        </div>
+        <label>横滚 R<input type="range" id="roll" min="-20" max="20" step="0.5" value="0"><output id="rollValue" for="roll">0°</output></label>
+        <label>俯仰 P<input type="range" id="pitch" min="-20" max="20" step="0.5" value="0"><output id="pitchValue" for="pitch">0°</output></label>
+        <label>偏航 Y<input type="range" id="yaw" min="-20" max="20" step="0.5" value="0"><output id="yawValue" for="yaw">0°</output></label>
+      </div>
+      <div id="heightTools" hidden>
+        <div class="row">
+          <label for="heightRange">升降 ΔZ</label>
+          <label><input type="number" id="heightMm" step="1" value="0" aria-label="升降位移，毫米"> mm</label>
+        </div>
+        <input id="heightRange" type="range" min="-250" max="250" step="1" value="0">
+        <div class="row"><small>下降</small><output id="heightValue" for="heightRange heightMm"></output><small>上升</small></div>
+      </div>
+      <label id="tiltOption" hidden><input type="checkbox" id="allowTilt" checked>末端位置优先 · 必要时允许腕姿微调 ≤15°</label>
+      <div id="gripTools" hidden>
+        <div><b>F100 夹爪</b><small id="gripEstimate">等待画面</small></div>
+        <button id="gripOpen" disabled>张开</button>
+        <button id="gripClose" disabled>闭合</button>
+      </div>
+      <div id="target" hidden><div id="delta"></div><div id="goal"></div><div id="waypoint"></div><div id="ikStatus"></div><div id="routeInfo"></div></div>
+      <div id="jogNote" role="status">选择平移、升降或旋转，松手后查看目标</div>
+      <button id="confirm" hidden>确认移动机械臂</button>
       <button id="cancel" hidden>取消预览</button>
     </section>
     <section>
-      <h2>双路 RGB-D <small id="skew"></small></h2>
+      <h2><span id="cameraTitle">双路 RGB-D</span> <small id="skew"></small><button id="zoomFeed" hidden>放大画面</button></h2>
       <div class="cameras">
         <button data-camera="head" aria-pressed="true"><img alt="头部 RGB"><span>头部</span></button>
         <button data-camera="waist" aria-pressed="true"><img alt="腰部 RGB"><span>腰部</span></button>
       </div>
-      <div class="row"><small>点击图像切换对应图层</small><span id="count"></span></div>
-      <div class="row hardware"><small>重建耗时</small><span id="quality">—</span></div>
+      <div class="row"><small id="cameraHint">点击图像切换对应图层</small><span id="count"></span></div>
+      <div id="cameraLayers" hidden>
+        <span>三维图层</span>
+        <label><input type="checkbox" data-layer="head" checked>头部</label>
+        <label><input type="checkbox" data-layer="waist" checked>腰部</label>
+        <span id="sideStatus"></span>
+      </div>
+      <div class="row hardware"><small>实测点云耗时</small><span id="quality">—</span></div>
       <div class="row"><small id="bias"></small><small id="rate"></small></div>
-      <div class="row" title="两路在同一 10 mm 体素内的质心相距不超过 8 mm"><small>双路共视 · 点间距中位数</small><span id="agreement">—</span></div>
+      <div class="row" title="两路在同一 10 mm 体素内的质心相距不超过 8 mm"><small id="pairTitle">双路共视 · 点间距中位数</small><span id="agreement">—</span></div>
+      <div id="externalStats" hidden>
+        <div class="row"><small>头部 × D455 共视</small><span id="externalAgreement">—</span></div>
+        <div class="row"><small id="externalState"></small><small>仅用于显示</small></div>
+        <div id="meshPanel" hidden>
+          <div class="row"><small id="meshTitle">融合网格 · 2 mm 体素</small><span id="meshStats"></span></div>
+          <small id="meshState"></small>
+        </div>
+      </div>
+    </section>
+    <section id="trackPanel" hidden>
+      <h2>场景观测 <small id="trackCount"></small></h2>
+      <div id="regions" aria-label="可见三维区域"></div>
+      <div class="row"><small id="semantics"></small><a id="sceneLink" href="/twin/scene.json" target="_blank" rel="noopener">只读 JSON</a></div>
+      <small id="uncertain"></small>
     </section>
     <section class="hardware">
       <h2>法兰位置 <small>SDK 基座 · mm</small></h2>

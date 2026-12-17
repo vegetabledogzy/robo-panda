@@ -16,6 +16,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(342px,28vw,420px);he
 .stage{position:relative;overflow:hidden;min-height:440px;background:radial-gradient(ellipse at 48% 45%,#2b4352 0,#1a2d3e 47%,#101e2c 95%)}
 canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
+.stage.head .hint{background:#101c28db;color:#e2edf5;padding:5px 10px;border-radius:6px}
+.stage{container-type:inline-size}
+@container (max-width:600px){#angles{left:8px;top:8px;max-width:calc(100% - 16px);overflow:auto;white-space:nowrap}.layers{top:62px;right:8px}}
 button{color:var(--sub);font:inherit;font-size:13px;border:0;border-radius:6px;background:transparent;padding:7px 14px;cursor:pointer}
 button:hover{color:white;background:#2a4052}
 nav,.layers,.transport{background:#101c28ed;border:1px solid #364b5b;border-radius:10px;position:absolute;gap:4px}
@@ -41,7 +44,13 @@ small,footer{font-size:12px;font-weight:400;color:var(--sub)}
 .cameras,#xyz,#external{display:grid;gap:8px;grid-template-columns:repeat(2,1fr)}
 .cameras button{padding:0;position:relative;overflow:hidden;border:1px solid var(--line);background:#08131d}
 .cameras [aria-pressed=true]{border-color:#52b6a6}
-.cameras button[aria-pressed=false] img{opacity:.38}
+.cameras.triple{grid-template-columns:repeat(3,1fr)}
+.cameras.triple img{object-fit:contain}
+.cameras [data-camera=d455][aria-pressed=true]{border-color:#86baff}
+#externalAgreement,#externalState{color:#a7ceff}
+#externalState.off{color:#ffca80}
+aside:has(.triple) #agreement{color:var(--mint)}
+body:not(.control) .cameras button[aria-pressed=false] img{opacity:.38}
 img{display:block;width:100%;aspect-ratio:1.6;object-fit:cover}
 img:not([src]){visibility:hidden}
 .cameras span{position:absolute;bottom:4px;left:5px;border-radius:4px;font-size:11px;padding:1px 5px;color:white;background:#0a1726cb}
@@ -72,6 +81,26 @@ footer{line-height:1.9;overflow-wrap:anywhere}
 #jogNote{margin-top:8px;font-size:12px;color:var(--sub)}
 #target{font:13px/1.8 var(--mono);color:var(--mint);margin-top:9px}
 #goal{color:var(--ink)}
+#heightTools{margin-top:10px}
+#heightRange{display:block;width:100%;margin:8px 0 3px;touch-action:none}
+#heightMm{width:86px;font:14px var(--mono);color:var(--mint);background:#0d1a26;border:1px solid #416171;border-radius:5px;padding:5px;text-align:right;cursor:text}
+#heightValue{color:var(--mint)}
+#rotationTools>label{display:grid;grid-template-columns:64px 1fr 55px;margin-top:9px;font-size:13px}
+#rotationTools input{width:100%;margin:0;touch-action:none}
+#rotationTools output{text-align:right;color:var(--mint)}
+#pivot{border:1px solid #416171;border-radius:5px;padding:4px 8px;color:var(--ink);background:#0d1a26}
+#tiltOption{margin-top:10px;color:#b5cfdb;font-size:12px}
+#gripTools{display:grid;grid-template-columns:minmax(106px,1.5fr) 1fr 1fr;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #304657}
+#gripTools b,#gripTools small{display:block;font-size:12px}
+#gripTools small{color:var(--sub)}
+#gripTools button{background:#243d50;border:1px solid #446275;color:var(--ink);font-weight:600}
+#gripTools button:enabled:hover,#gripTools [aria-pressed=true]{border-color:var(--mint);background:#184144;color:var(--mint)}
+#gripTools button:disabled{opacity:.48;cursor:default}
+#routeInfo{color:#ffce89;font:13px/1.6 system-ui,sans-serif}
+#ikStatus{font:13px/1.6 system-ui,sans-serif;color:var(--mint)}
+#ikStatus[data-state=error]{color:#ffab9e}
+#waypoint{color:#ffbf68}
+#jogNote{line-height:1.65}
 #stop,#confirm{font-weight:650;color:#fff;background:#b5313d}
 #confirm{margin-top:10px;background:#ffbf68;color:#382413}
 #stop:hover{background:#e13749}
@@ -89,3 +118,41 @@ footer{line-height:1.9;overflow-wrap:anywhere}
 .demo .layers{gap:7px}
 .demo #demoHeight{color:var(--mint)}
 .demo #ball{color:#ff9f8e}
+#fusionToggle,#meshStats{color:var(--mint)}
+#meshPanel{border-top:1px solid var(--line);margin-top:10px}
+#meshState{display:block;margin-top:5px}
+.layers label:has(input:disabled){opacity:.55}
+@media(max-width:990px){#angles button{padding:6px 8px}}
+#regions>div{display:flex;align-items:center;justify-content:space-between;padding:7px 0;gap:6px;font-size:12px}
+#regions output{color:#c5d8e6;font-size:12px}
+#regions [data-state=stationary] span,#sceneLink{color:var(--mint)}
+#regions [data-state=moving] span{color:#ffca80}
+#sceneLink{font-size:12px}
+#uncertain{display:block;margin-top:6px}
+
+/* Retain the stop button and the live images while inspecting a camera. */
+.control main{grid-template-columns:minmax(0,1fr) clamp(370px,var(--rail,clamp(460px,37vw,680px)),min(62vw,100vw - 450px))}
+.control .cameras{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.control .cameras button{cursor:zoom-in;border-radius:9px}
+.control .cameras button[data-main]{grid-column:1 / -1;order:-1;border-color:var(--mint)}
+.control .cameras img{object-fit:contain;aspect-ratio:8/5;max-height:32dvh}
+.control .cameras [data-camera=d455] img{aspect-ratio:16/9}
+.control .cameras button:not([data-main]) img{max-height:18dvh}
+.control .cameras span{font-size:12px;padding:3px 8px;bottom:7px;left:7px;pointer-events:none}
+.control .cameras button:hover{border-color:#c2fff4}
+.control .cameras button:has(img:not([src])) span{color:#ffce89}
+#zoomFeed,#closeZoom{color:var(--mint);background:#203f4b;font-weight:600;padding:5px 12px}
+#cameraLayers{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--sub);margin-top:10px;flex-wrap:wrap}
+#sideStatus{color:var(--mint);margin-left:auto}
+#sideStatus.off{color:#ffce89}
+#cameraZoom{position:absolute;inset:0;background:#08131d;z-index:3}
+#cameraZoom img{width:100%;height:100%;object-fit:contain;cursor:zoom-out}
+#zoomName,#closeZoom{position:absolute;top:16px}
+#zoomName{left:16px;background:#0a1726e0;color:white;border-radius:6px;padding:6px 12px}
+#closeZoom{right:24px}
+#divider{position:absolute;right:0;top:0;bottom:0;width:11px;cursor:col-resize;touch-action:none;z-index:4;display:grid;place-items:center}
+#divider::before{content:"";width:4px;height:58px;background:#587282;border-radius:4px}
+#divider:hover::before,#divider:focus::before,#divider:active::before{background:var(--mint)}
+@media(max-width:1150px){.control .layers{top:76px}.control #info{max-width:60%}.control nav button{padding:6px 9px}}
+@media(max-height:850px){.control .cameras{gap:6px}.control .cameras img{max-height:29dvh}.control .cameras button:not([data-main]) img{max-height:16dvh}}
+@media(max-width:820px){#divider{display:none}.control .cameras img{max-height:42dvh}.control .cameras button:not([data-main]) img{max-height:22dvh}}

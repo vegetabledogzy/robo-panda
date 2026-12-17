@@ -22,7 +22,7 @@ test('Lumi organized point cloud retains holes, RGB order and metric SDK axes',(
 
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
-import {dragPlane,gripper,world} from '../twin/lumi.mjs'
+import {dragPlane,gripper,headProjection,world} from '../twin/lumi.mjs'
 
 test('submillimeter scene and local extra points obey metric depth edges',()=>{
   const raw=view([0,1,2,3],-299)
@@ -48,6 +48,28 @@ async function three() {
   assert.fail('missing Three.js')
 }
 
+test('head view and pointer use the same calibrated RGB pixels after zoom, pan and resize',async()=>{
+  const T=await three()
+  const sdk=new T.Matrix4().makeRotationZ(.42).setPosition(.1,-.3,.9)
+  const optical=new T.Matrix4().makeRotationX(2.5).setPosition(.23,.18,.5)
+  const rows=m=>m.clone().transpose().toArray()
+  const head={width:1280,height:800,k:[[610,0,644],[0,607,388],[0,0,1]],transform:rows(optical)}
+  const camera=new T.PerspectiveCamera(36,1,.01,15)
+  const point=new T.Vector3(.09,-.03,.5).applyMatrix4(optical).applyMatrix4(sdk)
+  for(const [w,h,zoom] of [[900,960,1],[1300,600,1.8]]){
+    const rect=headProjection(T,camera,head,rows(sdk),w,h,zoom,18,-30)
+    const scale=Math.min(w/1280,h/800)*zoom
+    const u=rect.left+scale*(644+610*.09/.5)
+    const v=rect.top+scale*(388-607*.03/.5)
+    const ndc=point.clone().project(camera)
+    assert(Math.abs((ndc.x+1)*w/2-u)<1e-8)
+    assert(Math.abs((1-ndc.y)*h/2-v)<1e-8)
+    const ray=new T.Raycaster()
+    ray.setFromCamera({x:u*2/w-1,y:1-v*2/h},camera)
+    assert(ray.ray.distanceToPoint(point)<1e-9)
+  }
+})
+
 test('drag geometry recovers millimetres after an arbitrary base transform',async()=>{
   const T=await three()
   const base=new T.Matrix4().makeRotationZ(.71).setPosition(.2,-.4,.65)
@@ -67,9 +89,14 @@ test('drag geometry recovers millimetres after an arbitrary base transform',asyn
 })
 
 test('drag release does not execute and one click consumes a single ticket',()=>{
-  const elem=()=>({hidden:true,setAttribute(){},addEventListener(){}})
-  const dom=Object.fromEntries(['confirm','cancel','stop','robot','target','goal','delta','authority','jogNote'].map(k=>[k,elem()]))
-  dom.tools={children:[{...elem(),dataset:{axis:'xy'}}]}
+  const elem=()=>({hidden:true,dataset:{},setAttribute(){},addEventListener(){}})
+  const dom=Object.fromEntries(['confirm','cancel','stop','robot','target','goal','delta','authority','jogNote','heightTools','heightRange','heightMm','heightValue','waypoint','rotationTools','roll','pitch','yaw',
+    'rollValue','pitchValue','yawValue','pivot','ikStatus','allowTilt','tiltOption','routeInfo',
+    'gripTools','gripOpen','gripClose','gripEstimate'].map(k=>[k,elem()]))
+  dom.pivot.value='pad'
+  const ik={samples:11,joints:[1,2,3,4,5,6],ms:3}
+  dom.tools={children:['xy','z','rotate'].map(axis=>({...elem(),dataset:{axis}}))}
+  dom.heightRange.max='250'
   dom.robot.checked=true
   globalThis.document={getElementById:k=>dom[k]}
   globalThis.window=elem()
@@ -87,16 +114,92 @@ test('drag release does not execute and one click consumes a single ticket',()=>
         continue
       }
       assert.deepEqual(sent.map(m=>m[0]),['begin','prepare'])
-      jog.prepared({ticket:'t1',rev:4,delta:[1,2,0],xyz:[101,102,100]})
+      jog.prepared({ik,ticket:'t1',rev:4,delta:[1,2,0],xyz:[101,102,100],request:1,leg:[1,2,0],segments:1})
       assert.equal(dom.confirm.hidden,false)
+      assert.equal(dom.confirm.textContent,'确认移动机械臂')
       dom.confirm.onclick()
       dom.confirm.onclick()
       assert.deepEqual(sent.slice(2),[['confirm',{ticket:'t1'}]])
       jog.result('ok')
       jog.ready=true
       jog.begin()
-      jog.release([29,-29,0])
-      assert.equal(sent.at(-1)[0],'cancel')
+      jog.release([240,0,0])
+      assert.equal(sent.at(-1)[0],'prepare')
+      const prepared={ik,ticket:'t2',rev:4,delta:[240,0,0],xyz:[340,100,100],leg:[120,0,0],segments:2,waypoint:[220,100,100]}
+      jog.prepared({...prepared,request:1})
+      assert(dom.confirm.hidden)
+      jog.prepared({...prepared,request:2})
+      assert(!dom.confirm.hidden)
+      dom.confirm.onclick()
+      jog.result('success',{completed:true,rev:5})
+      Object.assign(jog,{rev:5,ready:true,frame:{xyz:[221,100,100]}})
+      jog.feedback()
+      assert.equal(sent.at(-1)[0],'prepare')
+      assert.deepEqual(sent.at(-1)[1].delta,[119,0,0])
+      assert(dom.confirm.hidden)
+      dom.tools.children[1].onclick()
+      dom.heightRange.value='-250'
+      dom.heightRange.oninput()
+      assert.equal(sent.at(-1)[0],'begin')
+      dom.heightRange.onchange()
+      assert.deepEqual(sent.at(-1)[1].delta,[0,0,-250])
+      assert(Number(dom.heightRange.max)>250)
+      jog.cancel()
+      jog.ready=false
+      jog.monitor=true
+      const count=sent.length
+      dom.heightMm.value='880'
+      dom.heightMm.oninput()
+      dom.heightMm.onchange()
+      assert.deepEqual(jog.delta,[0,0,880])
+      assert.equal(sent.length,count+1)
+      assert.equal(sent.at(-1)[0],'rehearse')
+      assert(dom.confirm.hidden)
+      dom.tools.children[2].onclick()
+      dom.yaw.value='5.5'
+      dom.yaw.oninput()
+      dom.yaw.onchange()
+      const turn={axis:'yaw',deg:5.5,pivot:'pad'}
+      assert.deepEqual(sent.at(-1)[1].turn,turn)
+      jog.prepared({ik,turn,request:sent.at(-1)[1].request,rev:5,ticket:null,xyz:[200,110,88]})
+      assert(dom.confirm.hidden)
+      assert(dom.ikStatus.textContent.includes('逆解通过'))
+      jog.cancel()
+      jog.monitor=false
+      jog.ready=true
+      dom.roll.value='-3'
+      dom.roll.oninput()
+      dom.roll.onchange()
+      const pending=sent.at(-1)[1]
+      assert.equal(pending.turn.deg,-3)
+      assert.equal(dom.yaw.value,'0')
+      jog.prepared({...pending,rev:5,xyz:[220,90,75],ticket:'t3'})
+      assert(dom.confirm.hidden)
+      assert.equal(sent.filter(([name])=>name==='confirm').length,2)
+      jog.cancel()
+      jog.axis='view'
+      jog.frame.opening=100
+      jog.syncHeight()
+      dom.gripClose.onclick()
+      assert.equal(sent.at(-1)[0],'prepare')
+      assert.equal(sent.at(-1)[1].grip,'close')
+      const close={...sent.at(-1)[1],rev:5,ticket:'g1',opening:0,fingers:{gripper_left1:[]}}
+      jog.prepared({...close,grip:'open'})
+      assert(dom.confirm.hidden)
+      jog.prepared(close)
+      assert(!dom.confirm.hidden)
+      assert.equal(dom.confirm.textContent,'确认闭合夹爪')
+      dom.gripOpen.onclick()
+      assert(dom.confirm.hidden)
+      jog.prepared(close)
+      assert(dom.confirm.hidden)
+      jog.prepared({...sent.at(-1)[1],rev:5,ticket:'g2',opening:100,fingers:{gripper_left1:[]}})
+      assert.equal(dom.confirm.textContent,'确认张开夹爪')
+      dom.confirm.onclick()
+      dom.confirm.onclick()
+      assert.deepEqual(sent.at(-1),['confirm',{ticket:'g2'}])
+      assert.equal(sent.filter(([name])=>name==='confirm').length,3)
+      assert(dom.gripOpen.disabled && dom.gripClose.disabled)
     }
   } finally {
     delete globalThis.document

@@ -178,7 +178,7 @@ def pose_frame(model, joints, axes, pose, opening, pads):
         if pose.shape != (6,) or not np.isfinite(pose).all():
             raise ValueError("Invalid flange pose")
         measured = transform(pose[:3]/1000, pose[3:])
-        data.update(xyz=pose[:3].tolist(), error=float(np.linalg.norm(
+        data.update(xyz=pose[:3].tolist(), rpy=pose[3:].tolist(), error=float(np.linalg.norm(
             measured[:3, 3] - flange[:3, 3]) * 1000))
     if opening is not None:
         # Only three visual samples exist. Never extrapolate a closed gap.

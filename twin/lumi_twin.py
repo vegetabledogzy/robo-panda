@@ -99,19 +99,19 @@ def overlap(clouds, size=10):
 class Projection:
     """Cull rays before lifting depth. Refine only observed centers inside the workcell."""
 
-    def __init__(self, unit, center, x, y):
+    def __init__(self, unit, center, x, y, *, rows=800, floor_mm=-600):
         self.height, self.width = x.shape
         self.bias = None
         self.unit = unit.astype(np.float32)
         self.center = (1000 * center).astype(np.float32)
         # Slab test against the SDK work volume in mm, including the table side.
         with np.errstate(divide="ignore"):
-            a = ([180, -400, -600] - self.center) / self.unit
+            a = ([180, -400, floor_mm] - self.center) / self.unit
             b = ([850, 700, 300] - self.center) / self.unit
         self.near = np.maximum(80, np.minimum(a, b).max(axis=1)).astype(np.float32)
         self.far = np.minimum(2000, np.maximum(a, b).min(axis=1)).astype(np.float32)
         self.index = (y * 1280 + x).ravel()
-        self.inside = ((x >= 2) & (x < 1278) & (y >= 2) & (y < 798)).ravel()
+        self.inside = ((x >= 2) & (x < 1278) & (y >= 2) & (y < rows-2)).ravel()
 
     def lift(self, z, refine=True, *, correct=True):
         raw = z[::STRIDE, ::STRIDE].ravel().astype(np.float32, copy=False) * 1000
@@ -154,6 +154,14 @@ def projection(k, coeff, transform):
     return Projection(unit, center, x, y), corners
 
 
+def thumbnail(bgr):
+    thumb = cv2.resize(bgr, (512, round(512*bgr.shape[0]/bgr.shape[1])), interpolation=cv2.INTER_LINEAR)
+    ok, jpg = cv2.imencode(".jpg", thumb, [cv2.IMWRITE_JPEG_QUALITY, 88])
+    if not ok:
+        raise ValueError("JPEG encoding failed")
+    return encoded(jpg)
+
+
 def reconstruct_view(ray, bgr, z, mode):
     """Pack measured samples for the same viewer in synthetic and hardware modes."""
     pixels, points = ray.lift(z, mode == "CPU")
@@ -163,12 +171,8 @@ def reconstruct_view(ray, bgr, z, mode):
     # Retain 0.1 mm coordinates without increasing the frame size.
     xyz = np.rint(cloud * 10).astype("<i2")
     rgb = bgr.reshape(-1, 3)[ray.index[pixels], ::-1]
-    thumb = cv2.resize(bgr, (512, 320), interpolation=cv2.INTER_LINEAR)
-    ok, jpg = cv2.imencode(".jpg", thumb, [cv2.IMWRITE_JPEG_QUALITY, 88])
-    if not ok:
-        raise ValueError("JPEG encoding failed")
     view = dict(width=ray.width, height=ray.height, unitMm=.1, xyz=encoded(xyz),
-                pixels=encoded(pixels.astype("<u4")), rgb=encoded(rgb), jpg=encoded(jpg),
+                pixels=encoded(pixels.astype("<u4")), rgb=encoded(rgb), jpg=thumbnail(bgr),
                 points=len(pixels))
     return view, cloud, points[~visible].astype(float)
 
@@ -191,6 +195,7 @@ class Twin:
         self.vision = importlib.import_module("lumi.vision")
         self.cal = self.rig.CAL
         self.model = Model(urdf)
+        self.control_mesh = None
         self.rays, self.corners = {}, {}
         for name in CAMERAS:
             transform = np.asarray(self.cal["cameras"][name]["T_sdkBase_rgbOptical_m"])
@@ -308,9 +313,16 @@ class Twin:
         frame["label"] = path.name
         return frame
 
-    def page(self, recording=None, *, control=False):
+    def page(self, recording=None, *, control=False, fusion=False):
         data = dict(three=three_module(), meshes=self.model.meshes(), corners=self.corners,
                     live=recording is None, control=control, frames=[])
+        if control:
+            k, _ = self.vision.camera_intrinsics("head")
+            transform = self.cal["cameras"]["head"]["T_sdkBase_rgbOptical_m"]
+            data["headCamera"] = dict(width=1280, height=800, k=k.tolist(),
+                                      transform=np.asarray(transform).ravel().tolist())
+        if fusion and recording is None:
+            data["fusion"] = True
         if recording is not None:
             data["session"] = recording.parent.name + "/" + recording.name
             data["frames"] = [self.recorded(p) for p in session_paths(recording)]
@@ -319,8 +331,10 @@ class Twin:
 
 class Live:
     """No browser commands. Only the read-role bridge, GET status and camera preview."""
-    def __init__(self, twin, cameras=True, opening=None):
+    def __init__(self, twin, cameras=True, opening=None, d455=None, fusion=None):
         self.opening = opening
+        self.d455 = d455
+        self.fusion = fusion
         self.twin = twin
         self.cameras = cameras
         self.done = threading.Event()
@@ -329,18 +343,96 @@ class Live:
         self.camera_status = "等待双相机" if cameras else "仅关节模式"
         self.reason = "等待 SDK 反馈"
         self.worker = threading.Thread(target=self.run, daemon=True)
+        self.ready = threading.Condition()
+        self.pending = self.raw = None
+        self.hq = getattr(fusion, "hq", False)
+        self.preparer = threading.Thread(target=self.prepare_loop, daemon=True) if self.hq else None
+        self.invalid_before = 0.
+        self.renderer = threading.Thread(target=self.render_loop, daemon=True) if fusion else None
 
     def start(self):
+        if self.preparer:
+            self.preparer.start()
+        if self.renderer:
+            self.renderer.start()
+        if self.d455:
+            self.d455.start()
         self.worker.start()
 
     def close(self):
         self.done.set()
+        with self.ready:
+            self.ready.notify_all()
         self.worker.join(timeout=8)
+        if self.d455:
+            self.d455.close()
+        if self.preparer:
+            self.preparer.join(timeout=8)
+        if self.renderer:
+            self.renderer.join(timeout=8)
 
-    def frame(self):
+    def invalidate(self, reason):
+        with self.ready:
+            self.reason = reason
+            self.latest = self.pending = self.raw = None
+            self.invalid_before = time.monotonic()
+            self.ready.notify_all()
+
+    def publish(self, frame):
+        result = (frame["sample"], dumps(frame).encode(), frame.get("scene"))
+        with self.ready:
+            if result[0] >= self.invalid_before and not self.done.is_set():
+                self.latest = result
+                self.ready.notify_all()
+
+    def prepare_loop(self):
+        # Model inference overlaps mesh building and transport. Drop pending
+        # frames as a unit, never combine an old prediction with new color.
+        while not self.done.is_set():
+            with self.ready:
+                self.ready.wait_for(lambda: self.raw is not None or self.done.is_set())
+                if self.done.is_set():
+                    return
+                (frame, pair), self.raw = self.raw, None
+            try:
+                prepared = self.fusion.prepare(pair)
+            except Exception as exc:
+                self.invalidate(str(exc)[:140])
+                continue
+            with self.ready:
+                if frame["sample"] >= self.invalid_before:
+                    self.pending = frame, prepared
+                    self.ready.notify_all()
+
+    def render_loop(self):
+        # Only keep the newest complete input while the GPU is busy.
+        try:
+            while not self.done.is_set():
+                with self.ready:
+                    self.ready.wait_for(lambda: self.pending is not None or self.done.is_set())
+                    if self.done.is_set():
+                        return
+                    (frame, prepared), self.pending = self.pending, None
+                try:
+                    self.fusion.attach(frame, prepared)
+                    self.publish(frame)
+                except (OSError, ValueError) as exc:
+                    self.invalidate(str(exc)[:140])
+        finally:
+            self.fusion.close()
+
+    def scene(self):
+        latest = self.latest
+        return latest[2] if latest else None
+
+    def frame(self, after=None):
+        if after is not None:
+            with self.ready:
+                self.ready.wait_for(lambda: not self.latest or self.latest[0] != after or
+                                    self.done.is_set(), timeout=.25)
         latest = self.latest
         if latest and time.monotonic() - latest[0] <= 1:
-            return latest[1]
+            return None if after == latest[0] else latest[1]
         return dumps(dict(unavailable=self.reason if not latest else "反馈已过期")).encode()
 
     def camera_loop(self, transport):
@@ -361,7 +453,7 @@ class Live:
                             raise ValueError("无效的 RGB-D 帧")
                         images[name] = bgr, raw.astype(np.float32) * (scale / 1000)
                     self.pair = (result["oldest"], result["skew"], images)
-                    self.done.wait(.045)
+                    self.done.wait(.008 if self.hq else .045)
         except Exception as exc:
             self.pair = None
             self.camera_status = "双相机离线 · " + str(exc)[:120]
@@ -377,6 +469,7 @@ class Live:
         frame = self.twin.pose(q, ext, pose, self.opening)
         frame["status"] = raw["status"]
         pair = self.pair
+        external = None
         if not pair:
             frame["notice"] = self.camera_status
         elif not 0 <= time.monotonic() - pair[0] <= .25 or abs(now - pair[0]) > .15:
@@ -387,10 +480,24 @@ class Live:
             try:
                 self.twin.surfaces(frame, pair[2], pair[1], pose, live=True)
                 frame["lag"] = round(abs(now - pair[0])*1000)
+                if self.d455:
+                    frame["imageSample"] = pair[0]
+                    external = self.d455.attach(frame, pair[0], pair[1])
             except ValueError as exc:
                 frame["notice"] = str(exc)
         frame["sample"] = now
-        self.latest = (now, dumps(frame).encode())
+        if self.renderer:
+            with self.ready:
+                if self.hq:
+                    raw_pair = pair[2] if frame.get("views") else None
+                    if external is not None:
+                        raw_pair = dict(raw_pair, d455=external)
+                    self.raw = frame, raw_pair
+                else:
+                    self.pending = frame, None
+                self.ready.notify_all()
+        else:
+            self.publish(frame)
 
     def run(self):
         transport = importlib.import_module("lumi.transport")
@@ -407,14 +514,14 @@ class Live:
                             try:
                                 self.sample(reader, http)
                             except (OSError, ValueError) as exc:
-                                self.latest = None
-                                self.reason = str(exc)[:140]
-                            self.done.wait(.04)
+                                self.invalidate(str(exc)[:140])
+                            self.done.wait(.025 if self.hq else .04)
                     finally:
                         self.done.set()
+                        with self.ready:
+                            self.ready.notify_all()
                         if self.cameras:
                             camera.join(timeout=4)
         except Exception as exc:
-            self.latest = None
-            self.reason = "只读会话中断 · " + str(exc)[:140]
+            self.invalidate("只读会话中断 · " + str(exc)[:140])
             print(self.reason, file=sys.stderr, flush=True)

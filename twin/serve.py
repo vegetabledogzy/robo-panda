@@ -77,14 +77,14 @@ def capture(calibration):
 class Handler(SimpleHTTPRequestHandler):
     def log_request(self, code="-", size="-"):
         # Polling at camera rates should not flood the local terminal.
-        if code == 200 and getattr(self, "path", None) == "/twin/lumi.json":
+        if code == 200 and getattr(self, "path", None) in ("/twin/lumi.json", "/twin/scene.json"):
             return
         super().log_request(code, size)
 
     def do_GET(self):
         path = urlsplit(self.path).path
         lumi = getattr(self.server, "lumi", None)
-        if path != "/twin/frame.json" and not (lumi and path in ("/twin/", "/twin/lumi.json")):
+        if path != "/twin/frame.json" and not (lumi and path in ("/twin/", "/twin/lumi.json", "/twin/scene.json")):
             return super().do_GET()
         if self.headers.get("Host") not in (f"127.0.0.1:{self.server.server_port}",
                                             f"localhost:{self.server.server_port}"):
@@ -93,7 +93,19 @@ class Handler(SimpleHTTPRequestHandler):
             if path == "/twin/":
                 data = lumi
             elif path == "/twin/lumi.json":
-                data = self.server.live.frame() if self.server.live else None
+                after = self.headers.get("X-Lumi-After")
+                if after and self.server.live:
+                    data = self.server.live.frame(float(after))
+                    if data is None:
+                        self.send_response(204)
+                        self.end_headers()
+                        return
+                else:
+                    data = self.server.live.frame() if self.server.live else None
+            elif path == "/twin/scene.json":
+                if not self.server.live:
+                    return self.send_error(503)
+                data = scene_json({"scene": self.server.live.scene()}, time.monotonic())
             else:
                 data = self.server.frame()
         except (OSError, ValueError):
@@ -117,6 +129,14 @@ class Handler(SimpleHTTPRequestHandler):
 
     def list_directory(self, path):
         self.send_error(404)
+
+
+def scene_json(frame, now):
+    scene = frame.get("scene")
+    if not scene or not 0 <= now-scene["sample"] <= .35:
+        return None
+    return json.dumps(dict(scene, age_ms=round(1000*(now-scene["sample"]), 1)),
+                      allow_nan=False, ensure_ascii=False).encode()
 
 
 def lumi_page(args):
@@ -147,7 +167,26 @@ def lumi_page(args):
             import lumi_control
         return lumi_control.run(twin, args)
     if args.lumi_live:
-        return twin.page(), Live(twin, cameras=not args.no_cameras, opening=args.grip_estimate)
+        external = None
+        fusion = None
+        if args.d455:
+            if __package__:
+                from .lumi_d455 import D455
+            else:
+                from lumi_d455 import D455
+            external = D455(args.d455, twin.cal, twin.rig.CELL["table_floor_mm"],
+                            preview_only=args.d455_preview_only, native=args.d455_native, near=args.d455_near)
+            twin.corners["d455"] = external.corners
+        if args.fusion:
+            if __package__:
+                from .lumi_fusion import Reconstruction
+            else:
+                from lumi_fusion import Reconstruction
+            pair = (0, 1) if args.lingbot_pair == "head-waist" or args.d455_preview_only or args.d455_native else (0, 2)
+            fusion = Reconstruction(twin, external, args.segment, args.lingbot_depth, pair,
+                                    hq=args.lumi_hq, complete_external=args.lingbot_all)
+        return twin.page(fusion=args.fusion), Live(twin, cameras=not args.no_cameras,
+                      opening=args.grip_estimate, d455=external, fusion=fusion)
     return twin.page(args.recording or twin.root / DEFAULT_SESSION), None
 
 
@@ -163,6 +202,7 @@ def main():
     group.add_argument("--lumi-export", type=Path, help="Write standalone recording HTML without a server")
     group.add_argument("--lumi-control", action="store_true",
                        help="Supervised physical XYZ jog with release and confirmation")
+    cli.add_argument("--open-browser", action="store_true", help="Open the single-use local control page")
     cli.add_argument("--visual-grip", choices=["open", "closed"], help="Verified initial empty F100 position")
     cli.add_argument("--lumi-backend", choices=["auto", "cpu", "cuda"], default="auto",
                      help="Lumi depth filter, auto uses CUDA when available")
@@ -170,14 +210,48 @@ def main():
     cli.add_argument("--urdf", type=Path, help="Local JAKA-Lumi-sensors-v3.urdf")
     cli.add_argument("--recording", type=Path, help="Lumi turn directory or directory of turn_*")
     cli.add_argument("--no-cameras", action="store_true", help="With --lumi-live, read joints and external axes only")
+    cli.add_argument("--d455", type=Path, help="Add a calibrated D455 to the read-only Lumi RGB-D mirror")
+    cli.add_argument("--d455-preview-only", action="store_true",
+                     help="Show external RGB only. Exclude external points from fusion and scene tracking")
+    cli.add_argument("--fusion", action="store_true", help="CUDA surface fusion and read-only tabletop tracking")
+    cli.add_argument("--lumi-hq", action="store_true",
+                     help="Native head and waist RGB-D display with a preview or calibrated external camera")
+    cli.add_argument("--d455-near", action="store_true",
+                     help="Capture D455 depth at 848x480 and align to the calibrated 1280x720 color stream")
+    cli.add_argument("--d455-native", action="store_true",
+                     help="Use the calibrated D455 at 1280x720 for --lumi-hq")
+    cli.add_argument("--segment", type=Path, help="Optional local YOLO26n-seg ONNX for --fusion")
+    cli.add_argument("--lingbot-depth", type=Path, help="Optional local LingBot-Depth v0.5 model.pt for display only")
+    cli.add_argument("--lingbot-all", action="store_true",
+                     help="Run visual depth completion on all synchronized native views")
+    cli.add_argument("--lingbot-pair", choices=["head-waist", "head-d455"],
+                     help="RGB-D pair for visual hole filling (default head-d455)")
     cli.add_argument("--grip-estimate", type=float, help="Fixed display-only F100 opening estimate, 0 to 100")
     args = cli.parse_args()
+    if args.lingbot_all and (not args.lingbot_depth or not args.d455_native or args.lingbot_pair):
+        cli.error("--lingbot-all requires --lingbot-depth and --d455-native and excludes --lingbot-pair")
+    if args.d455_near and not args.d455:
+        cli.error("--d455-near requires --d455 PATH")
+    if args.d455_native and (not args.lumi_hq or args.d455_preview_only or args.lingbot_pair == "head-d455"):
+        cli.error("--d455-native requires --lumi-hq and excludes preview-only and head-d455 completion")
+    if args.lumi_hq and not (args.fusion and (args.d455_preview_only or args.d455_native)):
+        cli.error("--lumi-hq requires --fusion and one of --d455-preview-only or --d455-native")
+    if args.d455_preview_only and (not args.d455 or args.lingbot_pair == "head-d455"):
+        cli.error("--d455-preview-only requires --d455 and excludes head-d455 completion")
+    if (args.lingbot_pair and not args.lingbot_depth) or (args.lingbot_depth and not args.fusion):
+        cli.error("--lingbot-pair requires --lingbot-depth PATH, which requires --fusion")
+    if (args.fusion and not args.d455) or (args.segment and not args.fusion):
+        cli.error("--segment requires --fusion, which requires --lumi-live --d455 PATH")
+    if args.d455 and (not args.lumi_live or args.no_cameras):
+        cli.error("--d455 requires --lumi-live with both Orbbec cameras")
     if args.grip_estimate is not None and (not args.lumi_live or not 0 <= args.grip_estimate <= 100):
         cli.error("--grip-estimate requires --lumi-live and a value from 0 to 100")
     if args.no_cameras and not args.lumi_live:
         cli.error("--no-cameras requires --lumi-live")
     if args.recording and not (args.lumi or args.lumi_export):
         cli.error("--recording requires --lumi or --lumi-export")
+    if args.open_browser and not args.lumi_control:
+        cli.error("--open-browser requires --lumi-control")
     if bool(args.visual_grip) != args.lumi_control:
         cli.error("--lumi-control requires --visual-grip open or closed after verifying the empty F100")
     if args.lumi_control:
