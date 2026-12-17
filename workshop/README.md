@@ -13,9 +13,9 @@
 
 | 任务 | 可以从这里开始 | 如何判定 |
 | --- | --- | --- |
-| [台钳](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=vise-clamp) | 合爪，下降 40 mm，向右分步推上端球头。夹紧后向左撤开，再抬起。 | 丝杆转过 31°，工件不歪，松手后两侧各保持至少 5 N 达 0.5 秒。单侧峰值超过 160 N 需重试。 |
+| [台钳](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=vise-clamp) | 合爪，下降 40 mm，向右分步推上端球头。夹紧后向左撤开，再抬起。 | 丝杆转过 31°，工件不歪，松手后两侧各保持至少 5 N 达 0.5 秒。单侧峰值超过 160 N 需重置。 |
 | [手阀](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=valve-turn) | 向右 40 mm，下降 40 mm，夹住横柄。展开腕部，偏航分两次转到 45°、90°。松爪再抬起。 | 两指接触下累计有效转角超过约 62°，夹力不超过 85 N。放手后阀角稳定在 82–90° 至少 0.5 秒。 |
-| [弹簧](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=spring-test) | 合爪，向右 40 mm，下降 40 mm。接触后减小步长，观察压力。保压完成后抬起。 | 在 11–19 mm 行程内稳定保持 14–22 N 达 0.4 秒。抬起后回到零位 0.5 mm 以内并稳定 0.5 秒。峰值超过 30 N 或压过 25 mm 需重试。 |
+| [弹簧](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=spring-test) | 合爪，向右 40 mm，下降 40 mm。接触后减小步长，观察压力。保压完成后抬起。 | 在 11–19 mm 行程内稳定保持 14–22 N 达 0.4 秒。抬起后回到零位 0.5 mm 以内并稳定 0.5 秒。峰值超过 30 N 或压过 25 mm 需重置。 |
 
 Start with the left Panda and parallel jaws. Use the top camera to center and the side camera to check height. Push the vise knob with closed fingers and withdraw. Grip both sides of the valve handle and advance Yaw in two steps, then open and lift. Press the plunger in 2 mm increments, watch the hold timer and lift to verify rebound. Submit only after the fixture has settled.
 
@@ -34,7 +34,7 @@ The 2 ms MuJoCo model uses an ideal 8 mm/rev lead constraint with friction, a pa
 1. 在任务库里点一个动作或场景。比如选「柔性操作」可以看到六种衣物和布料，再选「工厂」就只剩无尘布。点「练习」单独做一道。
 2. 先选机械臂和手型，再点「练习」或「盲测」。可以按当前筛选启动一组，也可以跨场景按顺序勾选。点「复制给 Agent」分享目标题组、顺序和设备选择。盲测中设备保持不变。
 3. 在画面中拖动机械臂。倒水时先抓起桌上的水壶，移到杯子旁，用滚转控制倾斜。观察水面，接近目标就往回转。擦拭时先降低高度到擦垫接触桌面，再来回拖动。折叠时两臂已经夹住近侧两角，先抬起，再向远端送。看完示范，点「自己试试」从初始状态开始。
-4. 完成后点「提交本题」，自动进入下一题。练习中可随时「看结果」或「继续」。盲测在最后一题提交后显示结果。查看逐题表，点「复制汇报」或「下载 CSV」。结果留在浏览器中。
+4. 盲测和练习都可以点右上角的「重置」恢复当前题的初始布局。设备和已提交成绩保持不变，重置次数单独记录。完成后点「提交本题」，自动进入下一题。练习中可随时「看结果」或「继续」。盲测在最后一题提交后显示结果。查看逐题表，点「复制汇报」或「下载 CSV」。结果留在浏览器中。
 
 ## 受阻后怎么继续
 
@@ -56,7 +56,7 @@ The **Wrist** button opens a live inset for the selected arm. Both arms get an i
 | 夹空或只有单侧接触 | 松开，调整位置，再夹一次。 |
 | 卡边顶到槽口 | 保持夹持，抬到槽口上方，修正偏移后再下降。 |
 | 已入槽但还没通过 | 确认已经坐稳，松开并撤手，等显卡静止。 |
-| 显示「请重试」 | 本次已触发判负条件。可提交保留记录，或点重试重置场景。 |
+| 显示「需重置」 | 本次已触发判负条件。可提交保留记录，或点「重置」恢复场景。 |
 
 练习结果的 CSV 用 `reason` 记录提交时尚未通过的原因，`fault` 记录已触发的判负条件。工位的 `stops` 只统计运动受阻的次数。显卡题还记录 `depthMm` 和 `tiltDeg`。受阻后完成任务仍可得满分。标准 48 题的判分不变。
 
@@ -115,7 +115,7 @@ Both vessels are free bodies. The finger pads hold the handle by contact and fri
 | table | 6 | 有额外干扰物的餐桌版本，ID 带 table- 前缀 |
 | desk | 4 | 手工桌的选取、排序、交换和收纳 |
 
-建议写明题组链接、操作者或模型版本、语言、是否看过示范、重试次数、通过数与选题总数。成绩按提交时状态记录。只有 100 分通过，未提交和跳过保留在分母中。多动作任务会出现在多个动作分组里，总数只算一次。CSV 逐行记录任务 ID、来源、动作、场景、状态、得分、时间、重试次数与链接。示范不生成测评记录。练习支持反复尝试，不作为正式盲测成绩。正式报告请使用[原始盲测](../README.md)、[餐桌](../tabletop/)或[手工桌](../extra/README.md)各自的协议。
+建议写明题组链接、操作者或模型版本、语言、是否看过示范、重置次数、通过数与选题总数。成绩按提交时状态记录。只有 100 分通过，未提交和跳过保留在分母中。多动作任务会出现在多个动作分组里，总数只算一次。CSV 逐行记录任务 ID、来源、动作、场景、状态、得分、时间、重置次数与链接。示范不生成测评记录。练习支持反复尝试，不作为正式盲测成绩。正式报告请使用[原始盲测](../README.md)、[餐桌](../tabletop/)或[手工桌](../extra/README.md)各自的协议。
 
 ## 首次加载与离线使用
 

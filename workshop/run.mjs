@@ -17,17 +17,18 @@ if(blind&&list.length&&!agent){
  history.replaceState({run},'',link)
  key+=':'+run
 }
-let current,iframe,epoch=0,records=[],resets=0;
+let current,iframe,epoch=0,records=[],resets=0,layoutSeed;
 document.documentElement.lang=en?'en':'zh-CN';
 const set=(id,zh,english)=>$(id).textContent=bi(zh,english);
-set('back','← 任务库','← Tasks');set('skip','跳过','Skip');set('report','看结果','Results');set('retry','重试','Retry');
+set('back','← 任务库','← Tasks');set('skip','跳过','Skip');set('report','看结果','Results');set('retry','重置','Reset');
+$('retry').title=bi('重置当前题','Reset current task');
 set('csv','下载 CSV','Download CSV');set('copy','复制汇报','Copy results');set('share','复制题组链接','Copy set link');set('breakTitle','逐题结果','Task results');
 set('note','练习结果仅保存在当前浏览器。按全部选题计算通过率，跳过和待做都不算通过。动作标签可能重叠。演示不计分，正式盲测另计。','Practice only. Results stay in this browser. All selected tasks count in the denominator. Skipped and pending tasks do not pass. Skills may overlap. Demos and blind tests are separate.');
 $('back').href='../tasks.html?lang='+locale;
 if(blind){
  set('note','每题首次提交计分。','Only the first submission counts for each task.')
  $('last').hidden=true
- for(const key of ['back','skip','retry','report'])$(key).hidden=true
+ for(const key of ['back','skip','report'])$(key).hidden=true
 }
 if(document.referrer){
  const u=new URL(document.referrer);
@@ -42,19 +43,23 @@ updateBack()
 function element(parent,tag,value){
  const el=document.createElement(tag);el.textContent=value;parent.append(el);return el
 }
-function save(){if(agent)return;try{sessionStorage.setItem(key,JSON.stringify({records,resets}))}catch{}}
+function save(){if(agent)return;try{sessionStorage.setItem(key,JSON.stringify({records,resets,layoutSeed}))}catch{}}
 try{
  const state=JSON.parse(sessionStorage.getItem(key));
- if(!agent&&state&&performance.getEntriesByType('navigation')[0]?.type==='reload'){records=state.records;resets=state.resets}
+ if(!agent&&state&&performance.getEntriesByType('navigation')[0]?.type==='reload'){records=state.records;resets=state.resets;layoutSeed=state.layoutSeed}
 }catch{}
 function record(status,score='',seconds='',panel='',sensors={}){
  if(records.length>=list.length||status==='submitted'&&current?.demo)return;
  const t=list[records.length];
  records.push({status,score,seconds,resets,panel,...hw,...sensors});
  if(!blind)$('last').textContent=t.title+' · '+(status==='skipped'?bi('跳过','Skipped'):score===100?bi('通过','Passed'):bi('未通过','Failed'));
- resets=0;save();load()
+ layoutSeed=undefined;resets=0;save();load()
 }
-function retry(){if(!current?.demo)resets++;save();load()}
+function retry(){
+ if(records.length>=list.length)return
+ if(!current?.demo)resets++
+ save();load()
+}
 function dispose(){++epoch;current?.dispose();current=null;iframe=null;root.replaceChildren()}
 function showReport(visible){
  if(blind&&!visible&&records.length===list.length)return
@@ -62,7 +67,8 @@ function showReport(visible){
  $('equipment').hidden=visible||blind
  $('back').hidden=blind&&!visible
  root.hidden=visible;results.hidden=agent||!visible;
- for(const key of ['skip','report','retry'])$(key).hidden=blind||visible;
+ $('retry').hidden=visible
+ for(const key of ['skip','report'])$(key).hidden=blind||visible;
  current?.pause(visible);
  if(!visible)return;
  window.scrollTo(0,0);
@@ -89,7 +95,7 @@ function showReport(visible){
  }
  $('share').onclick=()=>copy($('share'),link);
  const totalResets=r.rows.reduce((n,t)=>n+t.resets,0);
- const text=[$('protocol').textContent,$('total').textContent,desc+bi('　重试 ',' · Retries ')+totalResets,...lines,link].join('\n');
+ const text=[$('protocol').textContent,$('total').textContent,desc+bi('　重置 ',' · Resets ')+totalResets,...lines,link].join('\n');
  $('copy').onclick=()=>copy($('copy'),text);
  $('csv').onclick=()=>{
   const a=document.createElement('a');
@@ -97,7 +103,7 @@ function showReport(visible){
   a.href=url;a.download='robo-panda-'+(blind?protocol:version)+'-'+r.rows.length+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)
  };
  $('cols').replaceChildren();$('rows').replaceChildren();const h=element($('cols'),'tr','');
- for(const v of ['#',bi('任务','Task'),'ID',bi('结果','Status'),bi('得分','Score'),bi('耗时','Time'),bi('重试','Retries'),bi('设备','Hardware')])element(h,'th',v);
+ for(const v of ['#',bi('任务','Task'),'ID',bi('结果','Status'),bi('得分','Score'),bi('耗时','Time'),bi('重置','Resets'),bi('设备','Hardware')])element(h,'th',v);
  for(const t of r.rows){
   const tr=element($('rows'),'tr',''),pass=t.score===100;
   if(t.reason!==undefined||t.peakForceN!==undefined)tr.dataset.sensors=JSON.stringify(Object.fromEntries(Object.entries(t).filter(([k])=>['peakForceN','clampN','travelMm','valveDeg','strokeMm','holdMs','fault','reason','stops','depthMm','tiltDeg'].includes(k))));
@@ -117,6 +123,11 @@ async function load(){
  root.className='';window.scrollTo(0,0);
  if(t.source!=='motion'&&t.source!=='station'){ 
   const f=document.createElement('iframe');
+  // One draw per question. Resetting must not reroll a blind layout.
+  if(blind){
+   if(layoutSeed==null){layoutSeed=crypto.getRandomValues(new Uint32Array(1))[0];save()}
+   f.dataset.layoutSeed=String(layoutSeed)
+  }
   f.title=t.title;f.src='scene.html?lang='+locale+'&id='+encodeURIComponent(t.id)+'&'+new URLSearchParams(hw)+(blind?'&blind=1':'')+(agent?'&agent=1':'');iframe=f;root.append(f);return
  }
  root.className='empty';
@@ -138,7 +149,7 @@ async function load(){
   if(root.hidden)current.pause(true)
  }catch(e){
   if(epoch!==token)return;
-  console.error(e);root.className='empty';root.textContent=bi('加载失败，请点重试。','Could not open. Retry. ')+e.message
+  console.error(e);root.className='empty';root.textContent=bi('加载失败，请点重置。','Could not open. Press Reset. ')+e.message
  }
 }
 window.addEventListener('message',e=>{
@@ -153,7 +164,8 @@ if(!blind)pickerFor($('equipment'),hw,bi,()=>{
  updateBack();link=shareURL();key='robo-panda:'+link
  retry()
 },agent).catch(e=>console.warn('Could not load equipment list',e))
-if(!blind){$('retry').onclick=retry;$('skip').onclick=()=>record('skipped');$('report').onclick=()=>showReport(true)}
+$('retry').onclick=retry
+if(!blind){$('skip').onclick=()=>record('skipped');$('report').onclick=()=>showReport(true)}
 if(list.length&&acceptsVersion(params.get('v'))){save();load()}
 else{
  $('back').hidden=false;root.className='empty';root.textContent=bi('题组链接已失效，请返回任务库重新选题。','Unknown tasks or version. Pick a new set in Tasks.');

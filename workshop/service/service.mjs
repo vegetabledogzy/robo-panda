@@ -44,13 +44,14 @@ async function show(){
   if(n!==token)return
   controller=setup(field,t,runtime,(score,seconds)=>{
     // A local result is a snapshot. The operator can still release,
-    // withdraw or take a new reading. Only Retry resets the scene.
+    // withdraw or take a new reading. Reset restores the initial scene.
     $('last').textContent=(score===100?bi('通过','Passed'):bi('未通过','Failed'))+' · '+score+' / 100 · '+seconds+' s'
    },show,blind)
  }catch(e){if(n===token)field.textContent=e.message}
 }
 picker.onchange=show
-$('retry').onclick=show;$('retry').textContent=bi('重试','Retry')
+$('retry').onclick=show;$('retry').textContent=bi('重置','Reset')
+$('retry').title=bi('重置当前题','Reset current task')
 $('lang').textContent=bi('English','中文')
 $('lang').onclick=()=>{
  const url=new URL(location.href)

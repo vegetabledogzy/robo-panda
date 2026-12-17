@@ -3,6 +3,9 @@ body{--rail:57px}
 #rail{min-height:var(--rail);padding:9px 2.6vw;border-bottom:1px solid var(--edge);background:white;font-size:14px}
 #rail b{font-variant-numeric:tabular-nums}#back,#report,#share{color:var(--teal);font-weight:600}
 #last{font-size:13px;color:var(--sub)}
+#rail #retry{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 12px;border:1px solid #bfdbd1;border-radius:8px;background:#eff7f4;color:var(--teal);font-weight:600}
+#rail #retry::before{content:"";width:15px;height:15px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23185849' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4v6h6M3 10a9 9 0 1 1 2 8'/%3E%3C/svg%3E")}
+#rail #retry:hover{background:#dceee7}
 #report{padding:6px 12px;background:#edf5f1;border-radius:8px}
 #stage{display:flex;height:calc(100svh - var(--rail));min-height:480px}
 #stage.empty{align-items:center;justify-content:center;min-height:160px;text-align:center;font-variant-numeric:tabular-nums}

@@ -134,7 +134,7 @@ export function setup(root,t,{mj,T,modelSource,hardware},submit,retry,blind=fals
     reading.textContent=metrics(s);score.textContent=s.score+' / 100';bar.value=s.score
     if(s.industry){
      const h=s.history,f=s.frame
-     live.textContent=bi('峰值 ','Peak ')+h.peak.toFixed(1)+' N · '+(h.fault?bi('需重试','Retry required'):
+     live.textContent=bi('峰值 ','Peak ')+h.peak.toFixed(1)+' N · '+(h.fault?bi('需重置','Reset required'):
       s.passed?bi('已稳定','Settled'):
       s.industry.family==='spring'&&!h.loaded?bi('保持 ','Hold ')+(h.held*.002).toFixed(2)+' / 0.40 s':
       s.industry.family==='spring'||(s.industry.family==='vise'?f.press>=5:f.angle>=82)?bi('撤手并等待','Withdraw and wait'):
