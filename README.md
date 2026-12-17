@@ -39,7 +39,13 @@ In **robo-panda**, an agent sees the same screen as a human operator. It moves t
 
 ## RGB-D digital twin (dev)
 
-Run `python3 twin/serve.py` and open [the local workbench](http://127.0.0.1:8765/twin/). Inspect a live depth surface, track tabletop objects or freeze a frame to try a simulated grasp. The preview starts with synthetic frames and has no robot command output. [中文接入与标定说明](twin/README.md)
+[**Download the interactive dual-view demo**](https://github.com/vegetabledogzy/robo-panda/raw/refs/heads/dev/digital-twin/twin/demo/index.html) · [Synthetic RGB-D pairs and camera parameters](twin/demo/) · [方案与复现步骤](twin/README.md)
+
+Open the downloaded HTML in a recent Chrome or Edge browser, or run `python3 twin/serve.py --lumi-demo` and visit the [local viewer](http://127.0.0.1:8765/twin/). Toggle a camera to see what it adds behind the cylinder, pick a 3D point, play the three frames, or drag the schematic gripper. The demo runs offline without hardware, Python packages, or a robot control connection.
+
+[![Two synthetic RGB-D views reconstructed into a colored tabletop point cloud and surface](twin/demo/preview.png)](twin/README.md)
+
+The original single-camera workbench is still available with `python3 twin/serve.py`. It supports live depth, object tracking and simulated MuJoCo grasp trials. [Local JAKA Lumi integration](twin/README.md#jaka-lumi-本地接入) uses separate, opt-in modes and requires local drivers and calibration.
 
 ## Practice across robots
 

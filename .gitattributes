@@ -1,3 +1,5 @@
 * text=auto
 sim.html -diff -text linguist-generated=true
 tools/models/*.xml linguist-generated=true
+
+twin/demo/index.html -diff -text linguist-generated=true

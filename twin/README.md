@@ -1,3 +1,146 @@
+# 双视角 RGB-D 数字孪生
+
+**[下载独立演示页](https://github.com/vegetabledogzy/robo-panda/raw/refs/heads/dev/digital-twin/twin/demo/index.html)** · [示例数据](demo/) · [实机接入](#jaka-lumi-本地接入) · [原单路仿真](#单台-rgb-d-相机与桌面数字孪生)
+
+将 [demo/index.html](demo/index.html) 保存到本地，用支持 WebGL 和 DecompressionStream 的新版 Chrome 或 Edge 打开。页面内已打包 Three.js、三帧重建结果和视图控件，可离线运行。页面禁用网络连接，不需要机械臂、相机、Python、GPU 计算环境或私有工程。
+
+![从两路模拟深度重建的桌面、方块、圆柱和红球，右侧为两个相机视角](demo/preview.png)
+
+也可以克隆此分支后启动只读演示服务器，访问 [本机演示页](http://127.0.0.1:8765/twin/)。
+
+```sh
+git clone -b dev/digital-twin https://github.com/vegetabledogzy/robo-panda.git
+cd robo-panda
+python3 twin/serve.py --lumi-demo
+```
+
+1. 点击右侧「腰部」缩略图关闭这一视角。首帧采样数从 48,520 变成 26,440。拖动旋转，观察圆柱背面和球体下方，再打开腰部视角比较覆盖范围。
+2. 勾选「共视点」显示两路都看到的区域。点击点云读取基座坐标。切换「表面」「点云」「相机视锥」或用滚轮缩放。两台相机都看不到的位置会保留缺口。
+3. 点击「播放」或拖动时间轴，红球的中心从约 (659, 30) 移到 (674, −121) mm。右侧标为真值的数值来自场景描述，测量结果来自图像。
+4. 选择「平移 XY」或「升降 Z」试拖示意夹爪。示意夹爪由简单几何体构成，未参加深度生成。这个页面不提供真机执行按钮。
+
+## 从像素到三维场景
+
+```mermaid
+flowchart LR
+  H[头部 RGB-D] --> P[相机内参和对齐深度]
+  W[腰部 RGB-D] --> P
+  P --> R[沿去畸变射线反投影]
+  R --> B[变换到同一基座坐标系]
+  B --> V[分视角彩色点云和表面]
+  B --> O[共视体素与点间距]
+  V --> T[Three.js 交互视图]
+  O --> T
+  S[可选的实机关节与外轴反馈] --> K[URDF 正运动学]
+  K --> T
+```
+
+- **输入**　每台相机提供配准后的彩色图、光轴深度、内参和光学坐标系到基座的刚性变换。模拟相机采用无畸变针孔投影。实机使用本机的活动内参、畸变和手眼标定。
+- **反投影**　全图每隔 3 像素取一个中心样本。预计算射线与工作空间的交点范围，丢弃无效和越界深度。仅在两侧邻点都与中心深度相符时平滑，避免跨越前后景。对归一化坐标 `(u, v)` 和光轴深度 `z`，得到 `p_base = R · [u·z, v·z, z] + t`，运算前统一长度单位。
+- **重建**　保留两套像素索引，按原始邻接关系构建三角网格。双路共视单独计算，避免某路采样更密就主导结果。首帧保留 1,811 个共视体素，体素内两路质心的间距中位数约 0.9 mm。该统计只覆盖通过门限的配对。
+- **展示与控制**　模拟数据和实拍共用 `lumi_twin.py` 的射线、深度过滤、坐标变换、共视融合及 `lumi.mjs` 的渲染逻辑。回放时浏览器从点和索引重建网格。硬件读写由独立的显式启动选项控制。点云点击、算法估算框和示意模型均不能直接下发动作。
+
+## 数据格式与复现
+
+| 文件 | 内容 |
+| --- | --- |
+| [scene.json](demo/scene.json) | 相机内参 K、光心 eye、瞄准点 look、物体尺寸、每帧球心。距离单位 mm |
+| `demo/01-head-rgb.jpg` 等 | 3 个时刻 × 2 个视角的 1280×800 彩色图 |
+| `demo/01-head-depth.png` 等 | 同名图像对应的单通道 16 位无符号 PNG。光轴 Z 单位 mm，0 表示无返回 |
+| [lumi_demo.py](lumi_demo.py) | 生成原始观测、读取图像重建并导出独立 HTML |
+| [demo/index.html](demo/index.html) | 预生成的交互式回放，含 [Three.js MIT 许可](../licenses/three-MIT.txt) |
+
+相机坐标轴依次为右、下、前。以基座 +Z 为上方，从 `look − eye` 和上方向构造正交基。生成器做射线与几何体的最近交点测试，加入毫米取整、少量确定性的深度扰动和缺失值。重建只从相机参数和图像恢复表面。桌高在模拟场景中取最密集水平切片附近的高度中位数。测试另用红色像素对应的三维点独立拟合球心，并核对改变物体标签不会改变重建。
+
+需要重新计算时，在 Linux 上使用 Python 3.10+、NumPy 和 OpenCV。以下命令在仓库根目录执行。仅重新打包时保留已有原始图像，修改虚拟场景后再使用 `--generate`。
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install numpy opencv-python-headless
+.venv/bin/python twin/lumi_demo.py --output .local/rebuilt.html
+.venv/bin/python -m unittest discover -s tests -p twin_demo.py
+# 重新生成六对原始图像并更新 demo/index.html
+.venv/bin/python twin/lumi_demo.py --generate
+```
+
+## JAKA Lumi 本地接入
+
+下面的模式需要本机已有的 `rua` 适配层、标定、录制或硬件，以及 JAKA sensors-v3 文件。仓库不包含现场图像、控制器配置和厂商机械臂网格。没有这些依赖时请使用上面的演示。裸命令 `python3 twin/serve.py` 仍进入原双臂仿真。
+
+| 用途 | 命令 |
+| --- | --- |
+| 用 10 帧实机快照回放，无需硬件 | `python3 twin/serve.py --lumi` |
+| 真机只读镜像，含头部和腰部相机 | `python3 twin/serve.py --lumi-live` |
+| 相机被占用，仅读取关节和外轴 | `python3 twin/serve.py --lumi-live --no-cameras` |
+| 导出独立离线页面，无需起服务 | `python3 twin/serve.py --lumi-export .local/Lumi.html` |
+
+前三种模式在 Chrome 打开 [本机 Lumi 页面](http://127.0.0.1:8765/twin/)。服务仅监听本机。Ctrl+C 结束服务。离线导出会嵌入模型、图像与关节数据，请留在本地。上述模式均没有上电、使能、运动、夹爪写入或清错入口。
+
+## 拖动和确认
+
+在回放、离线 HTML 或只读页面先试拖。选择「平移 XY」或「升降 Z」，视角会移到夹爪。左键拖橙色圆点或夹爪本体，青色半透明夹爪表示预览。松手后查看 SDK 基座下的位移和目标法兰位置，单位均为 mm。保持姿态和开度，每次限 30 mm，超限松手会取消。拖空白处仍可转动视角。夹爪开度未知时只能用法兰附近的固定件预览。
+
+真机点动是单独的启动模式，当前仅完成只读实机检查和模拟控制协议测试，尚未实机点动验收。限现场监护使用，先固定底盘、清空运动范围、确认空爪和实际开度，确保实体急停可用。退出占用同一设备的其他 Lumi 会话。仅在空爪完全打开时使用下面的命令，完全闭合时将 `open` 换为 `closed`。此参数记录目视初值，程序不驱动夹指。
+
+```sh
+python3 twin/serve.py --lumi-control --visual-grip open
+```
+
+- 仅打开终端打印的一次性本机地址，勿转发。服务复用 rua 的独占设备锁、双路相机和 `lumi.desk` 点动控制，使用 `rua/.venv-pear`。不会上电或使能。关闭页面会终止会话。
+- 松手后服务端检查工作区、固定禁入区和桌面余量。核对预览及现场后，8 秒内点击「确认真机执行」才会进入原控制器的逆解、实测起点复核和 20 mm/s 点动流程。确认只能用一次。每次只允许 XY 平移或 Z 升降，不调整手腕，不排队重试。
+- 执行期间保留两路实拍，三维姿态冻结到新回读到达。失焦、图像过期、连接中断会撤销待确认目标，执行期间触发原控制器的停止逻辑。「停止」或 Esc 请求停止并锁住本轮点动。紧急情况使用实体急停。软件没有全臂动态避障能力，点云和指垫估计均不能作为通行依据。
+
+## 双路重建和测速
+
+- 默认 `--lumi-backend auto`。有 NVIDIA 设备时在临时目录用 nvcc 编译并预热 5×5 对称邻域深度滤波，优先使用已安装的 g++-11。CUDA 启动失败自动使用 CPU，CPU 在工作区内按四对邻点做保边滤波。加 `--lumi-backend cuda` 可要求 CUDA 启动自检成功，`--lumi-backend cpu` 禁用 CUDA。运行时 GPU 失败会切回 CPU。实时重建超过 33 ms 时，接下来一秒临时跳过滤波和局部加密。页面显示处理方式、重建耗时和三维更新频率。
+- 全局点云每隔 3 像素取样。夹爪开度和位姿可用时，在估计指垫中心投影附近的 80×80 窗口补充半径 80 mm 内的原分辨率有效点，保留空洞。只读模式可以用 `--grip-estimate` 给定开度。SDK 点坐标按 0.1 mm 编码，该值表示量化间隔。共视体素和估算框只用全局采样。
+- 头部深度修正从本机 `lumi_handeye20_20261208_retake_01` 第 1–12 组中按原 0.7 px 门限选出 11 组。对每个姿态计算深度与 RGB 棋盘格参考平面的沿光轴偏差中位数，拟合一次函数。只在 413–709 mm 范围内使用，边界 20 mm 渐变到零。腰部无该修正。仅影响孪生可视化，不修改 rua 标定或真机指令。
+- 下列命令离线测量默认 10 组录像，预热后每组重复 10 次，统计正解、重建和 JSON 序列化的 P50 和 P95，不含采集、网络和显示。另用留出的第 13–16 组，在相同像素上比较到 RGB 参考平面的法向距离。这个误差包含参考平面估计的影响，无法据此判断绝对抓取精度。
+
+```sh
+/usr/bin/python3 -EB twin/lumi_bench.py --backend cpu
+/usr/bin/python3 -EB twin/lumi_bench.py --backend cuda
+```
+
+## 查看与测量
+
+- 选择「夹爪」跟随法兰近看连杆和连接件。切换「整机」「工作台」「俯视」「侧视」观察遮挡。拖动旋转、右键平移、滚轮缩放。录制快照按顺序等间隔播放，不反映原动作速度。
+- 点击头部或腰部图像开关单路图层。「点云」保留各自的有效采样。「表面」仅在相邻像素的三个坐标跨度均不超过 25 mm 时连三角形。仅显示 SDK 工作区内可见表面，不填补背面或遮挡。
+- 青绿色的「共视点」来自两路共同观测。在 10 mm 立方体素内分别计算两路质心，质心间距不超过 8 mm 时等权取平均。勾选后点击共视点读出该时刻的 SDK 基座坐标，单位 mm。未命中共视点时可点选单路点云。「点间距中位数」仅统计被保留的配对，不能当作绝对定位精度。估算框可能包含机械臂或多个物体。
+- 回放默认使用 `logs/lumi_v5_bowl_20261214_2046/live`。用 `--recording 路径` 指定另一个包含 `turn_*/geometry.json` 的目录或单个带 `geometry.json` 和 `snapshot/{head,waist}` 的目录。录制需有相同的活动内参、序列号、对齐深度和接收时间。
+
+### 一次本地离线测量
+
+同一台工作站使用系统 Python 和 RTX 4090，在 10 组本地双路录像上预热后各重复 10 次。表内精度为另外 4 组留出棋盘格数据相同像素到参考平面的法向 RMSE。录像和标定不随仓库分发，公开演示使用独立的合成场景。
+
+| 处理方式 | 后端 P50 / P95 | 头部 RMSE | 腰部 RMSE |
+| --- | --- | --- | --- |
+| 原始投影与整毫米编码 | 21.4 / 27.9 ms | 1.85 mm | 0.71 mm |
+| CPU 稀疏保边滤波和距离修正 | 13.4 / 20.5 ms | 0.63 mm | 0.59 mm |
+| CUDA 全分辨率滤波和距离修正 | 16.3 / 23.6 ms | 0.62 mm | 0.58 mm |
+
+这次测量中 CPU 路径耗时较短，CUDA 路径滤波覆盖更多像素。两种路径都只修正头部距离。相机采集、数据传输、SDK 和浏览器绘制均会影响实机更新频率。
+
+## 本机接口和模型
+
+- 在新目录第一次运行接入本机模型的 Lumi 模式时，执行 `python3 twin/fetch_f100.py` 获取[大象机器人官方 URDF](https://github.com/elephantrobotics/mycobot_ros2/blob/03e6f94e522c84ee8a07e8c08c0860b976169717/mycobot_description/urdf/mycobot_pro_450/mycobot_pro_450_force_gripper.urdf)和[连接件与夹爪网格](https://github.com/elephantrobotics/mycobot_ros2/tree/03e6f94e522c84ee8a07e8c08c0860b976169717/mycobot_description/urdf/mycobot_pro_450/collision_exact)。脚本校验 Git 对象哈希，仅使用其中 F100 的运动链与 8 个网格。厂商资源和本机标定不随代码提交。
+- 使用 `--rua` 和 `--urdf` 可以指定本地工程根目录和 `JAKA-Lumi-sensors-v3.urdf`。需要 NumPy 和 OpenCV。默认 Python 缺少依赖时自动尝试工作站的 `/usr/bin/python3 -E -B`。只读模式沿用 rua 的独占锁、`.cache/lumi/bridge` 的 read 角色及 READ 请求、外轴状态 GET 和 `lumi/camera_worker.py` 的 preview 请求。其他持有同一锁的程序会阻止启动会话。
+- 底盘固定，轮子不做里程计推算。整机外轴按升降 mm、腰部和头部角度 ° 转换。SDK 基座和 link_2 之间使用固定安装关系。sensors-v3 的 l_a5 与 SDK J5 方向相反。法兰误差比较 link_at 正解位置和零工具偏置下的 SDK 回读，不代表指尖或物体定位误差。
+- F100 安装变换和连杆角通过 2026-12-08 三组静止开度记录的局部 RGB-D 点云与厂商网格配准估算。开度 10、50、100 对应约 0.12、0.50、0.96 rad，区间内插值，低于 10 按 10 画。旋转向量和偏移见 `lumi_model.py`，尚未实测验证连接件安装位姿和夹爪 TCP。回放用历史命令。真机无开度回读时只显示固定件，可用 `--grip-estimate 50` 显示固定的手动估计。该值不写入设备，也不会随夹爪运动自动更新。
+- 只使用头、腰两台 Orbbec 的 1280×800 对齐 RGB-D。按 `lumi/config/calibration.json` 去畸变并转换到 SDK 基座，头部俯仰约 30°。只读模式下，外轴超出标定容差、外轴运动、两路接收相差超过 60 ms 或相机与 SDK 请求相差超过 150 ms 时停止叠加。两路没有硬件同步。控制器断连或反馈超过一秒后页面标出中断，保留上一帧。未标定的 D455 不参与。
+- 第一帧静态模型可在本机 `.local/Lumi.glb` 查看，采用 glTF 纵轴 Y、长度单位米。该文件只包含可视几何，不能用于碰撞放行或直接下发真机动作。
+
+## 离线测试
+
+```sh
+/usr/bin/python3 -E -B -m unittest discover -s tests -p twin_lumi.py
+/mnt/data/rua/.venv-pear/bin/python -EB -m unittest discover -s tests -p twin_control.py
+node tests/lumi.test.mjs
+node tests/twin.test.mjs
+```
+
+---
+
 # 单台 RGB-D 相机与桌面数字孪生
 
 在仓库根目录执行 `python3 twin/serve.py`，用支持 WebGL 的 Chrome 打开 [本机实验页](http://127.0.0.1:8765/twin/)。默认使用模拟帧，不需要安装相机 SDK。也可以从测评大厅的「数字孪生」进入。

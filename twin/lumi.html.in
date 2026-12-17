@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JAKA Lumi · 数字孪生</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m16 2 13 7v14l-13 7-13-7V9zM3 9l13 7 13-7M16 16v14"/><path d="m10 5.5 13 7v7"/></svg>robo-panda</div>
+  <h1>JAKA Lumi <span>数字孪生</span></h1>
+  <div id="mode">正在加载模型</div>
+  <button id="stop" hidden>停止 · Esc</button>
+</header>
+<main>
+  <section class="stage">
+    <canvas id="scene" aria-label="三维工作站。拖动旋转，右键平移，滚轮缩放"></canvas>
+    <nav id="angles"><button aria-pressed="true">整机</button><button>工作台</button><button>俯视</button><button>侧视</button><button>夹爪</button></nav>
+    <div class="layers">
+      <label><input type="checkbox" id="robot" checked><span id="robotLabel">机身</span></label>
+      <label><input type="checkbox" id="surface" checked>表面</label>
+      <label><input type="checkbox" id="cloud" checked>点云</label>
+      <label><input type="checkbox" id="shared" checked>共视点</label>
+      <label class="hardware"><input type="checkbox" id="boxes">估算框</label>
+      <label><input type="checkbox" id="frusta">相机视锥</label>
+      <label><input type="checkbox" id="axes">基座轴</label>
+    </div>
+    <div id="info" role="status">正在解压本地模型…</div>
+    <div class="hint">拖动旋转　右键平移　滚轮缩放　点击点云取坐标</div>
+    <div id="probe" hidden></div>
+    <div class="transport" id="playback" hidden>
+      <button id="play">播放</button>
+      <input id="timeline" type="range" value="0" min="0" aria-label="录制快照">
+      <output id="number"></output>
+    </div>
+  </section>
+  <aside>
+    <section class="jog">
+      <h2>夹爪拖动 <small id="authority">仅预览 · 单步 ≤ 30 mm</small></h2>
+      <div id="tools">
+        <button data-axis="view" aria-pressed="true">观察</button>
+        <button data-axis="xy" aria-pressed="false">平移 XY</button>
+        <button data-axis="z" aria-pressed="false">升降 Z</button>
+      </div>
+      <div id="target" hidden><div id="delta"></div><div id="goal"></div></div>
+      <div id="jogNote" role="status">选择平移或升降，查看夹爪近景</div>
+      <button id="confirm" hidden>确认真机执行</button>
+      <button id="cancel" hidden>取消预览</button>
+    </section>
+    <section>
+      <h2>双路 RGB-D <small id="skew"></small></h2>
+      <div class="cameras">
+        <button data-camera="head" aria-pressed="true"><img alt="头部 RGB"><span>头部</span></button>
+        <button data-camera="waist" aria-pressed="true"><img alt="腰部 RGB"><span>腰部</span></button>
+      </div>
+      <div class="row"><small>点击图像切换对应图层</small><span id="count"></span></div>
+      <div class="row hardware"><small>重建耗时</small><span id="quality">—</span></div>
+      <div class="row"><small id="bias"></small><small id="rate"></small></div>
+      <div class="row" title="两路在同一 10 mm 体素内的质心相距不超过 8 mm"><small>双路共视 · 点间距中位数</small><span id="agreement">—</span></div>
+    </section>
+    <section class="hardware">
+      <h2>法兰位置 <small>SDK 基座 · mm</small></h2>
+      <div id="xyz"></div>
+      <div class="row"><small>模型与 SDK 位置差</small><span id="error">—</span></div>
+      <div class="row"><small>桌面高度</small><span id="table">—</span></div>
+      <div class="row"><small>F100 开度估计</small><span id="grip">—</span></div>
+    </section>
+    <section class="hardware">
+      <h2>机械臂关节 <small>SDK · °</small></h2>
+      <div id="joints"></div>
+    </section>
+    <section class="hardware">
+      <h2>外部轴 <small>升降 / 腰部 / 头部</small></h2>
+      <div id="external"></div>
+    </section>
+    <section id="demoDetails" hidden>
+      <h2>重建对照 <small>基座坐标 · mm</small></h2>
+      <div class="row"><small>桌面高度 · 估计值</small><span id="demoHeight"></span></div>
+      <div class="row"><small>桌面高度 · 真值</small><span id="tableTruth"></span></div>
+      <div class="row"><small>红球中心 XY · 真值</small><span id="ball"></span></div>
+      <div class="row"><small>原始深度</small><span>1280 × 800 · 16 bit</span></div>
+    </section>
+    <footer id="source"></footer>
+  </aside>
+</main>
+<script type="application/json" id="data">/* DATA */</script>
+<script type="module">/* VIEWER */</script>
+</body>
+</html>

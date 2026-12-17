@@ -1,0 +1,20 @@
+{
+  "description": "Synthetic RGB-D capture, all scene lengths in mm. Optical axes right/down/forward. Depth is optical Z in mm, zero means invalid.",
+  "image_size": [1280, 800],
+  "cameras": {
+    "head":  {"eye": [350, -390, 480], "look": [500, 0, -255], "K": [[900,0,639.5],[0,900,399.5],[0,0,1]]},
+    "waist": {"eye": [1050, 260, 120], "look": [500, 0, -245], "K": [[765,0,639.5],[0,765,399.5],[0,0,1]]}
+  },
+  "table": {"center": [500,0,-300], "size": [560,440]},
+  "boxes": [
+    {"center": [350,-55], "size": [103,103,105], "rgb": [254,184,67]},
+    {"center": [520,-133], "size": [137,72,49], "rgb": [116,155,252]}
+  ],
+  "cylinder": {"center": [460,110], "radius": 61, "height": 148, "rgb": [48,208,181]},
+  "sphere": {"radius": 57, "rgb": [255,100,87]},
+  "frames": [
+    {"id":"01", "sphere_xy":[659,30]},
+    {"id":"02", "sphere_xy":[660,-40]},
+    {"id":"03", "sphere_xy":[674,-121]}
+  ]
+}

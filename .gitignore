@@ -8,3 +8,6 @@ __pycache__/
 *.log
 *.mp4
 *.h264
+
+# Local Orbbec worker logs may contain serial numbers and device paths.
+/Log/
