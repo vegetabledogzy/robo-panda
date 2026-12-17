@@ -1,10 +1,22 @@
-<p align="center">
-  <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh"><img src="../media/readme/overview.svg" width="100%" alt="robo-panda · Parallel GUI Agent Benchmark · 48 tasks · 28 templates · 1–16 workers"></a>
-</p>
+# robo-panda 中文指南
 
-# robo-panda 中文使用指南
+[观看短片 · 45 秒](https://vegetabledogzy.github.io/robo-panda/film/?play=1&lang=zh) · [全部 107 题](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&set=) · [在线盲测](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh) · [近期更新](UPDATES.md) · [English](../README.md)
 
-[English homepage](../README.md) · [English guide](README.md) · [在线盲测](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh) · [四路体验](https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=zh&workers=4) · [并行跑完整 48 题](#parallel) · [任务库](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh) · [引用](../CITATION.cff)
+[![机械臂抓起水壶倒水，点击观看短片](../film/pour.jpg)](https://vegetabledogzy.github.io/robo-panda/film/?play=1&lang=zh)
+
+*封面取自倒水演示第 7.59 秒，用 Blender 离线渲染。[实时操作](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=pour) · [同机位旧版光照](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=pour&look=classic) · [渲染方法](film/)*
+
+## 先试一次倒水
+
+在[练习页](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=pour)顶部选择机械臂和手型，抓起桌上的水壶，靠近目标杯，再转动手腕。切到侧视，观察水位并提前收腕。要求半杯时，水面约在可用高度的四成到六成之间就可以。要求倒满时可以留少量空间。还要等水流停止，并控制洒出的水量。[查看计分依据](../workshop/volume.mjs)
+
+练习中可以换手，切换后从本题初始布局重来。盲测在选题时确定设备，整组保持不变。右上角的「重置」保留设备和已经提交的成绩，报告会记录重置次数。
+
+[可选设备的全题库测评](../workshop/README.md#visual-1)支持按任务、场景或技能选题。点「复制给 Agent」后，在新会话里粘贴任务说明和链接。最后一题交卷后导出 CSV。下文介绍历史固定题组及扩展环境，请把它们的成绩分开汇报。
+
+## 固定题组与扩展环境
+
+[并行跑完整 48 题](#parallel) · [四路体验](https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=zh&workers=4) · [引用](../CITATION.cff)
 
 [**网页图解**](https://vegetabledogzy.github.io/robo-panda/tabletop/guide.html?lang=zh) · [日常桌面 6 题](https://vegetabledogzy.github.io/robo-panda/tabletop/?lang=zh&panel=xyz) · [本地和 Linux 测评、换机械臂、接入外部任务](../evaluation/README.zh-CN.md)
 

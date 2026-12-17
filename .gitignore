@@ -7,4 +7,5 @@ __pycache__/
 *.csv
 *.log
 *.mp4
+!film/robo-panda.mp4
 *.h264

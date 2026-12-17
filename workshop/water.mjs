@@ -1,6 +1,7 @@
+import {glassLight} from './daylight.mjs'
 import {depthFor,vessels} from './pour.mjs';
 // Rendering only. Volumes, hits, tool poses and spill still come from the task.
-export function liquid({T,s,renderer,scene,cam,tool,put,r,x,y}){
+export function liquid({T,s,renderer,scene,cam,tool,put,r,x,y,daylightOn}){
  const vec=(...a)=>new T.Vector3(...a), tau=Math.PI*2;
  const under=new T.WebGLRenderTarget(4,4,{depthBuffer:true}),viewport=new T.Vector2(),windowOrigin=new T.Vector2();
  const axis=vec(),center=vec(x,y,.009),clock={value:0},drive={value:0};
@@ -22,7 +23,7 @@ varying vec2 tex;
 float band(float x,float a,float w,float blur) {
  return 1.-smoothstep(w,w+blur,abs(x-a));
 }
-vec3 studio(vec3 r) {
+${daylightOn?glassLight():`vec3 studio(vec3 r) {
  float h=r.z;
  vec3 base=mix(vec3(.034,.053,.067),vec3(.57,.58,.55),smoothstep(-.32,.50,h));
  base=mix(base,vec3(.64,.43,.28),1.-smoothstep(-.43,-.24,h));
@@ -33,7 +34,7 @@ vec3 studio(vec3 r) {
  float key=band(r.x,-.55,.19,.08)*band(r.z,.72,.19,.09);
  float dark=band(r.y,.53,.115,.03)*smoothstep(-.58,-.17,h);
  return base*(1.-dark*.94)+vec3(1.,.966,.88)*(3.4*left+6.*strip+3.2*key)+vec3(.79,.93,1.)*(6.*right+7.*rail);
-}
+}`}
 void main() {
  vec3 v=normalize(axis), n=normalize(N);
  if(dot(n,v)<0.) n=-n;
@@ -50,6 +51,10 @@ void main() {
   vec3 back=texture2D(under,clamp(uv-ns*.018,.001,.999)).rgb;
   color=mix(back*vec3(.88,.97,.96),refl+.11*sky,.12+.65*f);
   alpha=.16+.52*f+min(.39,refl.g*.138);
+  ${daylightOn?`
+  // Broad reflections outline the wall without hiding the water level.
+  color+=.043*sky+vec3(.12,.14,.14)*band(abs(ns.x),.89,.022,.092);
+  alpha+=.10*abs(ns.x);`:''}
  } else if(kind<1.5){
   // Air/water boundary with Fresnel reflections from softboxes.
   vec3 b=texture2D(under,clamp(uv-ns*.062,.002,.998)).rgb;
@@ -88,7 +93,7 @@ void main() {
   color+=vec3(.045,.085,.094)*band(nv,.61,.092,.17);
   color=mix(color,refl,.039+.53*f);
   color*=.61+.39*smoothstep(.009,.017,P.z);
-  color+=.11*band(y,-.001,.00014,.0011);
+  ${daylightOn?'color+=vec3(.18,.21,.23)*band(y,-.001,.00028,.00148);':'color+=.11*band(y,-.001,.00014,.0011);'}
   float thin=sin(P.y*328.+P.z*103.+strength*sin(when*4.-P.z*107.))*.5+.5;
   float floorLight=1.-smoothstep(.007,.024,P.z);
   color+=vec3(.096,.15,.14)*floorLight*pow(thin,2.);
@@ -100,7 +105,13 @@ void main() {
  }else if(kind<5.5){
   vec3 b=texture2D(under,clamp(uv-ns*.029,.001,.998)).rgb;
   color=vec3(.023,.033,.034)+b*.41+min(refl,vec3(1.35))*(.17+.29*f)+.19*band(nv,.72,.05,.095);
-  alpha=.69;
+  ${daylightOn?`
+  // At screen resolution the rim covers just a few pixels. A broad glint
+  // avoids alternating hot and dark samples as the rim moves.
+  float edgeLight=.5+.5*cos(6.283185*tex.y+.7);
+  color=b*.37+vec3(.091,.115,.118)+.091*min(refl,vec3(1.1));
+  color+=vec3(.19,.21,.22)*(.5+.5*cos(12.56637*tex.x+.9))+.038*edgeLight;
+  alpha=.74;`:'alpha=.69;'}
  }else{
   vec2 local=tex*2.-1.;
   float phi=atan(local.y,local.x);
@@ -130,7 +141,7 @@ void main() {
  const ring=(a,w,h,k=5,order=19)=>{
   const m=obj(new T.TorusGeometry(a,w,16,144),k,order);m.position.set(x,y,h);group.add(m);return m
  };
- ring(r-.00025,.00092,.098);
+ ring(r-.00025,daylightOn?.00123:.00092,.098);
  ring(.86*r,.00126,.00615,5,4);
  ring(.86*r-.0012,.00075,.009,5,4);
  const floor=obj(new T.CircleGeometry(.86*r,128),0,3);floor.position.set(x,y,.0085);

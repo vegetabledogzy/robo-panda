@@ -15,6 +15,7 @@ function applyHardware(){
  }
 }
 if(en)for(const node of document.querySelectorAll('[data-en]'))node.textContent=node.dataset.en
+if($('projectFilm'))$('projectFilm').href='film/?play=1&lang='+(en?'en':'zh')
 $('introCopy').textContent=bi('让 Agent 看画面、用鼠标操作机械臂。从倒一杯水到给法兰点胶，'+all.length+' 个任务都可以盲测。','Give an agent a screen and a mouse to operate the arms. All '+all.length+' tasks support blind testing, from pouring water to sealing a flange.')
 $('browse').textContent=bi('按场景选题 →','Browse tasks →')
 $('tour').href='tabletop/guide.html?lang='+locale

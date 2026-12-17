@@ -6,6 +6,7 @@
 <p id="status">MuJoCo…</p><progress id="bar"></progress>
 <script type="module">
 import {prepareRig,readHardware,drawRobot} from './robots.mjs'
+import {windowLight,lightRig,daylight} from './daylight.mjs'
 import {workspace,adapt} from './surround.mjs'
 import * as hand from './hand.mjs'
 import {practicePack,practiceShell} from './runtime.mjs'
@@ -28,7 +29,7 @@ async function launch(){
   page.head.append(privacy)
  }
  const layoutSeed=window.frameElement?.dataset.layoutSeed
- const hooks={blind,layoutSeed,id,pack,hand,drawRobot,prepare:(mj,s)=>prepareRig(mj,s,readHardware(params)),surface:workspace(id),lean:params.get('agent')==='1'};let name=id;
+ const hooks={blind,daylightOn:daylight(blind),windowLight,lightRig,layoutSeed,id,pack,hand,drawRobot,prepare:(mj,s)=>prepareRig(mj,s,readHardware(params)),surface:workspace(id),lean:params.get('agent')==='1'};let name=id;
  if(id.startsWith('desk-')){
   Object.assign(hooks,await import('../extra/desk.mjs'),await import('./materials.js'),{attach:await (await import('../extra/scans.mjs')).loadScans()});
  }else if(id.startsWith('table-')){
@@ -48,6 +49,7 @@ async function launch(){
  .replace("mj=await engine.default();","mj=await engine.default({wasmBinary:pack.wasm});")
  .replace("modelSource=new TextDecoder().decode(pack['model.xml']);","modelSource=await host.prepare(mj,new TextDecoder().decode(pack['model.xml']));")
  .replace("armParts=parts.length;","host.drawRobot(T,m,scene,parts);armParts=parts.length;")
+ .replace('const env=new T.PMREMGenerator(renderer);','if(host.daylightOn)host.windowLight(T,room);const env=new T.PMREMGenerator(renderer);')
  .replace('if(armParts<100)','if(!armParts)');
  if(!entry.includes('main().catch(failed)'))throw Error('Simulator version');
  script.textContent=entry.replace(/const runQuery=.*?;/,()=> 'const runQuery='+JSON.stringify(query.toString())+';')
@@ -81,6 +83,7 @@ async function launch(){
    if(!finish)host.surface.attach(T,scene,d)
    finish??=room?room.decorate(T,scene,table):host.studio(T,scene,table,pantry,host.ceramics,host.surface.room);
    finish(items,m,parts,trial);host.attach?.(T,items,m,parts)
+   if(host.daylightOn)host.lightRig(T,scene,renderer)
   };
   $('nav').hidden=true;
   save=r=>{

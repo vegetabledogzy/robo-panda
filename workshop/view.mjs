@@ -1,3 +1,4 @@
+import {daylight,windowLight,lightRig,softReceiver,sleeve} from './daylight.mjs'
 import {vessels} from './pour.mjs'
 import {wristCamera} from './wrist.mjs'
 import {roomSet} from './room.mjs'
@@ -11,7 +12,8 @@ export function view(T,canvas,s,skin){
  const {m,d,id,task:t}=s,parts=[],listeners=[];
  const renderer=new T.WebGLRenderer({canvas,antialias:true});
  const lean=new URLSearchParams(location.search).get('agent')==='1'
- renderer.setPixelRatio(Math.min(devicePixelRatio,lean?1:1.25));
+ const daylightOn=daylight(s.blind)
+ renderer.setPixelRatio(Math.min(devicePixelRatio,lean?1:daylightOn?1.5:1.25));
  renderer.outputEncoding=T.sRGBEncoding;
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.69;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -21,6 +23,7 @@ export function view(T,canvas,s,skin){
  for(const [x,y,z,w,h,v] of [[1,-3,3,3,2,3],[-3,1,2,.9,4,4],[3,2,1,2,4,1.5],[0,0,4,3,3,2]]){
   let panel=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(v,v,v),side:T.DoubleSide}));panel.position.set(x,y,z);panel.lookAt(0,0,0);room.add(panel)
  }
+ if(daylightOn)windowLight(T,room)
  const env=new T.PMREMGenerator(renderer);const lighting=env.fromScene(room,.04);scene.environment=lighting.texture;env.dispose();
  room.children.forEach(o=>{o.geometry.dispose();o.material.dispose()})
  let light=new T.DirectionalLight(0xfff7ea,1.55);light.position.set(.9,-.6,2.6);light.castShadow=true;light.shadow.mapSize.set(1536,1536);Object.assign(light.shadow.camera,{left:-.76,right:.76,bottom:-.76,top:.76,near:.1,far:5});light.shadow.camera.updateProjectionMatrix();light.shadow.normalBias=.0006;light.shadow.bias=-.0001;scene.add(light);
@@ -125,11 +128,13 @@ export function view(T,canvas,s,skin){
    }
   }
   const surface=mat('#ffffff',industrial?.68:.59,industrial?.12:.02,{map})
-  if(['kitchen','home'].includes(t.room))wood(T,surface)
+  if(['kitchen','home'].includes(t.room))wood(T,surface,daylightOn)
   if(s.industry||s.card)benchFinish(T,surface)
+  if(daylightOn)softReceiver(T,surface,['kitchen','home'].includes(t.room))
   return surface
  }
- box(.035,0,-.028,1.14,1.73,.056,worktop())
+ const top=box(.035,0,-.028,1.14,1.73,.056,worktop())
+ if(daylightOn)top.castShadow=false
  for(const y of [-.243,.243])disk(-.315,y,.001,.099,.005,dark)
  if(t.room==='factory'){
   const holes=[]
@@ -214,8 +219,19 @@ export function view(T,canvas,s,skin){
   ring(x,y,.004,r+.0135,.00045,brass);
   const grip=mat('#274843',.59),steel=mat('#c3c7c4',.23,.82),h=vessels.gripZ
   // Keep the visible bridge and rubber sleeve aligned with the contact shapes.
-  box(0,0,h,.100,.028,.034,grip,tool)
-  box(0,0,h+.019,.100,.036,.006,grip,tool)
+  if(daylightOn){
+   grip.roughness=.44
+   put(sleeve(T,.100,.028,.034,.003),grip,0,0,h,tool)
+   put(sleeve(T,.100,.036,.006,.0024),grip,0,0,h+.019,tool)
+   for(const side of [-1,1]){
+    disk(.042*side,0,h+.02195,.0038,.0001,steel,tool)
+    box(.042*side,0,h+.022,.0048,.0008,.0001,dark,tool)
+   }
+   for(let i=-6;i<=6;i++)box(i*.005,0,h+.022,.001,.027,.0003,grip,tool)
+  }else{
+   box(0,0,h,.100,.028,.034,grip,tool)
+   box(0,0,h+.019,.100,.036,.006,grip,tool)
+  }
   for(const side of [-1,1]){
    const post=new T.LineCurve3(new T.Vector3(side*.037,0,.005),new T.Vector3(side*.046,0,h))
    put(new T.TubeGeometry(post,1,.004,16),steel,0,0,0,tool)
@@ -223,7 +239,7 @@ export function view(T,canvas,s,skin){
    for(let j=-5;j<=5;j++)box(.006*j,side*.014,h,.001,.0007,.023,rubber,tool)
   }
   ring(0,0,.005,.038,.0019,steel,tool)
-  waterPass=liquid({T,s,renderer,scene,cam,tool,put,r,x,y});
+  waterPass=liquid({T,s,renderer,scene,cam,tool,put,r,x,y,daylightOn});
   listeners.push(waterPass.update)
  }
 
@@ -288,6 +304,7 @@ export function view(T,canvas,s,skin){
  const kit={T,scene,renderer,cam,light,rim,put,box,ring,disk,plane,mat,sheet,rand,grain,metal,rubber,brass,dark,listeners}
  drawProps(kit,s)
  const settings=skin?.(kit)
+ if(daylightOn)lightRig(T,scene,renderer)
  if(lean)light.shadow.mapSize.set(768,768)
  let height=1,width=1,mode=0,alt=0,yaw=0;
  // A thin reticle on the receiving surface. Never draw through an opaque tool.

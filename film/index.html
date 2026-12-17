@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>robo-panda — A 45-second introduction</title>
+<meta name="description" content="Watch two simulated arms pack breakfast, pour water and fold cloth. Try the same tasks in your browser.">
+<meta property="og:title" content="robo-panda · A 45-second introduction">
+<meta property="og:image" content="https://vegetabledogzy.github.io/robo-panda/film/pour.jpg">
+<meta property="og:description" content="What can a computer-use agent do with a pair of robot arms?">
+<meta name="theme-color" content="#0e181c">
+<link rel="icon" href="../media/mark.svg">
+<style>
+:root{color-scheme:dark;--ink:#f8f8f4;--muted:#b8c4c3;--copper:#ff996b;background:#0e181c;color:var(--ink);font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:auto;width:min(1200px,92vw,143vh);padding-bottom:40px}
+a{color:inherit;text-decoration-color:#799293;text-underline-offset:4px}
+a:hover,.chapters button:hover{color:var(--copper)}
+a:focus-visible,button:focus-visible,video:focus-visible{outline:3px solid var(--copper);outline-offset:4px}
+header,nav,header a:first-child,.caption,.more{display:flex;align-items:center;gap:1.25rem}
+header{padding:1.15rem 0;justify-content:space-between}
+header a:first-child{font-weight:720;gap:9px;letter-spacing:-.045em;font-size:1.23rem;text-decoration:none}
+header img{width:28px}
+header nav{font-size:.9rem}
+nav a{text-decoration:none}
+header button{font:inherit;background:none;border:1px solid #486165;color:inherit;border-radius:5px;cursor:pointer;padding:3px 9px}
+h1,p,figure{margin:0}
+h1{font-size:clamp(1.12rem,2vw,1.5rem);font-weight:560;letter-spacing:-.03em}
+figure{position:relative;background:#0a1012;border-radius:9px}
+video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:9px;object-fit:contain}
+#play{position:absolute;inset:0;border:none;border-radius:9px;background:linear-gradient(0deg,#04151b77,transparent 35%);display:flex;align-items:flex-end;cursor:pointer;justify-content:flex-start;padding:3.3%}
+#play[hidden],#error[hidden]{display:none}
+#play span{display:flex;align-items:center;gap:.8em;font-size:clamp(.95rem,1.4vw,1.2rem);font-weight:600;padding:.72em 1.18em;background:var(--ink);color:#111e21;border-radius:4em}
+#play span::before{content:"";border:solid transparent;border-left-color:#17292c;border-width:.42em 0 .42em .67em}
+#play:hover span{background:var(--copper)}
+.caption{margin:1.1rem 0;justify-content:space-between}
+.caption a,.more,#caption{font-size:.88rem;color:var(--muted)}
+.chapters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2rem;list-style:none;padding:0;margin:1.35rem 0}
+.chapters button{color:var(--ink);display:block;width:100%;text-align:left;background:none;font:inherit;border:0;border-top:2px solid #46585b;padding:.62em 0 .32em;cursor:pointer}
+.chapters button[aria-current]{border-color:var(--copper)}
+time{font-size:.8rem;display:block;color:var(--copper);font-variant-numeric:tabular-nums;letter-spacing:.04em;margin-bottom:.28rem}
+.chapters a{color:var(--muted);font-size:.83rem}
+.more{border-top:1px solid #304348;padding-top:1.25rem;flex-wrap:wrap}
+#caption{max-width:70ch}
+#error{color:#ffb995}
+@media(max-width:720px){body{width:93vw}.chapters{grid-template-columns:repeat(2,1fr);gap:.8rem}header nav{gap:.9rem}.more{gap:.9rem}.caption{align-items:baseline}.caption a{white-space:nowrap}#play{padding:5%}#play span{font-size:.85rem}}
+</style>
+</head>
+<body>
+<header>
+ <a id="home" href="../?lang=en"><img src="../media/mark.svg" alt="">robo-panda</a>
+ <nav><a id="tasks" href="../tasks.html?lang=en">Task library</a><a href="https://github.com/vegetabledogzy/robo-panda">GitHub</a><button id="lang" type="button">中文</button></nav>
+</header>
+<main>
+<figure>
+ <video id="movie" width="1600" height="900" controls playsinline preload="metadata" poster="pour.jpg" src="robo-panda.mp4" aria-labelledby="title">
+  <track kind="captions" label="English" srclang="en" src="en.vtt">
+  <track kind="captions" label="简体中文" srclang="zh" src="zh.vtt">
+ </video>
+ <button type="button" id="play" hidden><span id="start">Play film · 0:45</span></button>
+</figure>
+<p role="status" hidden id="error"></p>
+<div class="caption"><h1 id="title">Robotic manipulation through a browser</h1><a href="robo-panda.mp4" download id="download">MP4 ↓</a></div>
+<p id="caption">Practice footage and renders from simulation. Select a time to replay a scene, or follow the link below it to try the task.</p>
+<ol class="chapters">
+<li><button data-t="0"><time>00:00</time><span>Pick and place</span></button><a href="../workshop/?lang=en&amp;ids=breakfast">Pack breakfast ↗</a></li>
+<li><button data-t="14.5"><time>00:14.5</time><span>Pour water</span></button><a href="../workshop/?lang=en&amp;ids=pour&amp;robot=ur5e&amp;hand=dex3">Try a three-finger hand ↗</a></li>
+<li><button data-t="19"><time>00:19</time><span>Wipe, fold and trace</span></button><a href="../workshop/?lang=en&amp;ids=wipe,fold,ink">Try three tasks ↗</a></li>
+<li><button data-t="37"><time>00:37</time><span>Set down the cup</span></button><a href="../workshop/?lang=en&amp;ids=place-setting">Set the table ↗</a></li>
+</ol>
+<div class="more"><a id="replays" href="../bench.html?lang=en#watch">Full practice recordings</a><a id="protocol" href="https://github.com/vegetabledogzy/robo-panda/tree/main/workshop#visual-1">Evaluation protocol</a><a id="credits" href="https://github.com/vegetabledogzy/robo-panda/tree/main/docs/film">How the cover was rendered</a></div>
+</main>
+<script>
+const el=id=>document.getElementById(id),video=el('movie'),play=el('play'),lang=el('lang')
+const qs=new URL(location.href),zh=qs.searchParams.get('lang')==='zh'
+const chapters=[...document.querySelectorAll('.chapters button')]
+if(zh){
+ document.documentElement.lang='zh-CN'
+ document.title='robo-panda · 45 秒项目短片'
+ for(const [id,t] of Object.entries({tasks:'任务库',lang:'English',start:'播放短片 · 0:45',title:'在浏览器里操作机械臂',caption:'短片包含仿真练习录像和离线渲染。点时间可回看片段，点下方链接可亲自操作。',replays:'完整练习录像',protocol:'测评协议',credits:'封面渲染方法'}))el(id).textContent=t
+ chapters.forEach((b,i)=>{
+  b.querySelector('span').textContent=['抓取与摆放','倒水','擦拭、折布与描线','放下瓷杯'][i]
+  b.nextElementSibling.textContent=['摆放早餐 ↗','换三指灵巧手试试 ↗','练习这三题 ↗','摆放餐具 ↗'][i]
+ })
+ for(const a of document.querySelectorAll('a[href*="lang=en"]'))a.href=a.href.replace('lang=en','lang=zh')
+}
+lang.onclick=()=>{qs.searchParams.set('lang',zh?'en':'zh');qs.searchParams.delete('play');location.assign(qs)}
+function fail(){
+ el('error').textContent=zh?'播放失败，请使用下方 MP4 链接。':'Unable to play here. Open the MP4 below.'
+ el('error').hidden=false;play.hidden=true;video.controls=true
+}
+let seekSource,request=0
+async function start(t){
+ const id=++request
+ if(video.error)return fail()
+ if(t>0){
+  // Some static servers cannot serve byte ranges. For a chapter jump
+  // on those hosts, use a single seekable local copy of the short film.
+  const ranges=video.seekable
+  if(!ranges.length||ranges.end(ranges.length-1)<t){
+   try{
+    seekSource??=fetch('robo-panda.mp4').then(r=>{
+     if(!r.ok)throw Error('Unavailable')
+     return r.blob()
+    }).then(b=>URL.createObjectURL(b))
+    const url=await seekSource
+    if(id!==request)return
+    if(video.src!==url)video.src=url
+   }catch{seekSource=null}
+  }
+ }
+ if(t!=null){
+  if(video.readyState>=1)video.currentTime=t
+  else video.addEventListener('loadedmetadata',()=>{if(id===request)video.currentTime=t},{once:true})
+ }
+ video.controls=true;play.hidden=true
+ video.play().catch(e=>{
+  if(id!==request)return
+  if(e.name==='NotAllowedError'){video.controls=false;play.hidden=false}
+  else if(e.name!=='AbortError')fail()
+ })
+}
+video.addEventListener('error',fail)
+video.addEventListener('play',()=>{play.hidden=true;video.controls=true})
+video.addEventListener('timeupdate',()=>{
+ const active=chapters.filter(b=>+b.dataset.t<=video.currentTime+.01).pop()
+ chapters.forEach(b=>{if(b===active)b.setAttribute('aria-current','time');else b.removeAttribute('aria-current')})
+})
+play.onclick=()=>start()
+chapters.forEach(b=>b.onclick=()=>start(+b.dataset.t))
+if(video.error)fail()
+else if(qs.searchParams.get('play')==='1')start()
+else{play.hidden=false;video.controls=false}
+</script>
+</body>
+</html>

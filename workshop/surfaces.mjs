@@ -79,7 +79,7 @@ export function benchFinish(T,material){
   material.normalScale.set(.38,.38)
  }).catch(e=>console.warn('Using fallback metal',e))
 }
-export function wood(T,material){
+export function wood(T,material,daylightOn=false){
  if(typeof Image==='undefined')return
  const live=protect(material)
  maps(T,'oak').then(set=>{
@@ -88,6 +88,11 @@ export function wood(T,material){
   Object.assign(material,set,{roughness:.92,metalness:0,envMapIntensity:.47,needsUpdate:true})
   material.normalScale.set(.29,.29)
   // Satin finish softens the high-frequency grain in the work area.
+  if(daylightOn){
+   material.normalScale.set(.30,.30)
+   material.roughness=.83;material.envMapIntensity=.57
+   return
+  }
   material.onBeforeCompile=shader=>{
    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
     '#include <map_fragment>\n diffuseColor.rgb = diffuseColor.rgb * vec3(.67,.89,1.02) + vec3(.052,.042,.032);')

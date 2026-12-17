@@ -19,10 +19,10 @@ try{
  const requests=[]
  page.on('request',r=>requests.push(new URL(r.url()).pathname))
  await page.route('**/*',localAssets())
- const open=async id=>{
+ const open=async (id,look='')=>{
   const start=Date.now()
   requests.length=0
-  await page.goto('http://robo-panda.localhost/workshop/index.html?lang=en&ids='+id)
+  await page.goto('http://robo-panda.localhost/workshop/index.html?lang=en&ids='+id+look)
   await page.locator('#field canvas').waitFor()
   console.log('Controls visible',id,Date.now()-start,'ms')
   await page.waitForLoadState('networkidle')
@@ -54,6 +54,11 @@ try{
    }).map(node=>node.textContent))
   assert.deepEqual(bad,[])
  }
+ // Keep the same viewport, task, rig and initial camera for lighting review.
+ // Keep these screenshots out of the agent's observation and the score.
+ await open('pour','&look=classic')
+ await page.locator('#pourState').filter({hasText:'Pitcher on the table'}).waitFor()
+ await shot('pour-classic')
  await open('pour')
  await page.locator('#pourState').filter({hasText:'Pitcher on the table'}).waitFor()
  assert.deepEqual(await page.locator('.hc-jogs button:disabled,.hc-grip button:disabled,.hands input:disabled').allTextContents(),[])

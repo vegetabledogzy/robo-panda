@@ -1,4 +1,4 @@
-# robo-panda · 练习题组
+# robo-panda · Workshop
 
 [项目主页](https://vegetabledogzy.github.io/robo-panda/?lang=zh)　[工业三题](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=vise-clamp,valve-turn,spring-test)　[11 个实际操作](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&set=field)　[全部 107 题](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&set=)
 
@@ -135,6 +135,20 @@ After rebuilding the standalone app, run `node workshop/build-runtime.mjs` to re
 
 只想离线试用时，运行 `npm run build:desktop`，双击 `.local/counter-serve/robo-panda-dev.html`。这个单文件含 42 道连续操作和 7 道工位题，另有一个不计入题库的试件，默认打开这项测试。完整题库、题组链接和成绩导出在上面的本地服务中。
 
+<a id="visual-1"></a>
+
+### Visual-1
+
+Run a browser-based evaluation on a selection from the [107-task library](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=). Choose the robot and hand before launching. Each task opens in a fresh browser context. The agent sees the goal, images and controls. The host retains the scene state and final score.
+
+1. Use Node.js 22 or newer and run `npm ci --ignore-scripts` in the repository root. Run `npm run bench:workshop -- --plan --lang en` to inspect the default selection. Add `--ids pour,refill`, `--set field` or `--skill fluid` to narrow it down.
+2. Provide a Chrome installation and a `PANDA_AGENT` HTTP endpoint. Each POST contains `session`, `frame`, `width`, `height` and `png` (base64). Keep a separate history per session. Reply with a single [action](../agent/actions.mjs). The [runner](evaluate.mjs) enforces 300 seconds and 500 actions per trial.
+3. Keep the JSON and CSV from `.local/workshop/<run>/`. Report the selection and revision alongside the language, hardware, number of workers, pass count, total scheduled and resets. Timeouts and model errors count as failures. Investigate host errors before comparing runs.
+
+In a blind test, **Reset** returns to the current layout and records another reset. The agent cannot switch equipment mid-trial. Use [the pinned core runner](../docs/PARALLEL.md#english) to compare with historical fixed-set results. The two protocols have separate scores.
+
+**Practice rendering.** Compare [daylight](https://vegetabledogzy.github.io/robo-panda/workshop/?ids=pour&lang=en) with [classic](https://vegetabledogzy.github.io/robo-panda/workshop/?ids=pour&lang=en&look=classic). The blind and screenshot routes keep the baseline lighting. See the [capture and comparison procedure](../docs/film/).
+
 ### 并行测评
 
 Node 22 及以上可先列出任务。这一步不会打开 Chrome，也不会请求模型。
@@ -151,9 +165,9 @@ npm run bench:workshop -- --plan --set field --workers 2
 PANDA_AGENT=http://127.0.0.1:9000/act npm run bench:workshop -- --set field --lang en --workers 2
 ```
 
-按场景和动作选题可把 `--ids ...` 换成 `--room kitchen` 或 `--skill flex`。默认只用一个并发槽位，未筛选时跑全部七个操作工位。一个 Chrome 进程按需建立隔离的浏览器上下文，评测主机共享只读资源缓存，每题独立仿真。每次 POST 只发送 `session`、`frame`、`width`、`height` 和 base64 格式的 `png`。返回 [click、drag、wait 或 done](../agent/actions.mjs)。每题限 300 秒和 500 次动作。超时、无效动作和模型错误会留在报告中。若有主机错误，请排查后重跑。
+按场景和动作选题可把 `--ids ...` 换成 `--room kitchen` 或 `--skill flex`。默认只用一个并发槽位，未筛选时覆盖完整题库。一个 Chrome 进程按需建立隔离的浏览器上下文，评测主机共享只读资源缓存，每题独立仿真。每次 POST 只发送 `session`、`frame`、`width`、`height` 和 base64 格式的 `png`。返回 [click、drag、wait 或 done](../agent/actions.mjs)。每题限 300 秒和 500 次动作。超时、无效动作和模型错误会留在报告中。若有主机错误，请排查后重跑。
 
-结果保存在 `.local/workshop/<运行编号>/` 下的 `results.json` 和 `results.csv`。这是固定布局练习，不能合并到 48 题正式盲测。运行 `npm run test:workshop` 可在无浏览器、无模型的环境下复查布局、控制、物理、场景构建、任务队列和汇报。
+结果保存在 `.local/workshop/<运行编号>/` 下的 `results.json` 和 `results.csv`。这里使用 `visual-1` 协议，成绩与旧版固定 48 题基准分开汇报。运行 `npm run test:workshop` 可在无浏览器、无模型的环境下复查布局、控制、物理、场景构建、任务队列和汇报。
 
 ## 物理和扩展
 

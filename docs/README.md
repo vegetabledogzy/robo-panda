@@ -1,10 +1,14 @@
-<p align="center">
-  <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en"><img src="../media/readme/overview.svg" width="100%" alt="robo-panda · Parallel GUI Agent Benchmark · 48 tasks · 28 templates · 1–16 workers"></a>
-</p>
-
 # robo-panda user guide
 
-[Project home](../README.md) · [简体中文](README.zh-CN.md) · [Try a blind task](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&blind=1&n=1&by=agent) · [Open four scenes](https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=en&workers=4) · [Run all 48 tasks](#parallel) · [Task catalog](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en) · [Cite](../CITATION.cff)
+[Project home](../README.md) · [Film · 0:45](https://vegetabledogzy.github.io/robo-panda/film/?play=1) · [107 tasks](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=) · [Visual-1 protocol](../workshop/README.md#visual-1) · [Updates](UPDATES.md) · [简体中文](README.zh-CN.md)
+
+For configurable blind trials, choose the arm, hand and tasks in the [library](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=). Practice allows hardware changes. In a blind trial the hardware stays fixed and Reset restores the current layout. Download the CSV after the final submission.
+
+## Pinned core and additional environments
+
+The following guide covers the earlier fixed set and its own parallel runner. Keep these results separate from Visual-1.
+
+[Try a core task](https://vegetabledogzy.github.io/robo-panda/sim.html?lang=en&blind=1&n=1&by=agent) · [Open four scenes](https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=en&workers=4) · [Run all 48 tasks](#parallel) · [Cite](../CITATION.cff)
 
 [**Illustrated walkthrough**](https://vegetabledogzy.github.io/robo-panda/tabletop/guide.html?lang=en) · [Six Tabletop goals](https://vegetabledogzy.github.io/robo-panda/tabletop/?lang=en&panel=xyz) · [Local and Linux evaluation, multiple arms and external tasks](../evaluation/README.md)
 

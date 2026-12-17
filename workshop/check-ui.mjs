@@ -17,6 +17,7 @@ import {openTask} from './controls.mjs'
 import {adapt} from './surround.mjs'
 import {unpack,assemblyGeometry} from './surfaces.mjs'
 import {gunzipSync} from 'node:zlib'
+import {daylight,windowLight,glassLight,softReceiver,lightRig,sleeve} from './daylight.mjs'
 import {view} from './view.mjs'
 import {wristCamera,wristLayout} from './wrist.mjs'
 
@@ -180,6 +181,40 @@ const T={...lib,WebGLRenderer:Renderer,PMREMGenerator:class{
  fromScene(){return {texture:new T.Texture(),dispose(){}}}
  dispose(){}
 }}
+// Lighting changes are opt-in by context. Agent renders and blind sessions
+// always keep the baseline, even with an explicit look in the URL.
+{
+ assert.ok(daylight(false,'?ids=pour'))
+ for(const [blind,search] of [[true,''],[true,'?look=daylight'],[false,'?agent=1'],[false,'?look=classic']]){
+  assert.equal(daylight(blind,search),false)
+ }
+ const room=new T.Scene()
+ windowLight(T,room)
+ assert.equal(room.children.length,6)
+ assert.equal(glassLight().match(/panel\(r,/g).length,room.children.length)
+ const key=new T.DirectionalLight(),rim=new T.DirectionalLight(),renderer={}
+ key.castShadow=true
+ room.add(key,rim)
+ lightRig(T,room,renderer)
+ assert.ok(key.color.r>key.color.b&&rim.color.b>rim.color.r)
+ assert.ok(renderer.toneMappingExposure>0)
+ const cap=sleeve(T,.100,.036,.006,.0024)
+ cap.computeBoundingBox()
+ const extents=cap.boundingBox.getSize(new T.Vector3())
+ assert.ok(extents.distanceTo(new T.Vector3(.100,.036,.006))<1e-7)
+ cap.dispose()
+ const original=T.ShaderChunk.shadowmap_pars_fragment
+ for(const oak of [false,true]){
+  const material=new T.MeshStandardMaterial()
+  const shader={fragmentShader:'#include <map_fragment>\n#include <shadowmap_pars_fragment>'}
+  softReceiver(T,material,oak)
+  material.onBeforeCompile(shader,renderer)
+  assert.ok(shader.fragmentShader.includes('blockers'))
+  assert.equal(shader.fragmentShader.includes('diffuseColor.rgb = diffuseColor.rgb'),oak)
+  assert.equal(T.ShaderChunk.shadowmap_pars_fragment,original)
+  material.dispose()
+ }
+}
 // Simulated wrist is driven exclusively by the measured pose. A stale
 // controller goal cannot change the view. Check both drag axes after yaw.
 for(const side of [0,1])for(const a of [0,.4,-1.1]){
