@@ -1,0 +1,243 @@
+{
+  "frames": 40,
+  "duration_s": 4.500134,
+  "file_pattern": "%03d.json.gz",
+  "recording": "Original read-only viewer snapshots, not full-resolution sensor RGB/Z16 streams. Use views for camera data.",
+  "timing": {
+    "imageSample": "earliest host receive time, monotonic seconds",
+    "threeSkew": "three-view arrival span, ms",
+    "hardware_synced": false
+  },
+  "encoding": {
+    "path": "views.<camera>",
+    "jpg": "base64 JPEG preview",
+    "rgb": "base64 uint8 RGB, shape (N,3)",
+    "xyz": "base64 little-endian int16 XYZ in SDK base, shape (N,3). Multiply by unitMm for mm. Filtered, workspace-limited samples.",
+    "pixels": "base64 little-endian uint32, shape (N,). Full-resolution color pixel (u,v) = (3*(i % width), 3*(i // width)). Missing indices are unobserved.",
+    "unitMm": 0.1
+  },
+  "calibration": {
+    "K": "native color pixels",
+    "T_sdkBase_rgbOptical_m": "row-major 4x4, optical to SDK base, translation in metres",
+    "optical_axes": "right, down, forward",
+    "depth": "To recover optical Z in mm, let R,t be the camera transform and compute ((xyz_mm - 1000*t) @ R)[:,2]."
+  },
+  "cameras": {
+    "head": {
+      "camera": "Orbbec",
+      "color_size_wh": [
+        1280,
+        800
+      ],
+      "K": [
+        [
+          608.9547729492188,
+          0.0,
+          642.494873046875
+        ],
+        [
+          0.0,
+          608.9865112304688,
+          390.3819580078125
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion_model": "OpenCV rational",
+      "coeffs": [
+        -1.1115171909332275,
+        0.6315284371376038,
+        0.00026994955260306597,
+        0.0002337111218366772,
+        -0.12425605207681656,
+        -1.0928715467453003,
+        0.605972945690155,
+        -0.11457525938749313
+      ],
+      "T_sdkBase_rgbOptical_m": [
+        [
+          -0.010687334932893342,
+          -0.5038412346167276,
+          0.8637301610873158,
+          0.08816931788233665
+        ],
+        [
+          -0.999808315735495,
+          0.01955511548515676,
+          -0.0009639732955422503,
+          0.09543080712716911
+        ],
+        [
+          -0.016404653552711694,
+          -0.8635748999121349,
+          -0.5039536482490851,
+          0.35408210005811575
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "grid_size_wh": [
+        427,
+        267
+      ],
+      "jpeg_size_wh": [
+        512,
+        320
+      ]
+    },
+    "waist": {
+      "camera": "Orbbec",
+      "color_size_wh": [
+        1280,
+        800
+      ],
+      "K": [
+        [
+          609.3991088867188,
+          0.0,
+          643.9501953125
+        ],
+        [
+          0.0,
+          609.0670166015625,
+          398.501220703125
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion_model": "OpenCV rational",
+      "coeffs": [
+        -1.1242196559906006,
+        0.6109915375709534,
+        0.0009745562565512955,
+        -4.359062222647481e-05,
+        -0.09960467368364334,
+        -1.1056948900222778,
+        0.5851891040802002,
+        -0.08968871086835861
+      ],
+      "T_sdkBase_rgbOptical_m": [
+        [
+          0.002083745756829909,
+          -0.006807586255554943,
+          0.9999746570653627,
+          0.013467148752161637
+        ],
+        [
+          -0.9998303620286777,
+          0.01828584719319909,
+          0.0022079307118960737,
+          0.22048661617082688
+        ],
+        [
+          -0.018300414454936395,
+          -0.9998096241594195,
+          -0.006768328373933846,
+          -0.03517155424889573
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "grid_size_wh": [
+        427,
+        267
+      ],
+      "jpeg_size_wh": [
+        512,
+        320
+      ],
+      "optional_visual_translation_mm": [
+        -5.459563944554532,
+        5.333104274538563,
+        -0.620107444120606
+      ],
+      "optional_visual_translation_applied_to_stored_xyz": false
+    },
+    "d455": {
+      "camera": "RealSense D455",
+      "color_size_wh": [
+        1280,
+        720
+      ],
+      "K": [
+        [
+          642.680358887,
+          0.0,
+          647.882568359
+        ],
+        [
+          0.0,
+          641.775085449,
+          372.963012695
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion_model": "Inverse Brown Conrady",
+      "coeffs": [
+        -0.0569466874003,
+        0.0659124106169,
+        -0.000540473323781,
+        0.00127587176394,
+        -0.0213608965278
+      ],
+      "T_sdkBase_rgbOptical_m": [
+        [
+          0.39969567431606307,
+          0.3832603965278586,
+          -0.8326793118520095,
+          0.999735704444366
+        ],
+        [
+          0.9134716344841056,
+          -0.24209429989584821,
+          0.32704727938155315,
+          -0.1948876031143441
+        ],
+        [
+          -0.07624264506143764,
+          -0.8913483148641993,
+          -0.44686154529427563,
+          0.00413967865736542
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "grid_size_wh": [
+        427,
+        240
+      ],
+      "jpeg_size_wh": [
+        512,
+        288
+      ],
+      "calibration_depth_scale_m": 0.0010000000475,
+      "note": "K is the reference calibration. The SDK stream may scale fx and fy slightly. The external camera drifted after calibration. For offline analysis only.",
+      "estimated_stream_fx_fy_px_from_xyz": [
+        641.6297,
+        640.7259
+      ]
+    }
+  }
+}
