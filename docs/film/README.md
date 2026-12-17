@@ -13,7 +13,7 @@ Run these commands from the repository root with Node.js 22+ and Blender 5.3 on 
 ```sh
 node docs/film/capture.mjs
 blender -b -t 5 --factory-startup --python-exit-code 1 \
-  -P docs/film/studio.py -- 1800 48
+  -P docs/film/studio.py -- 1800 24
 ```
 
 1. [capture.mjs](capture.mjs) runs the scripted demonstration with the parallel gripper on a Panda. It stops on the first sample with at least 35 mL in the glass. This threshold selects a frame for the photograph. The [task judge](../../workshop/volume.mjs) has its own criteria.

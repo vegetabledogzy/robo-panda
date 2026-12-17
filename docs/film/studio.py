@@ -11,7 +11,7 @@ cache = base / ".local/film"
 data = json.loads((cache / "scene.json").read_text())
 buf = (cache / "scene.bin").read_bytes()
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-width, samples = map(int, args or [1800, 48])
+width, samples = map(int, args or [1800, 24])
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.render.engine = "CYCLES"
@@ -110,7 +110,9 @@ def add(s):
     else:
         c=s['color']
         if s['physical'] and max(c)>.55:c=[.77,.79,.795]
-        if s['texture']:c=[.1,.18,.17]
+        if s['texture']:c=[.17,.118,.092]
+        # Legacy snapshot of the two pitcher handle pieces, now graphite.
+        if np.allclose(c,[.02028856,.06480327,.05612849]):c=[.046,.042,.039]
         m=finish(name,c,s['rough'] or .35,s['metal'] or 0.,.36 if s['physical'] else .12)
     mesh=bpy.data.meshes.new(name)
     mesh.from_pydata(v.tolist(),[],f.tolist())
@@ -145,7 +147,7 @@ def box(name,pos,scale,color):
     if name=='Reflector':ob.visible_camera=False
     ob.scale=scale
     ob.data.materials.append(finish(name,color,.84))
-box('Backdrop',(-1,0,.2),(.004,3.,2.),(.018,.053,.061))
+box('Backdrop',(-1,0,.2),(.004,3.,2.),(.082,.064,.055))
 box('Reflector',(-.65,-.32,.23),(.035,.165,.6),(.94,.97,1.0))
 box('Flag',(.30,.84,.39),(.17,.018,.32),(.028,.033,.034))
 box('Bounce',(.2,-.82,.24),(.27,.03,.28),(.8,.77,.73))
