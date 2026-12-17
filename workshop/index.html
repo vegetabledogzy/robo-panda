@@ -4,18 +4,29 @@
 <title>robo-panda</title>
 <link rel="icon" href="../media/mark.svg"><link rel="stylesheet" href="../src/web.css?v=ember"><link rel="stylesheet" href="run.css?rev=f5827a"><link rel="stylesheet" href="hand.css?v=ember">
 
+<link rel="preload" as="script" href="../src/lang.js">
+<link rel="preload" as="script" href="../src/catalog.js">
+<link rel="preload" as="script" href="../src/task-en.js">
+<link rel="modulepreload" href="./run.mjs?rev=b3c8df4">
 <link rel="modulepreload" href="./runtime.mjs">
-<link rel="modulepreload" href="./run.mjs?rev=f5827a">
+<link rel="modulepreload" href="./blind.mjs">
+<link rel="modulepreload" href="./feedback.mjs">
+<link rel="modulepreload" href="./robots.mjs">
+<link rel="modulepreload" href="./library.mjs">
+<link rel="modulepreload" href="./tasks.mjs">
+<link rel="modulepreload" href="./challenges.mjs">
+<link rel="modulepreload" href="./volume.mjs">
+<link rel="modulepreload" href="./pour.mjs">
+<link rel="modulepreload" href="./industry.mjs">
+<link rel="modulepreload" href="./station.mjs">
+<link rel="modulepreload" href="./props.mjs">
 <link rel="modulepreload" href="./controls.mjs">
 <link rel="modulepreload" href="./view.mjs">
 <link rel="modulepreload" href="./surfaces.mjs">
 <link rel="modulepreload" href="./water.mjs">
-<link rel="modulepreload" href="./library.mjs">
-<link rel="modulepreload" href="./tasks.mjs">
-<link rel="modulepreload" href="./robots.mjs">
-<link rel="modulepreload" href="./industry.mjs">
-<link rel="modulepreload" href="./station.mjs">
-<link rel="modulepreload" href="./volume.mjs">
+<link rel="modulepreload" href="./instruments.mjs">
+<link rel="modulepreload" href="./fixtures.mjs">
+<link rel="modulepreload" href="./instrument-panel.mjs">
 <link rel="preload" href="./start-31912137-0.bin" as="fetch" crossorigin fetchpriority="high">
 <link rel="preload" href="./start-31912137-1.bin" as="fetch" crossorigin fetchpriority="high">
 <link rel="preload" href="./start-31912137-2.bin" as="fetch" crossorigin fetchpriority="high">
@@ -26,7 +37,33 @@
  <div class="row"><a id="back" href="../tasks.html">← 任务库</a><b id="where"></b><span id="last" role="status"></span></div>
  <div id="equipment"></div><div class="row"><button id="retry"></button><button id="skip"></button><button id="report"></button></div>
 </div>
-<main id="stage" class="empty"><progress aria-label="Loading"></progress></main>
+<main id="stage" class="empty">
+ <div id="startup">
+  <p role="status">正在加载控制面板…</p>
+  <progress aria-label="Loading"></progress>
+  <div hidden><p></p><button class="btn"></button></div>
+ </div>
+</main>
+<script>
+ // This UI must work even when the module graph never arrives.
+ {
+  const start=document.getElementById('startup'),hint=start.lastElementChild
+  const english=new URLSearchParams(location.search).get('lang')==='en'
+  if(english)start.firstElementChild.textContent='Loading controls…'
+  hint.firstElementChild.textContent=english?'The connection is slow. You can wait or reload.':'连接较慢，可以继续等待或重新加载。'
+  hint.lastElementChild.textContent=english?'Reload':'重新加载'
+  hint.lastElementChild.onclick=()=>location.reload()
+  const slow=()=>{if(start.isConnected)hint.hidden=false}
+  setTimeout(slow,15000)
+  window.addEventListener('error',e=>{
+   if(!start.isConnected||e.target?.tagName!=='SCRIPT')return
+   start.firstElementChild.textContent=english?'Controls could not load.':'控制面板未能加载。'
+   hint.firstElementChild.textContent=english?'Check your connection and reload.':'请检查网络后重新加载。'
+   start.querySelector('progress').hidden=true
+   slow()
+  },true)
+ }
+</script>
 <div id="results" hidden>
  <div class="row"><div><p id="protocol"></p><h1 id="total"></h1><p id="details"></p></div>
  <div class="row"><button class="btn" id="copy"></button><button class="btn" id="csv"></button><button class="btn primary" id="resume"></button></div></div>
@@ -36,5 +73,5 @@
  <p id="note"></p>
 </div>
 <script src="../src/lang.js"></script><script src="../src/catalog.js"></script><script src="../src/task-en.js"></script>
-<script type="module" src="./run.mjs?rev=f5827a"></script>
+<script type="module" src="./run.mjs?rev=b3c8df4"></script>
 </body></html>

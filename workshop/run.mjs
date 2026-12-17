@@ -139,7 +139,22 @@ async function load(){
  const status=element(loading,'p',bi('正在准备机械臂…','Loading the arms…'))
  const bar=element(loading,'progress','')
  bar.setAttribute('aria-label',bi('加载进度','Loading progress'))
+ const delay=element(loading,'div','')
+ delay.hidden=true
+ element(delay,'p',bi('一段时间没有下载进度，可以继续等待或重新加载。','No recent progress. Wait or reload to retry.'))
+ const reload=element(delay,'button',bi('重新加载','Reload'))
+ reload.className='btn'
+ reload.onclick=()=>location.reload()
+ let timer
+ function watch(){
+  clearTimeout(timer)
+  delay.hidden=true
+  timer=setTimeout(()=>{if(epoch===token)delay.hidden=false},15000)
+ }
+ watch()
  function update(bytes,total){
+  if(epoch!==token)return
+  watch()
   if(!bytes){status.textContent=bi('正在初始化场景…','Preparing the scene…');bar.removeAttribute('value');return}
   const mb=n=>(n/1e6).toFixed(1)
   status.textContent='MuJoCo　'+mb(bytes)+(total?' / '+mb(total):'')+' MB'
@@ -153,8 +168,14 @@ async function load(){
   if(root.hidden)current.pause(true)
  }catch(e){
   if(epoch!==token)return;
-  console.error(e);root.className='empty';root.textContent=bi('加载失败，请点重置。','Could not open. Press Reset. ')+e.message
- }
+  console.error(e)
+  root.className='empty'
+  status.textContent=bi('场景未能加载。','Could not load the scene.')
+  delay.hidden=false
+  delay.firstElementChild.textContent=e.message
+  bar.remove()
+  root.replaceChildren(loading)
+ }finally{clearTimeout(timer)}
 }
 window.addEventListener('message',e=>{
  const m=e.data;
