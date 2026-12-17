@@ -61,14 +61,14 @@ time{font-size:.8rem;display:block;color:var(--copper);font-variant-numeric:tabu
 </figure>
 <p role="status" hidden id="error"></p>
 <div class="caption"><h1 id="title">Robotic manipulation through a browser</h1><a href="robo-panda.mp4" download id="download">MP4 ↓</a></div>
-<p id="caption">Practice footage and renders from simulation. Select a time to replay a scene, or follow the link below it to try the task.</p>
+<p id="caption">The film shows an earlier build. At 0:14.5 the pitcher is already in hand. Today you pick it up and pour to an approximate level. Select a chapter to replay it or open the task below.</p>
 <ol class="chapters">
 <li><button data-t="0"><time>00:00</time><span>Pick and place</span></button><a href="../workshop/?lang=en&amp;ids=breakfast">Pack breakfast ↗</a></li>
 <li><button data-t="14.5"><time>00:14.5</time><span>Pour water</span></button><a href="../workshop/?lang=en&amp;ids=pour&amp;robot=ur5e&amp;hand=dex3">Try a three-finger hand ↗</a></li>
 <li><button data-t="19"><time>00:19</time><span>Wipe, fold and trace</span></button><a href="../workshop/?lang=en&amp;ids=wipe,fold,ink">Try three tasks ↗</a></li>
 <li><button data-t="37"><time>00:37</time><span>Set down the cup</span></button><a href="../workshop/?lang=en&amp;ids=place-setting">Set the table ↗</a></li>
 </ol>
-<div class="more"><a id="replays" href="../bench.html?lang=en#watch">Full practice recordings</a><a id="protocol" href="https://github.com/vegetabledogzy/robo-panda/tree/main/workshop#visual-1">Evaluation protocol</a><a id="credits" href="https://github.com/vegetabledogzy/robo-panda/tree/main/docs/film">How the cover was rendered</a></div>
+<div class="more"><a id="replays" href="../bench.html?lang=en#watch">Full practice recordings</a><a id="protocol" href="https://github.com/vegetabledogzy/robo-panda/tree/main/workshop#visual-1">Evaluation protocol</a><a id="compare" href="../compare/?lang=en">Compare browser views</a><a id="credits" href="https://github.com/vegetabledogzy/robo-panda/tree/main/docs/film">How the cover was rendered</a></div>
 </main>
 <script>
 const el=id=>document.getElementById(id),video=el('movie'),play=el('play'),lang=el('lang')
@@ -77,7 +77,7 @@ const chapters=[...document.querySelectorAll('.chapters button')]
 if(zh){
  document.documentElement.lang='zh-CN'
  document.title='robo-panda · 45 秒项目短片'
- for(const [id,t] of Object.entries({tasks:'任务库',lang:'English',start:'播放短片 · 0:45',title:'在浏览器里操作机械臂',caption:'短片包含仿真练习录像和离线渲染。点时间可回看片段，点下方链接可亲自操作。',replays:'完整练习录像',protocol:'测评协议',credits:'封面渲染方法'}))el(id).textContent=t
+ for(const [id,t] of Object.entries({tasks:'任务库',lang:'English',start:'播放短片 · 0:45',title:'在浏览器里操作机械臂',caption:'短片录制于早期版本。第 14 秒的水壶已经在手上。现在要自己抓起水壶，倒到目标水位附近即可。点时间回看，点下方链接体验新版。',replays:'完整练习录像',protocol:'测评协议',compare:'新旧画面对比',credits:'封面渲染方法'}))el(id).textContent=t
  chapters.forEach((b,i)=>{
   b.querySelector('span').textContent=['抓取与摆放','倒水','擦拭、折布与描线','放下瓷杯'][i]
   b.nextElementSibling.textContent=['摆放早餐 ↗','换三指灵巧手试试 ↗','练习这三题 ↗','摆放餐具 ↗'][i]

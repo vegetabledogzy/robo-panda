@@ -4,7 +4,7 @@
 
 ## December 17, 2026 · Light and transparent materials
 
-The browser practice view now uses a broad, warm key light and a cooler secondary light. Glass and water reflect the same light sources as the rest of the workshop. The worktop receives softer shadows with increasing distance from the object. Try [the current view](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=pour) and [the previous look](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=pour&look=classic) at the same window size.
+[Inspect the four pairs of WebGL frames](https://vegetabledogzy.github.io/robo-panda/compare/?lang=en). The browser practice view now uses a broad, warm key light and a cooler secondary light. Glass and water reflect the same light sources as the rest of the workshop. The worktop receives softer shadows with increasing distance from the object. Try [the current view](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=pour) and [the previous look](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=pour&look=classic) at the same window size.
 
 The [project film](https://vegetabledogzy.github.io/robo-panda/film/?play=1) links four chapters to playable scenes. Its [cover](film/) comes from the simulation at 7.59 s with the camera and materials set in Blender. The blind routes retain their prior lighting. The score, camera controls and physical parameters are unchanged by this update.
 
@@ -25,4 +25,4 @@ The [project film](https://vegetabledogzy.github.io/robo-panda/film/?play=1) lin
 | Do materials still read well in motion? | Replay the same wrist motion over oak and metal. Check rim shimmer, finger occlusion and contact shadows. Report median and 95th percentile frame times with the browser and GPU. |
 | Does a different hand change the outcome? | Hold the task list, controller and budget fixed. Report successes, spills, drops and resets for each hand. Separate simulation results from any physical measurements. |
 
-For each iteration, put the date, a runnable example, evidence and any protocol change here. Keep the three most recent user-facing entries on the [front page](../README.md). Keep research previews separate from released behavior. If a change affects observations or grading, identify the protocol and revision before comparing results.
+For each iteration, put the date, a runnable example, evidence and any protocol change here. Keep the three most recent user-facing entries on the [front page](../README.md). Run [the page checks](film/check.mjs) with `node docs/film/check.mjs`. Keep research previews separate from released behavior. If a change affects observations or grading, identify the protocol and revision before comparing results.

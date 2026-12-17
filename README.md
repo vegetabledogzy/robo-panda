@@ -6,7 +6,8 @@
 107 manipulation tasks in the browser, with contact and motion simulated in MuJoCo.</p>
 
 <p align="center">
-  <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en"><b>Run a blind test</b></a> &nbsp; · &nbsp;
+  <a href="https://vegetabledogzy.github.io/robo-panda/film/?play=1"><b>▶ Film · 0:45</b></a> &nbsp; · &nbsp;
+  <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en">Blind test</a> &nbsp; · &nbsp;
   <a href="https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&amp;set=">Task library</a> &nbsp; · &nbsp;
   <a href="#parallel">Evaluation</a> &nbsp; · &nbsp;
   <a href="docs/UPDATES.md">Updates</a> &nbsp; · &nbsp;
@@ -16,15 +17,15 @@
 <a href="https://vegetabledogzy.github.io/robo-panda/film/?play=1"><img src="film/pour.jpg" width="100%" alt="Play the 45-second robo-panda film. A Panda arm tilts a pitcher, pouring a thin stream into a glass on an oak worktop."></a>
 
 <p align="center">
-  <a href="https://vegetabledogzy.github.io/robo-panda/film/?play=1"><strong>▶ Watch the film &nbsp; 0:45</strong></a> &nbsp; · &nbsp;
-  <a href="https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&amp;ids=pour">Try this pour</a> &nbsp; · &nbsp;
-  <a href="docs/film/">How we rendered the cover</a><br>
+  <a href="https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&amp;ids=pour"><strong>Try this pour</strong></a> &nbsp; · &nbsp;
+  <a href="https://vegetabledogzy.github.io/robo-panda/compare/?lang=en">Compare the browser renders</a> &nbsp; · &nbsp;
+  <a href="docs/film/">Rebuild the cover</a><br>
   <sub>Cover · The pouring demo at 7.59 s, rendered offline in Blender Cycles.</sub>
 </p>
 
 ## What's new
 
-- **Dec 17, 2026** &nbsp; Compare [daylight](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=pour) and [classic](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=pour&look=classic) in the same scene. Blind trials keep their original lighting.
+- **Dec 17, 2026** &nbsp; [Drag across four matched views](https://vegetabledogzy.github.io/robo-panda/compare/?lang=en) to inspect new reflections, shadow edges and glass materials. Blind trials keep their original lighting.
 - **Dec 2026** &nbsp; [Reset](https://github.com/vegetabledogzy/robo-panda/commit/83ff40a7eb04eabf7d952d78ac777815e9393430) restores the current layout and keeps the selected hand. Reports track resets separately.
 - **Dec 2026** &nbsp; [Six pouring tasks](https://vegetabledogzy.github.io/robo-panda/workshop/service/desktop.html?lang=en&mode=pour&blind=0) now start with the vessel on the table. Grasp it, pour by eye and stop near the requested level.
 

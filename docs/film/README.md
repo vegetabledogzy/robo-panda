@@ -24,6 +24,17 @@ A 47 mm lens at f/3.7 keeps the pour in focus. Large rectangular sources create 
 
 ## Compare real-time views
 
+[Drag across the same view](https://vegetabledogzy.github.io/robo-panda/compare/?lang=en) to inspect two revisions in place. This gallery uses the original 1152 × 812 browser captures from the [classic run](https://github.com/vegetabledogzy/robo-panda/actions/runs/49961597827) and the [daylight run](https://github.com/vegetabledogzy/robo-panda/actions/runs/50039513343). Both runs use the same camera and scripted motions. The graphics card and five-finger grasp use separate fixtures. The two pouring snapshots use the following recorded states.
+
+| Camera | Simulation time | Classic | Daylight |
+| --- | ---: | ---: | ---: |
+| Oblique, pouring | 8.80 s | 75.67 mL | 75.67 mL |
+| Side, stream stopped | 12.42 s | 125.68 mL | 125.68 mL |
+
+These are two samples from a scripted demonstration. Equal volumes here verify that the two images show the same point in the pour. They do not establish physical accuracy or agent performance. The daylight job wrote the captures and passed its browser assertions just before reaching the combined time limit. [Subsequent checks](https://github.com/vegetabledogzy/robo-panda/actions/runs/50041486540) run the four suites independently.
+
+To refresh the gallery, retrieve `practice-views-frames` from each corresponding run (earlier runs used `practice-views`). Copy `pour.jpg`, `side.jpg`, `repair.jpg` and `dex5.jpg` to `compare/`, appending `-classic` or `-daylight` to each stem. Check the logged simulation time and volume, update the run links here and in the viewer, then compare each pair at the same camera. Preserve the unedited files to keep the comparison reproducible.
+
 Open [classic](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=pour&look=classic) and [daylight](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=pour) at the same viewport. Keep the default equipment and oblique camera, wait for the oak and ceramic textures to load, then reset both views.
 
 | Inspection | Look for |
@@ -35,8 +46,10 @@ Open [classic](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids
 
 [daylight.mjs](../../workshop/daylight.mjs) shares light positions between the environment map and the procedural glass shader. The workshop worktop uses shadow-map depth to estimate how far the occluder is from the surface. The browser approximates refraction from the rendered background. It cannot reconstruct objects hidden from that camera. The renderer does not change contacts, friction, liquid transfer or grading.
 
-The [practice workflow](../../.github/workflows/workshop.yml) saves paired 1440 × 850 views as `pour-classic.jpg` and `full.jpg` in the `practice-views` artifact. It also checks mobile controls and blind trials. The pair is for visual review. It provides no measure of physical accuracy.
+The [practice workflow](../../.github/workflows/workshop.yml) saves paired 1440 × 850 views as `pour-classic.jpg` and `full.jpg` in the `practice-views-lighting` artifact. It also checks mobile controls and blind trials. The pair is for visual review. It provides no measure of physical accuracy.
 
 ## Film delivery
 
-The [45-second edit](../../film/) contains practice footage and offline renders. The web copy uses H.264 and stereo AAC at 1600 × 900 and 30 fps. The player provides [English](../../film/en.vtt) and [Chinese](../../film/zh.vtt) descriptions plus four chapter links. Keep the MP4 and time cues aligned when changing the edit. The README loads only the linked JPEG until a visitor opens the film.
+The [45-second edit](https://vegetabledogzy.github.io/robo-panda/film/?play=1) contains earlier practice footage and offline renders. At 0:14 the video shows a pre-grasped vessel and an older volume tolerance. The [current task](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=pour) begins with a free pitcher and asks for about half a glass. The web copy uses H.264 and stereo AAC at 1600 × 900 and 30 fps. The player provides [English](../../film/en.vtt) and [Chinese](../../film/zh.vtt) descriptions plus four chapter links. Keep the MP4 and time cues aligned when changing the edit. The README loads only the linked JPEG until a visitor opens the film.
+
+After updating a release, run `node docs/film/check.mjs` from the project root. It checks local link targets, example task IDs, the front-page count and chapter times against both subtitle tracks. It cannot verify external hosts or judge visual quality.

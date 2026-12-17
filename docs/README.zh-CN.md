@@ -4,7 +4,9 @@
 
 [![机械臂抓起水壶倒水，点击观看短片](../film/pour.jpg)](https://vegetabledogzy.github.io/robo-panda/film/?play=1&lang=zh)
 
-*封面取自倒水演示第 7.59 秒，用 Blender 离线渲染。[实时操作](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=pour) · [同机位旧版光照](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=pour&look=classic) · [渲染方法](film/)*
+*封面取自倒水演示第 7.59 秒，用 Blender 离线渲染。[实时操作](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=pour) · [拖动对比四组实时渲染截图](https://vegetabledogzy.github.io/robo-panda/compare/?lang=zh) · [渲染方法](film/)*
+
+短片保留录制时的旧界面。新版倒水从桌面抓壶开始，按目标范围判分。
 
 ## 先试一次倒水
 
