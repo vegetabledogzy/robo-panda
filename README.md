@@ -37,6 +37,10 @@ In **robo-panda**, an agent sees the same screen as a human operator. It moves t
 
 *Browser practice recordings. Select a clip or watch the full run through scoring. Use a fresh agent session for blind evaluation.*
 
+## RGB-D digital twin (dev)
+
+Run `python3 twin/serve.py` and open [the local workbench](http://127.0.0.1:8765/twin/). Inspect a live depth surface, track tabletop objects or freeze a frame to try a simulated grasp. The preview starts with synthetic frames and has no robot command output. [中文接入与标定说明](twin/README.md)
+
 ## Practice across robots
 
 [**Open the hand test ↗**](https://vegetabledogzy.github.io/robo-panda/workshop/service/desktop.html?lang=en) · [**Try the industrial workstations ↗**](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=vise-clamp,valve-turn,spring-test) · [11 practical tasks](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=field) · [Browse 107 layouts](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=) · [Robot models and limits](robots/README.md#developer-quick-start) · [Practice guide](workshop/README.md)

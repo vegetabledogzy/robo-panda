@@ -1,4 +1,5 @@
 applyLocale({
+ "数字孪生": "Digital twin",
  "并行体验 ↗": "Parallel preview ↗",
  "移动方式": "Movement",
  "拖动": "Drag",

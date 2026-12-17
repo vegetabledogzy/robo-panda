@@ -66,6 +66,7 @@ function nearby(room,id,reserved,core){
 }
 export const surroundings=(room,id,trial,items)=>nearby(room,id,clearances(trial,items),true)
 export function propsFor(room,id,t={}){
+ if(id==='twin')return [] // Camera frames supply the tabletop geometry.
  const at=(keys,points)=>points.map((p,i)=>prop(keys[i],i,p))
  const laid=(...rows)=>rows.map(([key,...p],i)=>prop(key,i,p))
  if(['vise-clamp','spring-test','valve-turn'].includes(id)){
