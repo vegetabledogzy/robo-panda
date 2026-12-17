@@ -3,7 +3,7 @@
 </p>
 
 <p align="center"><strong>Can a computer-use agent control a pair of robot arms with a mouse?</strong><br>
-107 manipulation tasks in the browser, with contact and motion simulated in MuJoCo.</p>
+28 manipulation tasks in the browser, from dispensing microliters to diagnosing a faulty circuit.</p>
 
 <p align="center">
   <a href="https://vegetabledogzy.github.io/robo-panda/film/?play=1"><b>▶ Film · 0:45</b></a> &nbsp; · &nbsp;
@@ -23,14 +23,15 @@
   <sub>Cover · The pouring demo at 7.59 s, rendered offline in Blender Cycles.</sub>
 </p>
 
-| [Fold a T-shirt](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=fold) | [Install a graphics card](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=gpu-insert) | [Brush a circle](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=ink) |
+| [Dose a well plate](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=pipette) | [Install a graphics card](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=gpu-insert) | [Sort moving parcels](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=sorter) |
 | :--- | :--- | :--- |
-| [![Fold a T-shirt](media/tasks/fold.webp)](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=fold) | [![Install a graphics card](media/tasks/gpu-insert.webp)](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=gpu-insert) | [![Brush a circle](media/tasks/ink.webp)](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=ink) |
+| [![Dose a well plate](media/tasks/pipette.webp)](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=pipette) | [![Install a graphics card](media/tasks/gpu-insert.webp)](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=gpu-insert) | [![Sort moving parcels](media/tasks/sorter.webp)](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=sorter) |
 
-<p align="center"><a href="https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en">Browse all 107 tasks →</a><br><sub>Action illustrations. Select an image to practice in the simulator.</sub></p>
+<p align="center"><a href="https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en">Explore the 28 tasks →</a><br><sub>Action illustrations. Select an image to practice in the simulator.</sub></p>
 
 ## What's new
 
+- **Dec 17, 2026** &nbsp; [Eight new challenges](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&pool=challenge) join 20 returning tasks. [Archived tasks](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=archive) remain playable. [Simulation and scoring](workshop/README.md#challenges)
 - **Dec 17, 2026** &nbsp; [Explore the illustrated library](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en). Worktops now show their base texture from the first frame. [Rendering notes](docs/UPDATES.md)
 - **Dec 2026** &nbsp; [Reset](https://github.com/vegetabledogzy/robo-panda/commit/83ff40a7eb04eabf7d952d78ac777815e9393430) keeps the layout and hand. Reports track retries separately.
 - **Dec 2026** &nbsp; [Six pouring tasks](https://vegetabledogzy.github.io/robo-panda/workshop/service/desktop.html?lang=en&mode=pour&blind=0) start with the pitcher on the table. Grasp it and pour by eye.

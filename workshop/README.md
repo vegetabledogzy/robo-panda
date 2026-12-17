@@ -1,8 +1,28 @@
 # robo-panda · Workshop
 
-[项目主页](https://vegetabledogzy.github.io/robo-panda/?lang=zh)　[工业三题](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=vise-clamp,valve-turn,spring-test)　[11 个实际操作](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&set=field)　[全部 107 题](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&set=)
+[项目主页](https://vegetabledogzy.github.io/robo-panda/?lang=zh)　[工业三题](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=vise-clamp,valve-turn,spring-test)　[11 个实际操作](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&set=field)　[精选 28 题](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&set=)
 
-默认练习组 `field` 选了十一种操作。前三题分别测夹紧、转阀和弹簧回弹。倒水看体积和洒出量，擦拭看接触覆盖，折布看释放后的对齐程度。样品抽屉要控制关合速度，定位键和显卡要对准插槽，密封胶要连续，偏载托盘要保持平衡。点击动作或场景可以在完整题库里找题。
+<a id="challenges"></a>
+## 八项新挑战 · Practice 5.5
+
+[精选 28 题](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh)保留 20 项旧任务，另加[八项新挑战](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&pool=challenge)。[归档 87 题](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&set=archive)保留原链接和计分规则。重置保留布局。表中高度指左臂工具尖端距台面的距离。
+
+| 任务 | 关键判据 |
+| --- | --- |
+| [微量分液](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=pipette) | S 吸取高度 31–49 mm，孔口排液高度 46–64 mm，距孔心 ≤11 mm。A1、B2、A3 分别为 10、20、30 μL，余孔空。枪头容量 30 μL，结束时排空。 |
+| [传送带分拣](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=sorter) | 5 件随机排列。橙色件中心距白线 ≤23 mm 时点按，灰色件不按。按键高度 28–40 mm，每次抬过 65 mm。 |
+| [电路板排障](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=diagnosis) | 探针在每个测点中心 10 mm 内、高 28–36 mm 停留 0.3 秒，记录瞬时读数，隔离唯一低于 1 V 的通道。 |
+| [辅助递送](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=handover) | 35 mm 处吸取。接收盘中心 57 mm 内、高度低于 80 mm 时需处于 READY 且速度 ≤40 mm/s。放下时速度 ≤5 mm/s。 |
+| [盲按记忆盘](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=recall) | 隐藏随机数字后按 1–5，每次抬过 65 mm。误触空键或顺序错误均失败。 |
+| [精密槽道巡检](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=probe) | 在 S 落针，逐段通过 4 段槽道。水平偏差 ≤3 mm，垂直高度 35 ± 2.5 mm，抵达 E 后撤针。 |
+| [联锁清障](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=jam) | 触碰 STOP，待转速归零。将卡件移至 OUT，抬过 85 mm 后触碰 RUN 并撤离。 |
+| [三层换垛](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=hanoi) | 借 B 将 A 移到 C，7 次内完成。盘厚 20 mm，座高 15 mm。禁止大压小。 |
+
+磁吸任务要求磁头距中心 ≤8 mm，贴近物面后吸取，抬过 100 mm 才能平移。除记忆盘和分拣外，结束时工具需高于 85 mm。误操作会锁定失败，重置后可重试。练习显示部分进度，只有 100 分算通过。
+
+**Simulation scope.** MuJoCo advances the arms. The new fixtures use geometric tests on the measured tip at 2 ms intervals. The left tool uses a fixed mount. Magnetic payloads follow the tip kinematically. Dye volume, voltage, belt motion and receiver signals are simulated state. These exercises evaluate perception, decisions and tool positioning. They do not validate real liquid handling, electrical work, industrial safety or human contact. See [judge](instruments.mjs), [rendering](fixtures.mjs) and [controller tests](check-challenges.mjs).
+
+练习组 `field` 选了十一种操作。前三题分别测夹紧、转阀和弹簧回弹。倒水看体积和洒出量，擦拭看接触覆盖，折布看释放后的对齐程度。样品抽屉要控制关合速度，定位键和显卡要对准插槽，密封胶要连续，偏载托盘要保持平衡。点击动作或场景可以在完整题库里找题。
 
 <a id="industrial"></a>
 ## 工业三题 · Industrial workstations
@@ -105,10 +125,11 @@ Both vessels are free bodies. The finger pads hold the handle by contact and fri
 
 ## 如何汇报
 
-当前练习版本为 `practice-5.4`，共 107 个任务 ID、41 种题型。
+当前练习版本为 `practice-5.5`，含归档共 115 个任务 ID、49 种题型。
 
 | 来源 | 数量 | 内容 |
 | --- | ---: | --- |
+| challenge | 8 | 分液、分拣、排障、递送、记忆、巡检、清障、换垛 |
 | motion | 42 | 倾倒、擦拭、双臂对折、推抽屉、运笔、插装、沿槽点胶，每类 6 种条件 |
 | station | 7 | 台钳、阀门、弹簧、显卡装入和拔出、双杯及偏载端茶 |
 | core | 48 | 原标准题目的练习副本，带房间杂物 |
@@ -131,7 +152,7 @@ After rebuilding the standalone app, run `node workshop/build-runtime.mjs` to re
 
 ## 在 Mac 或 Linux 上运行
 
-在项目根目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`。用支持 WebGL 和 WebAssembly 的浏览器打开[全部 107 题](http://127.0.0.1:8000/tasks.html?lang=zh)或[先试三题](http://127.0.0.1:8000/workshop/?lang=zh&ids=wipe,ink,fold)。要发给同事，请使用对方能访问的服务器地址。
+在项目根目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`。用支持 WebGL 和 WebAssembly 的浏览器打开[精选 28 题](http://127.0.0.1:8000/tasks.html?lang=zh)或[先试三题](http://127.0.0.1:8000/workshop/?lang=zh&ids=wipe,ink,fold)。要发给同事，请使用对方能访问的服务器地址。
 
 只想离线试用时，运行 `npm run build:desktop`，双击 `.local/counter-serve/robo-panda-dev.html`。这个单文件含 42 道连续操作和 7 道工位题，另有一个不计入题库的试件，默认打开这项测试。完整题库、题组链接和成绩导出在上面的本地服务中。
 
@@ -139,9 +160,9 @@ After rebuilding the standalone app, run `node workshop/build-runtime.mjs` to re
 
 ### Visual-1
 
-Run a browser-based evaluation on a selection from the [107-task library](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=). Choose the robot and hand before launching. Each task opens in a fresh browser context. The agent sees the goal, images and controls. The host retains the scene state and final score.
+Run a browser-based evaluation on a selection from the [28-task main set](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=). Choose the robot and hand before launching. Each task opens in a fresh browser context. The agent sees the goal, images and controls. The host retains the scene state and final score.
 
-1. Use Node.js 22 or newer and run `npm ci --ignore-scripts` in the repository root. Run `npm run bench:workshop -- --plan --lang en` to inspect the default selection. Add `--ids pour,refill`, `--set field` or `--skill fluid` to narrow it down.
+1. Use Node.js 22 or newer and run `npm ci --ignore-scripts` in the repository root. Run `npm run bench:workshop -- --plan --lang en` to inspect the main set. Use `--pool challenge` for the new eight, `--set archive` for the other 87, `--set legacy` for the original 107 or `--set all` for all 115. Add `--ids pour,refill`, `--set field` or `--skill fluid` to narrow it down.
 2. Provide a Chrome installation and a `PANDA_AGENT` HTTP endpoint. Each POST contains `session`, `frame`, `width`, `height` and `png` (base64). Keep a separate history per session. Reply with a single [action](../agent/actions.mjs). The [runner](evaluate.mjs) enforces 300 seconds and 500 actions per trial.
 3. Keep the JSON and CSV from `.local/workshop/<run>/`. Report the selection and revision alongside the language, hardware, number of workers, pass count, total scheduled and resets. Timeouts and model errors count as failures. Investigate host errors before comparing runs.
 
@@ -165,7 +186,7 @@ npm run bench:workshop -- --plan --set field --workers 2
 PANDA_AGENT=http://127.0.0.1:9000/act npm run bench:workshop -- --set field --lang en --workers 2
 ```
 
-按场景和动作选题可把 `--ids ...` 换成 `--room kitchen` 或 `--skill flex`。默认只用一个并发槽位，未筛选时覆盖完整题库。一个 Chrome 进程按需建立隔离的浏览器上下文，评测主机共享只读资源缓存，每题独立仿真。每次 POST 只发送 `session`、`frame`、`width`、`height` 和 base64 格式的 `png`。返回 [click、drag、wait 或 done](../agent/actions.mjs)。每题限 300 秒和 500 次动作。超时、无效动作和模型错误会留在报告中。若有主机错误，请排查后重跑。
+按场景和动作选题可把 `--ids ...` 换成 `--room kitchen` 或 `--skill flex`。默认只用一个并发槽位，未筛选时只测精选 28 题。一个 Chrome 进程按需建立隔离的浏览器上下文，评测主机共享只读资源缓存，每题独立仿真。每次 POST 只发送 `session`、`frame`、`width`、`height` 和 base64 格式的 `png`。返回 [click、drag、wait 或 done](../agent/actions.mjs)。每题限 300 秒和 500 次动作。超时、无效动作和模型错误会留在报告中。若有主机错误，请排查后重跑。
 
 结果保存在 `.local/workshop/<运行编号>/` 下的 `results.json` 和 `results.csv`。这里使用 `visual-1` 协议，成绩与旧版固定 48 题基准分开汇报。运行 `npm run test:workshop` 可在无浏览器、无模型的环境下复查布局、控制、物理、场景构建、任务队列和汇报。
 

@@ -1,3 +1,6 @@
+import {challengeStation} from './instruments.mjs'
+import {challengeSkin} from './fixtures.mjs'
+import {instrumentPanel,instrumentReport,meterText} from './instrument-panel.mjs'
 import {wristPanel} from './wrist.mjs'
 import {feedback,explain} from './feedback.mjs'
 import {minSealHeight} from './dispenser.mjs'
@@ -18,7 +21,7 @@ import {electronics} from './graphics.mjs'
 export function openTask(t,{mj,modelSource,hardware}){
  modelSource=assemble(modelSource,hardware)
  const station=t.source==='station'
- const s=Object.hasOwn(jobs,t.id)?industrialStation(mj,modelSource,t.id):t.family==='specimen'?specimen(mj,modelSource):station?(t.family==='gpu'?cardStation(mj,modelSource,t.id):
+ const s=t.source==='challenge'?challengeStation(mj,modelSource,t):Object.hasOwn(jobs,t.id)?industrialStation(mj,modelSource,t.id):t.family==='specimen'?specimen(mj,modelSource):station?(t.family==='gpu'?cardStation(mj,modelSource,t.id):
     carry(mj,modelSource,t.id==='cafe-offset'?'offset':'pair')):spawn(mj,modelSource,t.id)
  const angle=Math.PI/180
  const options={
@@ -28,10 +31,11 @@ export function openTask(t,{mj,modelSource,hardware}){
      s.id==='insert'?[[-90*angle,90*angle]]:null,
    side:s.side??(s.cloth||s.tray?2:0),step:station?40:10
  }
- return {s,c:driver(s,options),skin:s.industry?industrialView(s):s.sample?specimenSkin(s):station?(s.card?electronics(s):counter(s)):undefined}
+ return {s,c:driver(s,options),skin:s.challenge?challengeSkin(s):s.industry?industrialView(s):s.sample?specimenSkin(s):station?(s.card?electronics(s):counter(s)):undefined}
 }
 const mm=v=>Math.round(v*1000)+' mm',pct=v=>(v*100).toFixed(1)+'%';
 function metrics(s){
+ if(s.challenge)return meterText(s,bi)
  const t=s.task,a=s.cloth;
  if(s.industry){
   const f=s.frame,h=s.history
@@ -92,6 +96,7 @@ export function setup(root,t,{mj,T,modelSource,hardware},submit,retry,blind=fals
  if(id==='pour')reading.id='pourState'
  const notice=add(field,'div','','motion-note')
  notice.hidden=true;notice.setAttribute('role','status')
+ const syncInstrument=s.challenge?instrumentPanel(s,panel,add,button,bi):null
  const controls=add(panel,'div')
  let playing=false,go,done=false,frame=0,paused=false
  const update=mount(controls,c,bi,canvas,vis.delta,(x,y)=>vis.dragAt(x,y),blind)
@@ -142,7 +147,7 @@ export function setup(root,t,{mj,T,modelSource,hardware},submit,retry,blind=fals
       f.mask?bi('接触中','Contact'):bi('未接触','No contact'))
     }
    }
-   update.measure?.();wrist.sync();vis.render();drawn=now
+   syncInstrument?.();update.measure?.();wrist.sync();vis.render();drawn=now
   }
   if(!done)frame=requestAnimationFrame(tick)
  }
@@ -155,6 +160,7 @@ export function setup(root,t,{mj,T,modelSource,hardware},submit,retry,blind=fals
 export function readings(s){
  const {reason,fault}=feedback(s)
  const outcome={reason,fault,...(s.history?{stops:s.history.stops}:{})}
+ if(s.challenge)return {...outcome,...instrumentReport(s)}
  if(s.card)return {...outcome,depthMm:+(s.frame.depth*1000).toFixed(2),tiltDeg:+s.frame.lean.toFixed(2)}
  if(!s.industry)return outcome
  const f=s.frame,h=s.history,round=n=>Number(n.toFixed(3))

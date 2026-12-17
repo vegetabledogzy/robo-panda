@@ -1,3 +1,4 @@
+import {primary} from './challenges.mjs'
 // Shared by the task library, browser and isolated screenshot runner.
 export const protocol='visual-1'
 
@@ -21,7 +22,7 @@ export function sample(rows,count=rows.length){
 export function blindURL(rows,lang,options={}){
  const query=new URLSearchParams({lang,blind:'1',protocol,...options})
  if(Array.isArray(rows))query.set('pack',rows.map(code).join('.'))
- else query.set('count',String(rows))
+ else {query.set('count',String(rows));query.set('scope','main')}
  return new URL('./?'+query,import.meta.url).href
 }
 export function blindList(all,query){
@@ -38,7 +39,9 @@ export function blindList(all,query){
   return list.every(Boolean)&&new Set(list).size===list.length?list:[]
  }
  const count=query.get('count')??'1'
- try{return sample(all,count==='all'?all.length:count)}catch{return []}
+ const main=primary(all)
+ const pool=!query.has('scope')&&(count==='all'||Number(count)>main.length)?all.filter(t=>t.source!=='challenge'):main
+ try{return sample(pool,count==='all'?pool.length:count)}catch{return []}
 }
 export function handoff(url,english){
  return (english?'Open this link in a fresh session. Use only screenshots and the mouse. Complete the goal shown on each screen and submit each task. Stop at the results. Do not use page internals, other tools or outside information.':'请在新会话中打开链接，只看截图，用鼠标完成画面中的目标。每题完成后提交，到结果页停止。请勿读取页面内部数据、调用其他工具或查阅外部资料。')+'\n'+url

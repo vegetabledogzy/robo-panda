@@ -6,7 +6,7 @@ import {selectTasks} from '../../workshop/evaluate.mjs'
 const root=new URL('../../',import.meta.url)
 const read=path=>readFileSync(new URL(path,root),'utf8')
 const tasks=selectTasks({lang:'en'})
-const ids=new Set(tasks.map(t=>t.id))
+const ids=new Set(selectTasks({lang:'en',set:'all'}).map(t=>t.id))
 const pages=['README.md','docs/README.md','docs/README.zh-CN.md','docs/film/README.md','docs/UPDATES.md','film/index.html','compare/index.html']
 const site=new URL('https://vegetabledogzy.github.io/robo-panda/')
 let checked=0

@@ -86,10 +86,23 @@ export function view(T,canvas,s,skin){
  const underlay=({lab:'#829d9c',bench:'#4e6667',factory:'#657171',art:'#ad8967',home:'#ae805d',laundry:'#c8bfae',kitchen:'#be936b'})[t.room]||'#b89771'
  function worktop(){
   const oak=['kitchen','home'].includes(t.room)
-  if(oak||s.industry||s.card){
+  if(oak||s.industry||s.card||s.challenge){
    const surface=mat('#ffffff')
    if(oak)wood(T,surface,daylightOn)
-   else benchFinish(T,surface)
+   else {
+    benchFinish(T,surface)
+    if(s.challenge){
+     // Keep the scanned scratches and roughness. Neutralize the blue
+     // paint on the fixture tables at both preview and full resolution.
+     const finish=surface.onBeforeCompile,key=surface.customProgramCacheKey()
+     surface.customProgramCacheKey=()=>key+'-graphite'
+     surface.onBeforeCompile=shader=>{
+      finish(shader)
+      shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
+       '#include <map_fragment>\n diffuseColor.rgb = vec3(1.07,1.0,.94) * dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));')
+     }
+    }
+   }
    if(daylightOn)softReceiver(T,surface,oak)
    return surface
   }

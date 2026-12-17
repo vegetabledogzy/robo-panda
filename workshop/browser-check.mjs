@@ -83,6 +83,21 @@ try{
   // asset allowlist and task isolation unchanged.
   await page.route(/^http:\/\/robo-panda\.localhost\/media\/tasks\/[a-z0-9-]+\.webp$/,r=>
    r.fulfill({path:new URL(r.request().url()).pathname.slice(1),contentType:'image/webp'}))
+  await page.goto('http://robo-panda.localhost/tasks.html?lang=en')
+  await page.locator('#cards article').first().waitFor()
+  const group=page.locator('#group')
+  for(const [set,n] of [['',28],['archive',87],['challenge',8]]){
+   await group.selectOption(set)
+   assert.equal(await page.locator('#cards article').count(),n)
+  }
+  await page.goto('http://robo-panda.localhost/workshop/index.html?lang=en&ids=recall&blind=1')
+  const hide=page.getByRole('button',{name:'Hide digits'})
+  await hide.click()
+  assert(await hide.isDisabled())
+  assert.equal(await page.locator('#metrics,.tips').count(),0)
+  await page.locator('#retry').click()
+  await hide.waitFor()
+  assert(await hide.isEnabled())
   await page.goto('http://robo-panda.localhost/tasks.html?lang=en&skill=fluid')
   const hardware=page.locator('#hardware select')
   await hardware.nth(0).selectOption('ur5e')

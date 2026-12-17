@@ -1,8 +1,7 @@
 import {actuate} from './robots.mjs'
 import {propsFor,propXML,bindProps} from './props.mjs'
 const cap=(v,l,h)=>Math.max(l,Math.min(h,v)),sides=[-1,1]
-export function station(mj,xml,id,room,start,build,crossReach=-.084){
-  const list=propsFor(room,id)
+export function station(mj,xml,id,room,start,build,crossReach=-.084,list=propsFor(room,id)){
   mj.FS.writeFile('/working/station.xml',xml.replace('</worldbody>',propXML(list)+'</worldbody>'))
   const m=mj.MjModel.loadFromXML('/working/station.xml'),d=new mj.MjData(m)
   const body=name=>mj.mj_name2id(m,1,name),geom=name=>mj.mj_name2id(m,5,name)
@@ -90,7 +89,7 @@ export function station(mj,xml,id,room,start,build,crossReach=-.084){
       s.tcp=[Array.from(d.site_xpos.subarray(0,3)),Array.from(d.site_xpos.subarray(3,6))]
       s.frame=observe()
       judge(s.history,s.frame)
-      s.score=s.history.passed?100:0
+      s.score=s.history.passed?100:(s.history.progress??0)
       s.passed=s.history.passed
       s.ticks++
     }

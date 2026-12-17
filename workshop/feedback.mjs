@@ -2,6 +2,23 @@ import {judgePour} from './volume.mjs'
 // Feedback is read-only. Scores, stops and recovery are decided by the
 // simulator. A snapshot explains a submission, including an unfinished one.
 const messages={
+ dry:['枪头液量不足或未浸入液面','Tip empty or outside the liquid'],
+ capacity:['超过枪头容量','Tip capacity exceeded'],
+ 'miss-well':['排液位置偏离孔口','Missed the well opening'],
+ excess:['分液量超标或进错孔','Overfilled or incorrect well'],
+ channel:['探针脱离槽道','Probe left the channel'],
+ strike:['碰到工装或工件','Fixture or part collision'],
+ 'lift-key':['换键前未抬起','Tool did not lift between presses'],
+ sequence:['编号未隐藏或按错顺序','Digits visible or wrong sequence'],
+ diagnosis:['漏测或隔离通道错误','Missing reading or wrong channel'],
+ diverter:['不应在此时分流','Mistimed diversion'],
+ missed:['漏掉了橙色包裹','Missed orange parcel'],
+ alignment:['磁头未对准物品','Magnet off target'],
+ landing:['释放位置不合适','Release outside the seat'],
+ order:['大盘压在小盘上','Larger disc on a smaller disc'],
+ 'move-limit':['超过七步','Move budget exhausted'],
+ signal:['接收时机或接近速度不合规','Check signal and approach speed'],
+ interlock:['违反设备联锁顺序','Interlock violated'],
  'card-impact':['显卡碰撞力超限','Card contact force exceeded the limit'],
  'card-tilt':['显卡倾斜超过 24°','Card tilted beyond 24°'],
  'edge-touch':['夹爪碰到金手指','Gripper touched the edge contacts'],
@@ -56,6 +73,7 @@ export function explain(code,bi){
 }
 function fault(s){
  const h=s.history
+ if(s.challenge)return h.fault
  if(s.card)return h.reason
  if(s.tray)return h.strike?'rail-hit':h.disturbed?'cup-shift':h.dropped?'hard-landing':h.lost?'tray-lost':null
  if(s.industry)return h.fault

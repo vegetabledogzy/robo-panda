@@ -6,7 +6,7 @@ import {library,resolve,version,acceptsVersion,summary,pretty,csv,copy,runURL} f
 import {rooms,skills} from './tasks.mjs';
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),all=library(catalog,en);
 const agent=params.get('agent')==='1',blind=agent||params.get('blind')==='1'
-const list=blind?blindList(all,params):resolve(all,params.get('ids')??params.get('task')??'pour,wipe,fold,drawer,ink,insert,seal')
+const list=blind?blindList(all,params):resolve(all,params.get('ids')??params.get('task')??'pipette,sorter,diagnosis,handover,recall,probe,jam,hanoi')
 const format=blind?protocol+' / '+version:version
 const root=$('stage'),results=$('results'),hw=readHardware(params)
 const shareURL=()=>blind?blindURL(list,locale,hw):runURL(list,locale,hw)
@@ -106,7 +106,7 @@ function showReport(visible){
  for(const v of ['#',bi('任务','Task'),'ID',bi('结果','Status'),bi('得分','Score'),bi('耗时','Time'),bi('重置','Resets'),bi('设备','Hardware')])element(h,'th',v);
  for(const t of r.rows){
   const tr=element($('rows'),'tr',''),pass=t.score===100;
-  if(t.reason!==undefined||t.peakForceN!==undefined)tr.dataset.sensors=JSON.stringify(Object.fromEntries(Object.entries(t).filter(([k])=>['peakForceN','clampN','travelMm','valveDeg','strokeMm','holdMs','fault','reason','stops','depthMm','tiltDeg'].includes(k))));
+  if(t.reason!==undefined||t.peakForceN!==undefined)tr.dataset.sensors=JSON.stringify(Object.fromEntries(Object.entries(t).filter(([k])=>['peakForceN','clampN','travelMm','valveDeg','strokeMm','holdMs','fault','reason','stops','depthMm','tiltDeg','layoutSeed','tipHeightMm','wellUL','tipUL','tested','isolated','moves','discsOnC','gate','offsetMm','sorted','sequenceLength','delivered','interlockPhase'].includes(k))));
   const state=t.status==='pending'?bi('待做','Pending'):t.status==='skipped'?bi('跳过','Skipped'):pass?bi('通过','Passed'):bi('未通过','Failed');
   for(const v of [t.order,t.title,t.id,state,t.score===''?'—':t.score,t.seconds===''?'—':t.seconds+' s',t.resets,t.robot?t.robot+' / '+t.hand:'—'])element(tr,'td',v);
   if(pass)tr.children[3].className='good'
@@ -121,7 +121,11 @@ async function load(){
  const token=epoch,t=list[records.length];
  showReport(false);$('where').textContent=counter();document.title=blind?'robo-panda':t.title+' · robo-panda';
  root.className='';window.scrollTo(0,0);
- if(t.source!=='motion'&&t.source!=='station'){ 
+ if(t.source==='challenge'){
+  if(layoutSeed==null){layoutSeed=crypto.getRandomValues(new Uint32Array(1))[0];save()}
+  t.layoutSeed=layoutSeed
+ }
+ if(['core','table','desk'].includes(t.source)){
   const f=document.createElement('iframe');
   // One draw per question. Resetting must not reroll a blind layout.
   if(blind){

@@ -1,8 +1,9 @@
+import {primary} from './challenges.mjs'
 import {launchPicker,readHardware} from './robots.mjs'
 import {blindURL,handoff} from './blind.mjs'
 import {library,copy} from './library.mjs'
 const $=id=>document.getElementById(id)
-const all=library(catalog,en),hw=readHardware(new URLSearchParams(location.search))
+const all=primary(library(catalog,en)),hw=readHardware(new URLSearchParams(location.search))
 function applyHardware(){
  const params=new URLSearchParams(location.search)
  for(const a of document.querySelectorAll('#launch,#choose,#browse,#tiles a,#tryHand,#pourSet,a[href*="/tasks.html"]')){
@@ -40,8 +41,8 @@ for(const b of sizes)b.onclick=()=>choose(b)
 choose(sizes[0])
 $('share').onclick=()=>copy($('share'),handoff($('launch').href,en))
 for(const [id,zh,title] of [
- ['breakfast','收拾早餐','Pack breakfast'],['gpu-insert','装入显卡','Install a graphics card'],['fold','对折短袖','Fold a T-shirt'],
- ['valve-turn','旋转手阀','Turn a valve'],['ink','毛笔描圆','Brush a circle'],['pour','倒半杯水','Pour half a glass']]){
+ ['pipette','微量分液','Dose a well plate'],['gpu-insert','装入显卡','Install a graphics card'],['fold','对折短袖','Fold a T-shirt'],
+ ['sorter','传送带分拣','Sort moving parcels'],['diagnosis','电路板排障','Diagnose a circuit board'],['handover','辅助递送','Assist a recipient']]){
  const a=document.createElement('a')
  a.href=blindURL([all.find(t=>t.id===id)],locale,hw)
  const visual=document.createElement('img'),b=document.createElement('strong')

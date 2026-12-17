@@ -2,9 +2,15 @@
 
 [Try a task](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=) · [Evaluation protocol](../workshop/README.md#visual-1) · [Commit history](https://github.com/vegetabledogzy/robo-panda/commits/main/)
 
+## December 17, 2026 · A shorter main set
+
+[Practice 5.5](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en) keeps 20 tasks and adds eight. It separates pouring by eye from metered dispensing, tests recall after labels disappear, and requires measurements before fault isolation. [See all eight](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&pool=challenge) and their [scoring rules](../workshop/README.md#challenges).
+
+Random draws and the default workshop runner now use 28 tasks. Explicit packs retain their IDs. For previous selections use [the legacy set](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=legacy). Report the revision and selection when comparing results.
+
 ## December 17, 2026 · Illustrated task library
 
-[Browse the 107 tasks](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en). Select a picture to read the goal. These [Blender illustrations](../tools/gallery/) show the action. Layouts, hardware and framing can differ in the simulation. Only the catalog and home page request the task images. The [film cover](film/) uses a warm studio backdrop. The pages and workshop controls now use charcoal and burnt orange. The pitcher handle is graphite. Colors that identify task targets retain their meaning.
+[Browse the original 107 tasks](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=legacy). Select a picture to read the goal. These [Blender illustrations](../tools/gallery/) show the action. Layouts, hardware and framing can differ in the simulation. Only the catalog and home page request the task images. The [film cover](film/) uses a warm studio backdrop. The pages and workshop controls now use charcoal and burnt orange. The pitcher handle is graphite. Colors that identify task targets retain their meaning.
 
 ## December 17, 2026 · Worktop materials
 

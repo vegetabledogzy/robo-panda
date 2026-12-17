@@ -1,6 +1,6 @@
 # robo-panda user guide
 
-[Project home](../README.md) · [Film · 0:45](https://vegetabledogzy.github.io/robo-panda/film/?play=1) · [107 tasks](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=) · [Visual-1 protocol](../workshop/README.md#visual-1) · [Updates](UPDATES.md) · [简体中文](README.zh-CN.md)
+[Project home](../README.md) · [Film · 0:45](https://vegetabledogzy.github.io/robo-panda/film/?play=1) · [28 tasks](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=) · [Visual-1 protocol](../workshop/README.md#visual-1) · [Updates](UPDATES.md) · [简体中文](README.zh-CN.md)
 
 For configurable blind trials, choose the arm, hand and tasks in the [library](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=). Practice allows hardware changes. In a blind trial the hardware stays fixed and Reset restores the current layout. Download the CSV after the final submission.
 

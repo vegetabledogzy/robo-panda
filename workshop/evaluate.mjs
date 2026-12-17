@@ -11,7 +11,7 @@ import {library,resolve,subsets,version,summary,csv} from './library.mjs'
 export function selectTasks(a){
  const catalog=new Function('en','bi',read('src/catalog.js')+'\n'+read('src/task-en.js')+'\nreturn catalog')(a.lang==='en',(x,y)=>a.lang==='en'?y:x)
  const all=library(catalog,a.lang==='en')
- const list=a.ids?resolve(all,a.ids):subsets(all,{room:a.room,skill:a.skill,set:a.set,pool:a.pool})
+ const list=a.ids?resolve(all,a.ids):subsets(all,{room:a.room,skill:a.skill,set:a.set||(a.pool?'all':'main'),pool:a.pool})
  if(!list.length)throw Error('Unknown or empty task selection')
  return a.count!=null?sample(list,a.count):list
 }

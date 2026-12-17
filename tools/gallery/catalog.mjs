@@ -5,10 +5,10 @@ import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 
 const root=new URL('../../',import.meta.url)
-const tasks=selectTasks({lang:'zh'})
+const tasks=selectTasks({set:'all',lang:'zh'})
 const ids=tasks.map(t=>t.id)
 assert.equal(new Set(ids).size,ids.length)
-assert.deepEqual(ids,selectTasks({lang:'en'}).map(t=>t.id))
+assert.deepEqual(ids,selectTasks({set:'all',lang:'en'}).map(t=>t.id))
 if(process.argv.includes('--prepare')){
  const dir=new URL('.local/gallery/',root)
  mkdirSync(dir,{recursive:true})

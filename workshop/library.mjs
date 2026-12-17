@@ -1,9 +1,10 @@
 import {jobs} from './industry.mjs';
 import {tasks,classify,rooms,skills} from './tasks.mjs';
-export const version='practice-5.4';
+import {mainIDs,primary,challenges} from './challenges.mjs'
+export const version='practice-5.5';
 // Share links keep the ordered task selection. Local scores use the
 // current version and hardware key, even for links from a prior release.
-export const acceptsVersion=v=>v==null||['practice-1','practice-2','practice-3','practice-4','practice-5','practice-5.0','practice-5.1','practice-5.2','practice-5.3',version].includes(v);
+export const acceptsVersion=v=>v==null||['practice-1','practice-2','practice-3','practice-4','practice-5','practice-5.0','practice-5.1','practice-5.2','practice-5.3','practice-5.4',version].includes(v);
 export const fieldTasks=Object.freeze(['vise-clamp','valve-turn','spring-test','pour','wipe','fold','cabinet','insert','seal','gpu-insert','cafe-offset']);
 export function library(base,english=false){
  const tr=(a,b)=>english?b:a;
@@ -36,7 +37,7 @@ export function library(base,english=false){
   ['exchange','调换陈列','Exchange boxes','交换两个托盘中的蜡笔盒，校车留在原位。','Swap the boxes without moving the bus.'],
   ['cleanup','收好手工桌','Clear the desk','先将校车停在中盘，再按顺序收好蜡笔盒。','Park the bus in the middle before filing the boxes in order.']
  ].map(([id,a,b,c,d])=>({source:'desk',id:'desk-'+id,title:tr(a,b),rule:tr(c,d),room:'art',skills:['pnp'],family:'desk'}));
- return [...station.slice(4),...extended.slice(0,7),...station.slice(0,4),...table.slice(0,1),...desk.slice(0,1),...extended.slice(7),...table.slice(1),...desk.slice(1),...core]
+ return [...station.slice(4),...extended.slice(0,7),...station.slice(0,4),...table.slice(0,1),...desk.slice(0,1),...extended.slice(7),...table.slice(1),...desk.slice(1),...core,...challenges(english)]
 }
 export function resolve(all,ids){
  const map=new Map(all.map(c=>[c.id,c]));
@@ -45,9 +46,9 @@ export function resolve(all,ids){
 }
 export function subsets(all,filter){
  const {skill,room,pool,q='',set}=filter;
- return all.filter(c=>(!skill||c.skills.includes(skill))&&(!room||room===c.room)&&
+ return (set==='main'?primary(all):all).filter(c=>(!skill||c.skills.includes(skill))&&(!room||room===c.room)&&
   (!pool||pool===c.source||c.source==='core'&&pool===String(c.suite))&&
-  (!set||set==='all'||set==='industrial'&&Object.hasOwn(jobs,c.id)||set==='field'&&fieldTasks.includes(c.id)||set==='everyday'&&c.source==='core'&&c.variant||set==='sampler'&&c.source==='motion'&&!c.variant)&&
+  (!set||set==='all'||set==='main'||set==='archive'&&!mainIDs.includes(c.id)||set==='legacy'&&c.source!=='challenge'||set==='industrial'&&Object.hasOwn(jobs,c.id)||set==='field'&&fieldTasks.includes(c.id)||set==='everyday'&&c.source==='core'&&c.variant||set==='sampler'&&c.source==='motion'&&!c.variant)&&
   [c.id,c.title,c.rule,c.group,c.source,c.family,c.room,...rooms[c.room],...c.skills,...c.skills.flatMap(k=>skills[k])].join(' ').toLowerCase().includes(q.trim().toLowerCase()))
 }
 export function runURL(rows,lang,hardware){
@@ -61,7 +62,7 @@ export async function copy(btn,value){
  btn.textContent=bi('已复制','Copied');
  setTimeout(()=>{if(btn.textContent===bi('已复制','Copied'))btn.textContent=old},1600)
 }
-export const pretty={station:['操作工位','Workstations'],motion:['连续操作','Manipulation'],core:['基础操作','Core'],table:['餐桌','Tabletop'],desk:['手工桌','Art desk']};
+export const pretty={challenge:['新挑战','New challenges'],station:['操作工位','Workstations'],motion:['连续操作','Manipulation'],core:['基础操作','Core'],table:['餐桌','Tabletop'],desk:['手工桌','Art desk']};
 export function summary(list,records){
  const count=(r)=>({total:r.length,submitted:r.filter(x=>x.status==='submitted').length,passed:r.filter(x=>x.status==='submitted'&&x.score===100).length,skipped:r.filter(x=>x.status==='skipped').length,pending:r.filter(x=>x.status==='pending').length});
  const rows=list.map((t,i)=>({order:i+1,version,source:t.source,id:t.id,room:t.room,skills:t.skills.join('|'),family:t.family,title:t.title,status:'pending',score:'',seconds:'',resets:0,...records[i]}));

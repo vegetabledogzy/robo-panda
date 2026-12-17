@@ -4,6 +4,8 @@ export const rooms={
  kitchen:['厨房','Kitchen'], home:['起居室','Living room'], laundry:['洗衣房','Laundry'], lab:['实验室','Laboratory'], art:['画室','Studio'], factory:['工厂','Factory'], bench:['工作台','Workbench']
 };
 export const skills={
+ dosing:['定量分液','Dosing'],memory:['空间记忆','Spatial memory'],planning:['长程规划','Planning'],tracking:['精密跟踪','Precision tracking'],
+ diagnostics:['故障诊断','Diagnosis'],timing:['时序判断','Timing'],interlock:['联锁操作','Interlocks'],handoff:['辅助递送','Assisted delivery'],
  pnp:['抓取放置','Pick & place'],fluid:['倾倒','Pouring'],flex:['柔性操作','Deformables'],contact:['擦拭','Wiping'],path:['轨迹跟随','Path following'],joint:['开合与旋转','Articulated'],fit:['精密装配','Assembly'],pair:['双臂协同','Bimanual'],push:['推移','Pushing'],precision:['按压','Pressing']
 };
 export const tasks=[

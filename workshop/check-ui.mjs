@@ -21,8 +21,8 @@ import {daylight,windowLight,glassLight,softReceiver,lightRig,sleeve} from './da
 import {view} from './view.mjs'
 import {wristCamera,wristLayout} from './wrist.mjs'
 
-const catalogRows=selectTasks({lang:'en'})
-assert.equal(catalogRows.length,107)
+const catalogRows=selectTasks({lang:'en',set:'all'})
+assert.equal(catalogRows.length,115)
 const query=url=>new URL(url).searchParams
 const equipment={robot:'ur5e',hand:'dex3'}
 const waterRows=catalogRows.filter(t=>t.family==='pour')
@@ -31,10 +31,15 @@ const hardwareLink=query(blindURL(waterRows,'zh',equipment))
 assert.deepEqual(blindList(catalogRows,hardwareLink),waterRows)
 for(const [field,value] of Object.entries(equipment))assert.equal(hardwareLink.get(field),value)
 const shuffled=blindList(catalogRows,query(blindURL('all','en')))
-assert.equal(new Set(shuffled).size,107)
+assert.equal(new Set(shuffled).size,28)
+assert.deepEqual(new Set(shuffled.map(t=>t.id)),new Set(selectTasks({}).map(t=>t.id)))
 assert.equal(selectTasks({lang:'en',count:'4',set:'field'}).length,4)
-assert.equal(selectTasks({lang:'en',set:'all'}).length,107)
-assert.throws(()=>sample(catalogRows,108))
+assert.equal(selectTasks({lang:'en',set:'all'}).length,115)
+assert.throws(()=>sample(catalogRows,116))
+assert.equal(blindList(catalogRows,new URLSearchParams('count=all')).length,107)
+assert.equal(blindList(catalogRows,query(blindURL(29,'zh'))).length,0)
+assert.equal(selectTasks({set:'archive'}).length,87)
+assert.deepEqual(selectTasks({ids:'obj-juice'}).map(t=>t.id),['obj-juice'])
 assert.deepEqual(blindList(catalogRows,query(blindURL(shuffled,'zh'))),shuffled)
 assert.deepEqual(blindList(catalogRows,new URLSearchParams('pack=invalid')),[])
 assert.deepEqual(blindList(catalogRows,new URLSearchParams('count=0')),[])
@@ -54,7 +59,7 @@ assert.deepEqual(Object.keys(framePacket('abc',0,Buffer.from('PNG'))),['session'
 console.log('PASS blind handoffs across all tasks, water bands and frame allowlist')
 const list=selectTasks({lang:'en',pool:'station'})
 assert.deepEqual(list.map(t=>t.id),['vise-clamp','valve-turn','spring-test','gpu-insert','gpu-remove','cafe-pair','cafe-offset'])
-assert.equal(selectTasks({lang:'zh',skill:'fit',room:'bench'}).filter(t=>t.family==='gpu').length,2)
+assert.equal(selectTasks({lang:'zh',set:'all',skill:'fit',room:'bench'}).filter(t=>t.family==='gpu').length,2)
 let busy=0,peak=0
 const rows=await pool(list,2,async(t,w,i)=>{
  peak=Math.max(peak,++busy)
@@ -278,7 +283,7 @@ Object.assign(globalThis,{
  ResizeObserver:class{observe(){}disconnect(){}},location:{search:'?agent=1'},devicePixelRatio:2
 })
 try{
- for(const t of [...list.slice(0,4),list[5],trial((a,b)=>b),...motions]){
+ for(const t of [...list.slice(0,4),list[5],trial((a,b)=>b),...motions,...catalogRows.filter(t=>t.source==='challenge')]){
   const key=({'gpu-insert':'ur5e-allegro','grasp-check':'panda-leap','cafe-pair':'ur5e-leap',wipe:'panda-allegro-tool'})[t.id]
   const {s,c,skin}=openTask(t,{mj:sim.mj,modelSource:key?register(key,rigs[key]):read('src/panda.xml.in')})
   let vis

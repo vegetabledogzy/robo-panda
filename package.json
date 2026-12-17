@@ -13,7 +13,7 @@
     "bench:workshop": "node workshop/evaluate.mjs",
     "build:robots": "python3 robots/build.py",
     "test:robots": "node robots/check.mjs && node robots/devices-test.mjs && node workshop/service/offline.mjs && node --experimental-vm-modules robots/offline-test.mjs",
-    "test:workshop": "node workshop/check.mjs && node workshop/station-check.mjs && node workshop/service/check.mjs && node workshop/check-rooms.mjs && node workshop/check-ui.mjs",
+    "test:workshop": "node workshop/check.mjs && node workshop/station-check.mjs && node workshop/service/check.mjs && node workshop/check-rooms.mjs && node workshop/check-ui.mjs && node workshop/check-challenges.mjs",
     "build:desktop": "node workshop/service/offline.mjs",
     "bench:tabletop": "node evaluation/drive.mjs",
     "bench:extra": "node extra/evaluate.mjs",

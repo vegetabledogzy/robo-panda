@@ -11,9 +11,15 @@ import {library,acceptsVersion,resolve,subsets,summary,csv,runURL} from './libra
 
 const {mj,catalog,dispose}=await simulator();
 const all=library(catalog);
-assert.equal(all.length,107);
-for(const v of [null,'practice-1','practice-5.1','practice-5.2','practice-5.3',new URL(runURL(all,'zh')).searchParams.get('v')])assert(acceptsVersion(v))
+assert.equal(all.length,115);
+for(const v of [null,'practice-1','practice-5.1','practice-5.2','practice-5.3','practice-5.4',new URL(runURL(all,'zh')).searchParams.get('v')])assert(acceptsVersion(v))
 assert(!acceptsVersion('practice-unknown'))
+const main=subsets(all,{set:'main'}),archive=subsets(all,{set:'archive'})
+assert.equal(main.length,28)
+assert.equal(archive.length,87)
+assert.equal(new Set([...main,...archive]).size,all.length)
+assert.equal(subsets(all,{set:'legacy'}).length,107)
+assert.equal(main.filter(t=>t.source==='challenge').length,8)
 const field=subsets(all,{set:'field'});
 assert.equal(field.length,11);
 assert.deepEqual(subsets(all,{set:'industrial'}).map(t=>t.id),['vise-clamp','valve-turn','spring-test']);
@@ -29,7 +35,7 @@ assert(jugState(35*Math.PI/180,240).head>0&&jugState(35*Math.PI/180,190).head===
 assert.equal(cupState(.037,[0,0,1],120).level,depthFor(.037,120))
 assert(cupState(.037,[0,Math.sin(1.35),Math.cos(1.35)],120).capacity<120)
 assert.equal(cupState(.037,[0,0,-1],120).capacity,0)
-assert.equal(new Set(all.map(t=>t.id)).size,107);
+assert.equal(new Set(all.map(t=>t.id)).size,115);
 for(const t of all){
  assert(rooms[t.room]&&t.skills.every(k=>skills[k])&&t.family&&t.rule&&t.title,t.id)
 }

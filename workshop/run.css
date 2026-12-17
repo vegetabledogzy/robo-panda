@@ -108,3 +108,11 @@ td.good{color:#a6401e;font-weight:600}th{background:#f1eee9}#note{font-size:13px
 }
 
 #rail [hidden],#results[hidden]{display:none!important}
+
+#panel:has(.instrument){gap:10px}
+.instrument{border:1px solid #ddd7ce;background:#f8f6f2;padding:10px;border-radius:12px}
+.instrument output{display:block;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.instrument .row{flex-wrap:wrap;gap:5px}
+.instrument .row:not(:empty){margin-top:8px}
+.instrument .btn{flex:1 0 auto;border:1px solid #ddd7ce;background:white;padding:6px 9px;font-size:13px}
+.instrument .btn[aria-pressed=true]{background:#342e29;border-color:#342e29;color:white}

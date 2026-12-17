@@ -1,6 +1,6 @@
 # robo-panda 中文指南
 
-[观看短片 · 45 秒](https://vegetabledogzy.github.io/robo-panda/film/?play=1&lang=zh) · [全部 107 题](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&set=) · [在线盲测](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh) · [近期更新](UPDATES.md) · [English](../README.md)
+[观看短片 · 45 秒](https://vegetabledogzy.github.io/robo-panda/film/?play=1&lang=zh) · [精选 28 题](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&set=) · [在线盲测](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh) · [近期更新](UPDATES.md) · [English](../README.md)
 
 [![机械臂抓起水壶倒水，点击观看短片](../film/pour.jpg)](https://vegetabledogzy.github.io/robo-panda/film/?play=1&lang=zh)
 
@@ -8,11 +8,13 @@
 
 短片保留录制时的旧界面。新版倒水从桌面抓壶开始，按目标范围判分。
 
-| [对折短袖](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=fold) | [装入显卡](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=gpu-insert) | [毛笔描圆](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=ink) |
+| [微量分液](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=pipette) | [装入显卡](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=gpu-insert) | [传送带分拣](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=sorter) |
 | :--- | :--- | :--- |
-| [![对折短袖](../media/tasks/fold.webp)](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=fold) | [![装入显卡](../media/tasks/gpu-insert.webp)](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=gpu-insert) | [![毛笔描圆](../media/tasks/ink.webp)](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=ink) |
+| [![微量分液](../media/tasks/pipette.webp)](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=pipette) | [![装入显卡](../media/tasks/gpu-insert.webp)](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=gpu-insert) | [![传送带分拣](../media/tasks/sorter.webp)](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=zh&ids=sorter) |
 
-[查看 107 项任务](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh) · 图片为动作示意，点击进入实时练习。
+[精选 28 题](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh) · 图片为动作示意，点击进入实时练习。
+
+[八项新挑战](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&pool=challenge) · [归档 87 题](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&set=archive) · [操作与计分](../workshop/README.md#challenges)
 
 ## 先试一次倒水
 

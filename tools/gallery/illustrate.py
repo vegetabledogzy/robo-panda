@@ -81,7 +81,7 @@ def path(points,r,c,g=None,closed=False):
     ob=link(bpy.data.objects.new('Stroke',cu));ob.parent=g
     cu.materials.append(mat(c) if isinstance(c,str) else c)
     return ob
-def grip(x,y,z,gap=.96,a=0,g=None,scale=1):
+def grip(x,y,z,gap=.96,a=0,g=None,scale=1,accent=aqua):
     # Soft pads contact the outside of the object. z is the bottom of the fingers.
     p=group((x,y,z),a,g);p.scale=(scale,)*3
     half=gap/scale/2
@@ -97,7 +97,7 @@ def grip(x,y,z,gap=.96,a=0,g=None,scale=1):
     box(0,0,1.28,w-.23,.72,.17,graphite,.07,p)
     box(0,0,1.65,w,.92,.69,shell,.15,p)
     box(0,-.46,1.60,w*.56,.024,.12,graphite,.01,p)
-    box(-.14,-.481,1.60,.28,.018,.043,aqua,.005,p)
+    box(-.14,-.481,1.60,.28,.018,.043,accent,.005,p)
     for k in [-1,1]:rod((k*(w/2-.28),-.454,1.63),(k*(w/2-.28),-.48,1.63),.046,metal,p)
     for h,r,t,c in [(2,.57,.17,metal),(2.17,.61,.21,graphite),(2.65,.67,.78,shell),(3.14,.61,.22,graphite),(4.35,.62,2.26,shell)]:
         cyl(0,0,h,r,t,c,.057,p)
