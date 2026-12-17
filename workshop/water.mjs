@@ -161,8 +161,7 @@ void main() {
   scale.castShadow=scale.receiveShadow=false;scale.layers.set(1);scale.renderOrder=21
  }
  const byVolume=ml=>depthFor(r,ml);
- graduations(group,x,y,.005,r,.86*r,.093,ml=>.004+byVolume(ml),300);
- graduations(tool,J,0,jb,jrOut,jrOut,jt-jb,ml=>ml*1e-6/(Math.PI*jr*jr),300);
+ if(typeof s.task.amount==='number')graduations(group,x,y,.005,r,.86*r,.093,ml=>.004+byVolume(ml),300);
  const grid=(u,v)=>new T.PlaneGeometry(1,1,u,v);
  function surface(m,nu,nv,fn){
   const a=m.geometry.attributes.position;

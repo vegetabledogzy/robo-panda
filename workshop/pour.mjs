@@ -2,7 +2,7 @@
 // Nominal simulation values, not measured calibration of a particular vessel.
 export const vessels=Object.freeze({
  jugMass:.218,cupMass:.116,waterKgPerMl:.001,initialMl:240,
- jugRadius:.0355,jugBottom:-.056,jugRim:.025,jugWall:.0025,jugX:.085,
+ jugRadius:.0355,jugBottom:-.056,jugRim:.025,jugWall:.0025,jugX:0,gripZ:.062,
  dropMl:.045,wettingHead:.00023,base:.004,rimHeight:.094,floor:.005,
  wall:.0015,cupFriction:.48,coasterFriction:.73,gravity:9.81
 });
@@ -104,13 +104,13 @@ export function pourScene(t){
  // The jug and receiver both have six free axes. A separate
  // liquid body contributes a varying mass, inertia and center of mass.
  const load=name=>`<body name="${name}"><inertial pos="0 0 .01" mass=".001" diaginertia=".000001 .000001 .000001"/></body>`;
- const pitcher=`<body name="jug" pos="1.3 -.5 .063">
+ const pitcher=`<body name="jug" pos=".114 -.135 .0621">
   <freejoint/>
-  <inertial pos=".076 0 -.019" mass="${P.jugMass}" diaginertia=".00044 .00061 .00066"/>
+  <inertial pos="0 0 .002" mass="${P.jugMass}" diaginertia=".00044 .00061 .00066"/>
   <geom type="cylinder" size="${R+P.jugWall} .0435" pos="${P.jugX} 0 -.0185" group="4" contype="2" conaffinity="13" friction=".36 .002 .0001" solref=".007 1"/>
-  <geom name="handle" type="box" size=".009 .007 .019" group="4" contype="2" conaffinity="13" priority="3" condim="4" friction="1.7 .009 .0001" solref=".004 1" solimp=".99 .999 .001"/>
-  <geom type="capsule" fromto="0 0 .017 .048 0 .013" size=".006" group="4" contype="2" conaffinity="13"/>
-  <geom type="capsule" fromto=".009 0 -.043 .048 0 -.04" size=".006" group="4" contype="2" conaffinity="13"/>
+  <geom name="handle" type="box" pos="0 0 ${P.gripZ}" size=".050 .014 .017" group="4" contype="2" conaffinity="13" priority="3" condim="4" friction="1.7 .009 .0001" solref=".004 1" solimp=".99 .999 .001"/>
+  <geom name="rimGrip" type="box" pos="0 0 ${P.gripZ+.019}" size=".050 .018 .003" group="4" contype="2" conaffinity="13" priority="3" condim="4" friction="1.7 .009 .0001" solref=".004 1" solimp=".99 .999 .001"/>
+  ${[-1,1].map(i=>`<geom type="capsule" fromto="${i*.037} 0 .005 ${i*.046} 0 ${P.gripZ}" size=".004" group="4" contype="2" conaffinity="13"/>`).join('')}
   ${load('jugWater')}
  </body>`;
  const contact=`group="4" contype="4" conaffinity="3" condim="4" friction="${P.cupFriction} .003 .0001" solref=".006 1" solimp=".94 .99 .001"`;
@@ -136,7 +136,6 @@ export function pouring(mj,m,d,t){
  const id=name=>mj.mj_name2id(m,1,name);
  const cup=id('receiver'),jug=id('jug'),payload=id('jugWater'),fill=id('cupWater');
  const scratch=new mj.MjData(m),r=t.rim??.037;
- const q=m.jnt_qposadr[m.body_jntadr[cup]];
  const write=(body,ml,rad,height,x,y,z)=>{
   // A negligible dry residual keeps positive principal inertias at zero fill.
   const mass=Math.max(1e-7,ml*P.waterKgPerMl);
@@ -155,24 +154,12 @@ export function pouring(mj,m,d,t){
   // Recompute model constants without changing the running state's pose or clock.
   mj.mj_setConst(m,scratch)
  }
- // Initialize once, after homing the arm. No weld, position writes or
- // grasp flag during the episode. Only contacts transmit grip forces.
- const hand=id('Lhand'),joint=m.body_jntadr[jug];
- const motor=mj.mj_name2id(m,19,'LGRIP');
- // Tune the position servo for the silicone grip at the stock force limit.
- m.actuator_gainprm[motor*10]=-240;
- m.actuator_biasprm.set([240,-6000,-36],motor*10);
- function grasp(){
-  const pos=m.jnt_qposadr[joint],vel=m.jnt_dofadr[joint];
-  const [w,x,y,z]=d.xquat.subarray(hand*4,hand*4+4);
-  d.qpos.set(d.site_xpos.subarray(0,3),pos);
-  d.qpos.set([-x,w,z,-y],pos+3);
-  d.qvel.fill(0,vel,vel+6);d.qacc_warmstart.fill(0,vel,vel+6);
-  for(const i of [1,2]){
-   const j=mj.mj_name2id(m,3,'Lfinger_joint'+i);
-   d.qpos[m.jnt_qposadr[j]]=.0071;
-   d.qvel[m.jnt_dofadr[j]]=0
-  }
+ // Apply the silicone handle servo tuning only to parallel jaws.
+ for(const name of ['LGRIP','RGRIP']){
+  const motor=mj.mj_name2id(m,19,name)
+  if(motor<0)continue
+  m.actuator_gainprm[motor*10]=-240
+  m.actuator_biasprm.set([240,-6000,-36],motor*10)
  }
  function reset(){
   last='';rim=up=previous=null;
@@ -262,9 +249,6 @@ export function pouring(mj,m,d,t){
   previous={rim,up,lip:s.lip,wet:head>0};loads(s.remaining,s.volume,water,dx,dy,glass,gx,gy);
   s.payloadKg=P.jugMass+s.remaining*P.waterKgPerMl;
   s.receiverKg=P.cupMass+s.volume*P.waterKgPerMl;
-  const miss=Math.abs((t.ml||120)-s.volume);
-  return {value:1-miss/(t.ml||120)-s.spill/65,
-    complete:miss<=(t.tol||12)&&s.spill<=5&&tilt<.08&&!s.drops.length&&up[2]>.995}
  }
- return {step,reset,grasp,dispose:()=>scratch.delete(),cupQpos:q,cup,jug,fill,payload}
+ return {step,reset,dispose:()=>scratch.delete(),cup,jug,fill,payload}
 }

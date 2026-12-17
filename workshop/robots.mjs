@@ -146,7 +146,8 @@ export function drawRobot(T,m,scene,parts){
 
 export async function prepareScene(initializing,t,selection){
  const config=hardware(selection)
- const fixed=t.source==='motion'&&t.kind!=='fold'
+ // Free manipulation always uses the selected hands. Only flange tools need the mount.
+ const fixed=t.mountedTool===true
  // Overlap only the selected rig's optional parts with the main download.
  const id=rigID(config,fixed)
  const parts=id==='panda-parallel'?null:resource('rigs').then(({rigs})=>
@@ -157,11 +158,11 @@ export async function prepareScene(initializing,t,selection){
 }
 export async function pickerFor(node,hw,bi,change,locked=false){
  const {manifest}=await resource('rigs')
- for(const [field,items,label] of [['robot',manifest.arms,bi('机械臂','Arm')],['hand',manifest.hands,bi('末端','Hand')]]){
+ for(const [field,items,label] of [['robot',manifest.arms,bi('机械臂','Arm')],['hand',manifest.hands,bi('手型','Hand')]]){
   const input=document.createElement('select')
   for(const [value,entry] of Object.entries(items))input.add(new Option(bi(entry.label,entry.en||entry.label),value))
   input.setAttribute('aria-label',label)
-  input.title=label+bi(' · 更换会重置当前题',' · Changing resets this task')
+  input.title=node.id==='equipment'?label+bi(' · 更换会重置当前题',' · Changing resets this task'):label
   if(!Object.hasOwn(items,hw[field]))throw Error('Unknown '+field+' '+hw[field])
   input.value=hw[field];input.disabled=locked
   input.onchange=()=>{hw[field]=input.value;change()}
@@ -169,3 +170,17 @@ export async function pickerFor(node,hw,bi,change,locked=false){
  }
 }
 
+
+// Carry the selected hardware in the link, including links copied to another session.
+export function launchPicker(node,hw,bi,refresh){
+ const save=()=>{
+  const url=new URL(location.href)
+  for(const [k,v] of Object.entries(hw))url.searchParams.set(k,v)
+  history.replaceState(history.state,'',url)
+  refresh()
+ }
+ const title=document.createElement('span')
+ title.textContent=bi('设备','Hardware')
+ node.append(title)
+ pickerFor(node,hw,bi,save).catch(e=>{node.hidden=true;console.warn(e)})
+}

@@ -1,3 +1,4 @@
+import {judgePour} from './volume.mjs'
 import {bindDispenser,dispenserScene,minSealHeight} from './dispenser.mjs'
 import {actuate} from './robots.mjs'
 import {pourScene,pouring,vessels} from './pour.mjs';
@@ -105,14 +106,15 @@ function stepMotion(){
  function reset(){
   fluid?.reset();mj.mj_resetData(m,d);rig.reset();
   // Park the vessel outside the workspace during the arm homing sequence.
-  if(fluid)d.qpos[fluid.cupQpos]=1.2;
+  if(fluid)for(const body of [fluid.cup,fluid.jug])d.qpos[m.jnt_qposadr[m.body_jntadr[body]]]+=1;
   for(const p of s.props)d.qpos[m.jnt_qposadr[m.body_jntadr[p.id]]]+=1
   for(let j=0;j<2;j++){
-   const a=arms[j];a.digits=a.curls=a.angles=null;a.now=L(.191104787488,j?.243:-.243,.03747977135);a.goal=L(.04,j?.343:-.277,.222);a.grip=nozzle&&!j?.74:id==='fold'?.96:fluid&&!j?1:(j&&rig.dex?0:.57)
+   const a=arms[j];a.digits=a.curls=a.angles=null;a.now=L(.191104787488,j?.243:-.243,.03747977135);a.goal=L(.04,j?.343:-.277,.222);a.grip=nozzle&&!j?.74:id==='fold'?.96:fluid?0:(j&&rig.dex?0:.57)
   }
   mj.mj_forward(m,d);
   for(let i=0;i<810;i++)stepMotion();
   main.goal=L(task.start[0],task.start[1],.21);
+  if(fluid)arms[1].goal=L(.26,.34,.18);
   if(id==='fold')arms[1].goal=L(task.start[0],task.width||.105,.21);
   if(id==='insert')main.goal[3]=(task.yaw??-36)*deg;
   for(let i=0;i<1100;i++)stepMotion();
@@ -124,13 +126,14 @@ function stepMotion(){
    d.qpos.set(m.qpos0.subarray(q,q+7),q);d.qvel.fill(0,v,v+6);d.qacc_warmstart.fill(0,v,v+6)
   }
   if(fluid){
-   const q=fluid.cupQpos,v=m.jnt_dofadr[m.body_jntadr[fluid.cup]];
-   d.qpos.set(m.qpos0.slice(q,q+7),q);d.qvel.fill(0,v,v+6);
-   d.qacc_warmstart.fill(0,v,v+6);
-   mj.mj_forward(m,d);fluid.grasp();mj.mj_forward(m,d);
+   for(const body of [fluid.cup,fluid.jug]){
+    const j=m.body_jntadr[body],q=m.jnt_qposadr[j],v=m.jnt_dofadr[j]
+    d.qpos.set(m.qpos0.subarray(q,q+7),q);d.qvel.fill(0,v,v+6);d.qacc_warmstart.fill(0,v,v+6)
+   }
+   mj.mj_forward(m,d);
    for(let k=0;k<100;k++)stepMotion()
   }
-  Object.assign(s,{ticks:0,time:0,passed:false,stable:0,score:0,spill:0,volume:0,remaining:vessels.initialMl,drops:[],splats:[],valve:false,tilt:0,heading:0,flow:0,carry:0,
+  Object.assign(s,{ticks:0,time:0,passed:false,stable:0,score:0,lifted:false,liftTicks:0,spill:0,volume:0,remaining:vessels.initialMl,drops:[],splats:[],valve:false,tilt:0,heading:0,flow:0,carry:0,
     marks:[],outside:0,inTrack:0,total:0,gap:0,coverage:0,prev:null,peak:0,smear:0,contact:false,depth:0,angle:36,cloth:id==='fold'?makeShirt(task):null});
   if(id==='ink'||id==='seal'){
    s.path=track(id,task);s.visited=new Uint8Array(s.path.length)
@@ -158,9 +161,14 @@ function stepMotion(){
   const tcp=tips();nozzle?.measure();
   const [x,y,z]=nozzle?.tip??tcp[0];
   s.tcp=tcp;s.contact=false;s.seatLoad=0;
+  let fingerOnJug=false;
   const c=d.contact;
   for(let k=0;k<d.ncon;k++){
     const h=c.get(k),isTool=fluid?(m.geom_bodyid[h.geom1]===fluid.jug||m.geom_bodyid[h.geom2]===fluid.jug):((m.geom_group[h.geom1]===4&&m.geom_bodyid[h.geom1]===toolBody)||(m.geom_group[h.geom2]===4&&m.geom_bodyid[h.geom2]===toolBody));
+    if(fluid&&isTool&&h.efc_address>=0&&d.efc_force[h.efc_address]>.02){
+     const other=m.geom_bodyid[h.geom1]===fluid.jug?h.geom2:h.geom1
+     if(rig.indexOf(m.geom_bodyid[other])>=0)fingerOnJug=true
+    }
     const clampContact=nozzle?.mountContact(h.geom1,h.geom2)
     const tableContact=h.geom1===0||h.geom2===0
     if(bit>=0&&h.efc_address>=0&&((h.geom1===bit&&h.geom2===seat)||(h.geom2===bit&&h.geom1===seat)))
@@ -170,8 +178,13 @@ function stepMotion(){
   }c.delete();
   let complete=false,v=0;
   if(id==='pour'){
-   const result=fluid.step(s);
-   v=result.value;complete=result.complete&&Math.abs(main.goal[5])<.08
+   s.contact=fingerOnJug
+   fluid.step(s)
+   // Observe an actual pickup by either hand. Never attach the free body.
+   s.liftTicks=fingerOnJug&&d.xpos[3*fluid.jug+2]>.092?s.liftTicks+1:0
+   if(s.liftTicks>=5)s.lifted=true
+   const result=judgePour(s)
+   v=result.value;complete=result.complete
   }else if(id==='wipe'){
    if(s.contact&&z<.043&&s.prev){
     const move=dist(x-s.prev[0],y-s.prev[1]);

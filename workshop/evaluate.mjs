@@ -1,4 +1,5 @@
-// Practice only. Run from Node, with an HTTP screenshot agent like agent/parallel.mjs.
+// The host owns selection, browser and scoring. Policies receive only frames.
+import {sample,protocol,blindURL} from './blind.mjs'
 import {parseArgs} from 'node:util'
 import {randomUUID} from 'node:crypto'
 import {mkdirSync,readFileSync,writeFileSync,readdirSync} from 'node:fs'
@@ -10,9 +11,12 @@ import {library,resolve,subsets,version,summary,csv} from './library.mjs'
 export function selectTasks(a){
  const catalog=new Function('en','bi',read('src/catalog.js')+'\n'+read('src/task-en.js')+'\nreturn catalog')(a.lang==='en',(x,y)=>a.lang==='en'?y:x)
  const all=library(catalog,a.lang==='en')
- const list=a.ids?resolve(all,a.ids):subsets(all,{room:a.room,skill:a.skill,set:a.set,pool:a.pool||(!a.set&&!a.room&&!a.skill?'station':'')})
+ const list=a.ids?resolve(all,a.ids):subsets(all,{room:a.room,skill:a.skill,set:a.set,pool:a.pool})
  if(!list.length)throw Error('Unknown or empty task selection')
- return list
+ return a.count!=null?sample(list,a.count):list
+}
+export function framePacket(session,frame,png){
+ return {session,frame,...viewport,png:png.toString('base64')}
 }
 export async function pool(list,width,run){
  const rows=[]
@@ -50,7 +54,7 @@ async function trial(browser,route,t,a){
   ctx=await browser.newContext({viewport,deviceScaleFactor:1,serviceWorkers:'block',acceptDownloads:false})
   await ctx.route('**/*',route)
   const page=await ctx.newPage()
-  const url=origin+'/workshop/index.html?'+new URLSearchParams({ids:t.id,lang:a.lang,agent:'1',robot:a.robot,hand:a.hand})
+  const url=origin+'/workshop/index.html'+new URL(blindURL([t],a.lang,{agent:'1',robot:a.robot,hand:a.hand})).search
   await page.goto(url,{waitUntil:'domcontentloaded'})
   const embedded=['core','desk','table'].includes(t.source)
   const panel=embedded?page.frameLocator('#stage iframe'):page
@@ -73,12 +77,16 @@ async function trial(browser,route,t,a){
    const graded=await result()
    if(graded)return graded
    const png=await page.screenshot({type:'png',timeout:15000})
+   // A mouse submission can complete between the first check and capture.
+   const submitted=await result()
+   if(submitted)return submitted
+   if(page.url()!==url)return fail('interrupted')
    let action
    try{
     const signal=AbortSignal.timeout(Math.max(1,until-Date.now()))
     const response=await fetch(process.env.PANDA_AGENT,{method:'POST',redirect:'error',signal,
      headers:{'content-type':'application/json'},
-     body:JSON.stringify({session,frame:actions,...viewport,png:png.toString('base64')})})
+     body:JSON.stringify(framePacket(session,actions,png))})
     if(!response.ok)throw Error('Agent HTTP error')
     action=await response.json()
    }catch{return fail(Date.now()>=until?'timeout':'agent-error')}
@@ -87,7 +95,7 @@ async function trial(browser,route,t,a){
    actions++
    if(action.type==='done'){
     await finish.click({timeout:5000})
-    await page.locator('#rows tr').waitFor({timeout:5000})
+    await page.locator('#rows tr').waitFor({state:'attached',timeout:5000})
     return await result()
    }
    await perform(page.mouse,action)
@@ -98,12 +106,12 @@ async function trial(browser,route,t,a){
  }finally{await ctx?.close()}
 }
 async function main(){
- const {values:a}=parseArgs({options:{robot:{type:'string',default:'panda'},hand:{type:'string',default:'parallel'},plan:{type:'boolean'},set:{type:'string'},ids:{type:'string'},lang:{type:'string',default:'zh'},pool:{type:'string'},room:{type:'string'},skill:{type:'string'},workers:{type:'string',default:'1'}}})
+ const {values:a}=parseArgs({options:{robot:{type:'string',default:'panda'},hand:{type:'string',default:'parallel'},count:{type:'string'},plan:{type:'boolean'},set:{type:'string'},ids:{type:'string'},lang:{type:'string',default:'zh'},pool:{type:'string'},room:{type:'string'},skill:{type:'string'},workers:{type:'string',default:'1'}}})
  const w=Number(a.workers),list=selectTasks(a)
  if(!Number.isInteger(w)||w<1||w>16||!['zh','en'].includes(a.lang))throw Error('Use --workers 1..16 and --lang zh|en')
  const def=JSON.parse(read('robots/catalog.json'))
  if(!Object.hasOwn(def.arms,a.robot)||!Object.hasOwn(def.hands,a.hand))throw Error('Unknown hardware')
- const options={version,robot:a.robot,hand:a.hand,lang:a.lang,workers:Math.min(w,list.length),ids:list.map(t=>t.id)}
+ const options={protocol,version,robot:a.robot,hand:a.hand,lang:a.lang,workers:Math.min(w,list.length),ids:list.map(t=>t.id)}
  if(a.plan){console.log(JSON.stringify(options));return}
  if(!process.env.PANDA_AGENT)throw Error('Set PANDA_AGENT or pass --plan')
  const {chromium}=await import('playwright-core')
@@ -116,6 +124,7 @@ async function main(){
    return {actions:0,session:'',error:'',panel:'universal',robot:a.robot,hand:a.hand,...row}
   })
   const report=summary(list,records)
+  for(const row of report.rows)row.version=protocol+' / '+version
   const dir=new URL('.local/workshop/'+randomUUID()+'/',root)
   mkdirSync(dir,{recursive:true})
   writeFileSync(new URL('results.json',dir),JSON.stringify({...options,...report},null,2))

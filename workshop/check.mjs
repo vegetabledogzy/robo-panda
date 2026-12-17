@@ -1,3 +1,5 @@
+import {judgePour,spillLimit} from './volume.mjs'
+import {feedback} from './feedback.mjs'
 // Run with Node 22+ from a checkout. Uses the same versioned WASM pack as the site.
 import assert from 'node:assert/strict';
 import {simulator,read} from '../tools/runtime.mjs';
@@ -10,13 +12,13 @@ import {library,acceptsVersion,resolve,subsets,summary,csv,runURL} from './libra
 const {mj,catalog,dispose}=await simulator();
 const all=library(catalog);
 assert.equal(all.length,107);
-for(const v of [null,'practice-1','practice-5.1',new URL(runURL(all,'zh')).searchParams.get('v')])assert(acceptsVersion(v))
+for(const v of [null,'practice-1','practice-5.1','practice-5.2','practice-5.3',new URL(runURL(all,'zh')).searchParams.get('v')])assert(acceptsVersion(v))
 assert(!acceptsVersion('practice-unknown'))
 const field=subsets(all,{set:'field'});
 assert.equal(field.length,11);
 assert.deepEqual(subsets(all,{set:'industrial'}).map(t=>t.id),['vise-clamp','valve-turn','spring-test']);
 assert.equal(new Set(field.map(t=>t.family)).size,11);
-assert(!field.some(t=>t.skills.includes('pnp')));
+assert.deepEqual(field.filter(t=>t.skills.includes('pnp')).map(t=>t.id),['pour']);
 const upright=jugState(0,240)
 assert(Math.abs(upright.level-.00024/(Math.PI*vessels.jugRadius**2))<1e-10)
 assert.equal(jugState(Math.PI/9,240).head,0)
@@ -45,11 +47,40 @@ assert.equal(r.skill.flex.passed,1);assert.equal(r.room.kitchen.total,2);
 assert.equal(csv(r.rows).split('\r\n').length,5);
 assert.equal(csv([{name:'a,"b"'}]),'\ufeff"name"\r\n"a,""b"""');
 console.log('OK',all.length,'unique layouts,',new Set(all.map(t=>t.family)).size,'families, filters, sharing and reporting');
+const pours=tasks.filter(t=>t.kind==='pour')
+assert.equal(pours.length,6)
+for(const task of pours){
+ const {minMl,maxMl,ml}=task
+ assert(0<minMl&&minMl<ml&&ml<maxMl&&ml<=vessels.initialMl)
+ assert(!task.goal.some(text=>/±|–|spill|洒出/.test(text)))
+ if(typeof task.amount==='number'){
+  assert.deepEqual([minMl,maxMl],[task.amount*.75,task.amount*1.25])
+ }else{
+  const height=volume=>depthFor(task.rim??.037,volume)/(vessels.rimHeight-vessels.floor)
+  const f={quarter:.25,third:1/3,half:.5,full:1}[task.amount]
+  assert(Math.abs(height(minMl)-(f===1?.85:f-.1))<1e-6)
+  assert(Math.abs(height(maxMl)-Math.min(f+.1,1))<1e-6)
+ }
+ const state={task,arms:[],id:'pour',lifted:true,volume:ml,spill:12,tilt:12,cup:{tilt:0},drops:[],flow:0}
+ for(const volume of [minMl,ml,maxMl]){
+  const outcome=judgePour({...state,volume})
+  assert(outcome.complete&&outcome.value===1)
+ }
+ for(const [change,reason] of [[{volume:0},'volume'],[{lifted:false},'no-lift'],[{flow:10},'pouring'],[{spill:60},'spill'],[{cup:{tilt:80}},'upright']]){
+  const test={...state,...change}
+  assert.equal(judgePour(test).complete,false)
+  if(!test.lifted)assert.equal(judgePour(test).value,0)
+  assert.equal(feedback(test).reason,reason)
+ }
+}
+console.log('PASS broad water targets, full credit throughout each band and consistent feedback')
 const source=read('src/panda.xml.in');
 for(const t of tasks){
  const s=spawn(mj,source,t.id);
  try{
   if(t.kind==='pour'){
+   assert(s.arms.every((arm,i)=>!arm.grip&&s.rig.released(i)))
+   assert(!s.lifted&&!s.contact&&Math.abs(s.d.xpos[s.fluid.jug*3+2]-.062)<.001)
    assert(s.cup.tilt<.2&&Math.hypot(s.cup.base[0]-(t.cx??.13),s.cup.base[1]-(t.cy??.104))<.001,t.id+' cup moved during initialization');
    assert(Math.abs(s.payloadKg-.458)<1e-6&&Math.abs(s.receiverKg-.116)<1e-6)
   }
@@ -62,7 +93,7 @@ for(const t of tasks){
   const play=example(s);
   for(let i=0;i<2400&&!play();i++)s.step(5);
   assert(s.passed&&s.score===100,t.id+' did not complete ('+s.score+')');
-  if(t.kind==='pour')assert(Math.abs(s.volume+s.remaining+s.spill-240)<1e-6,t.id+' unaccounted water');
+  if(t.kind==='pour')assert(s.lifted&&Math.abs(s.volume+s.remaining+s.spill-240)<1e-6,t.id+' unaccounted water');
   if(t.kind==='fold')assert(!s.cloth.held.some(Boolean)&&s.cloth.coverage>.87);
   if(t.kind==='drawer')assert(s.peak>0&&s.open<.004);
   if(t.kind==='seal'||t.kind==='ink')assert(s.marks.length>20);
@@ -107,35 +138,39 @@ for(const t of tasks){
   if(!t.variant){
    s.reset();assert(!s.passed);
    if(t.kind==='pour'){
-    // A low sweep collides with the receiver. Releasing the jug's
-    // pressure does not teleport the receiver to its original location.
-    s.command(.045,-.03,.12);s.step(475);s.command(.045,.13,.12);s.step(650);
-    s.command(.045,.13,.20);s.step(650);
-    assert(s.cup.tilt>30&&s.cup.base[1]>.128&&!s.passed,'cup not responding to impact');
-    s.reset();assert(s.cup.tilt<.2);
-    // Position alone does not turn the wrist or meter any water.
-    s.command(.045,.02,.193);s.step(650);
-    assert.equal(s.volume+s.spill+s.drops.length,0);
-    assert.equal(s.passed,false);
-    s.command(.045,.02,.193,24);s.step(500);
-    assert(Math.abs(s.tilt-24)<2&&s.flow===0&&s.volume===0);
-    s.command(.045,.02,.193,70);s.step(850);
-    assert(s.flow>0&&s.volume>0&&s.tilt>60&&!s.passed);
-    assert(Math.abs(s.m.body_mass[s.fluid.payload]-s.remaining*.001)<1e-6);
-    assert(Math.abs(s.m.body_mass[s.fluid.fill]-s.volume*.001)<1e-6);
-    assert(Math.abs(s.volume+s.remaining+s.spill+s.drops.reduce((sum,p)=>sum+p.ml,0)-240)<1e-6);
-    const before=s.volume;
-    s.step(100);assert(s.volume>before&&s.flow>0,'tilt must persist until commanded back');
-    s.command(.045,.02,.193,0);s.step(800);
-    assert(s.tilt<1&&!s.drops.length&&s.flow===0);
-    s.reset();s.command(.045,.02,.193,0,false,38);s.step(650);
-    assert(Math.abs(s.heading-38)<2);
-    s.command(.045,.02,.193,68,false,38);s.step(1200);
-    assert(s.spill>5&&!s.passed,'turning away must miss the cup');
-    s.reset();s.command(.045,.02,.193);s.step(500);
-    s.command(.045,.02,.193,77);s.step(2500);
-    assert(!s.passed&&s.volume>132&&s.tilt>70,'no automatic cutoff or return');
-    s.reset();s.command(.025,-.18,.193,74)
+    // Closing and tilting an empty hand cannot operate the freestanding pitcher.
+    const height=()=>s.d.xpos[s.fluid.jug*3+2]
+    s.arms[0].grip=1;s.command(.004,-.115,.219,65);s.step(950)
+    assert(!s.lifted&&s.spill===0&&s.volume===0&&Math.abs(height()-.062)<.001)
+    function pickup(){
+     s.reset()
+     const go=example(s)
+     while(s.time<3.4){go();s.step(5)}
+     assert(s.lifted&&height()>.15&&s.volume===0&&s.spill===0)
+    }
+    pickup()
+    s.command(.13,-.13,.17);s.step(430);s.command(.13,.1,.17);s.step(740)
+    assert(Math.hypot(s.cup.base[0]-t.cx,s.cup.base[1]-t.cy)>.025&&!s.passed,'cup not responding to impact')
+    pickup()
+    s.command(.13,-.043,.24);s.step(650)
+    assert.equal(s.volume+s.spill+s.drops.length,0)
+    s.command(.13,-.043,.24,24);s.step(500)
+    assert(Math.abs(s.tilt-24)<2&&s.flow===0&&s.volume===0)
+    s.command(.13,-.043,.24,70);s.step(850)
+    assert(s.flow>0&&s.volume>0&&s.tilt>60&&!s.passed)
+    assert(Math.abs(s.m.body_mass[s.fluid.payload]-s.remaining*.001)<1e-6)
+    assert(Math.abs(s.m.body_mass[s.fluid.fill]-s.volume*.001)<1e-6)
+    assert(Math.abs(s.volume+s.remaining+s.spill+s.drops.reduce((sum,p)=>sum+p.ml,0)-240)<1e-6)
+    const before=s.volume
+    s.step(100);assert(s.volume>before&&s.flow>0,'tilt must persist until commanded back')
+    s.command(.13,-.043,.24,0);s.step(800)
+    assert(s.tilt<1&&!s.drops.length&&s.flow===0)
+    pickup();s.command(.13,-.043,.24);s.step(650)
+    s.command(.13,-.043,.24,80);s.step(4500)
+    assert(!s.passed&&s.volume>t.maxMl&&s.tilt>70,'no automatic cutoff or return')
+    pickup();s.command(.05,-.175,.24,0,false,38);s.step(650)
+    assert(Math.abs(s.heading-38)<2)
+    s.command(.05,-.175,.24,74,false,38)
    }
    if(t.kind==='fold'){
     const heights=s.arms.map(a=>a.goal[2]);s.release();
@@ -147,7 +182,7 @@ for(const t of tasks){
    if(t.kind==='ink')s.command(.05,.05,.038);
    if(t.kind==='drawer')s.command(.28,-.01,.066);
    s.step(1500);assert(!s.passed,'Invalid action passed '+t.id);
-   if(t.kind==='pour')assert(s.spill>5);
+   if(t.kind==='pour')assert(s.spill>spillLimit);
    if(t.kind==='wipe')assert.equal(s.clean,0)
   }
  }finally{s.dispose()}

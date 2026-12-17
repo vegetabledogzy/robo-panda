@@ -9,7 +9,7 @@
 
 [选题与分享](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=zh&set=industrial) · [Run in English](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=vise-clamp,valve-turn,spring-test)
 
-初次试用建议用 Panda 平行夹爪和左臂。俯视看对齐，侧视看高度。每点一步等机械臂停住，受阻时先退回。出现「已达到目标」再提交。换设备后需要重新找接触位置。
+可以在任务库先选机械臂和手型，再开始盲测或练习。俯视看对齐，侧视看高度。每点一步等机械臂停住，受阻时先退回。出现「已达到目标」再提交。换设备后需要重新找接触位置。
 
 | 任务 | 可以从这里开始 | 如何判定 |
 | --- | --- | --- |
@@ -32,9 +32,9 @@ The 2 ms MuJoCo model uses an ideal 8 mm/rev lead constraint with friction, a pa
 选左臂、右臂或双臂。画面内拖动可以平移，点 X、Y、Z 可以按步长移动。40 mm 适合长距离移动，2 mm 和 0.5 mm 也会降低拖动灵敏度。双臂模式保持左右目标的相对距离，遇到阻挡时实际位置可能有偏差。展开「高度、腕部和夹爪」可以转腕。超过评分阈值后仍能松开、夹紧或回撤。到达行程边界会提示反向移动。点胶等固定工具连接在法兰上，松开手指不会卸下工具。
 
 1. 在任务库里点一个动作或场景。比如选「柔性操作」可以看到六种衣物和布料，再选「工厂」就只剩无尘布。点「练习」单独做一道。
-2. 想跑一组，用「开始」就能按顺序做完当前筛选。也可以跨场景勾选题目，按勾选顺序开始。「复制题组链接」只分享任务和顺序，不带成绩。刷新可继续当前标签页已提交的进度，正在操作的一题会重新开始。
-3. 在画面中拖动机械臂。倒水时先把壶移近杯子，打开「高度、腕部和夹爪」，用偏航对准杯口，再慢慢把滚转调成负角度。松开滑块后手腕会保持当前角度。观察流量和杯内水量，提前往回转，最后调回 0°。擦拭时先降低高度到擦垫接触桌面，再来回拖动。折叠时两臂已经夹住近侧两角，先抬起，再向远端送。看完示范，点「自己试试」从初始状态开始。
-4. 完成后点「提交本题」，自动进入下一题。可以随时「看结果」或「继续」。查看逐题表，点「复制汇报」或「下载 CSV」。结果留在浏览器中。
+2. 先选机械臂和手型，再点「练习」或「盲测」。可以按当前筛选启动一组，也可以跨场景按顺序勾选。点「复制给 Agent」分享目标题组、顺序和设备选择。盲测中设备保持不变。
+3. 在画面中拖动机械臂。倒水时先抓起桌上的水壶，移到杯子旁，用滚转控制倾斜。观察水面，接近目标就往回转。擦拭时先降低高度到擦垫接触桌面，再来回拖动。折叠时两臂已经夹住近侧两角，先抬起，再向远端送。看完示范，点「自己试试」从初始状态开始。
+4. 完成后点「提交本题」，自动进入下一题。练习中可随时「看结果」或「继续」。盲测在最后一题提交后显示结果。查看逐题表，点「复制汇报」或「下载 CSV」。结果留在浏览器中。
 
 ## 受阻后怎么继续
 
@@ -79,9 +79,15 @@ The **Wrist** button opens a live inset for the selected arm. Both arms get an i
 
 ## 手动倒水
 
-壶柄起初已经夹在手中。拖动画面控制水平位置，在腕部面板内用「高度」「偏航」「滚转」调姿。选中滑块后，也可以用方向键微调。俯视图便于看位置，侧视图便于看高度。水还在空中时，壶已回正也会继续有水落入杯中。偏离杯口会洒出。固定在 35° 时，水面逐渐降到壶口下方，水流变成水滴并停止。继续倾斜才会流出更多水，过量也会扣分。
+六个倒水场景都从空手开始。可以选 Panda 或 UR5e，搭配平行夹爪、Allegro、LEAP、Dex3 或 Dex5。两臂使用选定的手型。盲测链接会保留设备选择，练习中换设备会重置本题。
 
-The gripper starts with the jug in hand. Drag to position it, set the height and heading, then move Roll gradually toward negative angles. Releasing the slider holds the angle. Watch the measured tilt and flow. Tilt back before reaching the target and return to 0°. Let the last drops land before submitting.
+用俯视图对准桌上水壶的提手，侧视图看高度。降下手、握紧、抬起水壶，移到接水杯旁。用腕部滚转调整倾斜程度。观察水位，接近目标时提前收腕，等水流停稳再提交。
+
+水位按杯底内侧到杯口的可见高度计算。半杯、三分之一杯、四分之一杯各允许上下浮动十个百分点，倒满按 85% 及以上算。约 60 mL 和约 160 mL 两题有刻度，允许上下浮动 25%。实际提起水壶后，杯子保持直立，水流停稳，洒出不超过 30 mL，落在目标区间内都得满分。评分细节见 [volume.mjs](volume.mjs)。练习演示使用手指和手腕指令，不计分。
+
+Pick up the pitcher from the table with either hand. Move it next to the glass, roll the wrist to pour and let the stream stop before submitting. Judge the fill level by eye. A half glass accepts 40–60% of the inside height and a full glass accepts 85% or more. The two marked glasses accept volumes within 25% of the requested amount.
+
+运行 `node workshop/service/offline.mjs --pour` 可生成包含六题的离线页 `.local/counter-serve/robo-panda-pour.html`，可切换盲测和练习。运行 `node robots/check.mjs --all-pours` 可复查 10 种硬件组合在六个倒水场景中的抓取和倾倒演示。
 
 旧版题组链接仍可打开同一组任务。新版使用独立的进度和结果版本。跨版本比较请标明所用的控制方式。评分不要求固定轨迹。
 
@@ -89,7 +95,7 @@ The gripper starts with the jug in hand. Drag to position it, set the height and
 
 倒水的默认参数和碰撞形状见 [pour.mjs](pour.mjs)。壶的空重为 218 g，杯子的空重为 116 g，初始装水 240 mL，水的密度按 1 g/mL 估算。杯壁和杯垫的滑动摩擦系数分别为 0.48 和 0.73。这些是仿真设置，实际器材需要另行测量。
 
-- 壶和杯子都是独立的六自由度刚体。初始夹持靠指垫与壶柄的摩擦，松开后可以掉落、倾翻和继续出水。夹空不会把壶拉回。过低横移会碰到杯壁，可能推移或碰倒杯子。接水按当前杯口的位置与朝向计算。
+- 壶和杯子都是独立的六自由度刚体。抓取依靠指垫与壶柄接触产生的摩擦，松开后可以掉落、倾翻和继续出水。夹空不会把壶拉回。过低横移会碰到杯壁，可能推移或碰倒杯子。接水按当前杯口的位置与朝向计算。
 - 每 2 ms 推进一次刚体，每 10 ms 更新流量、在途水量、入杯动量以及两端负载。水量变化会改变质量、质心和转动惯量。杯子倾斜时，超过可容纳体积的水计入洒出量。
 - 壶的内半径为 35.5 mm，内高为 81 mm。用壶身姿态对壶内截面积分，从剩余体积反求水平液面和重心。水面高出最低壶口的高度决定流速，低流量每积累约 0.045 mL 放出一滴。出流系数、有效出口宽度和停流高度为近似参数。
 - 在途水滴带有壶口速度，受重力影响，按穿过移动杯口的位置决定是否接住。倾斜杯的容量受最低杯沿约束。桌面湿痕按落点累计，未模拟木材吸水、二次飞溅和任意物体挡水。波纹和气泡仅用于显示。该模型没有求解完整流体方程，尚未用实物标定。
@@ -99,7 +105,7 @@ Both vessels are free bodies. The finger pads hold the handle by contact and fri
 
 ## 如何汇报
 
-当前练习版本为 `practice-5.2`，共 107 个任务 ID、41 种题型。
+当前练习版本为 `practice-5.4`，共 107 个任务 ID、41 种题型。
 
 | 来源 | 数量 | 内容 |
 | --- | ---: | --- |
@@ -117,7 +123,7 @@ Both vessels are free bodies. The finger pads hold the handle by contact and fri
 
 ### Practice runtime
 
-The blind benchmark stays in `sim.html`. The web parts exclude WebAssembly names and DWARF debug metadata. All executable sections, collision files, source notices and licenses are retained. The Panda drawing meshes preserve position values and face order. The decoder groups float bytes and resolves references to recently used vertices before expanding each mesh. It computes flat normals where the difference from the authored vector is less than 0.001.
+The classic 48-task benchmark stays in `sim.html`. The workshop supports its own visual trials with selectable arms and hands. The web parts exclude WebAssembly names and DWARF debug metadata. All executable sections, collision files, source notices and licenses are retained. The Panda drawing meshes preserve position values and face order. The decoder groups float bytes and resolves references to recently used vertices before expanding each mesh. It computes flat normals where the difference from the authored vector is less than 0.001.
 
 The browser requests five content-addressed parts and overlaps any selected robot package. A missing, truncated or corrupt part falls back to the full archive. Offline practice embeds the complete archive directly. The renderer requests only the materials it uses. Neither the CAD source download nor the [asset ledger](textures/sources.json) is on the startup path.
 
@@ -127,13 +133,14 @@ After rebuilding the standalone app, run `node workshop/build-runtime.mjs` to re
 
 在项目根目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`。用支持 WebGL 和 WebAssembly 的浏览器打开[全部 107 题](http://127.0.0.1:8000/tasks.html?lang=zh)或[先试三题](http://127.0.0.1:8000/workshop/?lang=zh&ids=wipe,ink,fold)。要发给同事，请使用对方能访问的服务器地址。
 
-只想离线试用时，运行 `npm run build:desktop`，双击 `.local/counter-serve/robo-panda-dev.html`。这个单文件含 42 道连续操作和 4 道维修与出餐题，另有一个不计入题库的试件，默认打开这项测试。完整题库、题组链接和成绩导出在上面的本地服务中。
+只想离线试用时，运行 `npm run build:desktop`，双击 `.local/counter-serve/robo-panda-dev.html`。这个单文件含 42 道连续操作和 7 道工位题，另有一个不计入题库的试件，默认打开这项测试。完整题库、题组链接和成绩导出在上面的本地服务中。
 
 ### 并行测评
 
 Node 22 及以上可先列出任务。这一步不会打开 Chrome，也不会请求模型。
 
 ```sh
+npm run bench:workshop -- --plan --skill fluid --robot ur5e --hand dex3
 npm run bench:workshop -- --plan --set industrial --workers 2
 npm run bench:workshop -- --plan --set field --workers 2
 ```
@@ -150,7 +157,7 @@ PANDA_AGENT=http://127.0.0.1:9000/act npm run bench:workshop -- --set field --la
 
 ## 物理和扩展
 
-- MuJoCo 推进双臂关节、刚体碰撞、滑轨和工具接触。新题从已夹住工具或衣角的状态开始，主要考察持续控制。倾倒根据实际壶身倾角、余量、液滴轨迹和杯口相交计量。布料用带固定远端和接触平面的粒子约束网格，近端跟随两个实际夹爪位置。污渍和轨迹按表面覆盖估算。这些是简化模型，不用于流体力学、布料参数或工业工艺标定。
+- MuJoCo 推进双臂关节、刚体碰撞、滑轨和工具接触。倒水从空手开始。固定工具和折布任务保留各自的初始状态。倾倒根据实际壶身倾角、余量、液滴轨迹和杯口相交计量。布料用带固定远端和接触平面的粒子约束网格，近端跟随两个实际夹爪位置。污渍和轨迹按表面覆盖估算。这些是简化模型，不用于流体力学、布料参数或工业工艺标定。
 - 装配间隙、容器尺寸、目标量、布料尺寸和污渍分布见 [tasks.mjs](tasks.mjs)。同类型新布局需设置唯一 ID、动作和场景。新机制在 [engine.mjs](engine.mjs) 增加物理与判分，在 [view.mjs](view.mjs) 和 [controls.mjs](controls.mjs) 接入视图和控件，并在 [demo.mjs](demo.mjs) 添加普通控制指令轨迹。变更评分或已发布的布局时更新 [library.mjs](library.mjs) 中的版本及回归用例。
 - 复用原有任务时，[scene.html](scene.html) 只在当前练习窗口装载对应的布局和判分。原有单文件、盲测页面和历史记录不参与写入。杯、盘、碗的可视网格和纹理由 Poly Haven 的 [Tea Set 01](https://polyhaven.com/a/tea_set_01) 和 [Wooden Bowl 02](https://polyhaven.com/a/wooden_bowl_02) 适配，许可 CC0。渲染网格不改变原始碰撞形状。其余来源见 [NOTICE](../NOTICE.md)。
 

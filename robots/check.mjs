@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {simulator,read} from '../tools/runtime.mjs'
 import {register,rigID} from '../workshop/robots.mjs'
 import {trial} from '../workshop/specimen.mjs'
+import {tasks} from '../workshop/tasks.mjs'
+import {example} from '../workshop/demo.mjs'
 import {jobs} from '../workshop/industry.mjs'
 import {openTask} from '../workshop/controls.mjs'
 import {loadAssets,rigs,manifest} from './node.mjs'
@@ -10,6 +12,7 @@ const sim=await simulator(),{mj}=sim
 loadAssets(mj)
 const mm=x=>Math.round(x*10000)/10
 const measurements=[]
+const pours=tasks.filter(t=>t.kind==='pour'&&(process.argv.includes('--all-pours')||!t.variant))
 const sourceLimits=JSON.parse(read('robots/limits.json'))
 assert(Object.values(sourceLimits).every(hand=>Object.keys(hand).length>0))
 try{
@@ -87,6 +90,20 @@ try{
    assert([...d.qpos,...d.qvel].every(Number.isFinite))
    measurements.push({robot,hand,peakSpeedRadS:+peakSpeedRadS.toFixed(4),maxTravelExcessRad:+maxTravelExcessRad.toFixed(6),liftMm:lift,xyShiftMm:mm(Math.hypot(raised[0]-origin[0],raised[1]-origin[1])),held:!!s.passed,released:!s.frame.held})
   }finally{s.dispose()}
+  for(const pour of pours){
+   const {s:water,c:control}=openTask(pour,{mj,modelSource})
+   try{
+    assert(!water.lifted&&!water.passed&&water.rig.released(0)&&water.rig.released(1),key+' empty hands')
+    for(const side of [1,0]){
+     control.select(side)
+     assert.equal(control.enabled(),hand!=='parallel',key+' hand '+side)
+    }
+    const play=example(water)
+    for(let i=0;i<2100&&!play();i++)water.step(5)
+    assert(water.lifted&&water.passed,key+' pickup and '+pour.id)
+    console.log('PASS',key,'pickup and',pour.id)
+   }finally{water.dispose()}
+  }
   for(const [id,t] of Object.entries(jobs)){
    const {s,c}=openTask({source:'station',id,family:t.family},{mj,modelSource})
    try{

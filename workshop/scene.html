@@ -20,7 +20,14 @@ async function launch(){
  const node=page.querySelector('script[type=module]'),script=document.createElement('script');
  const css=page.createElement('link')
  css.rel='stylesheet';css.href=new URL('./hand.css',import.meta.url).href;page.head.append(css)
- const hooks={id,pack,hand,drawRobot,prepare:(mj,s)=>prepareRig(mj,s,readHardware(params)),surface:workspace(id),lean:params.get('agent')==='1'};let name=id;
+ const blind=params.get('blind')==='1'||params.get('agent')==='1'
+ if(blind){
+  // Apply before the embedded script starts so even the first frame is clean.
+  const privacy=page.createElement('style')
+  privacy.textContent='.guide,.state,#helpText,#instructions,#history,#nav,#uiLang,#rise,#panelSwitch,#taskNote,#meter,#roundTools,#edit,#panel>:not(#infoBox,.eyes,.hands){display:none!important}'
+  page.head.append(privacy)
+ }
+ const hooks={blind,id,pack,hand,drawRobot,prepare:(mj,s)=>prepareRig(mj,s,readHardware(params)),surface:workspace(id),lean:params.get('agent')==='1'};let name=id;
  if(id.startsWith('desk-')){
   Object.assign(hooks,await import('../extra/desk.mjs'),await import('./materials.js'),{attach:await (await import('../extra/scans.mjs')).loadScans()});
  }else if(id.startsWith('table-')){
@@ -46,7 +53,7 @@ async function launch(){
  .replace('crypto.getRandomValues(new Uint32Array(1))[0]/4294967296','nextPractice()')
  .replace('main().catch(failed)',()=>`
   const host=document.getElementById('adapter').hooks;
-  let practiceSeed=Array.from(host.id).reduce((n,c)=>Math.imul(n,31)+c.charCodeAt(0),713);
+  let practiceSeed=host.blind?crypto.getRandomValues(new Uint32Array(1))[0]:Array.from(host.id).reduce((n,c)=>Math.imul(n,31)+c.charCodeAt(0),713);
   function nextPractice(){practiceSeed=(Math.imul(practiceSeed,1664525)+1013904223)>>>0;return practiceSeed/4294967296}
   const buildBase=rebuild,renderBase=render,observeBase=observeLite,goalBase=objective;
   let finish,room;
@@ -107,7 +114,7 @@ async function launch(){
     }
    })
    const delta=(u,v)=>[-Math.sin(yaw)*u+Math.cos(yaw)*v,Math.cos(yaw)*u+Math.sin(yaw)*v]
-   const refresh=host.hand.mount(pad,controller,bi,field,(dx,dy)=>delta(dx*trial.gain[0]/scale,dy*trial.gain[1]/(scale*Math.sin(angle))))
+   const refresh=host.hand.mount(pad,controller,bi,field,(dx,dy)=>delta(dx*trial.gain[0]/scale,dy*trial.gain[1]/(scale*Math.sin(angle))),undefined,host.blind)
    for(let i=0;i<2;i++){
     const eye=$('eye'+i)
     let pointer

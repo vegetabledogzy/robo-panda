@@ -1,3 +1,4 @@
+import {vessels} from './pour.mjs'
 import {wristCamera} from './wrist.mjs'
 import {roomSet} from './room.mjs'
 import {drawRobot} from './robots.mjs'
@@ -211,16 +212,17 @@ export function view(T,canvas,s,skin){
   const r=t.rim||.037,x=t.cx||.13,y=t.cy||.104;
   disk(x,y,.002,r+.016,.004,industrial?rubber:grain('#554437'));
   ring(x,y,.004,r+.0135,.00045,brass);
-  const grip=mat('#303838',.37,.16),steel=mat('#c3c7c4',.23,.82);
-  const handle=new T.CatmullRomCurve3([[.049,0,.013],[.004,0,.017],[.001,0,-.003],[.009,0,-.041],[.048,0,-.04]].map(v=>new T.Vector3(...v)));
-  put(new T.TubeGeometry(handle,48,.0058,16),grip,0,0,0,tool);
-  box(0,0,0,.018,.014,.038,grip,tool);
-  for(const z of [-.014,-.01,-.006,-.002,.002,.006,.01,.014])
-   box(0,0,z,.0184,.0142,.00065,grip,tool);
-  for(const h of [.013,-.04]){
-   ring(.085,0,h,.038,.00084,steel,tool);
-   box(.048,0,h,.006,.015,.01,steel,tool);
+  const grip=mat('#274843',.59),steel=mat('#c3c7c4',.23,.82),h=vessels.gripZ
+  // Keep the visible bridge and rubber sleeve aligned with the contact shapes.
+  box(0,0,h,.100,.028,.034,grip,tool)
+  box(0,0,h+.019,.100,.036,.006,grip,tool)
+  for(const side of [-1,1]){
+   const post=new T.LineCurve3(new T.Vector3(side*.037,0,.005),new T.Vector3(side*.046,0,h))
+   put(new T.TubeGeometry(post,1,.004,16),steel,0,0,0,tool)
+   box(side*.044,0,h,.006,.029,.035,steel,tool)
+   for(let j=-5;j<=5;j++)box(.006*j,side*.014,h,.001,.0007,.023,rubber,tool)
   }
+  ring(0,0,.005,.038,.0019,steel,tool)
   waterPass=liquid({T,s,renderer,scene,cam,tool,put,r,x,y});
   listeners.push(waterPass.update)
  }
@@ -351,6 +353,7 @@ export function view(T,canvas,s,skin){
    tool.quaternion.setFromRotationMatrix(wristFrame.set(
     m[0],m[1],m[2],0,m[3],m[4],m[5],0,m[6],m[7],m[8],0,0,0,0,1))
   }
+  if(s.blind)guide.visible=false
   for(const update of listeners)update();
   if(!windows[0]?.full){
    waterPass?.background()

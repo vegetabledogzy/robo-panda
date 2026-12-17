@@ -131,3 +131,9 @@ dialog{max-width:min(92vw,620px);padding:25px;color:var(--ink)}dialog::backdrop{
 }
 @media(max-width:475px){.sources{grid-template-columns:1fr}.counter{display:none}.number{letter-spacing:0;font-size:10px}.quick{gap:10px}select{padding-left:9px;font-size:13px}.tools,.line{font-size:12px}#copy{padding-inline:11px}.panel .row{gap:5px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.hardware{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px;font-size:14px;color:var(--sub)}
+.hardware span{min-width:50px;font-weight:600}
+.hardware select{width:auto;max-width:100%;height:37px;background-color:#f5f8f6;color:var(--ink)}
+.hardware[hidden]{display:none}
+@media(max-width:560px){.hardware span{flex-basis:100%}.hardware select{flex:1;min-width:0;font-size:13px;padding-left:8px;padding-right:22px}}

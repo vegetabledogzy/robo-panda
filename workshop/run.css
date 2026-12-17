@@ -103,3 +103,5 @@ td.good{color:#176553;font-weight:600}th{background:#eff2ef}#note{font-size:13px
  .wrist-bar button{padding:5px 4px}
  .wrist-bar .wrist-size{font-size:14px;padding:4px 6px}
 }
+
+#rail [hidden],#results[hidden]{display:none!important}

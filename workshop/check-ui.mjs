@@ -1,3 +1,7 @@
+import {sample,blindURL,blindList,protocol,handoff,objective} from './blind.mjs'
+import {framePacket} from './evaluate.mjs'
+import {spillLimit} from './volume.mjs'
+import {example} from './demo.mjs'
 // DOM-independent checks. The real Three geometry and transforms run here.
 // No graphics context, Chrome instance or agent endpoint required.
 import {strict as assert} from 'node:assert'
@@ -16,6 +20,37 @@ import {gunzipSync} from 'node:zlib'
 import {view} from './view.mjs'
 import {wristCamera,wristLayout} from './wrist.mjs'
 
+const catalogRows=selectTasks({lang:'en'})
+assert.equal(catalogRows.length,107)
+const query=url=>new URL(url).searchParams
+const equipment={robot:'ur5e',hand:'dex3'}
+const waterRows=catalogRows.filter(t=>t.family==='pour')
+assert.equal(waterRows.length,6)
+const hardwareLink=query(blindURL(waterRows,'zh',equipment))
+assert.deepEqual(blindList(catalogRows,hardwareLink),waterRows)
+for(const [field,value] of Object.entries(equipment))assert.equal(hardwareLink.get(field),value)
+const shuffled=blindList(catalogRows,query(blindURL('all','en')))
+assert.equal(new Set(shuffled).size,107)
+assert.equal(selectTasks({lang:'en',count:'4',set:'field'}).length,4)
+assert.equal(selectTasks({lang:'en',set:'all'}).length,107)
+assert.throws(()=>sample(catalogRows,108))
+assert.deepEqual(blindList(catalogRows,query(blindURL(shuffled,'zh'))),shuffled)
+assert.deepEqual(blindList(catalogRows,new URLSearchParams('pack=invalid')),[])
+assert.deepEqual(blindList(catalogRows,new URLSearchParams('count=0')),[])
+assert.deepEqual(blindList(catalogRows,new URLSearchParams('protocol=bad')),[])
+for(const t of catalogRows){
+ const url=blindURL([t],'en')
+ assert.equal(query(url).get('protocol'),protocol)
+ assert.equal(blindList(catalogRows,query(url))[0],t)
+ assert.ok(objective(t,(a,b)=>b))
+ if(t.family==='pour'){
+  assert.equal(objective(t,(a,b)=>b),t.goal[1])
+  assert(!t.rule.includes('±')&&!t.rule.includes('Spill'))
+ }
+}
+assert(!/pour|seal|tip|roll|ids=/i.test(handoff(blindURL(selectTasks({lang:'en',ids:'pour,seal'}),'en'),true)))
+assert.deepEqual(Object.keys(framePacket('abc',0,Buffer.from('PNG'))),['session','frame','width','height','png'])
+console.log('PASS blind handoffs across all tasks, water bands and frame allowlist')
 const list=selectTasks({lang:'en',pool:'station'})
 assert.deepEqual(list.map(t=>t.id),['vise-clamp','valve-turn','spring-test','gpu-insert','gpu-remove','cafe-pair','cafe-offset'])
 assert.equal(selectTasks({lang:'zh',skill:'fit',room:'bench'}).filter(t=>t.family==='gpu').length,2)
@@ -218,6 +253,7 @@ try{
       return ring.position.z
      }
      const z=projection()
+     s.blind=true;vis.render();assert.equal(ring.visible,false);s.blind=false
      c.jog(2,-1);s.step(600)
      assert(s.nozzle.clearance>0&&s.nozzle.clearance<.003)
      for(let i=0;i<4;i++){vis.camera(i);assert.equal(projection(),z)}
@@ -242,8 +278,14 @@ try{
      assert(hi-lo<.000001,'free surface must be horizontal')
      return hi
     }
+    function lift(){
+     const go=example(s)
+     while(s.time<3.4){go();s.step(5)}
+     assert(s.lifted)
+    }
+    lift()
     const full=height()
-    s.command(.004,-.115,.219,35);s.step(500)
+    s.command(.114,-.135,.24,35);s.step(500)
     const start=height();assert(jet.visible)
     for(let i=0;i<160;i++){
      s.step(50)
@@ -255,16 +297,17 @@ try{
     const left=s.remaining
     s.step(500);assert.equal(s.remaining,left)
     assert(Math.abs(s.splats.reduce((a,p)=>a+p[2],0)-s.spill)<1e-6)
-    s.command(.004,-.115,.219,85);s.step(1250)
+    s.command(.114,-.135,.24,85);s.step(1250)
     assert(s.remaining<left-55&&s.flow>0)
-    s.command(.004,-.115,.219,0);s.step(1100)
+    s.command(.114,-.135,.24,0);s.step(1100)
     assert(height()<full-.012&&!jet.visible)
     s.reset()
-    assert(Math.abs(height()-full)<.00001&&s.spill===0&&s.remaining===240)
+    assert(!s.lifted&&s.rig.released(0)&&s.spill===0&&s.remaining===240)
+    lift();assert(Math.abs(height()-full)<.00001)
     // Losing the score must not disable any physical command. Reproduce
     // the steep spill, move back from a stop and release the loaded handle.
-    c.jog(3,-2);c.jog(5,-2);c.jog(2,.016);s.step(1450)
-    assert(s.spill>5&&!s.passed)
+    c.jog(5,-2);s.step(1450)
+    assert(s.spill>spillLimit&&!s.passed)
     const heightOfJug=()=>s.d.xpos[3*s.fluid.jug+2]
     const raised=heightOfJug(),leftArm=s.arms[0]
     c.grip(0);s.step(500)

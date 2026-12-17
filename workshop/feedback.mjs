@@ -1,3 +1,4 @@
+import {judgePour} from './volume.mjs'
 // Feedback is read-only. Scores, stops and recovery are decided by the
 // simulator. A snapshot explains a submission, including an unfinished one.
 const messages={
@@ -27,9 +28,11 @@ const messages={
  'clamp':['夹紧力或有效行程不足','Insufficient clamping force or travel'],
  'valve':['阀门转角或夹持行程不足','Insufficient rotation under grip'],
  'spring':['未达到规定的压力和保持时间','Required pressure hold not met'],
- 'spill':['洒出量超过 5 mL','Spill exceeds 5 mL'],
- 'volume':['杯内水量未达要求','Volume outside the target range'],
- 'upright':['壶或杯尚未回正，或仍有水在空中','Vessels not upright or water still in flight'],
+ 'spill':['洒出的水太多了','Too much water spilled'],
+ 'no-lift':['还没有拿起装水的杯子','The pitcher has not been picked up'],
+ 'volume':['杯里的水量和目标相差较多','Water level too far from the requested amount'],
+ 'upright':['杯子倾斜过大','A vessel is tipped over'],
+ 'pouring':['还在倒水','Water is still flowing'],
  'drawer-speed':['关合速度过快','Drawer closed too fast'],
  'drawer-gap':['抽屉未关到位','Drawer still open'],
  'coverage':['覆盖不足','Insufficient coverage'],
@@ -56,7 +59,7 @@ function fault(s){
  if(s.card)return h.reason
  if(s.tray)return h.strike?'rail-hit':h.disturbed?'cup-shift':h.dropped?'hard-landing':h.lost?'tray-lost':null
  if(s.industry)return h.fault
- if(s.id==='pour'&&s.spill>5)return 'spill'
+ if(s.id==='pour'&&judgePour(s).reason==='spill')return 'spill'
  if(s.id==='drawer'&&s.peak>(s.task.maxSpeed||.24))return 'drawer-speed'
  if(s.id==='seal'&&s.smear>=2.5)return 'pooling'
 }
@@ -82,7 +85,7 @@ function incomplete(s){
   return !f.clear?'not-clear':'settling'
  }
  switch(s.id){
-  case 'pour':return Math.abs(s.volume-(s.task.ml||120))>(s.task.tol||12)?'volume':s.stable?'settling':'upright'
+  case 'pour':return judgePour(s).reason||'settling'
   case 'drawer':return s.open>=.027?'drawer-gap':s.stable?'settling':'withdraw'
   case 'wipe':return s.clean<.95?'coverage':s.stable?'settling':'withdraw'
   case 'fold':return s.stable?'settling':'cloth'

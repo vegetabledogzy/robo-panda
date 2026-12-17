@@ -55,7 +55,7 @@ try{
   assert.deepEqual(bad,[])
  }
  await open('pour')
- await page.locator('#pourState').filter({hasText:/0.0 mL/}).waitFor()
+ await page.locator('#pourState').filter({hasText:'Pitcher on the table'}).waitFor()
  assert.deepEqual(await page.locator('.hc-jogs button:disabled,.hc-grip button:disabled,.hands input:disabled').allTextContents(),[])
  await shot('full')
  await labels()
@@ -63,6 +63,34 @@ try{
  await labels()
  await shot('mobile')
  await page.setViewportSize({width:1152,height:760})
+ for(const file of ['tasks.html','src/site.js']){
+  await page.route(url=>url.pathname==='/'+file,r=>r.fulfill({path:file}))
+ }
+ await page.route(url=>url.pathname==='/workshop/',r=>r.fulfill({path:'workshop/index.html'}))
+ await page.goto('http://robo-panda.localhost/tasks.html?lang=en&skill=fluid')
+ const hardware=page.locator('#hardware select')
+ await hardware.nth(0).selectOption('ur5e')
+ await hardware.nth(1).selectOption('dex3')
+ const water=page.locator('#cards article').filter({hasText:'Fill the glass about halfway.'})
+ for(const link of await water.locator('a').all()){
+  const query=new URL(await link.evaluate(a=>a.href)).searchParams
+  assert.equal(query.get('robot'),'ur5e');assert.equal(query.get('hand'),'dex3')
+ }
+ await water.locator('h2 a').click()
+ await page.locator('#field canvas').waitFor()
+ assert.match(await page.locator('#panel').innerText(),/Fill the glass about halfway/)
+ assert.equal(await page.locator('#metrics,#demo,.tips,#volumeScale').count(),0)
+ assert.equal(await page.locator('.hc-pose').count(),1)
+ assert.equal(await page.locator('.hc-pose button:disabled').count(),0)
+ await shot('blind-dex3')
+ await page.goto('http://robo-panda.localhost/workshop/service/desktop.html?mode=pour&lang=zh')
+ await page.locator('#field canvas').waitFor()
+ assert.equal(await page.locator('#task option').count(),6)
+ assert.deepEqual(await page.locator('#equipment select').evaluateAll(nodes=>nodes.map(n=>n.value)),['ur5e','dex3'])
+ assert.equal(await page.locator('#metrics,#demo,.tips').count(),0)
+ await page.locator('#mode').click()
+ await page.locator('#pourState').filter({hasText:'水壶在桌上'}).waitFor()
+ await shot('pour-set')
  await open('gpu-insert')
  await labels()
  // Switch the view via normal DOM click handlers. Avoid waiting for
@@ -154,8 +182,8 @@ try{
   console.log('Captured',name,values)
   return values
  }
- assert.ok((await snap('pour',4.2)).ml>40)
- assert.equal((await snap('finish',8)).score,100)
+ assert.ok((await snap('pour',8.8)).ml>40)
+ assert.equal((await snap('finish',16)).score,100)
  await snap('side',0,2)
  for(const [id,name] of [['measure','lab'],['gpu-insert','repair'],['vise-clamp','vise'],['valve-turn','valve'],['spring-test','spring'],['seal','seal-lifted']]){
   await page.evaluate(id=>window.start(id),id)

@@ -88,7 +88,7 @@ export function controller(config){
    }}
  return c
 }
-export function mount(element,c,bi,surface,delta,mapAt){
+export function mount(element,c,bi,surface,delta,mapAt,blind=false){
  const el=(parent,tag,txt='')=>{const n=document.createElement(tag);n.textContent=txt;parent.append(n);return n}
  const row=(cls='')=>{const r=el(element,'div');r.className=cls;return r}
  const btn=(r,name,act)=>{const b=el(r,'button',name);b.type='button';b.onclick=()=>{act();update()};return b}
@@ -118,7 +118,7 @@ export function mount(element,c,bi,surface,delta,mapAt){
   const detail=el(element,'details')
   detail.className='hc-digits'
   const title=el(detail,'summary')
-  el(detail,'small',bi('关节角度　实测 / 目标','Angles · Measured / target'))
+  el(detail,'small',blind?bi('目标角度','Target angles'):bi('关节角度　实测 / 目标','Angles · Measured / target'))
   const selector=el(detail,'div');selector.className='hc-chips'
   let finger=0
   const names=[bi('拇指','Thumb'),bi('食指','Index'),bi('中指','Middle'),bi('无名指','Ring'),bi('小指','Little')]
@@ -156,7 +156,8 @@ export function mount(element,c,bi,surface,delta,mapAt){
      const a=btn(line,'−5°',()=>c.joint(k,-5*degree)),out=el(line,'output'),b=btn(line,'+5°',()=>c.joint(k,5*degree))
      a.setAttribute('aria-label',axis.name+' −5°');b.setAttribute('aria-label',axis.name+' +5°')
      fields.push(()=>{
-      const reading=Math.round(c.actual(k)/degree)+'° / '+Math.round(val/degree)+'°'
+      const target=Math.round(c.target(k)/degree)+'°'
+      const reading=blind?target:Math.round(c.actual(k)/degree)+'° / '+target
       if(out.textContent!==reading)out.textContent=reading
       out.title=[axis.lo,axis.hi].map(x=>Math.round(x/degree)+'°').join(' – ')
       a.disabled=b.disabled=!c.enabled()
@@ -187,8 +188,10 @@ export function mount(element,c,bi,surface,delta,mapAt){
  tool.hidden=!c.tool
  const info=el(element,'small')
  info.className='hc-height'
+ if(blind)info.remove()
  const fingersMeasure=update.measure
  function heights(){
+   if(blind)return
    const h=c.side===2?[0,1]:[c.side]
    const mm=fn=>h.map(i=>Math.round(10000*fn(i))/10).join(' / ')
    const actual=c.height?bi('实际 ','Actual ')+mm(c.height)+' · ':''
@@ -230,7 +233,7 @@ export function driver(s,defaults){
  return controller({arms:s.arms,rig:s.rig,height:i=>s.tcp[i][2],side:defaults.side,step:defaults.step,stop:s.stop,
    limits(i,j){
      if(j===6)return [0,1]
-     if(j>=3)return (!free&&!i?rotations?.[j-3]:null)??wristBounds[j-3]
+     if(j>=3)return (!free&&(!i||s.fluid)?rotations?.[j-3]:null)??wristBounds[j-3]
      if(i&&j===1)return free?[-s.crossReach,.315]:[-.277,.35]
      if(i&&!free&&j===2)return [.02,.25]
      return ranges[j]

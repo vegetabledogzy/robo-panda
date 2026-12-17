@@ -30,10 +30,7 @@ export function openTask(t,{mj,modelSource,hardware}){
  }
  return {s,c:driver(s,options),skin:s.industry?industrialView(s):s.sample?specimenSkin(s):station?(s.card?electronics(s):counter(s)):undefined}
 }
-const mm=v=>Math.round(v*1000)+' mm',pct=v=>(v*100).toFixed(1)+'%',ml=v=>v.toFixed(1)+' mL';
-function pourReading(s){
- return bi('壶身倾角 ','Jug tilt ')+Math.round(s.tilt)+'°  ·  '+bi('流量 ','Flow ')+ml(s.flow)+'/s'
-}
+const mm=v=>Math.round(v*1000)+' mm',pct=v=>(v*100).toFixed(1)+'%';
 function metrics(s){
  const t=s.task,a=s.cloth;
  if(s.industry){
@@ -50,7 +47,8 @@ function metrics(s){
  }
  if(s.tray)return bi('托盘倾角 ','Tilt ')+s.frame.tilt.toFixed(1)+'° · '+bi('杯子移位 ','Cup shift ')+mm(s.frame.shift)
  switch(s.id){
- case 'pour':return bi('杯内 ','In cup ')+ml(s.volume)+' · '+bi('洒出 ','Spill ')+ml(s.spill);
+ case 'pour':return !s.lifted?bi('水壶在桌上','Pitcher on the table'):
+  s.flow>0||s.drops.length?bi('水正在流动','Water flowing'):bi('水流已停','Flow stopped');
  case 'fold':return bi('错位 ','Offset ')+mm(a.error)+' · '+bi('重合 ','Overlap ')+pct(a.coverage);
  case 'drawer':return bi('缝隙 ','Gap ')+mm(s.open)+' · '+bi('关合峰值 ','Peak ')+s.peak.toFixed(2)+' m/s';
  case 'wipe':return bi('已擦净 ','Cleaned ')+pct(s.clean)+(s.contact?bi(' · 接触中',' · Contact'):'');
@@ -60,7 +58,7 @@ function metrics(s){
  default:return bi('覆盖 ','Covered ')+pct(s.coverage)+' · '+bi('出界 ','Outside ')+pct(s.waste)
  }
 }
-export function setup(root,t,{mj,T,modelSource,hardware},submit,retry){
+export function setup(root,t,{mj,T,modelSource,hardware},submit,retry,blind=false){
  const {s,c,skin}=openTask(t,{mj,modelSource,hardware}),id=s.id;
  function add(parent,tag,value,cls){
   const el=document.createElement(tag);if(value)el.textContent=value;
@@ -72,6 +70,7 @@ export function setup(root,t,{mj,T,modelSource,hardware},submit,retry){
  root.replaceChildren();root.className='';
  const field=add(root,'section');field.id='field';
  const canvas=add(field,'canvas');canvas.setAttribute('aria-label',bi('拖动机械臂','Drag the arm'));
+ s.blind=blind
  const vis=view(T,canvas,s,skin);
  const tabs=add(field,'div','','switch');
  function camera(i){
@@ -84,25 +83,28 @@ export function setup(root,t,{mj,T,modelSource,hardware},submit,retry){
  const panel=add(root,'section');panel.id='panel';
  const heading=add(panel,'div');
  add(heading,'small',bi(...rooms[t.room])+'　/　'+bi(...skills[t.skills[0]]));
- if(c.dex&&!s.move&&!s.cloth)add(heading,'small',bi('左臂为平行夹爪，右臂可逐指控制','Parallel on left · Fingers on right'))
+ if(c.dex&&!s.rig.groups[0].axes)add(heading,'small',bi('左臂为平行夹爪，右臂可逐指控制','Parallel on left · Fingers on right'))
  add(heading,'h1',t.title);add(heading,'p',t.rule);
  const meter=add(panel,'div');meter.id='metrics';
  const top=add(meter,'div','','row'),status=add(top,'b'),score=add(top,'span'),bar=add(meter,'progress');bar.max=100;
  const reading=add(meter,'p');
- const remaining=id==='pour'?add(meter,'p'):null
- const live=id==='pour'||s.industry?add(meter,'p'):null
- if(remaining)live.id='pourState'
+ const live=s.industry?add(meter,'p'):null
+ if(id==='pour')reading.id='pourState'
  const notice=add(field,'div','','motion-note')
  notice.hidden=true;notice.setAttribute('role','status')
  const controls=add(panel,'div')
  let playing=false,go,done=false,frame=0,paused=false
- const update=mount(controls,c,bi,canvas,vis.delta,(x,y)=>vis.dragAt(x,y))
+ const update=mount(controls,c,bi,canvas,vis.delta,(x,y)=>vis.dragAt(x,y),blind)
  canvas.addEventListener('pointerdown',()=>{if(!playing)tip.hidden=true})
  const help=add(panel,'details');help.className='tips'
  add(help,'summary',bi('操作提示','Tips'));add(help,'p',bi(...t.hint),'guide')
  const finish=button(panel,bi('提交本题','Submit task'),()=>{if(playing)retry();else submit(s.score,Math.round((performance.now()-begin)/1000),'universal',readings(s))},'btn primary');finish.id='submit'
  const agent=new URLSearchParams(location.search).get('agent')==='1'
- if(!agent&&t.source==='motion'){
+ if(blind){
+  tip.remove();help.remove();notice.remove();meter.remove()
+  heading.querySelectorAll('small').forEach(el=>el.remove())
+ }
+ if(!blind&&!agent&&t.source==='motion'){
   const demo=button(panel,bi('看演示（不计分）','Watch demo · unscored'),()=>{
    playing=true;s.reset();go=example(s);controls.hidden=help.hidden=true;tip.hidden=false;
    tip.textContent=bi('演示中 · 不计入结果','Demo · Excluded from results');
@@ -119,28 +121,26 @@ export function setup(root,t,{mj,T,modelSource,hardware},submit,retry){
   }
   if(now-drawn>=(agent?64:32)||done){
    if(s.history&&(s.history.stops!==stops||s.arms.some(a=>a.blocked))){stops=s.history.stops;update()}
-   const state=feedback(s)
-   status.textContent=playing?bi('演示','Demo'):s.passed?bi('已达到目标','Goal reached'):
-     state.fault?(agent?bi('已判失败','Failed'):bi('本次未通过 · 可继续操作','Failed · Controls active')):state.blocked?bi('受阻 · 可退回','Blocked · Can retreat'):bi('进度','Progress')
-   const note=playing?'':explain(state.notice,bi)
-   if(note!==notice.textContent){
-    notice.textContent=note;notice.hidden=!note
-    if(note)tip.hidden=true
-   }
-   notice.dataset.level=state.fault?'fault':state.blocked?'blocked':'info'
-   reading.textContent=metrics(s);score.textContent=s.score+' / 100';bar.value=s.score
-   if(s.industry){
-    const h=s.history,f=s.frame
-    live.textContent=bi('峰值 ','Peak ')+h.peak.toFixed(1)+' N · '+(h.fault?bi('需重试','Retry required'):
-     s.passed?bi('已稳定','Settled'):
-     s.industry.family==='spring'&&!h.loaded?bi('保持 ','Hold ')+(h.held*.002).toFixed(2)+' / 0.40 s':
-     s.industry.family==='spring'||(s.industry.family==='vise'?f.press>=5:f.angle>=82)?bi('撤手并等待','Withdraw and wait'):
-     s.industry.family==='valve'&&f.held?bi('已夹住','Gripped'):
-     f.mask?bi('接触中','Contact'):bi('未接触','No contact'))
-   }else if(live){
-    const air=s.drops.reduce((a,p)=>a+p.ml,0)
-    remaining.textContent=bi('壶内 ','In jug ')+ml(s.remaining)+(air>.049?' · '+bi('空中 ','In flight ')+ml(air):'')
-    live.textContent=pourReading(s)
+   if(!blind){
+    const state=feedback(s)
+    status.textContent=playing?bi('演示','Demo'):s.passed?bi('已达到目标','Goal reached'):
+      state.fault?(agent?bi('已判失败','Failed'):bi('本次未通过 · 可继续操作','Failed · Controls active')):state.blocked?bi('受阻 · 可退回','Blocked · Can retreat'):bi('进度','Progress')
+    const note=playing?'':explain(state.notice,bi)
+    if(note!==notice.textContent){
+     notice.textContent=note;notice.hidden=!note
+     if(note)tip.hidden=true
+    }
+    notice.dataset.level=state.fault?'fault':state.blocked?'blocked':'info'
+    reading.textContent=metrics(s);score.textContent=s.score+' / 100';bar.value=s.score
+    if(s.industry){
+     const h=s.history,f=s.frame
+     live.textContent=bi('峰值 ','Peak ')+h.peak.toFixed(1)+' N · '+(h.fault?bi('需重试','Retry required'):
+      s.passed?bi('已稳定','Settled'):
+      s.industry.family==='spring'&&!h.loaded?bi('保持 ','Hold ')+(h.held*.002).toFixed(2)+' / 0.40 s':
+      s.industry.family==='spring'||(s.industry.family==='vise'?f.press>=5:f.angle>=82)?bi('撤手并等待','Withdraw and wait'):
+      s.industry.family==='valve'&&f.held?bi('已夹住','Gripped'):
+      f.mask?bi('接触中','Contact'):bi('未接触','No contact'))
+    }
    }
    update.measure?.();wrist.sync();vis.render();drawn=now
   }

@@ -25,7 +25,10 @@ const textures=new URL('workshop/textures/',root)
 const assets=readdirSync(textures).filter(n=>/\.(webp|gz)$/.test(n)).sort().map(n=>
  '<script type="application/octet-stream" id="asset-'+n+'">'+to64(readFileSync(new URL(n,textures)),n.endsWith('.webp')?'image/webp':'application/octet-stream')+'</script>').join('')
 const legal='<template id="robot-licenses">'+['robots/NOTICE.md','workshop/textures/README.md',...licenseFiles.map(p=>'robots/source/'+p)].map(p=>read(p).replaceAll('&','&amp;').replaceAll('<','&lt;')).join('\n')+'</template>'
+const pouring=process.argv.includes('--pour')
+const file=pouring?'robo-panda-pour.html':'robo-panda-dev.html'
 const html=asset('desktop.html')
+ .replace('<html ',pouring?'<html data-pouring="1" ':'<html ')
  .replace(/<link rel="(?:preload|modulepreload)"[^>]*>/g,'')
  .replaceAll('../../media/mark.svg',to64(read('media/mark.svg'),'image/svg+xml'))
  .replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,file)=>'<style>'+asset(file)+'</style>')
@@ -36,5 +39,5 @@ const html=asset('desktop.html')
    '<script type="module">import "'+entry+'"</script>')
 const output=new URL('.local/counter-serve/',root)
 mkdirSync(output,{recursive:true})
-writeFileSync(new URL('robo-panda-dev.html',output),html)
-console.log('Built .local/counter-serve/robo-panda-dev.html',Buffer.byteLength(html),'bytes,',Object.keys(imports).length,'modules')
+writeFileSync(new URL(file,output),html)
+console.log('Built .local/counter-serve/'+file,Buffer.byteLength(html),'bytes,',Object.keys(imports).length,'modules')
