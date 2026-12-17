@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8">
+<title>robo-panda · Practice film export</title>
+<style>
+ body{font:17px system-ui;background:#252320;color:#faf7f5;margin:0}
+ header{padding:18px 4vw;display:flex;gap:20px;align-items:center}
+ button{padding:10px 20px;border-radius:30px;border:0;background:#ec793d;color:#200f04;font:inherit}
+ #frame{display:block;width:92vw;margin:auto} #scene{position:absolute;left:-2000px;top:0;width:1600px;height:900px}
+</style>
+<header>robo-panda <button id="proof">Check shots</button><button id="film">Render takes</button><output>Loading</output></header>
+<div><canvas id="scene"></canvas></div><canvas id="frame" width="1600" height="900"></canvas>
+<script type="module" src="./export.mjs"></script>

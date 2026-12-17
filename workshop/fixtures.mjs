@@ -1,4 +1,4 @@
-import {sleeve} from './daylight.mjs'
+import {sleeve,softReceiver} from './daylight.mjs'
 import {offsetY,wells,source,pads,pins,track,stacks,delivery,machine,switches,diverter,magnetic,parcelY} from './instruments.mjs'
 
 // The fixture's local coordinates use the same millimetres as the gauges.
@@ -11,6 +11,34 @@ export function challengeSkin(s){
   root.position.y=offsetY*.001
   const ivory=mat('#faf6eb',.31),coal=mat('#343337',.38,.25),orange=mat('#df591f',.32),ink=mat('#292832',.46)
   const gold=mat('#e0a94b',.27,.55),al=mat('#bdc2c5',.31,.59),wine=mat('#894944',.42),slate=mat('#495574',.42)
+  // Metal fittings share the same environment reflections as the robot.
+  const chrome=mat('#d1caca',.22,.83),edge=mat('#8b8b87',.37,.58)
+  const enamel=mat('#ebe8df',.26,.08),amber=mat('#fa7021',.22,.04)
+  const recess=mat('#18181c',.65,.09)
+  for(const finish of [ivory,al,enamel,coal])softReceiver(T,finish)
+  function turned(x,y,z,profile,material,parent=root){
+   const g=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),64)
+   return put(g.rotateX(Math.PI/2),material,x,y,z,parent)
+  }
+  // A soft occlusion skirt under the base and bezels. It is fixed to
+  // the part in table coordinates, including when changing cameras.
+  const shadows=new Map()
+  function shade(x,y,z,w,d,round=false,parent=root){
+   if(!shadows.has(round)){
+    const {map,c}=sheet(128)
+    c.fillStyle='#1e1008'
+    for(let i=0;i<12;i++){
+     c.globalAlpha=.075
+     const pad=2+i*1.3
+     c.beginPath()
+     if(round)c.arc(64,64,64-pad,0,Math.PI*2)
+     else c.roundRect(pad,pad,128-2*pad,128-2*pad,9)
+     c.fill()
+    }
+    shadows.set(round,new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false}))
+   }
+   plane(x,y,z,w,d,shadows.get(round),parent).receiveShadow=false
+  }
   function block(x,y,z,w,d,h,c,r=2,g=root){
    return r?put(sleeve(T,w,d,h,Math.min(w/2,d/2,h/2,r)),c,x,y,z,g):box(x,y,z,w,d,h,c,g)
   }
@@ -30,11 +58,14 @@ export function challengeSkin(s){
    return p
   }
   function deck(x,y,w,d,h,c){
+   shade(x,y,.12,w+36,d+50)
    block(x,y,4,w-5,d-5,8,rubber,3)
+   block(x,y,5.3,w-1,d-1,1.3,chrome,.6)
    block(x,y,(h+6)/2,w,d,h-6,c,4)
    for(const i of [-1,1])for(const j of [-1,1]){
     const a=x+i*(w/2-9),b=y+j*(d/2-9)
-    cyl(a,b,h+.25,3.4,.8,metal)
+    cyl(a,b,h+.1,4,.4,recess)
+    cyl(a,b,h+.38,3.3,.56,chrome)
     block(a,b,h+.7,1,4,.4,coal,0).rotation.z=.55
    }
   }
@@ -45,13 +76,21 @@ export function challengeSkin(s){
   cyl(0,0,72,barrel+1,4,metal,tool)
   cyl(0,0,40,barrel+.5,4,orange,tool)
   for(let j=0;j<5;j++)rim(0,0,46+j*4,barrel,.5,metal,tool)
-  block(0,0,64,16,83,11,rubber,3,tool)
+  block(0,0,64,16,83,11,coal,3,tool)
+  for(const sign of [-1,1]){
+   block(0,sign*30,64,18,17,14,metal,2,tool)
+   const bolt=cyl(9.3,sign*30,64,3,1.8,recess,tool)
+   bolt.rotation.y=Math.PI/2
+   cyl(10,sign*30,64,1.7,1.5,chrome,tool).rotation.y=Math.PI/2
+  }
   if(magnetic(id)){
    cyl(0,0,11,14,22,metal,tool)
    for(const i of [3,9,15])cyl(0,0,i,14.5,3,i===9?orange:coal,tool)
    cyl(0,0,29,8,17,al,tool)
   }else if(id==='pipette'){
-   cyl(0,0,28,6,19,ivory,tool)
+   turned(0,0,0,[[3.8,18],[5.3,18],[6,21],[7,32],[7.6,33],[7.6,37],[6,38]],enamel,tool)
+   cyl(0,0,19,5.8,1.6,chrome,tool)
+   for(let i=0;i<5;i++)block(7,i%2?-.6:0,23+i*2,.7,i%2?2:4,.32,coal,0,tool)
    cyl(0,0,10,1.2,20,mat('#ebeffe',.2,.06,{transparent:true,opacity:.52}),tool,5.8)
    const liquid=cyl(0,0,0,1,16,orange,tool,4)
    listeners.push(()=>{
@@ -70,16 +109,24 @@ export function challengeSkin(s){
   })
   if(id==='pipette'){
    const [a,b]=source
-   const glass=mat('#f4f0ea',.13,.1,{transparent:true,opacity:.24,depthWrite:false})
+   const glass=mat('#f4f0ea',.095,.26,{transparent:true,opacity:.24,depthWrite:false,side:T.DoubleSide})
+   const lip=mat('#fff8ee',.12,.6,{transparent:true,opacity:.65})
+   shade(a,b,.2,104,104,true)
    const dye=mat('#ff762e',.15,.06)
    cyl(a,b,5,39,10,rubber);rim(a,b,10,33,2,metal)
-   cyl(a,b,31,28,50,glass).castShadow=false
-   cyl(a,b,29,24,40,dye)
-   rim(a,b,56,26.5,1.6,ivory);rim(a,b,49,23.4,.75,orange)
+   turned(a,b,0,[[0,8],[25,8],[27,9],[28,12],[28,52],[29,54],[28,56],[25,56],[25,13],[0,13]],glass).castShadow=false
+   turned(a,b,0,[[0,12],[22,12],[24,14],[24,49],[23,49.5],[21,49],[0,49]],dye)
+   rim(a,b,56,26.5,1.3,lip);rim(a,b,49,23.4,.68,amber)
+   rim(a,b,9,28,1,chrome)
+   rim(a,b,5,39,.9,brass)
    for(let i=0;i<6;i++)block(a+28,b,15+6*i,.8,i%2?5:9,.7,ivory,0)
    print('S',a,b,49.3,19,'#fff7ed')
    deck(103,35,193,248,35,ivory)
-   block(103,35,36,172,226,2,al,1)
+   block(103,35,35.7,174,227,1.6,edge,.7)
+   block(103,35,36.6,172,225,1.1,al,.5)
+   block(199.5,35,19,1.6,80,11,coal,.7)
+   const stamp=print('30 µL',200.4,35,19,8,'#faf4ea')
+   stamp.rotateX(Math.PI/2)
    const bead=put(new T.SphereGeometry(2.6,16,10),dye,0,0,0,root)
    listeners.push(()=>{
     const d=s.history.drop
@@ -87,23 +134,31 @@ export function challengeSkin(s){
     if(d)bead.position.set(...wells[d.i],38+(d.z-38)*(d.life/90))
    })
    wells.forEach(([x,y],i)=>{
-    cyl(x,y,39,24,5,coal);cyl(x,y,42,21,3,ivory)
-    cyl(x,y,44,16,1,metal);rim(x,y,44,19,1.45,ivory)
-    const fill=cyl(x,y,44.6,15,.5,dye)
-    rim(x,y,44.4,15.5,.6,coal)
-    print('AB'[Math.floor(i/3)]+(i%3+1),x+33,y,37.2,12)
+    shade(x,y,37.22,64,64,true)
+    // One continuous turned porcelain wall, including the inner chamfer.
+    cyl(x,y,38.6,23.7,2.6,coal)
+    turned(x,y,0,[[22,39],[22,40],[21.4,41],[21.4,43],[21,44.5],[20.5,45],[17,45],[16,44],[15.5,41],[15.5,39],[0,39]],enamel)
+    rim(x,y,40,21.8,.75,chrome)
+    rim(x,y,44.9,19.4,.35,brass)
+    cyl(x,y,39,15.4,.4,edge)
+    const fill=turned(x,y,0,[[14.8,-1],[15.3,0],[14.6,.62],[13,.12],[.1,0]],dye)
+    print('AB'[Math.floor(i/3)]+(i%3+1),x+33,y,37.38,12)
     listeners.push(()=>{
      const v=s.history.fill[i]
-     fill.visible=!!v;fill.scale.x=fill.scale.y=Math.min(1,Math.sqrt(v/30))
+     fill.visible=!!v;fill.position.z=39+Math.min(v,30)*.16
     })
    })
   }
   if(id==='recall'){
    deck(105,0,201,301,21,al)
    pads.forEach(([x,y],i)=>{
+    shade(x,y,21.1,96,96)
     block(x,y,23,79,79,8,ink,4)
+    block(x,y,25,74,74,5,chrome,2)
+    block(x,y,26,72,72,6,rubber,2)
     const key=group(x,y)
-    block(0,0,32,68,68,16,ivory,7,key)
+    block(0,0,32,68,68,16,enamel,7,key)
+    block(0,0,30,68.2,68.2,1.5,edge,.7,key)
     const label=print(String(s.history.keys[i]||''),0,0,40.4,33,'#352f2b',key)
     listeners.push(()=>{
      label.visible=!s.history.hidden
@@ -113,6 +168,12 @@ export function challengeSkin(s){
   }
   if(id==='probe'){
    deck(105,0,190,327,29,al)
+   for(const [x,y] of track){
+    cyl(x,y,29.4,10,.9,coal)
+    cyl(x,y,29.9,6,1,chrome)
+    rim(x,y,31,5,.8,brass)
+   }
+   for(let j=0;j<=4;j++)print(String(j*60),173,-120+j*60,29.3,5)
    const path=track.map(([x,y])=>new T.Vector3(x,y,30))
    for(const [r,c,z] of [[9,coal,24],[3.7,brass,30],[.9,orange,33.1]]){
     for(const [i,p] of path.entries()){
@@ -176,20 +237,36 @@ export function challengeSkin(s){
    if(jam){
     deck(116,0,205,347,10,coal)
     const rotor=group(65,-116,17)
+    shade(65,-116,10.3,88,88,true)
     cyl(0,0,0,30,12,metal,rotor);cyl(0,0,9,11,9,ink,rotor)
+    rim(0,0,6,26.2,1.25,chrome,rotor)
+    rim(0,0,12.7,10,.8,brass,rotor)
+    cyl(0,0,14,7,2,chrome,rotor)
+    put(new T.CylinderGeometry(3,3,1,6).rotateX(Math.PI/2),recess,0,0,15,rotor)
     for(let i=0;i<12;i++){
      const a=i*Math.PI/6
+     if(i%2)cyl(Math.cos(a)*18,Math.sin(a)*18,6,4,1,recess,rotor)
      block(Math.cos(a)*31,Math.sin(a)*31,0,13,8,10,al,1,rotor).rotation.z=a
     }
     block(19,0,7,17,5,2,orange,0,rotor)
     listeners.push(()=>rotor.rotation.z=s.history.angle)
     switches.forEach(([x,y],i)=>{
-     cyl(x,y,22,31,22,al);cyl(x,y,34,26,12,i?ivory:orange)
-     print(i?'RUN':'STOP',x,y,40.3,11)
+     shade(x,y,10.1,81,81,true)
+     cyl(x,y,20,32,18,edge);rim(x,y,27,29,3,chrome)
+     cyl(x,y,29,27,2,recess)
+     const key=group(x,y)
+     turned(0,0,0,[[24,24],[25,26],[25,36],[24,39],[21,40],[0,40]],i?ivory:orange,key)
+     print(i?'RUN':'STOP',0,0,40.3,11,'#231d1e',key)
+     const led=cyl(x,y+(i?-1:1)*42,12,3.5,4,amber)
+     listeners.push(()=>{
+      key.position.z=s.history.pressed===i?-5:0
+      led.material=(i?s.history.spin>0:s.history.spin===0)?amber:ink
+     })
     })
     for(let j=-8;j<=8;j++)block(128,j*17,11,9,7,1,gold,0).rotation.z=.4
    }
    positions.forEach(([x,y],i)=>{
+    if(jam)shade(x,y,10.2,104,104,true)
     cyl(x,y,8,jam?43:57,12,coal);cyl(x,y,14,jam?40:54,2,al)
     rim(x,y,14.5,jam?39:51,1.8,brass)
     if(stack){
@@ -212,6 +289,7 @@ export function challengeSkin(s){
     }else{
      block(0,0,0,48,64,20,jam?orange:ivory,5,disc)
      block(0,0,1,48.6,64.6,4,jam?ink:orange,2,disc)
+     if(jam)for(const q of [-1,1])for(let j=-1;j<=1;j++)block(8*j,q*23,9.8,4,1.5,.8,wine,.38,disc)
     }
     cyl(0,0,9.6,13,1,rubber,disc);rim(0,0,10,12,.65,metal,disc)
     listeners.push(()=>{

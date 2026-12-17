@@ -8,4 +8,5 @@ __pycache__/
 *.log
 *.mp4
 !film/robo-panda.mp4
+!media/agent/*.mp4
 *.h264

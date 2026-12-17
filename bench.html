@@ -8,9 +8,9 @@
 <meta property="og:description" content="让 Computer Use Agent 看画面操作机械臂。倒水、点胶、装配等全题库任务均可盲测。">
 <meta name="description" content="Visual MuJoCo tasks for Computer Use agents. Run a blind test on any task, from pouring to assembly, and export results locally.">
 <link rel="icon" href="media/mark.svg"><link rel="stylesheet" href="src/web.css?v=ember">
-<link rel="stylesheet" href="src/reels.css?v=ember">
+<link rel="stylesheet" href="src/reels.css?v=takes1">
 <link rel="stylesheet" href="workshop/showcase.css?v=1">
-<link rel="modulepreload" href="workshop/lobby.mjs?v=frontier">
+<link rel="modulepreload" href="workshop/lobby.mjs?v=takes1">
 </head>
 <body class="showcase">
 <header><nav class="wrap">
@@ -62,19 +62,29 @@
  <div class="experiment"><a id="pourSet" href="workshop/service/desktop.html?mode=pour" data-en="Pouring suite ↗">倒水六题 ↗</a><a id="tryHand" href="workshop/service/desktop.html" data-en="Try a hand ↗">试用灵巧手 ↗</a><a id="learn" href="tabletop/learn.html" data-en="Guided practice ↗">跟着练一次 ↗</a></div>
  <section id="watch" aria-label="Agent 练习实录">
  <div class="reel-bar">
-  <h2>Agent 练习实录</h2>
-  <div class="reel-cuts" role="group" aria-label="视频版本">
-   <button data-cut="clip" aria-pressed="true">片段 <time>0:27</time></button>
-   <button data-cut="full" aria-pressed="false">全程 <time>1:24</time></button>
-  </div>
+  <div class="reel-head"><h2>Agent 练习实录</h2><small id="reel-note"></small></div>
+  <div class="reel-cuts" role="group" aria-label="视频版本"></div>
  </div>
- <video id="reel" width="1248" height="598" muted playsinline controls preload="none" aria-label="双臂备早餐"></video>
+ <div class="reel-stage">
+ <video id="reel" width="1600" height="900" muted playsinline controls preload="none"></video>
+ <div class="reel-transport" hidden>
+  <button class="reel-play" type="button" aria-controls="reel">
+   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3v18l15-9Z"/></svg>
+  </button>
+  <time class="reel-clock">0:00</time>
+  <input type="range" min="0" max="1" value="0" step="0.04" disabled>
+  <time class="reel-duration"></time>
+  <button class="reel-full" type="button" aria-controls="reel">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></svg>
+  </button>
+ </div>
+ </div>
  <div class="reel-list" role="group" aria-label="选择录像"></div>
  <div class="reel-caption">
   <span id="reel-caption" aria-live="polite"></span>
-  <a id="reel-practice" href="sim.html#practice=1&amp;task=breakfast">练习这关 ↗</a>
+  <a id="reel-practice" href="workshop/?ids=pipette">练习这关 ↗</a>
  </div>
- <noscript><a href="media/agent/breakfast.mp4">双臂备早餐 · MP4</a></noscript>
+ <noscript><a href="media/agent/pipette.mp4">微量分液 · MP4</a></noscript>
 </section>
  <section class="notes">
   <details id="mac">
@@ -104,7 +114,7 @@
 </main>
 <footer class="wrap"><small>本地计分，成绩不上传</small><div class="row"><a href="#sources">来源</a><a href="#citation">引用</a><a href="platform.html#stack">非盲测练习区 ↗</a><a href="https://github.com/vegetabledogzy/robo-panda/archive/refs/heads/main.zip">离线下载 ↓</a></div></footer>
 <script src="src/lang.js"></script><script src="src/site.js?v=parallel1"></script>
-<script src="src/reels.js"></script>
+<script src="src/reels.js?v=takes1"></script>
 <script src="src/catalog.js"></script><script src="src/task-en.js"></script>
-<script type="module" src="workshop/lobby.mjs?v=frontier"></script>
+<script type="module" src="workshop/lobby.mjs?v=takes1"></script>
 </body></html>

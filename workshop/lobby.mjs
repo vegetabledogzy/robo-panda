@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id)
 const all=primary(library(catalog,en)),hw=readHardware(new URLSearchParams(location.search))
 function applyHardware(){
  const params=new URLSearchParams(location.search)
- for(const a of document.querySelectorAll('#launch,#choose,#browse,#tiles a,#tryHand,#pourSet,a[href*="/tasks.html"]')){
+ for(const a of document.querySelectorAll('#launch,#choose,#browse,#reel-practice[href*="workshop/"],#tiles a,#tryHand,#pourSet,a[href*="/tasks.html"]')){
   const url=new URL(a.href)
   for(const [k,v] of Object.entries(hw)){
    if((a.id==='tryHand'||a.id==='pourSet')&&!params.has(k))continue

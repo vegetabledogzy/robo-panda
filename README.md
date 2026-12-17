@@ -9,6 +9,7 @@
   <a href="https://vegetabledogzy.github.io/robo-panda/film/?play=1"><b>▶ Film · 0:45</b></a> &nbsp; · &nbsp;
   <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en">Blind test</a> &nbsp; · &nbsp;
   <a href="https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&amp;set=">Task library</a> &nbsp; · &nbsp;
+  <a href="#agent-practice-replays">Replays</a> &nbsp; · &nbsp;
   <a href="#parallel">Evaluation</a> &nbsp; · &nbsp;
   <a href="docs/UPDATES.md">Updates</a> &nbsp; · &nbsp;
   <a href="docs/README.zh-CN.md">中文</a>
@@ -42,12 +43,13 @@ Pour with [parallel jaws](https://vegetabledogzy.github.io/robo-panda/workshop/?
 
 [Available models](robots/README.md) · [Grasp measurements](robots/grasp-results.json)
 
-| [Pack breakfast](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=breakfast&cut=full#watch) | [Place a bowl](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=bowl&cut=full#watch) |
-| :--- | :--- |
-| [![Breakfast packing in the browser](media/agent/breakfast.jpg)](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=breakfast&cut=full#watch) | [![A black bowl over a plate in the browser](media/agent/bowl.jpg)](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=bowl&cut=full#watch) |
-| [▶ Full practice run · 1:24](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=breakfast&cut=full#watch) | [▶ Full practice run · 1:19](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=bowl&cut=full#watch) |
+## Agent practice replays
 
-These recordings show the browser interface through submission. Watch [stacking · 0:52](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=stack&cut=full#watch) or [lifting · 0:59](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=lift&cut=full#watch) for shorter runs.
+| [▶ Dose three wells · 0:38](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=pipette#watch) | [▶ Clear a jam · 0:26](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=jam#watch) | [▶ Trace a path · 0:19](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=probe#watch) | [▶ Recall five keys · 0:31](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=recall#watch) |
+| :--- | :--- | :--- | :--- |
+| [![Dose three wells](media/agent/pipette.jpg)](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=pipette#watch) | [![Clear a jam](media/agent/jam.jpg)](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=jam#watch) | [![Trace a path](media/agent/probe.jpg)](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=probe#watch) | [![Recall five keys](media/agent/recall.jpg)](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=recall#watch) |
+
+MuJoCo replays all [247 button presses](media/agent/takes/) from four browser practice runs. Close-ups show tool contact and live readings. The edits shorten idle time. [Verify the runs](tools/reels/)
 
 ## What counts as success?
 

@@ -4,6 +4,14 @@
 
 For configurable blind trials, choose the arm, hand and tasks in the [library](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=). Practice allows hardware changes. In a blind trial the hardware stays fixed and Reset restores the current layout. Download the CSV after the final submission.
 
+## Agent practice replays
+
+| [▶ Dose three wells · 0:38](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=pipette#watch) | [▶ Clear a jam · 0:26](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=jam#watch) | [▶ Trace a path · 0:19](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=probe#watch) | [▶ Recall five keys · 0:31](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=recall#watch) |
+| :--- | :--- | :--- | :--- |
+| [![Dose three wells](../media/agent/pipette.jpg)](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=pipette#watch) | [![Clear a jam](../media/agent/jam.jpg)](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=jam#watch) | [![Trace a path](../media/agent/probe.jpg)](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=probe#watch) | [![Recall five keys](../media/agent/recall.jpg)](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&demo=recall#watch) |
+
+MuJoCo replays [247 button presses](../media/agent/takes/) with close-ups and shorter waits. These are practice runs. [Verify the replays](../tools/reels/)
+
 ## Pinned core and additional environments
 
 The following guide covers the earlier fixed set and its own parallel runner. Keep these results separate from Visual-1.
@@ -15,15 +23,6 @@ The following guide covers the earlier fixed set and its own parallel runner. Ke
 robo-panda is a browser-based robotic manipulation benchmark for embodied AI. The agent reads the goal on screen, uses the left mouse button to drag a Franka Panda end effector and watches what happens when it opens the gripper. MuJoCo simulates contact, friction and gravity. The evaluator checks whether the object stays put, whether the right surfaces support it and, where required, how it got there.
 
 The simulator, two arms and assets fit in one HTML file of about 11 MB. Open it in a Mac browser without installing Python or MuJoCo.
-
-<table>
-  <tr>
-    <td width="50%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=breakfast#watch"><img src="../media/agent/breakfast.gif" width="440" alt="Pack breakfast"><br><b>Pack breakfast</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=breakfast&amp;cut=full#watch">Full run 1:24</a></td>
-    <td width="50%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=bowl#watch"><img src="../media/agent/bowl.gif" width="440" alt="Place the bowl"><br><b>Place the bowl</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en&amp;demo=bowl&amp;cut=full#watch">Full run 1:19</a></td>
-  </tr>
-</table>
-
-Select a GIF to watch a browser practice recording. Start a fresh session for blind evaluation and give the agent only the simulator view and generic control instructions.
 
 **[Extra 01 · Art desk](https://vegetabledogzy.github.io/robo-panda/extra/?lang=en)** adds four separately scored, five-minute blind episodes with two crayon packs and a toy bus from Google Scanned Objects. Core runs still contain 48 tasks. [Direct agent view](https://vegetabledogzy.github.io/robo-panda/extra/run.html?lang=en&by=agent) · [Parallel evaluator, protocol and licenses](../extra/README.md)
 

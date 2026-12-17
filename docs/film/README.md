@@ -1,6 +1,6 @@
 # From a simulation step to a still image
 
-[Play the film](https://vegetabledogzy.github.io/robo-panda/film/?play=1) · [Try pouring](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=pour) · [Full practice recordings](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en#watch)
+[Play the film](https://vegetabledogzy.github.io/robo-panda/film/?play=1) · [Try pouring](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=pour) · [Practice replays](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=en#watch)
 
 ![The simulated pitcher at 7.59 seconds](../../film/pour.jpg)
 

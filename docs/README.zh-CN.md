@@ -24,6 +24,14 @@
 
 [可选设备的全题库测评](../workshop/README.md#visual-1)支持按任务、场景或技能选题。点「复制给 Agent」后，在新会话里粘贴任务说明和链接。最后一题交卷后导出 CSV。下文介绍历史固定题组及扩展环境，请把它们的成绩分开汇报。
 
+## Agent 练习实录
+
+| [▶ 微量分液 · 0:38](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&demo=pipette#watch) | [▶ 停机清障 · 0:26](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&demo=jam#watch) | [▶ 沿线巡检 · 0:19](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&demo=probe#watch) | [▶ 记忆按键 · 0:31](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&demo=recall#watch) |
+| :--- | :--- | :--- | :--- |
+| [![微量分液](../media/agent/pipette.jpg)](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&demo=pipette#watch) | [![停机清障](../media/agent/jam.jpg)](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&demo=jam#watch) | [![沿线巡检](../media/agent/probe.jpg)](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&demo=probe#watch) | [![记忆按键](../media/agent/recall.jpg)](https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&demo=recall#watch) |
+
+四次练习共 [247 次点击](../media/agent/takes/)。MuJoCo 按原顺序回放，加上特写和实时读数，剪短了等待。成绩仅供练习参考。[复现方法](../tools/reels/)
+
 ## 固定题组与扩展环境
 
 [并行跑完整 48 题](#parallel) · [四路体验](https://vegetabledogzy.github.io/robo-panda/parallel.html?lang=zh&workers=4) · [引用](../CITATION.cff)
@@ -33,15 +41,6 @@
 固定 48 题使用 Franka Panda。Agent 只看截图，用鼠标左键拖动末端，MuJoCo 根据接触和运动状态判定任务结果。
 
 仿真引擎和双臂模型都在一个约 11 MB 的 HTML 文件里。在 Mac 上打开浏览器就能试，不用安装 Python 或 MuJoCo。
-
-<table>
-  <tr>
-    <td width="50%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=breakfast#watch"><img src="../media/agent/breakfast.gif" width="440" alt="早餐备餐"><br><b>早餐备餐</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=breakfast&amp;cut=full#watch">全程 1:24</a></td>
-    <td width="50%" align="center"><a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=bowl#watch"><img src="../media/agent/bowl.gif" width="440" alt="黑碗上盘"><br><b>黑碗上盘</b></a> · <a href="https://vegetabledogzy.github.io/robo-panda/bench.html?lang=zh&amp;demo=bowl&amp;cut=full#watch">全程 1:19</a></td>
-  </tr>
-</table>
-
-点击动图查看网页练习实录。正式盲测请使用全新会话，只向 Agent 提供任务画面和通用操作说明。
 
 **[Extra 01 · 手工桌](https://vegetabledogzy.github.io/robo-panda/extra/?lang=zh)** 单独提供四题，使用 Google Scanned Objects 的两盒蜡笔和一辆玩具校车，考察近似包装辨识、顺序、换位和多物体收纳。每题 300 秒，首试单独计分，原 48 题保持不变。[直达盲测](https://vegetabledogzy.github.io/robo-panda/extra/run.html?lang=zh&by=agent) · [并行运行、判定与模型许可](../extra/README.md)
 
