@@ -2,6 +2,10 @@
 
 [Try a task](https://vegetabledogzy.github.io/robo-panda/tasks.html?lang=en&set=) · [Evaluation protocol](../workshop/README.md#visual-1) · [Commit history](https://github.com/vegetabledogzy/robo-panda/commits/main/)
 
+## December 17, 2026 · Worktop materials
+
+Oak and machined surfaces start with a small copy of their color map. A matte finish limits the overhead glare on the oak. This affects practice and blind images. Use the same commit when comparing screenshots or agent runs. Camera poses, physics and scoring are unchanged.
+
 ## December 17, 2026 · Light and transparent materials
 
 [Inspect the four pairs of WebGL frames](https://vegetabledogzy.github.io/robo-panda/compare/?lang=en). The browser practice view now uses a broad, warm key light and a cooler secondary light. Glass and water reflect the same light sources as the rest of the workshop. The worktop receives softer shadows with increasing distance from the object. Try [the current view](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=pour) and [the previous look](https://vegetabledogzy.github.io/robo-panda/workshop/?lang=en&ids=pour&look=classic) at the same window size.

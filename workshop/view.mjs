@@ -10,6 +10,7 @@ import {liquid} from './water.mjs';
 // Rendering follows measured bodies and tool sites in metres, Z up.
 export function view(T,canvas,s,skin){
  const {m,d,id,task:t}=s,parts=[],listeners=[];
+ if(canvas?.parentElement)canvas.parentElement.style.backgroundColor=['kitchen','home'].includes(t.room)?'#694f40':'#536166'
  const renderer=new T.WebGLRenderer({canvas,antialias:true});
  const lean=new URLSearchParams(location.search).get('agent')==='1'
  const daylightOn=daylight(s.blind)
@@ -84,6 +85,14 @@ export function view(T,canvas,s,skin){
  const industrial=['bench','factory','lab'].includes(t.room)
  const underlay=({lab:'#829d9c',bench:'#4e6667',factory:'#657171',art:'#ad8967',home:'#ae805d',laundry:'#c8bfae',kitchen:'#be936b'})[t.room]||'#b89771'
  function worktop(){
+  const oak=['kitchen','home'].includes(t.room)
+  if(oak||s.industry||s.card){
+   const surface=mat('#ffffff')
+   if(oak)wood(T,surface,daylightOn)
+   else benchFinish(T,surface)
+   if(daylightOn)softReceiver(T,surface,oak)
+   return surface
+  }
   const {map,c}=sheet()
   c.fillStyle=underlay;c.fillRect(0,0,768,768)
   if(industrial||t.room==='laundry'){
@@ -128,9 +137,7 @@ export function view(T,canvas,s,skin){
    }
   }
   const surface=mat('#ffffff',industrial?.68:.59,industrial?.12:.02,{map})
-  if(['kitchen','home'].includes(t.room))wood(T,surface,daylightOn)
-  if(s.industry||s.card)benchFinish(T,surface)
-  if(daylightOn)softReceiver(T,surface,['kitchen','home'].includes(t.room))
+  if(daylightOn)softReceiver(T,surface)
   return surface
  }
  const top=box(.035,0,-.028,1.14,1.73,.056,worktop())

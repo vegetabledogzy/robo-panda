@@ -8,7 +8,7 @@ function load(name){
    const src=document.getElementById('asset-'+name)?.textContent||new URL('./textures/'+name,import.meta.url).href
    if(name.endsWith('.webp')){
     const img=new Image()
-    img.fetchPriority='low'
+    img.fetchPriority=/^(oak|bench)_Diffuse/.test(name)?'auto':'low'
     img.src=src
     try{await img.decode()}catch(e){
      if(src.startsWith('data:'))throw e
@@ -69,36 +69,60 @@ function protect(material){
  })
  return ()=>live
 }
-export function benchFinish(T,material){
- if(typeof Image==='undefined')return
- const live=protect(material)
- maps(T,'bench').then(set=>{
-  if(!live())return release(set)
-  material.map?.dispose()
-  Object.assign(material,set,{roughness:.91,metalness:.7,envMapIntensity:.62,needsUpdate:true})
-  material.normalScale.set(.38,.38)
- }).catch(e=>console.warn('Using fallback metal',e))
+// Packed from the same scans as the final diffuse maps by tools/table-preview.mjs.
+// Keep the palette in this module. No image decoder, network wait or extra import.
+const previewMips={"oak":"OhYGOhYJQhsKOxgGPhoLPxwMPxoJQhoHPRkKOxcIPRkKMhEDNxgKPBkINxQEPRgGPRgGPRkKOhgKPBgJOBQFPhoLPRgGOhYGNxYIOxkJSCEPNRQGOhYGPhkIRB4MOBcJAh0AEwYAAAkICRkJBAAPHgQJGBIUBAkTBA4JBQ8CCRMbGAsEHQIACR0eEhgTHRMACAkJCQgNExQeBwsSAgYYEgYTAAgPBg4ICAMfGBMODx4NAx8YDgkYEgIDAAQOGgIeEhsbDB0CBBQACBkOHR0JAAkJGQ4BEhMJAgYLEgYGHx8CDxQIBgIOBRMACRMTEwYeAg8OAAkIFAQTAAMECxoPHgwLAhQTEwkOFAgACQgICRMdHQkACAATEwIeCxIGBh8fAg8AEw0FDgQJCQkTCA0GBgQAGBITEw4EEhsABQ4FABMbCwMeBBMSARQIEwkIExMJCA0SGx0CCQkGBgsMDQgMGx4PFAUABQ4IBA4JGQgJBgITAAATEwgUBQQYDh4DAgIaDQ0LDA8CEhgABQkJABMSHxMGEhgdAgkTBh4LBAYGEhseAAMeHQYLBAgUAAQJEwAFBAAfGAATFAQIDgAeCwQHGgQOCA4PAggUFAUTCQMNEwAdAgkUExMYEgIeCxIGAgwbHgMOCA0DFBMJExQIExMACAIDHxIJCBQFGQ4UBQkTAh4bGwsMAB4SGxQEGQkTCAgJDQ0JDgQNEwAGAgsfCAgfGB4DAAUAExsSDQQACRMUAh0FABgYABMABQgAAAQABB4GHx8IDhMIHx8UBBMTCQkIFAMIEhgIAAgJBgIYGAYdDBsCDw0FDgUACQMNAAkNDQYGBQ4ACQkTFAQJAAkIHQIOBRgbHgcGAhgfABMJCR0dCAAdAhIbBAMTCQYCGx8CAhIbAh0DBQMCDggTCQkJEwkTBgIAAAADAg4FHx8PGh4HABoACBsECQkfEh0CCA0NCBMUAwQJAAgDDQQHAgAABh0EGwIAAAQAEw4ECQkOCRMAEwkCDwAJEwIACBgfFAgCEwcaAAkACQkJCRMJExMAExMTCQ0NCQ4TCAAEAgYLDAIPBBsCBgkAExMbEggNDhkEAx0CCAASHxQIDgQSGAkIAhQHHhgYEwAEABgSExMEGwYdCQAICRMUDQ0ICQICGwwTEwgOAgYABQkTFAkTCQ4JCA0dBgQUEh8DBBQECQAJEwICDxoSGxIYAgYJAAkTExQCBwkAAh0TAAkICQkGAhsSCBMIDgIGAAUUCBgIDQ0YEgkAAgYEDgATAAgUCAkTDggLEg8GGBgJAA8CCQkOBBkOAhMTCRMTGQATEwATHQYbGAIGCQ4EAwAEDgQYEg0NAAkJCQgAHg4OGQ4EFAgTAAAEHgYeHh8fAAUSGB8YDQgEFAkTExMJEwkACQgJCQYGCwwCBgQOBgYOBA8CFAgAEx8SCQgNDRoUGBIUBAACGQ4AHgYGDwISGxsbDQQJEx0CBA4IEwkJAhMJABMTDwICBxsSCAkIDgIdAB4JExQIAAgACBIYDwIeABQIFBMACB8bAAgdBh0eBBsSCwYTEh8TCAQbHQYJCQIdEwkJCR0CAgYbEgIdEhsCDwkJAAQJEwkTDggTCQMFBA4JCA4IAAQSGw0FABMAHgUOHgsGBhgfAAgAAA0NCAkDDR8fEwgTCR0GGwwCHQQbBgYUBR0dFAgJCQAZHQIDBQQbEwIOBQAIEhsTBRMJBwIfGxIbBh4TFBQEBQ4JCQkAHQYJDggTCAAGAhsMCAkEDgIGAAITHQAECQkJAAYdHR0EDgkIAAgJCBIbHR4dHQICGwwGABQECQkdAggUCQASHwYGEhgNDQMNAgILDAIdCA4eHRQTHR0UBAEEGRkTBhMCCA4JCBQIAAgIDgkFHQICAgsMAgIUEhgYBgIEFBMJCAAGHQkOExMJEwYGGxICDxIbHgMSGAYGDggNCAkTAAgAAggOCRMABAAIExQICAAJBxoLCwULDxobGw4FCAAJExIYCAkIFBMTBQ0GBhgfBhMECx4DDQgGAw4FEwkACQkTAx4IDhQIFBMOGQgUGAQACAceGBsaCx0dEhsABQUACQkIFAMECQATCA0NBgIYDAIGBAseAwMECAMUBRMTCQgTEwAICBQABAATCQQIAAkIDQQCAgsEHgseBwUNBAQFDgkJCAAdBhkAEwgNCAIHGwwCHQQLAgMABAAIAAkICQATAgANBAgOAAQTAA8CEhsGAggJAgIbGxoLAgcIGAMEHg4OGQQADQ0JDh0GExMCHRsSCAMECwIdAwUAEw4ICAkZCQYdBgIFAAAECAkOBRQJAAUACR4HCA4eCx4HHxgDAhoDFAETFA0NEhgIDQIGBgYfHwIPBQsCHQAEBh0OGQkICQkIDQkICBQACBMTDgUAExQFAB4eBxsbDAsCDxsYAAQFFAkIGQ4eHRMUCAkJEx4CHx8CEwUOAg8UCAAJDhkTExMTAwgJCAQOAAkAGRQIHR0fEgACHg8EFBIbCAAABQkFEhsTCQgOBgISGAYGCQkGExsYBg8EFB4dCQgDDRsSCBMJCRQIHwQEDgkIAAkOCAkTCQgDAhoUCwwPGgQACBMICAQODQQIDgYGCQkAEx0CAgYbDAQUBA4eABMIAgAbEggDHxIbEg4FBA4JBQkJFAQTAAAEHQYaDxgLDhkEAAgJAAUFABsSCRQGHRMJFAgdHgIHGBICHQQbHg8UCAgDGxIJAB8fDwINBAgUAAgTEw4EARgYBAAJGgcLCx8SCA4JABQFBQMUCQkJCAkTCQMIDx4CDxsSCA0SGwIdCQgGAgkJABkfHw8aAgYICRQTHxgOBAAJDhkAAhoHFAkUBQEUCAAACBMJBh0ACAkACAAACAYCBh0bEgYCDBgeDxsfAA4bEhgSEhIABgATCQgACAAEGBIAFBsSCRMaDwwLHgcAEwIGDwICAAkUAAgJEw0NDhkGAggJGx8dAhgYAgADAgIAGwQPGgIdDgUNDR0CDgQdAhsECBMJCQAAGgcLCwYCDBsGBgAECA4JAAkIEwANAA4IBgICBwkABgIbGAQUABoCDw4FDxoEFAsFCA0TCA4EHR4OGQIdBh4ICxoHCxkCAgwbBAALBQgJHRMTCQgACAAOCAgJAg8fGB0eGxgICA4FHhQLHg8aBRQOBAYCEwkbEgAJGwQaBxMIBBsaDwMDHgcbHwIPDgUfEgATEwkTAAgAAAgIDgICGB8GAhsEBQAUHgIdCwUABQUNAQEUCBMTHxIJGQ4THh4ECRIbGgcMCwIPGBsCBg4eHxgICQAZCBQEAAkIBRQeBxsSBgIbEgQOCwUCBg4FDhkFDgMIAAQIDQAIABkLBB4OGxITFBoHCwsaFBIYAg8UHgEBAh0fEhMACAAJEwQUAgcbGAICGAwIAB0eAg8LBQ8eBQsOExQJBh0OGQ4TDhMEDg4IBQ0aAgsFGg4GEx4PDh4IABMAEwkTCQgUEhgFAAYPGxsGHhsMBA4JCAIeDh4ABQUOFAQACQgJGwQACA4IBQ4AGQgUGgILGhoLEh8CAA4FEhsSGAgNCBQIABMAAh0CAhgfHR4bDAQADgUCABsSDgUEDhQSGRkAEw4EFAQOBQgNCQgZABoCCwQSGwIABgYOHggAAAkEAwgJCAATCQgABwcYGwcCGwwTAA4eAgMbDA4FGQ4GBggTAh0UCAAEDgUdAh0eBAAaBwsMGxgCBgkTBx4TCQkUCAATCQgACBMCBh0CGBgCBhsfAg8LGh4PGwwPAgkABx4CHQ0IAAgDBQ4EEhsOHgQOGgcLBBsSBgITCQMeGB8GAA0AGQASGAAICQkCDxgfBgIMGx4UFBoCABsECQQTABMCAAgAEwATGxILBQQOGwUFDhoaCwwLBQ4ECBMAGhsSEwAEFAYdAAkUEwUABgIfHwYCDBseDw4aEhQbEgkIGQAOBBMTCQkUCAATDgUFDg4IBQ4eGg4JCx4bEhkODh4OCBIYBA4IExMAAAgCBh0dHxgdHhgbHg8OHhMAGxIABQQODgUCBggAEwIJEwseHgMTBAUADxoUEwsEGwQJAAsFABMTCQgJCAkBGAAJCA0dAhgfBgIYGB4PDh4TABsfAAQIABQFAgYSGAkEDwIUHh8bGxIeBwIeDhkABBsECQkUBQATBBsFFAYPExQABAYGHQYbGAICGAseAwMaExMbHxMIBAMACQ0NGQkfEg4JDgUSGxgbHgcdHg4ZAAgACQAIDwIAEwQACAANDRMACQgPAgIHGxICAh8bHgMAGgIPDhkIEwgJExMICAQAEwIOBAACFAkMGx4PAh4AEwAeCwQTAA4FCQ4IABMABh0AAAkJDQgCHQsSAgIbGB4DDgQPHRgYCA0SGxMTCQkEFAATDgkOBQgJEh8CBwICDBsCBxsSCBgDHh8YExQTEwkJEw4AEwgNDx4bHwYCGBsCDwAeHQ8fEgkTAAAJEx0dBBQAEwkIAAIIDgkZHhQdHhgLBh0AHggADx4fEgQAGQAGHRIBCRMeDx0eGx8CBhgMHg8OHgAOABkNBBMAABMGBhIbCQQTCA4FCBQSGAICAh0ECwYdABMCAA4FCRMTFAYdExMIAAkIBQMeAhsfBgIMGwIPDx4TFAAJHQISHwkICQQEAAAJABMUBR8fGB8dAgICBQseBwkJCQ4JBAgAHx8EDQESCA4JCQQAHR4bGAICGBgeDwsFCA0OCA8dEh8PAgAIGQ4OExQIAAQYHw4ZFAQeAgQLGgcbEh8SFAUIDgUAEwkTABMAHQIIDg8CCwwGBgwbAh0OHg0IAAgDBAkABh0CHhIbCA0ABBQICQkJCBQJFAkEDh4HFAgJAAAFHxgTCQIPEwAIDg0IBAkGBhsSAgYMGwIdAB4ACBgEAwgSAQAAAh4SGBMJAAgUBBgfAAQeAgIeBQ4LBRsSCQAPHh8fEwkIABMTCA4JCAIdEwkYGx0CGBsCDw4eEwYOCAgIAAUJEwICExMJCQAIBh4TABsSHQICAgULCwUYHxgIHR4TAAgNGQAJEwgAEhgICAYGEhgGAhgMHgMOBRMTGxIJEwkIFAkACAQOAAkUCR0CCQASARQTAh0IFB4dDwIYEh0eEhsIAAgUABMIABMJAg8PBh8YBwIYGAIGCwUIExsSAAQACQkAAAQFFBkJAAkJBBgbExMUExMJHh0aAAQDARgABRIbAh0EAAgTCBQDDRMJAg8bEgIdDBgFABQEBgYOAAkEGQkPBh0GBRQTCRQJAAgAEwkEBwceHggOCwUTCQ4JHR4SGwgACBQIEwgUCQgJCAICDhkCBhIbHh0OBAYCDggDBQkJCQACHgQOEwAAEw4ZHxsYEh4HDgUFDgsSBh4TAAAFHxIeDwgUBgISGAYdEwgCHQsSBh0fGB4PAQECHRsfDwIfGAYABg8SGBMJAAgACAkUGBgGBgkIHgseDgMFEgEABQ4ZCQASGA0ICA4JEwATAgYbEh0dHx8FABgEHg8YEgkIGx8DAh0dCBQAEw0NAx4ICQ0EFB4DHgQLGg4JCBIYFAgSGwgJCQAIEwgUBgIJCQICGxIICBgfHg8UBAgAFAgJCB8SHQYDAgUUCRMACBMIBBsJCA8eAxoIDh4AAwUJAA4FBAAECQQACA0IAAkTEwACAhsYAgYYGw==","bench":"HTVCGjE+NkpULkJMKT1IJjhILT5OMUVTIjxKGDRCHzdFPlBaIT5OLTtDKDtJKT1LLUJQKkNRHjpJGjdGKDtFKEFQLT5KIjhGLD1MLkRSKkJPJj5MHDtLM0VQKT9MJTdCCAgICgAAAAAEFAAAAAAAAAAACgoKChcPFgQCAgICBx4eHg8OFxcAABQUAAAAAAAACgoACgoAFw8EBAICBxkZHh4eFhYUHx8fFB8KAAAAAAAKCgoAFAAfBA8OBwcCEBUVEBAbCBQXHx8NHQABAQEBAQEAAAAAAB8EHh4CBxkQEBAVFQgKCgofHx8fAAEBAQEBAQEBAQEAHwQDHgIdGh4QEBwMEhIEFxQUFB8AAQkJCQABAQEBABcICAMeAh0ZGwwIDAwcHAQEBAQUFAoJCQkJCQEBAQAAFwgIHg8dHREIHAwMDAwcFhYWFhYECgkJCQkJAQkJCQEXFgMDHgIdGR4MDAwMDAwYGBYWFgQXAAkJCQkBAQAAAAUGEAMDAhkQGhEbGxsbGwYPBAQWFBQfFwoKCgAKBQUXDxgGBB4CEBAQHh4eHhYWFhYWBA0UFBQFHxcXFxcXBQ8eBgYPHgIdEB4ZEAMDFhYWFgQEBBQOBRcXFxcXBQ4OHhAGBh4eAgIZEB0dHQMWFhYWBAQEFAUFBQUXFwUFDg4PHhgGEB4CBxkZHR0DFhYWAxYWFhYEBBQFBQUODg4ODg4YBgYeHgIdHR0dHQYGBgYWFhYWFhYEFAUODg4PBRcXFw4PBh4bAh0ZBhAQHh4YDwYPDxgPDg4FBQ4ODgUFBQUFDg4PHh4CAhkQEB4eHh4eBgYGBhYWDg4ODhYEBQUODg4PDw8QHgICGRAQHh4aEBAZGRkZAwMeEBAeBg4FBQ4ODxgOBR4eAh0HBhAeEREZGRkZHR0dHR0dGRkQDg4ODhgGGAUOHh4CAgcQGhoVERoaEBkHGR4eFRUVFRUbDx4eEAcQDxgDAwsCBxAQGhUVGhoZGhEVGwgcHAwcHBwIDBUVEB4GBgMDCwIHGQcaEREeGhUbHh4bCBwcHAwMDBwcFREZGRAQAwMLCwsCBxAZEB0CEB4eEBAeDAwMDAwMDAwMFRkRBgYeHgsLCwIHGRERGhoaGhAQAwMbGwwMDAwMDAwMDBUGBhAeCwIdHRAZGRARFRoaFRUQHgwMDAwMDAwMDAwVFQYGHhsLAgICGQcVFRUMDAwIGwMdHhsIEhwTHBwMDBURBgYeDwsCHR0HEBUbGxsVCAgICAgSEhITEwkTHBwMGxUPDwMQCwIHGRkeGwgICAgKCgoIFxMTCQkJCRMTExwSEhISAwMCHRkQGh4IEhIKCgoXFwQXCQkJCQkJCRMTHBISCgoDAx0CGR4VCAgKEhMTEwoKFAQACQkJCQkJExMTEhIbGwMDAgIHAx4eCgAKCgAKAAoXFwAJCQkJCQkJExISEhsbAxQLCwIQHhsICggKCgoAABYfCgAAAAAAAAoKEggSCBsDHx0CHR0ZEA=="}
+export function previewMap(T,key){
+ const bytes=atob(previewMips[key]),n=bytes.length-96
+ const rgba=new Uint8Array(4*n)
+ for(let i=0;i<n;i++){
+  const k=bytes.charCodeAt(i+96)*3
+  for(let j=0;j<3;j++)rgba[i*4+j]=bytes.charCodeAt(k+j)
+  rgba[i*4+3]=255
+ }
+ const tex=new T.DataTexture(rgba,Math.sqrt(n),Math.sqrt(n),T.RGBAFormat)
+ tex.flipY=true;tex.encoding=T.sRGBEncoding
+ tex.wrapS=tex.wrapT=T.RepeatWrapping
+ tex.magFilter=tex.minFilter=T.LinearFilter
+ if(key==='oak')tex.repeat.set(.77,1.17)
+ tex.needsUpdate=true
+ return tex
 }
-export function wood(T,material,daylightOn=false){
- if(typeof Image==='undefined')return
- const live=protect(material)
- maps(T,'oak').then(set=>{
-  if(!live())return release(set)
-  material.map?.dispose()
-  Object.assign(material,set,{roughness:.92,metalness:0,envMapIntensity:.47,needsUpdate:true})
-  material.normalScale.set(.29,.29)
-  // Satin finish softens the high-frequency grain in the work area.
-  if(daylightOn){
-   material.normalScale.set(.30,.30)
-   material.roughness=.83;material.envMapIntensity=.57
-   return
-  }
-  material.onBeforeCompile=shader=>{
-   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
-    '#include <map_fragment>\n diffuseColor.rgb = diffuseColor.rgb * vec3(.67,.89,1.02) + vec3(.052,.042,.032);')
-  }
- }).catch(e=>console.warn('Using fallback worktop',e))
+// Keep normal and packed-map shader defines stable when the full scan arrives.
+function flat(T,r,g,b){
+ const m=new T.DataTexture(new Uint8Array([r,g,b,255]),1,1)
+ m.needsUpdate=true
+ return m
 }
+function worktop(T,material,key,daylightOn){
+ const oak=key==='oak'
+ const live=protect(material)
+ material.map?.dispose()
+ const packed=flat(T,255,oak?240:201,oak?0:220)
+ Object.assign(material,{map:previewMap(T,key),normalMap:flat(T,128,128,255),
+  roughnessMap:packed,metalnessMap:packed,roughness:oak?.89:.91,
+  metalness:oak?0:.7,envMapIntensity:oak?.48:.62})
+ material.normalScale.setScalar(oak?.23:.38)
+ // Keep broad light panels from bleaching the whole surface at grazing
+ // or overhead camera angles. The albedo transform is identical at both LODs.
+ const key0=material.customProgramCacheKey()
+ material.customProgramCacheKey=()=>key0+'-matte-'+key+(daylightOn?'-day':'-classic')
+ material.onBeforeCompile=shader=>{
+  if(oak&&!daylightOn)shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
+   '#include <map_fragment>\n diffuseColor.rgb = diffuseColor.rgb * vec3(.67,.89,1.02) + vec3(.052,.042,.032);')
+  shader.fragmentShader=shader.fragmentShader
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor = max(roughnessFactor, '+(oak?'0.79':'0.59')+');')
+   .replace('#include <aomap_fragment>','#include <aomap_fragment>\n reflectedLight.directSpecular *= '+(oak?'0.12':'0.54')+'; reflectedLight.indirectSpecular *= '+(oak?'0.16':'0.72')+';')
+ }
+ if(typeof Image==='undefined')return
+ maps(T,key).then(set=>{
+  if(!live())return release(set)
+  release(material)
+  Object.assign(material,set,{needsUpdate:true})
+ }).catch(e=>console.warn('Retaining preview material',key,e))
+}
+export function benchFinish(T,material){worktop(T,material,'bench',false)}
+export function wood(T,material,daylightOn=false){worktop(T,material,'oak',daylightOn)}
 export function detail(T,g,proxy,key,w,d,h,shared){
  if(typeof Image==='undefined'||!Object.hasOwn(atlas,key))return
  const mat=shared?.mat??new T.MeshStandardMaterial({roughness:.93,metalness:1,envMapIntensity:.65,side:T.DoubleSide})

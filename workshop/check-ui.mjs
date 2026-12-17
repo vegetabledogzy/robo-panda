@@ -15,7 +15,7 @@ import {rigs,loadAssets} from '../robots/node.mjs'
 import {trial} from './specimen.mjs'
 import {openTask} from './controls.mjs'
 import {adapt} from './surround.mjs'
-import {unpack,assemblyGeometry} from './surfaces.mjs'
+import {unpack,assemblyGeometry,wood,benchFinish} from './surfaces.mjs'
 import {gunzipSync} from 'node:zlib'
 import {daylight,windowLight,glassLight,softReceiver,lightRig,sleeve} from './daylight.mjs'
 import {view} from './view.mjs'
@@ -198,6 +198,36 @@ const T={...lib,WebGLRenderer:Renderer,PMREMGenerator:class{
  lightRig(T,room,renderer)
  assert.ok(key.color.r>key.color.b&&rim.color.b>rim.color.r)
  assert.ok(renderer.toneMappingExposure>0)
+ // This test has no image decoder. The first frame must already have an
+ // albedo texture and the same map bindings as the high-resolution scan.
+ const keys=new Set()
+ for(const mode of ['classic','practice','bench']){
+  const m=new T.MeshStandardMaterial(),oak=mode!=='bench'
+  if(oak)wood(T,m,mode==='practice')
+  else benchFinish(T,m)
+  if(mode==='practice')softReceiver(T,m,true)
+  keys.add(m.customProgramCacheKey())
+  assert.ok(m.map.isDataTexture&&m.normalMap&&m.roughnessMap===m.metalnessMap)
+  const {width,height,data}=m.map.image
+  assert.equal(width,oak?64:32);assert.equal(height,width)
+  assert.ok(m.map.flipY&&m.map.encoding===T.sRGBEncoding)
+  assert.deepEqual(m.map.repeat.toArray(),oak?[.77,1.17]:[1,1])
+  const reds=data.filter((_,i)=>i%4===0)
+  assert.ok(new Set(reds).size>4)
+  if(oak){
+   const red=reds.reduce((a,b)=>a+b,0)/reds.length
+   assert.ok(red>30&&red<95&&reds.every((r,i)=>r>data[4*i+2]))
+  }
+  const shader={fragmentShader:T.ShaderLib.standard.fragmentShader}
+  m.onBeforeCompile(shader,renderer)
+  assert.ok(shader.fragmentShader.includes('reflectedLight.directSpecular *='))
+  assert.equal((shader.fragmentShader.match(/diffuseColor.rgb = diffuseColor.rgb/g)||[]).length,oak?1:0)
+  let disposed=0
+  for(const map of [m.map,m.normalMap,m.roughnessMap])map.addEventListener('dispose',()=>disposed++)
+  m.dispose();assert.equal(disposed,3)
+ }
+ assert.equal(keys.size,3)
+ console.log('PASS first-frame worktop maps, independent lighting, specular limits and disposal')
  const cap=sleeve(T,.100,.036,.006,.0024)
  cap.computeBoundingBox()
  const extents=cap.boundingBox.getSize(new T.Vector3())
